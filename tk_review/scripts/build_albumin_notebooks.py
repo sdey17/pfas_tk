@@ -53,6 +53,11 @@ FECAL = {"PFOA": 0.0004/0.0024, "PFNA": 0.0022/0.0038,
 
 def gmean(v): return 10 ** (sum(math.log10(x) for x in v) / len(v))
 
+def csvrows(path):
+    """Rows of a CSV under the repo root, as dicts."""
+    with (ROOT / path).open() as fh:
+        return list(csv.DictReader(fh))
+
 def load_human():
     """Compilation values: t-half, V_d, CL, f_u (Ryu), chain length."""
     out = {}
@@ -150,14 +155,47 @@ $$\boxed{\;f_u = \frac{1}{1 + n[\mathrm{Alb}]K_a}\;}\tag{1}$$
 
 with $n$ the number of equivalent sites per albumin and $[\mathrm{Alb}]=0.6$ mM.
 
-The mechanistic chain. Renal clearance of the filtered load is
+### (2) renal clearance, from the filtration balance
 
-$$CL_R = f_u \cdot \mathrm{GFR} \cdot T \tag{2}$$
+Only unbound ligand crosses the glomerulus, so the mass filtered per unit time
+is the plasma concentration $C$ times the unbound fraction times the filtration
+rate:
 
-where $T$ is the **tubular factor**, the share of the filtered load surviving
-the tubule. For a first-order system
+$$\text{filtered load} = \mathrm{GFR}\cdot f_u\, C$$
 
-$$t_{1/2} = \frac{\ln 2 \cdot V_d}{CL} \tag{3}$$
+Let $T$ be the share of that load that actually leaves in urine, after whatever
+the tubule reabsorbs or adds. Excretion rate is then
+$\mathrm{GFR}\cdot f_u\,C\cdot T$, and clearance is excretion rate per unit
+plasma concentration, so $C$ divides out:
+
+$$\boxed{\;CL_R = \frac{\mathrm{GFR}\cdot f_u\, C\cdot T}{C}
+= f_u \cdot \mathrm{GFR} \cdot T\;}\tag{2}$$
+
+$T=1$ is pure filtration; $T<1$ net reabsorption; $T>1$ net secretion. Note
+what $T$ is doing here: it absorbs *everything* the glomerular picture leaves
+out, so it is a residual, not a measured transport rate.
+
+### (3) half-life, from the one-compartment ODE
+
+With amount $A = V_d C$ eliminated at a rate proportional to concentration,
+
+$$\frac{dA}{dt} = -CL\cdot C
+\qquad\Longrightarrow\qquad
+V_d\frac{dC}{dt} = -CL\cdot C
+\qquad\Longrightarrow\qquad
+\frac{dC}{dt} = -\frac{CL}{V_d}C$$
+
+which integrates to $C(t) = C_0 e^{-kt}$ with $k = CL/V_d$. Setting
+$C(t_{1/2}) = C_0/2$ gives $e^{-k t_{1/2}} = \tfrac12$, so
+$k\,t_{1/2} = \ln 2$ and
+
+$$\boxed{\;t_{1/2} = \frac{\ln 2}{k} = \frac{\ln 2 \cdot V_d}{CL}\;}\tag{3}$$
+
+This identity is worth pausing on, because it is also a trap: any compilation
+that *derives* one of $t_{1/2}$, $V_d$, $CL$ from the other two cannot then be
+used to test a model that predicts them. In this project (3) holds to rounding
+in all 32 rows of the species compilation, which is why the clearance column
+cannot be treated as independent evidence.
 
 Setting $T=1$ — filtration alone, nothing reabsorbed or secreted — and
 substituting (1) into (2) into (3):
@@ -169,17 +207,58 @@ $$\boxed{\;t_{1/2}^{\text{pred}} = \frac{\ln 2 \cdot V_d}{f_u\,\mathrm{GFR}}
 
 ## The two-link decomposition
 
-The total error factors exactly into two independent links:
+The error factors exactly into two independent links. Both half-lives come from
+(3) with the same $V_d$, so $V_d$ and $\ln 2$ cancel and the ratio is just the
+inverse ratio of clearances. The prediction used $T=1$ and $f_u^{\text{pred}}$;
+the observation carries the true $T$ and $f_u^{\text{obs}}$:
 
-$$\underbrace{\frac{t_{1/2}^{\text{pred}}}{t_{1/2}^{\text{obs}}}}_{\text{total}}
-\;=\;
-\underbrace{\frac{f_u^{\text{obs}}}{f_u^{\text{pred}}}}_{\text{link A: binding}}
+$$t_{1/2}^{\text{pred}} = \frac{\ln 2\, V_d}{f_u^{\text{pred}}\,\mathrm{GFR}\cdot 1},
+\qquad
+t_{1/2}^{\text{obs}} = \frac{\ln 2\, V_d}{f_u^{\text{obs}}\,\mathrm{GFR}\cdot T}$$
+
+Dividing,
+
+$$\frac{t_{1/2}^{\text{pred}}}{t_{1/2}^{\text{obs}}}
+= \frac{f_u^{\text{obs}}\,\mathrm{GFR}\,T}{f_u^{\text{pred}}\,\mathrm{GFR}}
+\qquad\Longrightarrow\qquad
+\boxed{\;\frac{t_{1/2}^{\text{pred}}}{t_{1/2}^{\text{obs}}}
+= \underbrace{\frac{f_u^{\text{obs}}}{f_u^{\text{pred}}}}_{\text{link A: binding}}
 \;\times\;
-\underbrace{\frac{1}{T}}_{\text{link B: tubule}}\tag{5}$$
+\underbrace{\vphantom{\frac{f^o}{f^p}}T}_{\text{link B: tubule}}\;}\tag{5}$$
+
+**Mind the direction.** The signed identity carries $T$, not $1/T$. Since
+$T<1$ for every compound here but PFDoDA, assuming $T=1$ makes the predicted
+half-life too *short*, and the size of that error is $1/T$. So the chart below
+plots $1/T$ — a fold error, always $\ge 1$ — while the identity above uses $T$.
+The cell after it checks (5) numerically rather than asking you to take it on
+trust.
 
 Link A asks whether $K_a$ reproduces the *measured* unbound fraction. Link B is
 the price of assuming $T=1$. Separating them says which half of the model fails."""),
 co(PRELUDE),
+co('''# Verify equation (5) rather than trusting it. M1a uses a MEASURED f_u and
+# T = 1, so link A is exactly 1 and the identity must collapse to ratio == T.
+# If the identity carried 1/T instead, this would disagree by T^2 -- a factor
+# of ~20000 on PFOA -- so it is a sharp test of the direction, not a formality.
+m1a = {r["chemical"]: r for r in csvrows("db/human_tk_models.csv")
+       if r["model"].startswith("M1a")}
+tf = {r["chemical"]: r for r in csvrows("db/human_tubular_factor.csv")}
+
+print("%-8s %12s %10s %10s   %s" % ("cmpd", "t_pred/t_obs", "T", "1/T", "eq (5)"))
+worst = 0.0
+for c in sorted(m1a):
+    if c not in tf:
+        continue
+    ratio = float(m1a[c]["t_half_predicted_d"]) / float(m1a[c]["t_half_measured_d"])
+    T = float(tf[c]["tubular_factor_T"])
+    rel = abs(ratio - T) / T
+    worst = max(worst, rel)
+    print("%-8s %12.4f %10.4f %10.1f   %s"
+          % (c, ratio, T, 1/T, "= T" if rel < 0.02 else "MISMATCH"))
+print()
+print("worst relative deviation from T: %.3f%%" % (100*worst))
+assert worst < 0.02, "equation (5) does not hold as written"
+print("equation (5) verified: the signed ratio carries T, and 1/T is the fold error.")'''),
 md("""## Link A — does $K_a$ reproduce the measured $f_u$?
 
 Three human albumin sources, three assumed stoichiometries."""),
@@ -439,21 +518,90 @@ T_i = \frac{CL_i\,(1-\varphi_i)}{f_u(K_{a,i})\cdot \mathrm{GFR}}\tag{9}$$
 where $\varphi_i$ is the measured faecal fraction of total clearance (Abraham
 2024 Table 4), so $T_i$ is renal-only.
 
+**Why the faecal correction is an inequality.** Total clearance is the sum over
+all routes, $CL = CL_{\text{renal}} + CL_{\text{faecal}} + CL_{\text{other}}$.
+Removing the measured faecal part leaves
+$CL(1-\varphi) = CL_{\text{renal}} + CL_{\text{other}}$, so
+
+$$CL_{\text{renal}} \;\le\; CL\,(1-\varphi)\tag{7}$$
+
+with equality only if no third route exists. $T_i$ above is therefore an
+**upper bound** on the tubular factor, not an estimate of it — which is why
+the column in `db/` is named `T_renal_upper_bound`.
+
+**Why a geometric mean and not an arithmetic one.** $T$ enters (8)
+multiplicatively, and the quantity being scored is a *fold* error, so the
+natural error scale is $\log T$. The mean that minimises squared error in
+$\log T$ is the geometric mean, and it is the only choice that makes the model
+invariant to whether you work in $T$ or $1/T$ — an arithmetic mean of $T_i$
+and an arithmetic mean of $1/T_i$ disagree, and across these compounds $T$
+spans two orders of magnitude, so they disagree substantially. The same
+argument is why every fold error in these notebooks is summarised by a median
+or geometric mean, never a plain average.
+
 ## Why the number of binding sites cancels
 
-In the tight-binding limit $f_u \approx \dfrac{1}{n[\mathrm{Alb}]K_a}$, so
+Write $\beta_i = n[\mathrm{Alb}]K_{a,i}$, so that (1) is
+$f_{u,i} = 1/(1+\beta_i)$. Note $\beta_i \propto n$ exactly — that is the only
+way $n$ enters.
 
-$$f_u \propto \frac{1}{n}
-\qquad\text{and}\qquad
-\hat{T} \propto \frac{1}{f_u} \propto n$$
+**Step 1 — what $\hat{T}$ becomes.** Substituting $f_u$ into (9),
 
-and therefore in the product that (8) actually divides by,
+$$T_i = \frac{CL_i(1-\varphi_i)}{f_{u,i}\,\mathrm{GFR}}
+      = \underbrace{\frac{CL_i(1-\varphi_i)}{\mathrm{GFR}}}_{\textstyle c_i\;
+        (\text{no } n)}\,(1+\beta_i)$$
 
-$$f_u \cdot \hat{T} \;\propto\; \frac{1}{n}\cdot n \;=\; 1\tag{10}$$
+so $\hat{T} = \big[\prod_i c_i(1+\beta_i)\big]^{1/N}$, and all the
+$n$-dependence sits in the $(1+\beta_i)$ factors.
 
-**$n$ cancels exactly.** The stoichiometry is *unidentifiable* once $T$ is
-fitted — by algebra, not by noise. It survives only through compounds where
-binding is weak enough that $n[\mathrm{Alb}]K_a \gg 1$ fails."""),
+**Step 2 — what the prediction becomes.** Putting that into (8), the predicted
+half-life for compound $j$ is
+
+$$t_{1/2,j} = \frac{\ln 2\, V_{d,j}}{f_{u,j}\,\mathrm{GFR}\,\hat{T}}
+= \frac{\ln 2\, V_{d,j}}{\mathrm{GFR}}\cdot
+\frac{1+\beta_j}{\big[\prod_i c_i(1+\beta_i)\big]^{1/N}}$$
+
+**Step 3 — the limit.** If every compound binds tightly, $\beta_i \gg 1$ and
+$(1+\beta_i)\to\beta_i \propto n$. Then the numerator is $\propto n$ and the
+geometric mean in the denominator is $\propto n$ as well, so
+
+$$\frac{1+\beta_j}{\big[\prod_i(1+\beta_i)\big]^{1/N}}
+\;\longrightarrow\;
+\frac{\beta_j}{\big[\prod_i \beta_i\big]^{1/N}}
+\;=\;\frac{K_{a,j}}{\big[\prod_i K_{a,i}\big]^{1/N}}\tag{10}$$
+
+and every $n$ has gone. **The stoichiometry is unidentifiable** once $T$ is
+fitted — by algebra, not by noise.
+
+**Step 4 — the residual has a closed form.** The $+1$ in $(1+\beta_i)$ does
+not scale with $n$, so it is the entire residual — and we can say exactly how
+large it is. Scoring is leave-one-out, so $\hat{T}$ for compound $j$ is the
+geometric mean over the other $N-1$ compounds:
+
+$$\log R_j = \log(1+\beta_j)
+\;-\; \frac{1}{N-1}\sum_{i\neq j}\log(1+\beta_i)$$
+
+Since $\beta \propto n$ we have $d\beta/d\log n = \beta$, hence
+$\dfrac{d\log(1+\beta)}{d\log n} = \dfrac{\beta}{1+\beta} = 1 - \dfrac{1}{1+\beta}$.
+The $1$s cancel between the two terms, leaving
+
+$$\boxed{\;\frac{d\log R_j}{d\log n}
+= \frac{1}{N-1}\sum_{i\neq j}\frac{1}{1+\beta_i}\;-\;\frac{1}{1+\beta_j}\;}
+\tag{10b}$$
+
+Read it directly. As every $\beta_i \to \infty$ all terms vanish and the
+sensitivity goes to zero — which is (10) again. At finite $\beta$ the
+sensitivity is **not** set by how small $\beta_j$ is, but by how far
+$1/(1+\beta_j)$ sits from the training set's mean of the same quantity. A
+compound at the centre of the set is insensitive to $n$ *however weakly it
+binds*; a compound at either edge is sensitive, high or low.
+
+That is a sharp prediction with no free parameter, and the cell below checks it
+against the measured movement, compound by compound.
+
+*(An earlier draft of this notebook claimed the residual tracks the smallest
+$\beta$. The test below refuted it — rank correlation $-0.20$ — which is how
+(10b) came to be derived. Its ordering is the one the data show.)*"""),
 co(PRELUDE),
 co('''SMELTZ = load_smeltz()
 KA = albumin_ka("human")
@@ -525,6 +673,57 @@ for k in range(3):
 print()
 print("median fold error: n=1 %.4fx   n=2 %.4fx   n=3 %.4fx   -> spread %.2f%%"
       % (*meds, 100*(max(meds)/min(meds)-1)))'''),
+md(r"""### Testing (10b) against the measured movement
+
+No fitting and no free parameter: (10b) gives each compound's sensitivity from
+the $\beta$s alone, and the notebook measured the movement independently a few
+cells up. If the $+1$ bookkeeping is right the two agree compound by compound;
+if it is wrong they will not."""),
+co('''# beta = n[Alb]Ka, the only place n enters. Quoted at n = 2; it scales with n.
+beta2 = {c: 2 * ALBUMIN_M * KA[c] for c in LONG}
+move = {c: 100*(max(per[c])/min(per[c]) - 1) for c in LONG}      # measured
+
+
+def logR(c, n):
+    \"\"\"log R_j at stoichiometry n, with a LEAVE-ONE-OUT training mean.\"\"\"
+    b = {k: v * n / 2 for k, v in beta2.items()}
+    train = [v for k, v in b.items() if k != c]
+    return math.log(1 + b[c]) - sum(math.log(1 + v) for v in train) / len(train)
+
+
+print("%-8s %10s %12s %12s %8s"
+      % ("cmpd", "beta(n=2)", "(10b) pred", "measured", "ratio"))
+worst = 0.0
+for c in sorted(LONG, key=lambda x: move[x]):
+    pred = 100 * (math.exp(logR(c, 3) - logR(c, 1)) - 1)
+    rel = abs(abs(pred) / move[c] - 1)
+    worst = max(worst, rel)
+    print("%-8s %10.1f %11.2f%% %11.2f%% %8.2f"
+          % (c, beta2[c], abs(pred), move[c], abs(pred)/move[c]))
+
+print()
+print("worst disagreement between (10b) and the measured movement: %.1f%%"
+      % (100*worst))
+assert worst < 0.05, "(10b) does not reproduce the measured n-sensitivity"
+
+# The ordering (10b) predicts is distance from the training mean of 1/(1+beta),
+# NOT smallness of beta. Check both, since the first draft got this wrong.
+centre = {c: abs(sum(1/(1+beta2[k]) for k in LONG if k != c)/(len(LONG)-1)
+                 - 1/(1+beta2[c])) for c in LONG}
+
+
+def rho(x):
+    rx = [sorted(x, key=x.get).index(c) for c in LONG]
+    ry = [sorted(move, key=move.get).index(c) for c in LONG]
+    n = len(LONG)
+    return 1 - 6*sum((a-b)**2 for a, b in zip(rx, ry))/(n*(n*n-1))
+
+
+print()
+print("Spearman rho against measured movement")
+print("  distance from training mean, per (10b): %+.2f" % rho(centre))
+print("  beta itself (the refuted draft):        %+.2f"
+      % rho({c: -beta2[c] for c in LONG}))'''),
 co('''# Job: show that a quantity does NOT change across a condition.
 # FOUR series on a three-hue palette would force a repeated colour, so this is
 # small multiples instead -- one compound per panel, one ink, no legend needed.
@@ -566,24 +765,51 @@ the *link* is correctly specified. Two return negative results.
 
 ## Test 1 — is $V_d$ predictable from tissue binding?
 
-The model treats $V_d$ as an independent input. Classical pharmacokinetics makes
-it a function of the same binding:
+The model treats $V_d$ as an independent input. Classical pharmacokinetics
+makes it a function of the same binding. The derivation is a mass balance plus
+one equilibrium assumption.
+
+$V_d$ is *defined* as the volume that would hold the whole body burden at the
+plasma concentration:
+
+$$V_d \equiv \frac{A_{\text{total}}}{C_{\text{plasma}}}$$
+
+Split the burden into plasma and tissues, $A_{\text{total}} = V_p C_p +
+\sum_t V_t C_t$, so
+
+$$V_d = V_p + \sum_t V_t \frac{C_t}{C_p}$$
+
+Now the only physiological assumption: at steady state the *unbound*
+concentration equilibrates across the membrane, $C_p f_{u,p} = C_t f_{u,t}$,
+since only unbound ligand crosses. Rearranging, $C_t/C_p = f_{u,p}/f_{u,t}$, and
 
 $$\boxed{\;V_d = V_{\text{plasma}} + \sum_t V_t\,\frac{f_{u,\text{plasma}}}{f_{u,t}}\;}\tag{11}$$
 
-so binding enters the half-life **twice** — explicitly through $f_u$ in (2), and
-implicitly through $V_d$ in (3) — while being modelled once.
+Two things follow. First, binding enters the half-life **twice** — explicitly
+through $f_u$ in (2), and implicitly through $V_d$ in (3) — while the model
+treats it once. Second, the equation is a sum over *all* tissues, so a partial
+sum is a lower bound on $V_d$; the test below has values for five tissues
+covering about 10% of body volume, which is the structural reason it fails.
 
 ## Test 2 — is albumin the only plasma binder?
 
-On a partition basis, which avoids the stoichiometry (10) showed to be
-unidentifiable:
+This is (1) rewritten, not a new model. Equation (1) says
+$f_u = 1/(1 + n[\mathrm{Alb}]K_a)$, where $n[\mathrm{Alb}]K_a$ is the bound/free
+ratio contributed by albumin. A partition coefficient expresses that same ratio
+without naming sites: $D = C_{\text{bound per kg protein}}/C_{\text{free}}$, so
+the bound/free ratio is $10^{\log D}\,C_{\text{protein}}$ with $C$ in kg protein
+per L. Substituting one capacity term for the other gives (1) back exactly.
+
+The gain is that **capacity terms add**. Each binder contributes its own
+bound/free ratio to the same denominator, so a second protein is one more term:
 
 $$\boxed{\;f_u = \frac{1}{1 + 10^{\log D_{\text{alb}}}C_{\text{alb}}
                         + 10^{\log D_{\text{glob}}}C_{\text{glob}}}\;}\tag{12}$$
 
-with $C$ in kg protein per L plasma. $\log D$ is the protein–water partition
-coefficient in L water per kg protein.
+with $C$ in kg protein per L plasma and $\log D$ the protein–water partition
+coefficient in L water per kg protein. No $n$ appears, which matters because
+(10) showed $n$ is unidentifiable anyway — so this form drops a parameter we
+could never have recovered rather than hiding it.
 
 ## Test 3 — the loading regime
 
