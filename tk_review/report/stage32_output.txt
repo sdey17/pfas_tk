@@ -178,6 +178,7 @@ THE WORD 'REABSORPTION' COVERS THREE DIFFERENT PROCESSES HERE
   infant kidney   immature renal clearanpaired cord blood and urine, single time
   infant          postnatal GFR maturatimodel
   maternal serum  albumin and GFR       linear regression, 100 paired samples
+  breast milk     milk protein binding  in vitro structural study, one compound 
   maternal serum  protein binding affini21 PFAS, 132 paired sera, binding measur
 
   THE PLACENTAL DIRECTION IS UNRESOLVED AND SHOULD NOT BE STATED
@@ -223,4 +224,4 @@ WHAT THIS ADDS TO THE WORK ALREADY IN HAND
 
 wrote db/materno_fetal_coefficients.csv  (31 rows)
 wrote db/materno_fetal_summary.csv  (7 rows)
-wrote db/materno_fetal_mechanism.csv  (11 rows)
+wrote db/materno_fetal_mechanism.csv  (12 rows)

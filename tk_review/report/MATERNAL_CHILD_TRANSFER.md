@@ -252,7 +252,26 @@ Xu's docking argument says it restricts the *return* leg. These have opposite
 signs, and both rest on weak evidence — n = 4 and an in-silico calculation
 respectively.
 
-### 6.3 Albumin and GFR as physiological determinants — not replicated
+### 6.3 A milk-side binding determinant? One new in vitro result
+
+Everything above concerns the *serum* side. Wilson 2026 raises the
+possibility that the milk partition has a binding determinant of its own:
+**PFDA alters the structure of α-lactalbumin**, a major globular milk protein,
+impairing its ability to bind a physiologically crucial cofactor
+([DOI](https://doi.org/10.1021/acs.chemrestox.5c00547)).
+
+If PFAS bind milk proteins appreciably, then R_BM is not simple passive
+diffusion into a lipid-and-water matrix, and the milk coefficient would have
+its own protein term — the mammary analogue of albumin in serum. That would
+also help explain why R_BM values cluster so low (0.01–0.07 for long chains)
+while milk lipid content might predict otherwise.
+
+**This is one in vitro study on one compound, and it measures no transfer
+coefficient.** It is the first candidate for the mechanism, not evidence for
+it. Noted because it was found only by citation chasing and would have been
+missed by keyword search.
+
+### 6.4 Albumin and GFR as physiological determinants — not replicated
 
 Pan 2017 (100 paired samples, Wuhan) found:
 

@@ -1,7 +1,7 @@
 # Maternal–child PFAS transfer: the literature
 
-**A systematic sweep of 233 papers — what exists, what it says, and what
-this sweep does *not* cover**
+**A systematic sweep of 281 papers across two databases and the citation
+graph — what exists, what it says, and what it still does not cover**
 
 Souvik Dey · Office of Environmental Health Hazard Assessment, California
 Environmental Protection Agency, Sacramento, CA
@@ -28,41 +28,90 @@ Eight PubMed queries across the compartment's distinct axes:
 recall. Titles and abstracts for all 233 were parsed and classified by script;
 the classification is keyword-based and therefore imperfect.
 
-### Five limits you should weigh before calling this complete
+### Then two further methods, which is the point of this version
 
-1. **PubMed only.** No Web of Science, Scopus, or Embase. Papers indexed
-   elsewhere are missed.
-2. **PubMed joins query terms with AND**, so recall depends heavily on
-   phrasing — note the `perfluorooctanoic…` query returned **one** hit while
-   `perfluoroalkyl cord blood maternal serum` returned 82. Different phrasings
-   surface different papers, which is why eight were run.
-3. **No citation chasing.** Neither forward nor backward from the key papers.
-   The Appel 2022 meta-analysis alone screened 39 studies; some of its
-   included studies may not appear here.
-4. **Grey literature is absent** except what PubMed indexes. The EFSA 2020
-   CONTAM opinion appears, but state and agency assessments generally do not.
-5. **Non-English work is likely under-represented**, and one Chinese-language
+**Citation chasing.** Forward (papers citing) and backward (papers cited) from
+seven anchor papers — Appel 2022, Gao 2019, Xu 2024, Blomberg 2023, Norén
+2025, Kummu 2015, Yao 2023 — through the Firecrawl citation graph, 120
+candidates in each direction.
+
+**A second database.** Europe PMC, which indexes everything in PubMed *plus*
+preprints (bioRxiv, medRxiv, Qeios), patents and agency material. Three
+queries, including one restricted to preprints.
+
+| | candidates | not already held | on topic | new ratio-reporting |
+|---|---|---|---|---|
+| citation chasing | 240 | — | 30 | 2 |
+| Europe PMC | 272 | — | 18 | 0 |
+| **combined** | **512** | **478** | **48** | **2** |
+
+"On topic" required a PFAS term **and** a maternal–child matrix term in title
+or abstract. The 430 off-topic hits are the citation graph pulling in general
+PFAS epidemiology and endocrine-disruption work — expected behaviour, not a
+failure.
+
+### The result is a convergence check, and it is reassuring
+
+**48 new on-topic papers, but only 2 reporting a transfer ratio — and I had
+already cited both** (Hanssen 2013 and Beesoon 2011, which the PubMed queries
+missed but an earlier semantic search had surfaced).
+
+**That is the most useful thing this exercise produced.** Two independent
+discovery methods, run over a corpus built by keyword search, added almost
+nothing to the quantitative core. The original sweep had good recall on the
+papers that actually report coefficients. What it had poorer recall on is
+health-outcome work and preprints — neither of which contributes a
+distribution coefficient.
+
+### What the new methods genuinely added
+
+1. **One new mechanistic thread, and it matters.** Wilson 2026 (*Chem Res
+   Toxicol*) shows **PFDA alters the structure of α-lactalbumin**, a major
+   globular milk protein, impairing its binding of a physiologically crucial
+   cofactor. Found only by citation chasing. This raises the possibility that
+   the milk partition has its own binding determinant — as serum does with
+   albumin — rather than being passive diffusion into a lipid-and-water
+   matrix. No coefficient is measured, so it bears on mechanism only, but it
+   is the first candidate for a mammary-side analogue of the albumin story.
+2. **Eleven preprints PubMed does not index**, including placental
+   transcriptomics (Perez 2025), placental DNA methylation (Everson 2024) and
+   a comprehensive milk review (González 2024, Qeios).
+3. **Two milk-burden syntheses** from forward citations: Su 2025
+   (*Environ Int*) and González 2024.
+4. **More non-human work to exclude**, including pregnant sharks
+   (Mehdi 2025). The bibliography now carries a `likely_non_human` flag; 20
+   papers are flagged.
+
+### Three limits that remain
+
+1. **Still no Web of Science, Scopus or Embase.** Europe PMC overlaps PubMed
+   heavily, so it is a weaker second database than a truly independent index
+   would be — its distinct contribution here was almost entirely preprints.
+2. **Grey literature is still largely absent.** The EFSA 2020 CONTAM opinion
+   appears; state and agency assessments generally do not.
+3. **Non-English work is still under-represented.** One Chinese-language
    review appears only by its translated title.
 
-**So: this is a broad and reproducible sweep, not a certified-complete
-systematic review.** If you need the latter, the PRISMA step this is missing
-is citation chasing plus a second database.
+**So: a broad, reproducible, two-database sweep with citation chasing in both
+directions — but not a certified-complete systematic review.** The remaining
+gap is a genuinely independent index.
 
 ---
 
 ## 2. What the corpus looks like
 
-**233 papers, 2008 to 2027** (one 2027 ahead-of-print). The field is young and
+**281 papers, 2008 to 2027** (one 2027 ahead-of-print). The field is young and
 accelerating:
 
 | period | papers |
 |---|---|
-| 2006–2010 | 5 |
-| 2011–2015 | 33 |
-| 2016–2020 | 74 |
-| **2021–2026** | **121** |
+| pre-2011 | 10 |
+| 2011–2015 | 38 |
+| 2016–2020 | 77 |
+| **2021–2026** | **156** |
 
-Over half the literature is from the last six years.
+**56% of the literature is from the last six years.** Discovery method:
+PubMed keyword sweep 233, citation chasing 30, Europe PMC 18.
 
 ### By topic (papers carry several tags)
 
@@ -98,9 +147,10 @@ Technol** (18) and **EHP** (15).
 
 ### The quantitative core
 
-**Only 51 of 233 papers report a transfer ratio at all.** That subset is the
-usable one for distribution coefficients, and it is listed in
+**Only 53 of 281 papers report a transfer ratio at all** — 19%. That subset is
+the usable one for distribution coefficients, and it is listed in
 `db/materno_fetal_bibliography.csv` with `reports_a_transfer_ratio = yes`.
+Citation chasing and a second database raised that count by two.
 
 **The corpus also contains non-human studies** that the queries could not
 exclude: hooded seals (Grønnestad 2017), minke and killer whales (Andvik
@@ -218,8 +268,10 @@ the gap between what is regulated and what is characterised.
 6. **Milk coefficients for long-chain carboxylates in humans are nearly
    absent.** The mouse covers C8–C13 (Fujii 2020); the human data are
    essentially PFOA, PFOS, PFHxS and PFBA.
-7. **Only 51 of 233 papers report a ratio**, so most of the corpus cannot
-   contribute a distribution coefficient even in principle.
+7. **Only 53 of 281 papers report a ratio**, so four fifths of the corpus
+   cannot contribute a distribution coefficient even in principle.
+8. **Whether the milk partition has a protein determinant** of its own. The
+   α-lactalbumin finding (Wilson 2026) is one in vitro study on one compound.
 
 ---
 

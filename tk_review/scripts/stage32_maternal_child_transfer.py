@@ -219,6 +219,16 @@ MECH = [
      "NOT REPLICATED: Campbell 2026 found no association between transfer "
      "efficiency and maternal albumin or eGFR, and no confounding by them "
      "in g-formula models"),
+    ("breast milk", "milk protein binding", "alpha-lactalbumin",
+     "Wilson 2026: PFDA alters the structure of alpha-lactalbumin, a major "
+     "globular milk protein, and impairs its ability to bind a "
+     "physiologically crucial cofactor",
+     "in vitro structural study, one compound (PFDA)",
+     "10.1021/acs.chemrestox.5c00547",
+     "FOUND ONLY BY CITATION CHASING. Raises the possibility that the milk "
+     "partition has its own binding determinant, as serum does with albumin, "
+     "rather than being simple passive diffusion. No transfer coefficient is "
+     "measured, so this bears on mechanism only"),
     ("maternal serum", "protein binding affinity", "not applicable",
      "Gao 2019: dissociation constants of HSA-PFAS, whole-serum-protein-"
      "PFAS and L-FABP-PFAS complexes all correlated with placental transfer "
