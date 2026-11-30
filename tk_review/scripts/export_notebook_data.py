@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Export the minimal tidy dataset the albumin-TK notebooks need.
+
+    python3 -I scripts/export_notebook_data.py
+
+Writes six CSVs into ../Data (repo root), so that a notebook sitting in
+tk_review/notebooks/ reaches them at ../../Data. Idempotent.
+
+WHY THIS EXISTS. The notebooks used to read db/ directly, which meant each
+one carried unit-conversion and filtering logic before it could do any
+science. All of that is done once here instead, so the notebooks open a CSV
+and start. Every filter applied is named in Data/PROVENANCE.md.
+
+Nothing here is new data. Each output is a projection of a db/ table, and
+two tables the notebooks used to read (human_tubular_factor.csv,
+human_tk_models.csv) are deliberately NOT exported: they are pipeline
+outputs, and the notebooks now recompute them from these sources, which is
+the point of a derivation.
+"""
+import csv
+import math
+import pathlib
+
+HERE = pathlib.Path(__file__).resolve().parent.parent      # tk_review/
+DB = HERE / "db"
+OUT = HERE.parent / "Data"                                 # repo-root/Data
+
+
+def rows(path):
+    with (DB / path).open() as fh:
+        return list(csv.DictReader(fh))
+
+
+def write(name, header, data):
+    OUT.mkdir(parents=True, exist_ok=True)
+    with (OUT / name).open("w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(header)
+        w.writerows(data)
+    print("wrote Data/%-28s %4d rows" % (name, len(data)))
+
+
+def gmean(v):
+    return 10 ** (sum(math.log10(x) for x in v) / len(v))
+
+
+# ---------------------------------------------------------------- human TK
+# Source: db/species_decomposition.csv (Stage 15). Human columns only; that
+# table repeats each compound once per animal comparison, so dedupe on first.
+seen, tk = set(), []
+for r in rows("species_decomposition.csv"):
+    c = r["chemical"]
+    if c in seen:
+        continue
+    seen.add(c)
+    tk.append([c, r["n_total_carbons"], r["t_half_human_d"], r["vd_human"],
+               r["cl_human"], r["fu_human"]])
+write("human_tk.csv",
+      ["chemical", "n_carbons", "t_half_d", "vd_mL_kg", "cl_mL_d_kg", "fu_ryu"],
+      sorted(tk))
+
+# ------------------------------------------------------------- human f_u
+# Source: db/human_fu_comparison.csv (Stage 9). The four independent human
+# binding datasets, one column each; blank where that study lacks the compound.
+fu = [[r["chemical"], r["n_carbons"], r["smeltz_UC"], r["ryu"], r["argoul"],
+       r["fischer_derived"]] for r in rows("human_fu_comparison.csv")]
+write("human_fu_sources.csv",
+      ["chemical", "n_carbons", "smeltz", "ryu", "argoul", "fischer"],
+      sorted(fu))
+
+
+# ----------------------------------------------------------- albumin K_a
+# Source: db/protein_binding.csv. Human serum albumin rows only. Units differ
+# by study (log K_a, M^-1, or a K_d in uM/mM/M), so they are normalised to
+# M^-1 here, once, instead of in every notebook.
+def ka_in_M(r):
+    u_ka = (r["ka_units"] or "").lower()
+    u_kd = (r["kd_units"] or "").lower()
+    if r["ka"]:
+        try:
+            v = float(r["ka"])
+        except ValueError:
+            return None
+        if u_ka.startswith("log"):
+            return 10 ** v
+        if u_ka.startswith("m^-1"):
+            return v
+        return None
+    if r["kd"]:
+        try:
+            v = float(r["kd"])
+        except ValueError:
+            return None
+        f = {"um": 1e-6, "mm": 1e-3, "m": 1.0}.get(u_kd)
+        return 1.0 / (v * f) if f and v else None
+    return None
+
+
+# Human AND rat: notebook 2 fits both species, and the rat arm is the result
+# there (one paper's two methods give slopes of opposite sign).
+ka = []
+for r in rows("protein_binding.csv"):
+    if "ALBUMIN" not in r["protein"].upper():
+        continue
+    if r["protein_species"] not in ("human", "rat"):
+        continue
+    k = ka_in_M(r)
+    if k and k > 0:
+        ka.append([r["chemical"], r["protein_species"], r["study"], r["year"],
+                   r["method"], "%.6g" % k])
+write("albumin_ka.csv",
+      ["chemical", "species", "study", "year", "method", "ka_M"], sorted(ka))
+
+# ------------------------------------------------------------ rat half-life
+# Source: db/species_decomposition.csv, the human/rat rows. One study per
+# compound, male, lowest dose; the study is named so the join can be checked.
+rat = [[r["chemical"], r["t_half_animal_d"], r["animal_source"]]
+       for r in rows("species_decomposition.csv")
+       if r["comparison"] == "human/rat"]
+write("rat_half_life.csv", ["chemical", "t_half_d", "source"], sorted(rat))
+
+# ------------------------------------------------ protein-water partition
+# Source: db/combined/binding.csv, measure == "log D", human. Carries albumin
+# AND gamma-globulin, which is what makes the within-study comparison in
+# Test 2 possible. The study column is kept precisely so that comparison can
+# be held within one study.
+logd = []
+for r in rows("combined/binding.csv"):
+    if r["species"] != "human" or r["measure"] != "log D" or not r["logK"]:
+        continue
+    p = r["protein"].lower()
+    name = ("gamma-globulin" if "globulin" in p else
+            "L-FABP" if "fatty acid" in p else
+            "albumin" if "albumin" in p else None)
+    if name:
+        logd.append([r["chemical"], name, r["study"], r["year"], r["logK"]])
+write("binding_logd_human.csv",
+      ["chemical", "protein", "study", "year", "logD"], sorted(logd))
+
+# --------------------------------------------------------- tissue binding
+# Source: db/protein_binding.csv, human tissue-homogenate rows (Ryu 2024).
+# These are WHOLE-HOMOGENATE unbound fractions -- total tissue protein, so
+# they already contain L-FABP and everything else. Input to Test 1.
+tis = []
+for r in rows("protein_binding.csv"):
+    if "homogenate" not in r["protein"] or r["protein_species"] != "human":
+        continue
+    if not r.get("unbound_fraction"):
+        continue
+    try:
+        fu = float(r["unbound_fraction"])
+    except ValueError:
+        continue
+    tis.append([r["chemical"], r["protein"].split()[1], r["study"], fu])
+write("tissue_fu_human.csv",
+      ["chemical", "tissue", "study", "fu_tissue"], sorted(tis))
+
+# ---------------------------------------------------------- loading series
+# Source: db/combined/binding.csv. Human albumin rows that record the
+# ligand:protein ratio the constant was measured at -- the input to Test 3,
+# and (new) to the check on equation (1)'s free-site assumption.
+load = []
+for r in rows("combined/binding.csv"):
+    if r["species"] != "human" or "albumin" not in r["protein"].lower():
+        continue
+    if not r["logK"] or not (r.get("ligand_protein_ratio_max") or "").strip():
+        continue
+    load.append([r["chemical"], r["study"], r["year"],
+                 r["ligand_protein_ratio_max"], r["logK"]])
+write("albumin_loading.csv",
+      ["chemical", "study", "year", "ligand_per_albumin", "logK"], sorted(load))
+
+# ------------------------------------------------------ clearance by route
+# Source: Abraham K et al. (2024) Environ Int 193:109047, Table 4, as entered
+# in this project. Urinary / total / faecal clearance, mL/min as published.
+# Needed for the faecal correction, equation (7).
+ABRAHAM_T4 = [
+    # chemical, urinary, total, faecal      (mL/min, as published)
+    ("PFOA",   0.0020, 0.0024, 0.0004),
+    ("PFNA",   0.0016, 0.0038, 0.0022),
+    ("PFDA",   0.0033, 0.0084, 0.0051),
+    ("PFDoDA", 0.0188, 0.0474, 0.0286),
+]
+write("abraham2024_clearance_routes.csv",
+      ["chemical", "cl_urinary_mL_min", "cl_total_mL_min", "cl_faecal_mL_min"],
+      [[c, u, t, f] for c, u, t, f in ABRAHAM_T4])
+
+print()
+print("Data/ is self-contained: the notebooks read nothing else.")

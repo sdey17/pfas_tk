@@ -1,0 +1,362 @@
+chemical,species,study,year,method,ka_M
+"1,1,2,3,3,3-hexafluoropropyl 1H,1H-heptafluorobutyl ether",human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",30
+10:2 FTCA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",110400
+10:2 FTCA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",25118.9
+10:2 FTOH,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",10000
+10:2 FTS,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",432900
+10:2 FtS,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,47863
+10:2 FtS,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",15848.9
+11Cl-PF3OUdS,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",284100
+11Cl-PF3OUdS,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",19952.6
+11Cl-PF3OUdS (8:2 Cl-PFESA),human,Wu et al.,2024,fluorescence quenching (double-logarithmic plot; no inner-filter/Trp correction reported),127.6
+"1H,1H,8H,8H- octafluoro- 3,6- dioxaoctane- 1,8- diol",human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",120
+"2,2,3,3,4,4-hexafluorobutyric acid",human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",520
+"2,2-difluoroethyl trifluoromethanesulfonate",human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",300
+3:3 FTCA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",14170
+3:3 FTCA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",10000
+3:3 FTCA,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",580
+"4,4,4-trifluoro-3-(trifluoromethyl)crotonic acid",human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",3570
+"4,4,4-trifluorocrotonic acid",human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",410
+4:2 FTS,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",52740
+4:2 FTS,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",83176.4
+4:2 FTS,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",25118.9
+4:2 FTSA,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",930
+5:1:2 FTB,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",20280
+5:1:2 FTB,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",3.16228
+5:2 sFTOH,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",2511.89
+5:3 FTB,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",32850
+5:3 FTB,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",2.81838
+5:3 FTCA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",93020
+5:3 FTCA,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,3019.95
+5:3 FTCA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",39810.7
+5:3 FTCA,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",1610
+5H- perfluoropentanoic,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",640
+5H-octafluoropentanal,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",100
+6:2 Cl-PFESA,human,Gao et al.,2019,"equilibrium dialysis: protein or serum spiked with PFAS, 1 h at 37 C in a circulating water bath, then 200 uL into a rapid equilibrium dialysis device with an 8 kDa molecular weight cutoff for 4 h; protein precipitated with 90/10 acetonitrile/water + 0.1% formic acid, then LC-MS/MS. Incubation after Beesoon and Martin",14925.4
+6:2 Cl-PFESA (F-53B),human,Sheng et al.,2020,"ultrafiltration centrifugation (Centrifree, 10 kDa cutoff), Scatchard plot L_F/r vs L_F: slope 1/n, intercept Kd/n",59900
+6:2 FTCA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",274700
+6:2 FTCA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",39810.7
+6:2 FTCA,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",1750
+6:2 FTOH,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",6309.57
+6:2 FTS,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",413200
+6:2 FTS,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",146555
+6:2 FTSA,human,Starnes et al.,2024,"differential scanning fluorimetry (DSF), molecular-rotor dye, nonlinear regression of dTm",2439.02
+6:2 FTSA,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",2700
+6:2 FTSA,rat,Starnes et al.,2024,"differential scanning fluorimetry (DSF), molecular-rotor dye, nonlinear regression of dTm",3030.3
+6:2 FTUCA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",236400
+6:2 FtS,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,2238.72
+6:2 FtS,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",19952.6
+6:2 FtSaB,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",58930
+6:2 FtSaB,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",501.187
+6:2 UFTCA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",39810.7
+6:2 diPAP,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",369000
+6:2 diPAP,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",31622.8
+6:3 FTCA,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",1230
+7:2 sFTOH,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",7943.28
+7:3 FTCA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",549500
+7:3 FTCA,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,3890.45
+7:3 FTCA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",25118.9
+8:2 FTCA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",502500
+8:2 FTCA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",31622.8
+8:2 FTOH,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",10000
+8:2 FTS,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",222700
+8:2 FTS,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",43052.7
+8:2 FTUCA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",442500
+8:2 FtS,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,24547.1
+8:2 FtS,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",15848.9
+8:2 UFTCA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",25118.9
+8:2 diPAP,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",69440
+8:2 diPAP,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",7943.28
+8:3 FTCA,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",1030
+8Cl-PFOS,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",1.149e+06
+9Cl-PF3ONS,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",632900
+9Cl-PF3ONS,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",31622.8
+"9Cl-PF3ONS (F-53B, 6:2 Cl-PFESA)",human,Wu et al.,2024,fluorescence quenching (double-logarithmic plot; no inner-filter/Trp correction reported),117.1
+9H-perfluorononanoic acid,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",930
+ADONA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",176100
+ADONA,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,9549.93
+ADONA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",25118.9
+"Bis(2,2,3,3,3-pentafluoropropyl)amine",human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",670
+C6O4,human,Moro et al.,2022,"isothermal titration calorimetry (ITC), Microcal PEAQ-ITC",185185
+C6O4,human,Moro et al.,2022,"isothermal titration calorimetry (ITC), Microcal PEAQ-ITC",416667
+Cl-PFOS,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",39810.7
+Decanoic Acid,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",6.30957e+06
+Decanoic acid,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",1350
+E1,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",610
+EtFBSA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",6309.57
+EtFOSA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",12589.3
+EtFOSA,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",1790
+EtFOSAA,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",140605
+EtFOSAA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",12589.3
+EtFOSE,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",7943.28
+Ethyl trifluoromethanesulfonate,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",470
+FBSA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",179200
+FBSA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",7943.28
+FDSA,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,43651.6
+FDSA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",15848.9
+FHpSA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",50118.7
+FHxSA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",325700
+FHxSA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",63095.7
+FOSA,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,21877.6
+FOSA,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",58748.9
+FOSA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",25118.9
+FOSAA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",135100
+FOSAA,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,20417.4
+FOSAA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",39810.7
+FPeSA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",19952.6
+HFPO-DA (GenX),human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",152200
+HFPO-DA (GenX),human,Moro et al.,2022,"isothermal titration calorimetry (ITC), Microcal PEAQ-ITC",101010
+HFPO-DA (GenX),human,Moro et al.,2022,"isothermal titration calorimetry (ITC), Microcal PEAQ-ITC",11876.5
+HFPO-DA (GenX),human,Moro et al.,2022,"isothermal titration calorimetry (ITC), Microcal PEAQ-ITC",37037
+HFPO-DA (GenX),human,Moro et al.,2022,"isothermal titration calorimetry (ITC), Microcal PEAQ-ITC",52631.6
+HFPO-DA (GenX),human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",15848.9
+HFPO-DA (GenX),human,Starnes et al.,2024,"differential scanning fluorimetry (DSF), molecular-rotor dye, nonlinear regression of dTm",636.943
+HFPO-DA (GenX),human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",630
+HFPO-DA (GenX),human,Wu et al.,2024,fluorescence quenching (double-logarithmic plot; no inner-filter/Trp correction reported),58.99
+HFPO-DA (GenX),rat,Fan et al.,2025,"isothermal titration calorimetry (Nano-ITC, TA Instruments), 37 C, 350 rpm, 25 injections of 1.96 uL at 150 s intervals, independent model; 1% (v/v) DMSO in both cell and syringe",14799.5
+HFPO-DA (GenX),rat,Fan et al.,2025,"ultrafiltration (30 kDa Millipore, 1500 g, 30 min) then UPLC-MS/MS, adapted from Gao et al. 2019 and Sheng et al. 2016; 1 h at 37 C",55959.7
+HFPO-DA (GenX),rat,Starnes et al.,2024,"differential scanning fluorimetry (DSF), molecular-rotor dye, nonlinear regression of dTm",609.756
+"Heptafluorobutyraldehyde hydrate (diol), tech",human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",50
+Heptafluoropropionamide,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",120
+Hexadecanoic acid,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",33330
+M3-Cl-PFECA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",15848.9
+M4-Cl-PFECA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",12589.3
+MeFBSA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",6309.57
+MeFOSA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",15848.9
+MeFOSAA,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",140605
+MeFOSAA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",15848.9
+MeFOSE,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",7943.28
+Methyl perfluoro-n-hexanoate,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",60
+Methyl perfluorobutyrate,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",330
+N-EtFBSE,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",1995.26
+N-EtFOSAA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",183800
+N-EtFOSAA,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,16982.4
+N-MeFBSE,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",2511.89
+N-MeFOSAA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",150800
+N-MeFOSAA,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,18620.9
+N-TAmP-FHxSA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",29690
+N2-Cl-PFECA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",19952.6
+N3-Cl-PFECA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",15848.9
+N4-Cl-PFECA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",10000
+N5-Cl-PFECA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",10000
+NEtFOSA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",77040
+NEtFOSE,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",164200
+NFDHA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",57670
+NFDHA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",25118.9
+NMeFOSA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",81830
+NMeFOSE,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",170100
+NaDONA (ADONA),human,Wu et al.,2024,fluorescence quenching (double-logarithmic plot; no inner-filter/Trp correction reported),93.09
+Nafion byproduct 2,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",660
+Octanoic Acid,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",50118.7
+Octanoic acid,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",480
+PFBA,human,Chen & Guo,2009,"competitive displacement of dansylamide (site I probe), Ka from IC50 via Cheng-Prusoff",1.1e+06
+PFBA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",11780
+PFBA,human,Gao et al.,2019,"equilibrium dialysis: protein or serum spiked with PFAS, 1 h at 37 C in a circulating water bath, then 200 uL into a rapid equilibrium dialysis device with an 8 kDa molecular weight cutoff for 4 h; protein precipitated with 90/10 acetonitrile/water + 0.1% formic acid, then LC-MS/MS. Incubation after Beesoon and Martin",2386.63
+PFBA,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a Langmuir isotherm",12502.6
+PFBA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",1995.26
+PFBA,human,Starnes et al.,2024,"differential scanning fluorimetry (DSF), molecular-rotor dye, nonlinear regression of dTm",378.788
+PFBA,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",390
+PFBA,human,Wu et al.,2024,fluorescence quenching (double-logarithmic plot; no inner-filter/Trp correction reported),20.37
+PFBA,rat,Fan et al.,2025,"isothermal titration calorimetry (Nano-ITC, TA Instruments), 37 C, 350 rpm, 25 injections of 1.96 uL at 150 s intervals, independent model; 1% (v/v) DMSO in both cell and syringe",5938.24
+PFBA,rat,Fan et al.,2025,"ultrafiltration (30 kDa Millipore, 1500 g, 30 min) then UPLC-MS/MS, adapted from Gao et al. 2019 and Sheng et al. 2016; 1 h at 37 C",61690.3
+PFBA,rat,Starnes et al.,2024,"differential scanning fluorimetry (DSF), molecular-rotor dye, nonlinear regression of dTm",526.316
+PFBS,human,Chen & Guo,2009,"competitive displacement of dansyl-L-proline (site II probe), Ka from IC50 via Cheng-Prusoff",6.5e+06
+PFBS,human,Chen & Guo,2009,"competitive displacement of dansylamide (site I probe), Ka from IC50 via Cheng-Prusoff",2.2e+06
+PFBS,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",64100
+PFBS,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,1819.7
+PFBS,human,Gao et al.,2019,"equilibrium dialysis: protein or serum spiked with PFAS, 1 h at 37 C in a circulating water bath, then 200 uL into a rapid equilibrium dialysis device with an 8 kDa molecular weight cutoff for 4 h; protein precipitated with 90/10 acetonitrile/water + 0.1% formic acid, then LC-MS/MS. Incubation after Beesoon and Martin",5917.16
+PFBS,human,Hebert & MacManus-Spencer,2010,"intrinsic Trp fluorescence quenching of HSA, degree of saturation Y fitted to a Hill model (eq 6); K_Hill is a true M^-1 constant, verified against the paper's own saturation data",13000
+PFBS,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",40086.7
+PFBS,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",15848.9
+PFBS,human,Starnes et al.,2024,"differential scanning fluorimetry (DSF), molecular-rotor dye, nonlinear regression of dTm",595.238
+PFBS,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",610
+PFBS,human,Wu et al.,2024,fluorescence quenching (double-logarithmic plot; no inner-filter/Trp correction reported),116.5
+PFBS,rat,Fan et al.,2025,"isothermal titration calorimetry (Nano-ITC, TA Instruments), 37 C, 350 rpm, 25 injections of 1.96 uL at 150 s intervals, independent model; 1% (v/v) DMSO in both cell and syringe",5672.15
+PFBS,rat,Fan et al.,2025,"ultrafiltration (30 kDa Millipore, 1500 g, 30 min) then UPLC-MS/MS, adapted from Gao et al. 2019 and Sheng et al. 2016; 1 h at 37 C",359712
+PFBS,rat,Starnes et al.,2024,"differential scanning fluorimetry (DSF), molecular-rotor dye, nonlinear regression of dTm",709.22
+PFDA,human,Chen et al.,2020,"fluorescence quenching, modified Stern-Volmer plot F0/dF vs 1/[Q]: intercept 1/f_a, slope 1/(f_a K_a)",14514
+PFDA,human,Chen et al.,2020,"fluorescence quenching, modified Stern-Volmer plot F0/dF vs 1/[Q]: intercept 1/f_a, slope 1/(f_a K_a)",20093
+PFDA,human,Chen et al.,2020,"fluorescence quenching, modified Stern-Volmer plot F0/dF vs 1/[Q]: intercept 1/f_a, slope 1/(f_a K_a)",26788
+PFDA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",274700
+PFDA,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,53703.2
+PFDA,human,Gao et al.,2019,"equilibrium dialysis: protein or serum spiked with PFAS, 1 h at 37 C in a circulating water bath, then 200 uL into a rapid equilibrium dialysis device with an 8 kDa molecular weight cutoff for 4 h; protein precipitated with 90/10 acetonitrile/water + 0.1% formic acid, then LC-MS/MS. Incubation after Beesoon and Martin",15384.6
+PFDA,human,Hebert & MacManus-Spencer,2010,"intrinsic Trp fluorescence quenching of HSA, degree of saturation Y fitted to a Hill model (eq 6); K_Hill is a true M^-1 constant, verified against the paper's own saturation data",62300
+PFDA,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",84139.5
+PFDA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",39810.7
+PFDA,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",840
+PFDA,rat,Fan et al.,2025,"isothermal titration calorimetry (Nano-ITC, TA Instruments), 37 C, 350 rpm, 25 injections of 1.96 uL at 150 s intervals, independent model; 1% (v/v) DMSO in both cell and syringe",6203.47
+PFDA,rat,Fan et al.,2025,"ultrafiltration (30 kDa Millipore, 1500 g, 30 min) then UPLC-MS/MS, adapted from Gao et al. 2019 and Sheng et al. 2016; 1 h at 37 C",96805.4
+PFDS,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",531900
+PFDS,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,112202
+PFDS,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",39719.2
+PFDS,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",19952.6
+PFDoA,human,Chen & Guo,2009,"competitive displacement of dansyl-L-proline (site II probe), Ka from IC50 via Cheng-Prusoff",1.2e+06
+PFDoA,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",530
+PFDoDA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",63450
+PFDoDA,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,112202
+PFDoDA,human,Gao et al.,2019,"equilibrium dialysis: protein or serum spiked with PFAS, 1 h at 37 C in a circulating water bath, then 200 uL into a rapid equilibrium dialysis device with an 8 kDa molecular weight cutoff for 4 h; protein precipitated with 90/10 acetonitrile/water + 0.1% formic acid, then LC-MS/MS. Incubation after Beesoon and Martin",9708.74
+PFDoDA,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",34355.8
+PFDoDA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",19952.6
+PFDoDA,rat,Fan et al.,2025,"isothermal titration calorimetry (Nano-ITC, TA Instruments), 37 C, 350 rpm, 25 injections of 1.96 uL at 150 s intervals, independent model; 1% (v/v) DMSO in both cell and syringe",30506.4
+PFDoS,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",775200
+PFDoS,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",19952.6
+PFEESA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",194200
+PFEESA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",19952.6
+PFEESA,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",520
+PFEtCHxS,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",617300
+PFEtCHxS,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",79432.8
+PFHpA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",161300
+PFHpA,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,12589.3
+PFHpA,human,Gao et al.,2019,"equilibrium dialysis: protein or serum spiked with PFAS, 1 h at 37 C in a circulating water bath, then 200 uL into a rapid equilibrium dialysis device with an 8 kDa molecular weight cutoff for 4 h; protein precipitated with 90/10 acetonitrile/water + 0.1% formic acid, then LC-MS/MS. Incubation after Beesoon and Martin",5813.95
+PFHpA,human,Hebert & MacManus-Spencer,2010,"intrinsic Trp fluorescence quenching of HSA, degree of saturation Y fitted to a Hill model (eq 6); K_Hill is a true M^-1 constant, verified against the paper's own saturation data",9725
+PFHpA,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",337287
+PFHpA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",39810.7
+PFHpA,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",2270
+PFHpA,rat,Fan et al.,2025,"isothermal titration calorimetry (Nano-ITC, TA Instruments), 37 C, 350 rpm, 25 injections of 1.96 uL at 150 s intervals, independent model; 1% (v/v) DMSO in both cell and syringe",12506.3
+PFHpA,rat,Fan et al.,2025,"ultrafiltration (30 kDa Millipore, 1500 g, 30 min) then UPLC-MS/MS, adapted from Gao et al. 2019 and Sheng et al. 2016; 1 h at 37 C",98522.2
+PFHpS,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",595200
+PFHpS,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,309030
+PFHpS,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",42854.9
+PFHpS,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",79432.8
+PFHxA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",71530
+PFHxA,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,1584.89
+PFHxA,human,Gao et al.,2019,"equilibrium dialysis: protein or serum spiked with PFAS, 1 h at 37 C in a circulating water bath, then 200 uL into a rapid equilibrium dialysis device with an 8 kDa molecular weight cutoff for 4 h; protein precipitated with 90/10 acetonitrile/water + 0.1% formic acid, then LC-MS/MS. Incubation after Beesoon and Martin",5128.21
+PFHxA,human,Hebert & MacManus-Spencer,2010,"intrinsic Trp fluorescence quenching of HSA, degree of saturation Y fitted to a Hill model (eq 6); K_Hill is a true M^-1 constant, verified against the paper's own saturation data",6450
+PFHxA,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",39445.7
+PFHxA,human,Moro et al.,2022,"isothermal titration calorimetry (ITC), Microcal PEAQ-ITC",169492
+PFHxA,human,Moro et al.,2022,"isothermal titration calorimetry (ITC), Microcal PEAQ-ITC",222222
+PFHxA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",19952.6
+PFHxA,human,Starnes et al.,2024,"differential scanning fluorimetry (DSF), molecular-rotor dye, nonlinear regression of dTm",584.795
+PFHxA,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",610
+PFHxA,rat,Fan et al.,2025,"isothermal titration calorimetry (Nano-ITC, TA Instruments), 37 C, 350 rpm, 25 injections of 1.96 uL at 150 s intervals, independent model; 1% (v/v) DMSO in both cell and syringe",5998.8
+PFHxA,rat,Fan et al.,2025,"ultrafiltration (30 kDa Millipore, 1500 g, 30 min) then UPLC-MS/MS, adapted from Gao et al. 2019 and Sheng et al. 2016; 1 h at 37 C",31887.8
+PFHxA,rat,Starnes et al.,2024,"differential scanning fluorimetry (DSF), molecular-rotor dye, nonlinear regression of dTm",751.88
+PFHxDA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",95690
+PFHxDA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",19952.6
+PFHxS,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",763400
+PFHxS,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,58884.4
+PFHxS,human,Gao et al.,2019,"equilibrium dialysis: protein or serum spiked with PFAS, 1 h at 37 C in a circulating water bath, then 200 uL into a rapid equilibrium dialysis device with an 8 kDa molecular weight cutoff for 4 h; protein precipitated with 90/10 acetonitrile/water + 0.1% formic acid, then LC-MS/MS. Incubation after Beesoon and Martin",12658.2
+PFHxS,human,Hebert & MacManus-Spencer,2010,"intrinsic Trp fluorescence quenching of HSA, degree of saturation Y fitted to a Hill model (eq 6); K_Hill is a true M^-1 constant, verified against the paper's own saturation data",13120
+PFHxS,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",97274.7
+PFHxS,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",125893
+PFHxS,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",1410
+PFHxS,human,Wu et al.,2024,fluorescence quenching (double-logarithmic plot; no inner-filter/Trp correction reported),157.9
+PFHxS,rat,Fan et al.,2025,"isothermal titration calorimetry (Nano-ITC, TA Instruments), 37 C, 350 rpm, 25 injections of 1.96 uL at 150 s intervals, independent model; 1% (v/v) DMSO in both cell and syringe",37216.2
+PFHxS,rat,Fan et al.,2025,"ultrafiltration (30 kDa Millipore, 1500 g, 30 min) then UPLC-MS/MS, adapted from Gao et al. 2019 and Sheng et al. 2016; 1 h at 37 C",12679.1
+PFHxSaAm,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",161600
+PFHxSaAm,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",6309.57
+PFMBA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",4.545e+06
+PFMBA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",12589.3
+PFMBA,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",440
+PFMOAA,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",100
+PFMPA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",21030
+PFMPA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",12589.3
+PFNA,human,Bischel et al.,2010,"equilibrium dialysis + LC-MS/MS, Spectra/Por membrane, 48 h to equilibrium; log K_PW from the measured bound fraction with a partial specific volume of 0.733 mL/g",85113.8
+PFNA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",266700
+PFNA,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,30903
+PFNA,human,Gao et al.,2019,"equilibrium dialysis: protein or serum spiked with PFAS, 1 h at 37 C in a circulating water bath, then 200 uL into a rapid equilibrium dialysis device with an 8 kDa molecular weight cutoff for 4 h; protein precipitated with 90/10 acetonitrile/water + 0.1% formic acid, then LC-MS/MS. Incubation after Beesoon and Martin",13698.6
+PFNA,human,Hebert & MacManus-Spencer,2010,"intrinsic Trp fluorescence quenching of HSA, degree of saturation Y fitted to a Hill model (eq 6); K_Hill is a true M^-1 constant, verified against the paper's own saturation data",12530
+PFNA,human,Hebert & MacManus-Spencer,2010,"intrinsic Trp fluorescence quenching of HSA, degree of saturation Y fitted to a Hill model (eq 6); K_Hill is a true M^-1 constant, verified against the paper's own saturation data",30100
+PFNA,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",231739
+PFNA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",39810.7
+PFNA,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",1720
+PFNA,rat,Fan et al.,2025,"isothermal titration calorimetry (Nano-ITC, TA Instruments), 37 C, 350 rpm, 25 injections of 1.96 uL at 150 s intervals, independent model; 1% (v/v) DMSO in both cell and syringe",32071.8
+PFNA,rat,Fan et al.,2025,"ultrafiltration (30 kDa Millipore, 1500 g, 30 min) then UPLC-MS/MS, adapted from Gao et al. 2019 and Sheng et al. 2016; 1 h at 37 C",75358
+PFNS,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",152400
+PFNS,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,97723.7
+PFNS,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",123880
+PFNS,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",25118.9
+PFO3DoDA,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",650
+PFOA,human,Chen & Guo,2009,"fluorescence quenching of Trp-214 (intrinsic, lambda_ex 295 nm) + Scatchard plot",270000
+PFOA,human,Chen et al.,2020,"fluorescence quenching, modified Stern-Volmer plot F0/dF vs 1/[Q]: intercept 1/f_a, slope 1/(f_a K_a)",4463
+PFOA,human,Chen et al.,2020,"fluorescence quenching, modified Stern-Volmer plot F0/dF vs 1/[Q]: intercept 1/f_a, slope 1/(f_a K_a)",5332
+PFOA,human,Chen et al.,2020,"fluorescence quenching, modified Stern-Volmer plot F0/dF vs 1/[Q]: intercept 1/f_a, slope 1/(f_a K_a)",6153
+PFOA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",389100
+PFOA,human,Chi et al.,2018,"native electrospray ionization mass spectrometry (ESI-Q-TOF), stepwise association constants from deconvolved PL_j peak abundances",130000
+PFOA,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,30199.5
+PFOA,human,Gao et al.,2019,"equilibrium dialysis: protein or serum spiked with PFAS, 1 h at 37 C in a circulating water bath, then 200 uL into a rapid equilibrium dialysis device with an 8 kDa molecular weight cutoff for 4 h; protein precipitated with 90/10 acetonitrile/water + 0.1% formic acid, then LC-MS/MS. Incubation after Beesoon and Martin",8695.65
+PFOA,human,Han et al.,2003,"microdesalting column separation (Bio-Spin), Scatchard variant [L]F/r vs [L]F: slope 1/n, intercept Kd/n",2632
+PFOA,human,Hebert & MacManus-Spencer,2010,"intrinsic Trp fluorescence quenching of HSA, degree of saturation Y fitted to a Hill model (eq 6); K_Hill is a true M^-1 constant, verified against the paper's own saturation data",14900
+PFOA,human,Hebert & MacManus-Spencer,2010,"intrinsic Trp fluorescence quenching of HSA, degree of saturation Y fitted to a Hill model (eq 6); K_Hill is a true M^-1 constant, verified against the paper's own saturation data",24550
+PFOA,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",111173
+PFOA,human,Messina et al.,2005,two-step binding model,144928
+PFOA,human,Messina et al.,2005,two-step binding model,31250
+PFOA,human,Moro et al.,2022,"isothermal titration calorimetry (ITC), Microcal PEAQ-ITC",2.5e+06
+PFOA,human,Moro et al.,2022,"isothermal titration calorimetry (ITC), Microcal PEAQ-ITC",21739.1
+PFOA,human,Moro et al.,2022,"isothermal titration calorimetry (ITC), Microcal PEAQ-ITC",25445.3
+PFOA,human,Moro et al.,2022,"isothermal titration calorimetry (ITC), Microcal PEAQ-ITC",33670
+PFOA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",50118.7
+PFOA,human,Starnes et al.,2024,"differential scanning fluorimetry (DSF), molecular-rotor dye, nonlinear regression of dTm",1265.82
+PFOA,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",1200
+PFOA,human,Wu et al.,2009,"equilibrium dialysis, Temkin isothermal adsorption model, 5 kDa MWCO membrane",31200
+PFOA,human,Wu et al.,2024,fluorescence quenching (double-logarithmic plot; no inner-filter/Trp correction reported),103.3
+PFOA,rat,Fan et al.,2025,"isothermal titration calorimetry (Nano-ITC, TA Instruments), 37 C, 350 rpm, 25 injections of 1.96 uL at 150 s intervals, independent model; 1% (v/v) DMSO in both cell and syringe",10577.5
+PFOA,rat,Fan et al.,2025,"ultrafiltration (30 kDa Millipore, 1500 g, 30 min) then UPLC-MS/MS, adapted from Gao et al. 2019 and Sheng et al. 2016; 1 h at 37 C",37355.2
+PFOA,rat,Han et al.,2003,"19F NMR titration, chemical-shift change of the PFOA CF2 resonance",3448
+PFOA,rat,Han et al.,2003,"microdesalting column separation (Bio-Spin), Scatchard variant [L]F/r vs [L]F: slope 1/n, intercept Kd/n",2778
+PFOA,rat,Starnes et al.,2024,"differential scanning fluorimetry (DSF), molecular-rotor dye, nonlinear regression of dTm",2500
+PFODA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",15848.9
+PFOS,human,Chen & Guo,2009,"competitive displacement of dansyl-L-proline (site II probe), Ka from IC50 via Cheng-Prusoff",7.6e+06
+PFOS,human,Chen & Guo,2009,"fluorescence quenching of Trp-214 (intrinsic, lambda_ex 295 nm) + Scatchard plot",22000
+PFOS,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",1.064e+06
+PFOS,human,Chi et al.,2018,"native electrospray ionization mass spectrometry (ESI-Q-TOF), stepwise association constants from deconvolved PL_j peak abundances",200000
+PFOS,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,41686.9
+PFOS,human,Gao et al.,2019,"equilibrium dialysis: protein or serum spiked with PFAS, 1 h at 37 C in a circulating water bath, then 200 uL into a rapid equilibrium dialysis device with an 8 kDa molecular weight cutoff for 4 h; protein precipitated with 90/10 acetonitrile/water + 0.1% formic acid, then LC-MS/MS. Incubation after Beesoon and Martin",26315.8
+PFOS,human,Hebert & MacManus-Spencer,2010,"intrinsic Trp fluorescence quenching of HSA, degree of saturation Y fitted to a Hill model (eq 6); K_Hill is a true M^-1 constant, verified against the paper's own saturation data",9310
+PFOS,human,Li et al.,2009,not stated in OEHHA Table A6.2,5000
+PFOS,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",39810.7
+PFOS,human,Sheng et al.,2020,"ultrafiltration centrifugation (Centrifree, 10 kDa cutoff), Scatchard plot L_F/r vs L_F: slope 1/n, intercept Kd/n",32600
+PFOS,human,Starnes et al.,2024,"differential scanning fluorimetry (DSF), molecular-rotor dye, nonlinear regression of dTm",1449.28
+PFOS,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",1490
+PFOS,human,Wu et al.,2024,fluorescence quenching (double-logarithmic plot; no inner-filter/Trp correction reported),394.6
+PFOS,rat,Fan et al.,2025,"isothermal titration calorimetry (Nano-ITC, TA Instruments), 37 C, 350 rpm, 25 injections of 1.96 uL at 150 s intervals, independent model; 1% (v/v) DMSO in both cell and syringe",7704.16
+PFOS,rat,Fan et al.,2025,"ultrafiltration (30 kDa Millipore, 1500 g, 30 min) then UPLC-MS/MS, adapted from Gao et al. 2019 and Sheng et al. 2016; 1 h at 37 C",72621.6
+PFOS,rat,Starnes et al.,2024,"differential scanning fluorimetry (DSF), molecular-rotor dye, nonlinear regression of dTm",2380.95
+PFOS (branched),human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a Langmuir isotherm",33728.7
+PFOS (linear),human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a Langmuir isotherm",55462.6
+PFOSA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",89450
+PFPeA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",61460
+PFPeA,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,144.544
+PFPeA,human,Gao et al.,2019,"equilibrium dialysis: protein or serum spiked with PFAS, 1 h at 37 C in a circulating water bath, then 200 uL into a rapid equilibrium dialysis device with an 8 kDa molecular weight cutoff for 4 h; protein precipitated with 90/10 acetonitrile/water + 0.1% formic acid, then LC-MS/MS. Incubation after Beesoon and Martin",3496.5
+PFPeA,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",13001.7
+PFPeA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",12589.3
+PFPeA,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",480
+PFPeA,rat,Fan et al.,2025,"isothermal titration calorimetry (Nano-ITC, TA Instruments), 37 C, 350 rpm, 25 injections of 1.96 uL at 150 s intervals, independent model; 1% (v/v) DMSO in both cell and syringe",3299.46
+PFPeA,rat,Fan et al.,2025,"ultrafiltration (30 kDa Millipore, 1500 g, 30 min) then UPLC-MS/MS, adapted from Gao et al. 2019 and Sheng et al. 2016; 1 h at 37 C",71942.4
+PFPeS,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",58310
+PFPeS,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,9549.93
+PFPeS,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",56493.7
+PFPeS,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",31622.8
+PFPrS,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",10000
+PFPrS,human,Wu et al.,2024,fluorescence quenching (double-logarithmic plot; no inner-filter/Trp correction reported),79.45
+PFPrS (linear),human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",11695
+PFTeDA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",76390
+PFTeDA,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,7413.1
+PFTeDA,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",9162.2
+PFTeDA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",19952.6
+PFTeDA,rat,Fan et al.,2025,"isothermal titration calorimetry (Nano-ITC, TA Instruments), 37 C, 350 rpm, 25 injections of 1.96 uL at 150 s intervals, independent model; 1% (v/v) DMSO in both cell and syringe",5120.33
+PFTrDA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",31810
+PFTrDA,human,Gao et al.,2019,"equilibrium dialysis: protein or serum spiked with PFAS, 1 h at 37 C in a circulating water bath, then 200 uL into a rapid equilibrium dialysis device with an 8 kDa molecular weight cutoff for 4 h; protein precipitated with 90/10 acetonitrile/water + 0.1% formic acid, then LC-MS/MS. Incubation after Beesoon and Martin",3773.58
+PFTrDA,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",22335.7
+PFTrDA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",19952.6
+PFTrDS,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",19952.6
+PFTriDA,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,34673.7
+PFUnDA,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",211400
+PFUnDA,human,Fischer et al.,2024,solid-phase microextraction (C18 fiber depletion) + HPLC-MS/MS,151356
+PFUnDA,human,Gao et al.,2019,"equilibrium dialysis: protein or serum spiked with PFAS, 1 h at 37 C in a circulating water bath, then 200 uL into a rapid equilibrium dialysis device with an 8 kDa molecular weight cutoff for 4 h; protein precipitated with 90/10 acetonitrile/water + 0.1% formic acid, then LC-MS/MS. Incubation after Beesoon and Martin",12658.2
+PFUnDA,human,Hebert & MacManus-Spencer,2010,"intrinsic Trp fluorescence quenching of HSA, degree of saturation Y fitted to a Hill model (eq 6); K_Hill is a true M^-1 constant, verified against the paper's own saturation data",53750
+PFUnDA,human,Li et al.,2021,"equilibrium dialysis, n = 4 trials with six cells each (blank and control cells for contamination, membrane fouling, equilibrium and surface adsorption); setup adapted from the Allendorf et al. 2019 supplementary information; LC-QTOF-MS; fitted as a 1st order association",42169.7
+PFUnDA,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",31622.8
+PFUnDA,human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",740
+PFUnDA,rat,Fan et al.,2025,"isothermal titration calorimetry (Nano-ITC, TA Instruments), 37 C, 350 rpm, 25 injections of 1.96 uL at 150 s intervals, independent model; 1% (v/v) DMSO in both cell and syringe",16897.6
+"Perfluoro-3,6,9-trioxatridecanoic acid",human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",4170
+"Perfluoro-3,6-dioxaheptanoic acid",human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",710
+"Perfluoro-3,6-dioxaoctane-1,8-dioic acid",human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",930
+"Potassium perfluoro(4-methyl-3,6-dioxaoctane)sulfonate",human,Starnes et al.,2025,"differential scanning fluorimetry (DSF), GloMelt dye with ROX reference; Ka from the concentration-response of dTm by nonlinear regression",1370
+butyric acid (C4),human,Chen & Guo,2009,same three site-specific fluorescence probes as the PFAA series,180000
+butyric acid (C4),human,Chen & Guo,2009,same three site-specific fluorescence probes as the PFAA series,9200
+diSAmPAP,human,Chen et al.,2025,"equilibrium dialysis, Slide-A-Lyzer 10 kDa MWCO, 48 h at 50 rpm; single-site Langmuir fit to the specific binding curve; LC-MS/MS",168400
+diSAmPAP,human,Muensterman et al.,2026,"biomimetic chromatography, rapid-gradient; retention on a protein- or phospholipid-coated column calibrated against pharmaceuticals of known partition coefficient (SURROGATE, not an equilibrium measurement)",7943.28
+octanoic acid (C8),human,Chen & Guo,2009,same three site-specific fluorescence probes as the PFAA series,1.1e+07
+octanoic acid (C8),human,Chen & Guo,2009,same three site-specific fluorescence probes as the PFAA series,3.1e+06
+octanoic acid (C8),human,Chen & Guo,2009,same three site-specific fluorescence probes as the PFAA series,70000

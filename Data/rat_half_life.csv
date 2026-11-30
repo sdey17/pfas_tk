@@ -1,0 +1,9 @@
+chemical,t_half_d,source
+PFBA,0.326,"Chang 2008, SD, IV"
+PFBS,0.157,"Huang 2019 NTP, SD, IV"
+PFDA,46.388,"Ohmori 2003, Wistar, IV, Vss"
+PFHpA,0.085,"Ohmori 2003, Wistar, IV, Vss"
+PFHxS,28.239,"Sundstrom 2012, SD, IV"
+PFNA,28.831,"Ohmori 2003, Wistar, IV, Vss"
+PFOA,1.638,"Kim 2016, SD, IV, non-compartmental"
+PFOS,28.731,"Kim 2016, SD, IV, non-compartmental"

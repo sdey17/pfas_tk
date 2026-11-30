@@ -1,0 +1,110 @@
+chemical,study,year,ligand_per_albumin,logK
+10:2 FTCA,Chen et al.,2025,2,3.220
+10:2 FTS,Chen et al.,2025,2,3.814
+10:2 FtS,Fischer et al.,2024,0.004,4.680
+11Cl-PF3OUdS,Chen et al.,2025,2,3.631
+3:3 FTCA,Chen et al.,2025,2,2.329
+4:2 FTS,Chen et al.,2025,2,2.900
+5:1:2 FTB,Chen et al.,2025,2,2.484
+5:3 FTB,Chen et al.,2025,2,2.694
+5:3 FTCA,Chen et al.,2025,2,3.146
+5:3 FTCA,Fischer et al.,2024,0.004,3.480
+6:2 Cl-PFESA (F-53B),Sheng et al.,2020,10,3.473
+6:2 FTCA,Chen et al.,2025,2,3.616
+6:2 FTS,Chen et al.,2025,2,3.794
+6:2 FTUCA,Chen et al.,2025,2,3.551
+6:2 FtS,Fischer et al.,2024,0.004,3.350
+6:2 FtSaB,Chen et al.,2025,2,2.948
+6:2 diPAP,Chen et al.,2025,2,3.744
+7:3 FTCA,Chen et al.,2025,2,3.917
+7:3 FTCA,Fischer et al.,2024,0.004,3.590
+8:2 FTCA,Chen et al.,2025,2,3.879
+8:2 FTS,Chen et al.,2025,2,3.525
+8:2 FTUCA,Chen et al.,2025,2,3.823
+8:2 FtS,Fischer et al.,2024,0.004,4.390
+8:2 diPAP,Chen et al.,2025,2,3.019
+8Cl-PFOS,Chen et al.,2025,2,4.238
+9Cl-PF3ONS,Chen et al.,2025,2,3.979
+ADONA,Chen et al.,2025,2,3.423
+ADONA,Fischer et al.,2024,0.004,3.980
+C6O4,Moro et al.,2022,6.7,3.621
+C6O4,Moro et al.,2022,7.6,4.001
+FBSA,Chen et al.,2025,2,3.431
+FDSA,Fischer et al.,2024,0.004,4.640
+FHxSA,Chen et al.,2025,2,3.690
+FOSA,Fischer et al.,2024,0.004,4.340
+FOSAA,Chen et al.,2025,2,3.308
+FOSAA,Fischer et al.,2024,0.004,4.310
+HFPO-DA (GenX),Chen et al.,2025,2,3.360
+HFPO-DA (GenX),Moro et al.,2022,6.9,2.252
+HFPO-DA (GenX),Moro et al.,2022,6.9,2.746
+HFPO-DA (GenX),Moro et al.,2022,6.9,2.899
+HFPO-DA (GenX),Moro et al.,2022,6.9,3.182
+N-EtFOSAA,Chen et al.,2025,2,3.442
+N-EtFOSAA,Fischer et al.,2024,0.004,4.230
+N-MeFOSAA,Chen et al.,2025,2,3.356
+N-MeFOSAA,Fischer et al.,2024,0.004,4.270
+N-TAmP-FHxSA,Chen et al.,2025,2,2.650
+NEtFOSA,Chen et al.,2025,2,3.064
+NEtFOSE,Chen et al.,2025,2,3.393
+NFDHA,Chen et al.,2025,2,2.938
+NMeFOSA,Chen et al.,2025,2,3.090
+NMeFOSE,Chen et al.,2025,2,3.408
+PFBA,Chen et al.,2025,2,2.249
+PFBS,Chen et al.,2025,2,2.984
+PFBS,Fischer et al.,2024,0.004,3.260
+PFDA,Chen et al.,2025,2,3.616
+PFDA,Fischer et al.,2024,0.004,4.730
+PFDS,Chen et al.,2025,2,3.903
+PFDS,Fischer et al.,2024,0.004,5.050
+PFDoDA,Chen et al.,2025,2,2.980
+PFDoDA,Fischer et al.,2024,0.004,5.050
+PFDoS,Chen et al.,2025,2,4.067
+PFEESA,Chen et al.,2025,2,3.466
+PFEtCHxS,Chen et al.,2025,2,3.968
+PFHpA,Chen et al.,2025,2,3.385
+PFHpA,Fischer et al.,2024,0.004,4.100
+PFHpS,Chen et al.,2025,2,3.952
+PFHpS,Fischer et al.,2024,0.004,5.490
+PFHxA,Chen et al.,2025,2,3.032
+PFHxA,Fischer et al.,2024,0.004,3.200
+PFHxA,Moro et al.,2022,3.8,3.419
+PFHxA,Moro et al.,2022,3.8,3.533
+PFHxDA,Chen et al.,2025,2,3.158
+PFHxS,Chen et al.,2025,2,4.060
+PFHxS,Fischer et al.,2024,0.004,4.770
+PFHxSaAm,Chen et al.,2025,2,3.386
+PFMBA,Chen et al.,2025,2,4.835
+PFMPA,Chen et al.,2025,2,2.500
+PFNA,Bischel et al.,2010,0.00048,4.795
+PFNA,Chen et al.,2025,2,3.603
+PFNA,Fischer et al.,2024,0.004,4.490
+PFNS,Chen et al.,2025,2,3.361
+PFNS,Fischer et al.,2024,0.004,4.990
+PFOA,Chen et al.,2025,2,3.767
+PFOA,Chi et al.,2018,0.5,3.291
+PFOA,Fischer et al.,2024,0.004,4.480
+PFOA,Han et al.,2003,60,2.455
+PFOA,Moro et al.,2022,7.2,2.561
+PFOA,Moro et al.,2022,7.2,3.492
+PFOA,Moro et al.,2022,7.5,3.358
+PFOA,Moro et al.,2022,7.5,4.525
+PFOA,Wu et al.,2009,20,2.673
+PFOS,Chen et al.,2025,2,4.204
+PFOS,Chi et al.,2018,0.5,3.478
+PFOS,Fischer et al.,2024,0.004,4.620
+PFOS,Sheng et al.,2020,10,3.270
+PFOSA,Chen et al.,2025,2,3.129
+PFPeA,Chen et al.,2025,2,2.966
+PFPeA,Fischer et al.,2024,0.004,2.160
+PFPeS,Chen et al.,2025,2,2.943
+PFPeS,Fischer et al.,2024,0.004,3.980
+PFTeDA,Chen et al.,2025,2,3.060
+PFTeDA,Fischer et al.,2024,0.004,3.870
+PFTrDA,Chen et al.,2025,2,2.680
+PFTriDA,Fischer et al.,2024,0.004,4.540
+PFUnDA,Chen et al.,2025,2,3.503
+PFUnDA,Fischer et al.,2024,0.004,5.180
+diSAmPAP,Chen et al.,2025,2,3.404
+linear PFOA (n-PFOA),Beesoon & Martin,2015,2,2.478
+linear PFOS (n-PFOS),Beesoon & Martin,2015,2,5.575

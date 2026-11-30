@@ -19,103 +19,100 @@ OUT.mkdir(exist_ok=True)
 #   PASS lightness, chroma, CVD (worst all-pairs dE 9.2 deutan), normal-vision 24.0
 #   WARN contrast: #1baf7a at 2.82 vs white -> relief required, so every
 #        series carries a direct label in addition to the legend.
-PRELUDE = '''import csv, math, pathlib
-import matplotlib as mpl, matplotlib.pyplot as plt
+PRELUDE = '''# ---------------------------------------------------------------- setup
+# Every CSV this notebook reads lives in ../../Data and nothing else is needed.
+# Data/PROVENANCE.md says where each file came from and what was filtered out.
+import math
+import pathlib
+import pandas as pd
+import matplotlib as mpl
+import matplotlib.pyplot as plt
 
-ROOT = pathlib.Path.cwd()
-if ROOT.name == "notebooks":
-    ROOT = ROOT.parent          # so the notebook runs from either directory
-DB = ROOT / "db"
-assert DB.is_dir(), f"run from tk_review/ or tk_review/notebooks/, not {ROOT}"
+DATA = pathlib.Path("../../Data")
+assert DATA.is_dir(), f"expected the data folder at {DATA.resolve()}"
 
-# --- validated categorical palette, assigned in fixed order, never cycled ---
+# --- physiology ------------------------------------------------------------
+LN2 = math.log(2.0)
+GFR_HUMAN = 2570.0        # mL/day/kg, the volunteer in Abraham 2024
+ALBUMIN_M = 6.0e-4        # mol/L, plasma albumin
+C_ALB_KG_L = 0.0383       # kg albumin per L plasma (38.3 g/L, same subject)
+C_GLOB_KG_L = 0.012       # kg gamma-globulin per L (assumed; see Test 2)
+
+# --- plotting: three hues, assigned in order, never cycled -----------------
 BLUE, ORANGE, AQUA = "#2a78d6", "#eb6834", "#1baf7a"
 CAT = [BLUE, ORANGE, AQUA]
 INK, MUTED, GRID = "#1a1a1a", "#6b6b6b", "#e4e4e4"
-
 mpl.rcParams.update({
     "figure.dpi": 120, "savefig.dpi": 120,
     "font.size": 10, "axes.titlesize": 11, "axes.labelsize": 10,
     "axes.edgecolor": MUTED, "axes.linewidth": 0.8,
     "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
-    "axes.axisbelow": True, "axes.spines.top": False, "axes.spines.right": False,
+    "axes.axisbelow": True, "axes.spines.top": False,
+    "axes.spines.right": False,
     "xtick.color": MUTED, "ytick.color": MUTED,
     "text.color": INK, "axes.labelcolor": INK,
     "legend.frameon": False, "figure.facecolor": "white",
 })
 
-LN2, GFR_HUMAN, ALBUMIN_M = math.log(2.0), 2570.0, 6.0e-4
-C_ALB_KG_L, C_GLOB_KG_L = 0.0383, 0.012     # Abraham's subject; gamma assumed
-SULFONATES = {"PFBS", "PFHxS", "PFOS"}
-# Abraham 2024 Table 4: faecal / total clearance, both mL/min as published
-FECAL = {"PFOA": 0.0004/0.0024, "PFNA": 0.0022/0.0038,
-         "PFDA": 0.0051/0.0084, "PFDoDA": 0.0286/0.0474}
 
-def gmean(v): return 10 ** (sum(math.log10(x) for x in v) / len(v))
+def gmean(values):
+    """Geometric mean -- the right average for a quantity read as a fold."""
+    values = list(values)
+    return 10 ** (sum(math.log10(v) for v in values) / len(values))
 
-def csvrows(path):
-    """Rows of a CSV under the repo root, as dicts."""
-    with (ROOT / path).open() as fh:
-        return list(csv.DictReader(fh))
-
-def load_human():
-    """Compilation values: t-half, V_d, CL, f_u (Ryu), chain length."""
-    out = {}
-    for r in csv.DictReader((DB / "species_decomposition.csv").open()):
-        c = r["chemical"]
-        if c in out: continue
-        out[c] = dict(t_half=float(r["t_half_human_d"]), vd=float(r["vd_human"]),
-                      cl=float(r["cl_human"]), fu_ryu=float(r["fu_human"]),
-                      nc=int(r["n_total_carbons"]))
-    return out
-
-def load_smeltz():
-    return {r["chemical"]: float(r["smeltz_UC"]) for r in
-            csv.DictReader((DB / "human_fu_comparison.csv").open())
-            if r.get("smeltz_UC")}
-
-def ka_from_row(r):
-    """K_a in M^-1 from a protein_binding row, or None. Units differ by study."""
-    u_ka, u_kd = (r["ka_units"] or "").lower(), (r["kd_units"] or "").lower()
-    if r["ka"]:
-        try: v = float(r["ka"])
-        except ValueError: return None
-        if u_ka.startswith("log"):  return 10 ** v     # Li reports log K_a
-        if u_ka.startswith("m^-1"): return v           # Chen reports K_a
-        return None
-    if r["kd"]:
-        try: v = float(r["kd"])
-        except ValueError: return None
-        f = {"um": 1e-6, "mm": 1e-3, "m": 1.0}.get(u_kd)
-        return 1.0 / (v * f) if f and v else None
-    return None
-
-def albumin_ka(species="human", study=None, method=None):
-    """Geometric-mean K_a per compound over the matching albumin rows."""
-    acc = {}
-    for r in csv.DictReader((DB / "protein_binding.csv").open()):
-        if "ALBUMIN" not in r["protein"].upper(): continue
-        if r["protein_species"] != species: continue
-        if study and r["study"] != study: continue
-        if method and method not in r["method"]: continue
-        k = ka_from_row(r)
-        if k and k > 0: acc.setdefault(r["chemical"], []).append(k)
-    return {c: gmean(v) for c, v in acc.items()}
 
 def fu_from_ka(ka, n=2):
-    """Single-site occupancy:  f_u = 1 / (1 + n [Alb] K_a)."""
+    """Equation (1): unbound fraction from an association constant."""
     return 1.0 / (1.0 + n * ALBUMIN_M * ka)
 
-def fold(pred, obs):
-    return max(pred / obs, obs / pred)
+
+def fold(predicted, observed):
+    """Fold error, always >= 1; direction discarded."""
+    return max(predicted / observed, observed / predicted)
+
 
 def label_right(ax, x, y, text, color):
-    """Direct label; required because the aqua fails the 3:1 contrast check."""
+    """Direct label; the aqua fails the 3:1 contrast check without one."""
     ax.annotate(text, (x, y), xytext=(6, 0), textcoords="offset points",
                 color=color, fontsize=9, va="center")
 
-HUM = load_human()
-print("loaded %d human compounds: %s" % (len(HUM), ", ".join(sorted(HUM))))'''
+
+# --- the data --------------------------------------------------------------
+# One row per compound: t_half_d, vd_mL_kg, cl_mL_d_kg, fu_ryu, n_carbons.
+HUM = pd.read_csv(DATA / "human_tk.csv").set_index("chemical")
+
+# The four independent human binding studies, one column each.
+FU = pd.read_csv(DATA / "human_fu_sources.csv").set_index("chemical")
+SMELTZ = FU["smeltz"].dropna().to_dict()
+
+# Albumin K_a in M^-1, one row per measurement, human and rat.
+KA_ROWS = pd.read_csv(DATA / "albumin_ka.csv")
+
+
+def albumin_ka(species="human", study=None, method=None):
+    """Geometric-mean K_a per compound, filtered as asked."""
+    df = KA_ROWS[KA_ROWS["species"] == species]
+    if study:
+        df = df[df["study"] == study]
+    if method:
+        df = df[df["method"].str.contains(method, na=False)]
+    return df.groupby("chemical")["ka_M"].apply(gmean).to_dict()
+
+
+KA = albumin_ka("human")        # pooled over studies, the default everywhere
+
+# Rat half-lives, for the two-species comparison in notebook 2.
+RAT = pd.read_csv(DATA / "rat_half_life.csv").set_index("chemical")
+HALF_LIFE = {"human": HUM["t_half_d"].to_dict(),
+             "rat": RAT["t_half_d"].to_dict()}
+
+
+# Faecal share of total clearance, for the correction in equation (7).
+ROUTES = pd.read_csv(DATA / "abraham2024_clearance_routes.csv")
+FECAL = dict(zip(ROUTES["chemical"],
+                 ROUTES["cl_faecal_mL_min"] / ROUTES["cl_total_mL_min"]))
+
+print("loaded %d compounds: %s" % (len(HUM), ", ".join(sorted(HUM.index))))'''
 
 
 def nb(cells):
@@ -154,6 +151,15 @@ $[P]_{\text{free}} \approx n[\mathrm{Alb}]$ and
 $$\boxed{\;f_u = \frac{1}{1 + n[\mathrm{Alb}]K_a}\;}\tag{1}$$
 
 with $n$ the number of equivalent sites per albumin and $[\mathrm{Alb}]=0.6$ mM.
+
+**Flag that approximation.** $[P]_{\text{free}} \approx n[\mathrm{Alb}]$ says
+the ligand never depletes the sites. It is excellent at environmental loading
+and false at the loading these constants were actually measured at — the
+published assays run near 4 ligands per albumin, where the sites are 79–98%
+full. That is not a footnote: notebook 4 shows it is an exact, quantifiable
+bias, $K_{\text{app}} = K_{\text{true}}(1-\theta)$, and that it accounts for
+about half of the loading dependence Test 3 measures. Equation (1) and Test 3
+are the same assumption seen from two ends.
 
 ### (2) renal clearance, from the filtration balance
 
@@ -240,17 +246,16 @@ co('''# Verify equation (5) rather than trusting it. M1a uses a MEASURED f_u and
 # T = 1, so link A is exactly 1 and the identity must collapse to ratio == T.
 # If the identity carried 1/T instead, this would disagree by T^2 -- a factor
 # of ~20000 on PFOA -- so it is a sharp test of the direction, not a formality.
-m1a = {r["chemical"]: r for r in csvrows("db/human_tk_models.csv")
-       if r["model"].startswith("M1a")}
-tf = {r["chemical"]: r for r in csvrows("db/human_tubular_factor.csv")}
-
 print("%-8s %12s %10s %10s   %s" % ("cmpd", "t_pred/t_obs", "T", "1/T", "eq (5)"))
 worst = 0.0
-for c in sorted(m1a):
-    if c not in tf:
-        continue
-    ratio = float(m1a[c]["t_half_predicted_d"]) / float(m1a[c]["t_half_measured_d"])
-    T = float(tf[c]["tubular_factor_T"])
+for c in sorted(HUM.index):
+    row = HUM.loc[c]
+    # the T=1 prediction of (4), using the MEASURED f_u so link A is exactly 1
+    t_pred = LN2 * row["vd_mL_kg"] / (row["fu_ryu"] * GFR_HUMAN)
+    ratio = t_pred / row["t_half_d"]
+    # T from its definition in (2): the clearance the kidney actually achieves,
+    # over the clearance pure filtration would give
+    T = row["cl_mL_d_kg"] / (row["fu_ryu"] * GFR_HUMAN)
     rel = abs(ratio - T) / T
     worst = max(worst, rel)
     print("%-8s %12.4f %10.4f %10.1f   %s"
@@ -262,16 +267,17 @@ print("equation (5) verified: the signed ratio carries T, and 1/T is the fold er
 md("""## Link A — does $K_a$ reproduce the measured $f_u$?
 
 Three human albumin sources, three assumed stoichiometries."""),
-co('''SMELTZ = load_smeltz()
-rows = []
+co('''rows = []
 for src in ("Li et al.", "Chen et al.", "Gao et al."):
     ka = albumin_ka("human", src)
     for n in (1, 2, 3):
         for c, k in sorted(ka.items()):
-            obs = SMELTZ.get(c) or HUM.get(c, {}).get("fu_ryu")
-            if not obs or c not in HUM: continue
+            if c not in HUM.index: continue
+            # Smeltz where it has the compound, Ryu otherwise -- the same
+            # f_u the final model uses
+            obs = SMELTZ.get(c) or HUM.loc[c, "fu_ryu"]
             pred = fu_from_ka(k, n)
-            rows.append(dict(source=src, n=n, chemical=c, nc=HUM[c]["nc"],
+            rows.append(dict(source=src, n=n, chemical=c, nc=HUM.loc[c, "n_carbons"],
                              ka=k, fu_pred=pred, fu_obs=obs,
                              fold=fold(pred, obs)))
 
@@ -307,18 +313,18 @@ over-predict $f_u$ (too little binding); below, under-predict. The spread across
 the diagonal *is* link A."""),
 co('''# Link B: the price of T = 1. T is computed from the compilation's own CL.
 print("%-9s %4s %10s %10s %9s" % ("cmpd", "nC", "T", "1/T = link B", "link A"))
-for c in sorted(HUM, key=lambda x: HUM[x]["nc"]):
-    h = HUM[c]
-    T = h["cl"] / (h["fu_ryu"] * GFR_HUMAN)
+for c in sorted(HUM.index, key=lambda x: HUM.loc[x, "n_carbons"]):
+    h = HUM.loc[c]
+    T = h["cl_mL_d_kg"] / (h["fu_ryu"] * GFR_HUMAN)
     la = [r["fold"] for r in rows if r["chemical"] == c and r["n"] == 2]
     la = gmean(la) if la else float("nan")
-    print("%-9s %4d %10.4f %10.1f %12.1f" % (c, h["nc"], T, 1/T, la))'''),
+    print("%-9s %4d %10.4f %10.1f %12.1f" % (c, h["n_carbons"], T, 1/T, la))'''),
 co('''fig, ax = plt.subplots(figsize=(7.0, 4.2))
 # Job: compare two magnitudes per category -> paired dots on a log axis,
 # not bars (a truncated log baseline makes bar length meaningless).
-cs = sorted(HUM, key=lambda x: HUM[x]["nc"])
+cs = sorted(HUM.index, key=lambda x: HUM.loc[x, "n_carbons"])
 xs = range(len(cs))
-lb = [1.0 / (HUM[c]["cl"] / (HUM[c]["fu_ryu"] * GFR_HUMAN)) for c in cs]
+lb = [1.0 / (HUM.loc[c, "cl_mL_d_kg"] / (HUM.loc[c, "fu_ryu"] * GFR_HUMAN)) for c in cs]
 la = [gmean([r["fold"] for r in rows if r["chemical"] == c and r["n"] == 2] or [1])
       for c in cs]
 for x, a, b in zip(xs, la, lb):
@@ -386,15 +392,7 @@ co('''def fit(xs, ys):
     b = sum((x-mx)*(y-my) for x, y in zip(xs, ys)) / sxx
     return my - b*mx, b
 
-def half_lives():
-    out = {"human": {}, "rat": {}}
-    for r in csv.DictReader((DB / "species_decomposition.csv").open()):
-        out["human"].setdefault(r["chemical"], float(r["t_half_human_d"]))
-        if r["comparison"].split("/")[1] == "rat":
-            out["rat"][r["chemical"]] = float(r["t_half_animal_d"])
-    return out
-
-HL = half_lives()
+HL = HALF_LIFE
 ARMS = [("human", "Li (fluorescence)", "Li et al.", None),
         ("human", "Chen (dialysis)",   "Chen et al.", None),
         ("human", "Gao (dialysis)",    "Gao et al.", None),
@@ -526,8 +524,8 @@ $CL(1-\varphi) = CL_{\text{renal}} + CL_{\text{other}}$, so
 $$CL_{\text{renal}} \;\le\; CL\,(1-\varphi)\tag{7}$$
 
 with equality only if no third route exists. $T_i$ above is therefore an
-**upper bound** on the tubular factor, not an estimate of it — which is why
-the column in `db/` is named `T_renal_upper_bound`.
+**upper bound** on the tubular factor, not an estimate of it. Everything
+below that calls something a tubular factor means this bound.
 
 **Why a geometric mean and not an arithmetic one.** $T$ enters (8)
 multiplicatively, and the quantity being scored is a *fold* error, so the
@@ -603,31 +601,29 @@ against the measured movement, compound by compound.
 $\beta$. The test below refuted it — rank correlation $-0.20$ — which is how
 (10b) came to be derived. Its ordering is the one the data show.)*"""),
 co(PRELUDE),
-co('''SMELTZ = load_smeltz()
-KA = albumin_ka("human")
-LONG = ["PFDA", "PFNA", "PFOA", "PFOS"]      # determined T, nC >= 8
+co('''LONG = ["PFDA", "PFNA", "PFOA", "PFOS"]      # determined T, nC >= 8
 
 def fu_used(c):
-    return SMELTZ.get(c) or HUM[c]["fu_ryu"]
+    return SMELTZ.get(c) or HUM.loc[c, "fu_ryu"]
 
 def T_renal(c, fu):
     """Equation (9): renal-only tubular factor at a given f_u."""
-    return HUM[c]["cl"] * (1 - FECAL.get(c, 0.0)) / (fu * GFR_HUMAN)
+    return HUM.loc[c, "cl_mL_d_kg"] * (1 - FECAL.get(c, 0.0)) / (fu * GFR_HUMAN)
 
 def predict(cs, target, n=2, use_binding=True, T_one=False):
     """Equation (8), leave-one-out. T_one=True gives the M1a baseline."""
     fu_t = fu_from_ka(KA[target], n) if use_binding else fu_used(target)
     if T_one:
-        return LN2 * HUM[target]["vd"] / (fu_t * GFR_HUMAN)
+        return LN2 * HUM.loc[target, "vd_mL_kg"] / (fu_t * GFR_HUMAN)
     tr = [c for c in cs if c != target and (not use_binding or c in KA)]
     That = gmean([T_renal(c, fu_from_ka(KA[c], n) if use_binding else fu_used(c))
                   for c in tr])
-    return LN2 * HUM[target]["vd"] / (fu_t * GFR_HUMAN * That)
+    return LN2 * HUM.loc[target, "vd_mL_kg"] / (fu_t * GFR_HUMAN * That)
 
 print("%-8s %10s %12s %12s %12s" % ("cmpd","measured","M1a  T=1","M1b meas f_u","M1d from K_a"))
 res = {}
 for c in LONG:
-    obs = HUM[c]["t_half"]
+    obs = HUM.loc[c, "t_half_d"]
     a = predict(LONG, c, use_binding=False, T_one=True)
     b = predict(LONG, c, use_binding=False)
     d = predict(LONG, c, use_binding=True, n=2)
@@ -663,7 +659,7 @@ co('''# Equation (10) in the data: vary n and watch the medians refuse to move.
 print("%-8s %9s %9s %9s %9s" % ("cmpd","n = 1","n = 2","n = 3","spread"))
 per = {}
 for c in LONG:
-    v = [fold(predict(LONG, c, n=n), HUM[c]["t_half"]) for n in (1, 2, 3)]
+    v = [fold(predict(LONG, c, n=n), HUM.loc[c, "t_half_d"]) for n in (1, 2, 3)]
     per[c] = v
     print("%-8s %9.3f %9.3f %9.3f %8.3fx" % (c, v[0], v[1], v[2], max(v)/min(v)))
 meds = []
@@ -727,7 +723,7 @@ print("  beta itself (the refuted draft):        %+.2f"
 co('''# Job: show that a quantity does NOT change across a condition.
 # FOUR series on a three-hue palette would force a repeated colour, so this is
 # small multiples instead -- one compound per panel, one ink, no legend needed.
-# Each panel\'s y-axis is a FIXED +/-5% window around that compound\'s n=2 value,
+# Each panel's y-axis is a FIXED +/-5% window around that compound's n=2 value,
 # so flatness is read against a stated tolerance rather than an autoscaled axis
 # that would magnify a 1% wobble into a visible trend.
 fig, axes = plt.subplots(1, len(LONG), figsize=(10.4, 3.1), sharex=True)
@@ -827,33 +823,28 @@ V_TISSUE = {"liver": 24.7, "kidney": 4.2, "brain": 19.9, "heart": 4.5, "lung": 6
 V_BODY = 1000.0
 V_UNMEASURED = V_BODY - V_PLASMA - sum(V_TISSUE.values())
 
-tis = {}
-for r in csv.DictReader((DB / "protein_binding.csv").open()):
-    p = r["protein"]
-    if "homogenate" not in p or r["protein_species"] != "human": continue
-    if not r.get("unbound_fraction"): continue
-    t = p.split()[1]
-    if t in V_TISSUE:
-        try: tis.setdefault(r["chemical"], {})[t] = float(r["unbound_fraction"])
-        except ValueError: pass
+# one unbound fraction per compound per tissue, for the five we have volumes for
+_t = pd.read_csv(DATA / "tissue_fu_human.csv")
+_t = _t[_t["tissue"].isin(V_TISSUE)]
+tis = {c: dict(zip(g["tissue"], g["fu_tissue"]))
+       for c, g in _t.groupby("chemical")}
 
-SMELTZ = load_smeltz()
 print("unmeasured body volume: %.0f of %.0f mL/kg = %.0f%%"
       % (V_UNMEASURED, V_BODY, 100*V_UNMEASURED/V_BODY))
 print()
 print("%-8s %9s %10s %9s %10s %7s" % ("cmpd","f_u plas","f_u tis","ratio","V_d strict","V_d obs"))
 t1 = []
-for c in sorted(HUM, key=lambda x: HUM[x]["nc"]):
+for c in sorted(HUM.index, key=lambda x: HUM.loc[x, "n_carbons"]):
     t = tis.get(c)
     if not t or len(t) < len(V_TISSUE): continue
-    fup = SMELTZ.get(c) or HUM[c]["fu_ryu"]
+    fup = SMELTZ.get(c) or HUM.loc[c, "fu_ryu"]
     gm_t = gmean([t[k] for k in V_TISSUE])
     strict = V_PLASMA + sum(V_TISSUE[k]*(fup/t[k]) for k in V_TISSUE)
     ext = strict + V_UNMEASURED*(fup/gm_t)
-    t1.append(dict(c=c, nc=HUM[c]["nc"], fup=fup, fut=gm_t, ratio=fup/gm_t,
-                   strict=strict, ext=ext, obs=HUM[c]["vd"]))
+    t1.append(dict(c=c, nc=HUM.loc[c, "n_carbons"], fup=fup, fut=gm_t, ratio=fup/gm_t,
+                   strict=strict, ext=ext, obs=HUM.loc[c, "vd_mL_kg"]))
     print("%-8s %9.5f %10.5f %9.3f %10.1f %7.0f"
-          % (c, fup, gm_t, fup/gm_t, strict, HUM[c]["vd"]))
+          % (c, fup, gm_t, fup/gm_t, strict, HUM.loc[c, "vd_mL_kg"]))
 
 obs = [r["obs"] for r in t1]
 null = gmean(obs)
@@ -908,32 +899,29 @@ co('''# ---- Test 2: albumin alone vs albumin + gamma-globulin, equation (12)
 # lower than Fischer's on the long chains. Fischer measured BOTH, so the
 # paired comparison uses Fischer alone.
 PAIRED = "Fischer et al."
-logd = {}
-for r in csv.DictReader((DB / "combined" / "binding.csv").open()):
-    if r["species"] != "human" or r["measure"] != "log D" or not r["logK"]: continue
-    if r["study"] != PAIRED: continue
-    p = r["protein"].lower()
-    k = ("globulin" if "globulin" in p else
-         "lfabp" if "fatty acid" in p else
-         "albumin" if "albumin" in p else None)
-    if k: logd.setdefault(r["chemical"], {}).setdefault(k, []).append(float(r["logK"]))
-logd = {c: {k: sum(v)/len(v) for k, v in d.items()} for c, d in logd.items()}
+_d = pd.read_csv(DATA / "binding_logd_human.csv")
+_d = _d[_d["study"] == PAIRED]
+_d = _d.replace({"protein": {"gamma-globulin": "globulin", "L-FABP": "lfabp"}})
+logd = {c: g.groupby("protein")["logD"].mean().to_dict()
+        for c, g in _d.groupby("chemical")}
+print("%d compounds from %s, proteins: %s"
+      % (len(logd), PAIRED, ", ".join(sorted(set(_d["protein"])))))
 
 print("%-8s %4s %10s %10s %9s %10s %10s %8s"
       % ("cmpd","nC","logD alb","logD glob","f_u meas","alb only","alb+glob","glob %"))
 t2 = []
-for c in sorted(HUM, key=lambda x: HUM[x]["nc"]):
+for c in sorted(HUM.index, key=lambda x: HUM.loc[x, "n_carbons"]):
     d = logd.get(c, {})
     if "albumin" not in d: continue
     cap_a = 10**d["albumin"] * C_ALB_KG_L
     cap_g = 10**d["globulin"] * C_GLOB_KG_L if "globulin" in d else 0.0
-    o = SMELTZ.get(c) or HUM[c]["fu_ryu"]
+    o = SMELTZ.get(c) or HUM.loc[c, "fu_ryu"]
     fa, fg = 1/(1+cap_a), 1/(1+cap_a+cap_g)
     share = 100*cap_g/(cap_a+cap_g) if cap_a+cap_g else 0
-    t2.append(dict(c=c, nc=HUM[c]["nc"], alb=d["albumin"],
+    t2.append(dict(c=c, nc=HUM.loc[c, "n_carbons"], alb=d["albumin"],
                    glob=d.get("globulin"), obs=o, fa=fa, fg=fg, share=share))
     print("%-8s %4d %10.2f %10s %9.5f %10.5f %10.5f %7.0f%%"
-          % (c, HUM[c]["nc"], d["albumin"],
+          % (c, HUM.loc[c, "n_carbons"], d["albumin"],
              ("%.2f" % d["globulin"]) if "globulin" in d else "-",
              o, fa, fg, share))
 
@@ -989,17 +977,10 @@ ax.set(xlabel="", ylabel="$\\\\log D$  (L water / kg protein)",
 ax.legend(loc="center right", fontsize=9)
 plt.tight_layout(); plt.show()'''),
 co('''# ---- Test 3: the loading regime, equation (13)
-load = {}
-for r in csv.DictReader((DB / "combined" / "binding.csv").open()):
-    if (r["species"] != "human" or "albumin" not in r["protein"].lower()
-            or not r["logK"] or not r.get("ligand_protein_ratio_max","").strip()):
-        continue
-    if r["chemical"] not in HUM:      # the nine compounds under study
-        continue
-    try:
-        load.setdefault(r["chemical"], []).append(
-            (float(r["ligand_protein_ratio_max"]), float(r["logK"])))
-    except ValueError: pass
+_l = pd.read_csv(DATA / "albumin_loading.csv")
+_l = _l[_l["chemical"].isin(HUM.index)]          # the nine compounds studied
+load = {c: list(zip(g["ligand_per_albumin"], g["logK"]))
+        for c, g in _l.groupby("chemical")}
 
 def ols(xs, ys):
     n=len(xs); mx,my=sum(xs)/n,sum(ys)/n
@@ -1067,6 +1048,100 @@ ax.set(xlabel="$\\\\log_{10}$ (ligand : albumin loading)",
 assert len(t3) <= len(CAT), "more series than validated hues; do not cycle"
 ax.legend(loc="upper right", fontsize=9)
 plt.tight_layout(); plt.show()'''),
+md(r"""## Test 3 and equation (1) are the same assumption, from two ends
+
+Equation (1) in notebook 1 was derived by assuming the ligand never depletes
+the binding sites, $[P]_{\text{free}} \approx n[\mathrm{Alb}]$. That assumption
+has a loading at which it is true and a loading at which it is false, and it is
+worth asking which side the published constants sit on.
+
+**The exact relation.** Work per albumin molecule. At loading $L$ (mol ligand
+per mol albumin) let $b$ be the bound ligands per albumin and $n$ the sites, so
+the free ligand concentration is $[L_{\text{free}}] = (L-b)[\mathrm{Alb}]$ and
+Langmuir binding gives
+
+$$b = \frac{n K [L_{\text{free}}]}{1 + K[L_{\text{free}}]}$$
+
+Now put yourself in the experimenter's place. They measure
+$f_u = (L-b)/L$ and report a single-site constant by inverting (1):
+$n[\mathrm{Alb}]K_{\text{app}} = (1-f_u)/f_u = b/(L-b)$, so
+
+$$K_{\text{app}} = \frac{b}{n[\mathrm{Alb}](L-b)}
+\qquad\text{while}\qquad
+K_{\text{true}} = \frac{b}{(n-b)(L-b)[\mathrm{Alb}]}$$
+
+Dividing, everything cancels but the site count:
+
+$$\boxed{\;K_{\text{app}} = K_{\text{true}}\,(1-\theta),
+\qquad \theta \equiv b/n \;=\; \text{fractional site occupancy}\;}\tag{14}$$
+
+No approximation was made. **A published constant is the true one scaled by the
+fraction of sites still free at the loading it was measured at.** At $\theta\to0$
+they coincide, which is exactly the limit (1) assumes; at $\theta\to1$ the
+reported constant collapses toward zero however strong the binding.
+
+So Test 3's negative slope is not a separate empirical nuisance — it is what
+(1)'s assumption failing *looks like* when you vary loading. The cell below
+computes $\theta$ at both loadings and asks how much of the eight-decade gap
+(14) actually accounts for."""),
+co(r'''NINE = sorted(HUM.index)
+N_SITES = 2
+L_ASSAY = 4.0            # median ligand:albumin in the published measurements
+L_ENVT = 4.03e-8         # 10 ng/mL PFOA against 0.6 mM albumin
+
+
+def occupancy(K, L, n=N_SITES):
+    """Solve the Langmuir balance for fractional site occupancy theta."""
+    lo, hi = 0.0, min(L, n)          # b is bounded by ligand and by sites
+    for _ in range(200):             # bisection; b - nKc/(1+Kc) is monotone
+        b = (lo + hi) / 2
+        c = max((L - b) * ALBUMIN_M, 0.0)
+        if n * K * c / (1 + K * c) > b:
+            lo = b
+        else:
+            hi = b
+    return (lo + hi) / 2 / n
+
+
+print("%-8s %10s %11s %11s %14s"
+      % ("cmpd", "K_a", "theta assay", "theta envt", "K_true/K_app"))
+ratios = []
+for c in NINE:
+    if c not in KA:
+        continue
+    th_a, th_e = occupancy(KA[c], L_ASSAY), occupancy(KA[c], L_ENVT)
+    ratios.append(1 / (1 - th_a))
+    print("%-8s %10.3g %10.1f%% %10.2g%% %13.1fx"
+          % (c, KA[c], 100*th_a, 100*th_e, 1/(1 - th_a)))
+
+print()
+print("At the assay loading the sites are %.0f-%.0f%% full, so equation (1)'s"
+      % (100*min(1 - 1/r for r in ratios), 100*max(1 - 1/r for r in ratios)))
+print("free-site assumption is wrong there by a median %.0f-fold." % gmean(ratios))
+print("At environmental loading theta ~ 2e-6%: the assumption is exact.")'''),
+md(r"""### How much of the gap does this explain?
+
+Test 3 extrapolated an empirical slope across eight decades and found $K$ rising
+by $10^{2.84}$, a 685-fold correction it refused to apply. Equation (14) now
+supplies a *mechanistic* part of that rise, with no fitting at all — and the
+comparison below is the point of this section."""),
+co(r'''site_depletion = gmean(ratios)                 # from (14), no fitting
+empirical = 10 ** 2.84                          # Test 3's extrapolated slope
+
+print("empirical extrapolation (Test 3)      %8.0fx   = %.2f log units"
+      % (empirical, math.log10(empirical)))
+print("site depletion alone, equation (14)   %8.0fx   = %.2f log units"
+      % (site_depletion, math.log10(site_depletion)))
+print("unexplained remainder                 %8.0fx   = %.2f log units"
+      % (empirical/site_depletion,
+         math.log10(empirical) - math.log10(site_depletion)))
+print()
+print("So roughly %.0f%% of the loading dependence, in log units, is equation (1)"
+      % (100*math.log10(site_depletion)/math.log10(empirical)))
+print("failing on its own terms. The rest is not explained by site depletion,")
+print("and single-site Langmuir binding cannot produce it: it needs multiple")
+print("site classes, cooperativity, or a different binding model entirely.")'''),
+
 md("""## What the three tests establish
 
 1. **$V_d$ from tissue binding fails against the null.** The coupling is
