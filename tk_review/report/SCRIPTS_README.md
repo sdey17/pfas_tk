@@ -47,6 +47,32 @@ generator is the source of truth — edit it, not the `.ipynb` files, or your
 changes are overwritten on the next build. Run order does not matter; each is
 self-contained.
 
+**Scope.** Straight-chain PFCA/PFSA with 4–12 carbons, defined by name as
+`CORE_PFAS` in the notebook prelude. Fluorotelomers, ethers, sulfonamides and
+Cl-PFESAs are excluded because they bind by different chemistry.
+
+**Data.** The notebooks read only `../../Data`, built by
+`scripts/export_notebook_data.py` from `db/`. The primary albumin source is
+`db/albumin_logK_Kd.xlsx` (288 rows, 20 studies), which records the
+ligand:protein ratio each constant was *measured* at. See `Data/PROVENANCE.md`.
+
+## The derivations document
+
+`report/ALBUMIN_TK_DERIVATIONS.md` derives all sixteen equations from their
+starting assumptions, with each assumption named and each result quoted from
+the notebooks. Build it with the **maths-capable** renderer:
+
+```
+python3 -I scripts/md_to_pdf_math.py \
+    report/ALBUMIN_TK_DERIVATIONS.md report/ALBUMIN_TK_DERIVATIONS.pdf
+```
+
+`md_to_pdf.py` cannot be used for that document: it prints `$f_u$` literally
+and silently eats a `<` inside maths. `md_to_pdf_math.py` goes through pandoc
+(LaTeX → MathML) and headless Chromium, both already installed, and needs no
+network. It rewrites `\tag{n}` to trailing text, because pandoc parses the tag
+and then drops it from its MathML.
+
 ## Two things to know before reading the outputs
 
 **Stage 28 contains two withdrawn claims.** It reports PFDoDA as net

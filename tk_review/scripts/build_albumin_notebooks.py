@@ -77,6 +77,26 @@ def label_right(ax, x, y, text, color):
                 color=color, fontsize=9, va="center")
 
 
+# --- scope -----------------------------------------------------------------
+# Straight-chain perfluoroalkyl carboxylic (PFCA) and sulfonic (PFSA) acids
+# with 4 to 12 carbons: the well-studied PFAS, and the set the human TK data
+# covers. Keeping to one homologous series means a chain-length term is a
+# chain-length term; fluorotelomers, ethers (HFPO-DA, ADONA), sulfonamides and
+# Cl-PFESAs bind by different chemistry and are excluded by name, not by a
+# filter on the numbers.
+CORE_PFAS = {
+    "PFBA": 4, "PFPeA": 5, "PFHxA": 6, "PFHpA": 7, "PFOA": 8,
+    "PFNA": 9, "PFDA": 10, "PFUnDA": 11, "PFDoDA": 12,
+    "PFBS": 4, "PFPeS": 5, "PFHxS": 6, "PFHpS": 7, "PFOS": 8,
+    "PFNS": 9, "PFDS": 10, "PFUnDS": 11, "PFDoDS": 12,
+}
+
+
+def in_scope(frame, column="chemical"):
+    """Keep only the n = 4-12 PFCA/PFSA rows."""
+    return frame[frame[column].isin(CORE_PFAS)]
+
+
 # --- the data --------------------------------------------------------------
 # One row per compound: t_half_d, vd_mL_kg, cl_mL_d_kg, fu_ryu, n_carbons.
 HUM = pd.read_csv(DATA / "human_tk.csv").set_index("chemical")
@@ -86,7 +106,7 @@ FU = pd.read_csv(DATA / "human_fu_sources.csv").set_index("chemical")
 SMELTZ = FU["smeltz"].dropna().to_dict()
 
 # Albumin K_a in M^-1, one row per measurement, human and rat.
-KA_ROWS = pd.read_csv(DATA / "albumin_ka.csv")
+KA_ROWS = in_scope(pd.read_csv(DATA / "albumin_ka.csv"))
 
 
 def albumin_ka(species="human", study=None, method=None):
@@ -107,11 +127,13 @@ HALF_LIFE = {"human": HUM["t_half_d"].to_dict(),
              "rat": RAT["t_half_d"].to_dict()}
 
 
-# Faecal share of total clearance, for the correction in equation (7).
+# Faecal share of total clearance, for the correction in equation (9b).
 ROUTES = pd.read_csv(DATA / "abraham2024_clearance_routes.csv")
 FECAL = dict(zip(ROUTES["chemical"],
                  ROUTES["cl_faecal_mL_min"] / ROUTES["cl_total_mL_min"]))
 
+print("scope: PFCA/PFSA with %d-%d carbons" % (min(CORE_PFAS.values()),
+                                                  max(CORE_PFAS.values())))
 print("loaded %d compounds: %s" % (len(HUM), ", ".join(sorted(HUM.index))))'''
 
 
@@ -577,7 +599,7 @@ all routes, $CL = CL_{\text{renal}} + CL_{\text{faecal}} + CL_{\text{other}}$.
 Removing the measured faecal part leaves
 $CL(1-\varphi) = CL_{\text{renal}} + CL_{\text{other}}$, so
 
-$$CL_{\text{renal}} \;\le\; CL\,(1-\varphi)\tag{7}$$
+$$CL_{\text{renal}} \;\le\; CL\,(1-\varphi)\tag{9b}$$
 
 with equality only if no third route exists. $T_i$ above is therefore an
 **upper bound** on the tubular factor, not an estimate of it. Everything
@@ -882,7 +904,7 @@ V_BODY = 1000.0
 V_UNMEASURED = V_BODY - V_PLASMA - sum(V_TISSUE.values())
 
 # one unbound fraction per compound per tissue, for the five we have volumes for
-_t = pd.read_csv(DATA / "tissue_fu_human.csv")
+_t = in_scope(pd.read_csv(DATA / "tissue_fu_human.csv"))
 _t = _t[_t["tissue"].isin(V_TISSUE)]
 tis = {c: dict(zip(g["tissue"], g["fu_tissue"]))
        for c, g in _t.groupby("chemical")}
@@ -957,7 +979,7 @@ co('''# ---- Test 2: albumin alone vs albumin + gamma-globulin, equation (12)
 # lower than Fischer's on the long chains. Fischer measured BOTH, so the
 # paired comparison uses Fischer alone.
 PAIRED = "Fischer et al."
-_d = pd.read_csv(DATA / "binding_logd_human.csv")
+_d = in_scope(pd.read_csv(DATA / "binding_logd_human.csv"))
 _d = _d[_d["study"] == PAIRED]
 _d = _d.replace({"protein": {"gamma-globulin": "globulin", "L-FABP": "lfabp"}})
 logd = {c: g.groupby("protein")["logD"].mean().to_dict()
@@ -1038,7 +1060,7 @@ co('''# ---- Test 3: the loading regime, equation (13)
 # Source: the curated albumin partition table, which records the ligand:protein
 # ratio each constant was MEASURED at. Earlier versions of this test used a
 # ratio-max column from a different table and could only fit 3 compounds.
-_l = pd.read_csv(DATA / "albumin_logk_loading.csv")
+_l = in_scope(pd.read_csv(DATA / "albumin_logk_loading.csv"))
 _l = _l[(_l["species"] == "human") & _l["logK"].notna()
         & _l["ligand_per_albumin"].notna()]
 # the workbook warns that quenching rows use a fitted exponent, not a site count
