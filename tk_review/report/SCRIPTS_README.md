@@ -1,0 +1,87 @@
+# TK modelling scripts — what each does and how to run
+
+All scripts are **idempotent** (verified over three consecutive runs each) and
+write only into `db/`. Run from the `tk_review/` directory:
+
+```
+python3 -I scripts/<name>.py
+```
+
+The `-I` flag is deliberate: it isolates the interpreter so nothing is picked
+up from the working directory.
+
+## Run order
+
+The scripts are independent of each other — each reads from `db/` and writes
+new files — so they can be run in any order. They were *developed* in the
+order below, and the narrative only makes sense that way.
+
+| # | script | what it establishes |
+|---|---|---|
+| 25 | `stage25_binding_only_tk.py` | Binding-only mechanistic model. f_u from K_a, T = 1, nothing fitted. Fails; the two-link decomposition shows binding-derived f_u misses measured f_u by a median 10.6-fold. |
+| 26 | `stage26_albumin_only_model.py` | Fitted `log t½ ~ log K_a`, leave-one-out. Human 2.4–5.7×. The slope diagnostic fails: mechanism requires +1, the arms give +0.49 to +2.56, and Fan's two methods in one paper reverse sign (−1.30 / +1.45). |
+| 27 | `stage27_tk_tiers_and_qsar.py` | Tiered TK model on all measured inputs, QSAR separate. **Superseded by 28–30** but retained: it is where the renal-clearance screen (7 of 26 values exceed total clearance) and the rat renal-fraction conflict (91.4% vs 9.0%) were found. |
+| 28 | `stage28_human_tk_and_qsar.py` | Human-only models M1a–M1d plus QSAR, on Ryu f_u and T from total clearance. **Two claims here were later withdrawn** — see 29. |
+| 29 | `stage29_pfdoda_and_fu_consensus.py` | PFDoDA verified at source; the faecal-route correction (eq. 7); the four-source f_u consensus and the recommendation of Smeltz. |
+| 30 | `stage30_rerun_corrected.py` | The models re-run on renal-only T with Smeltz f_u, stratified by chain length. The ranking reversal between regimes. **This is the current result.** |
+| 31 | `stage31_binding_gaps.py` | Three tests of the binding/half-life link: V_d from tissue binding (fails against the null), gamma-globulin (one compound), the loading regime (8 decades, cannot be closed). |
+
+## Two things to know before reading the outputs
+
+**Stage 28 contains two withdrawn claims.** It reports PFDoDA as net
+secreting (T = 3.08) and gives a single pooled model ranking. Stage 29 showed
+the first was an artefact of attributing total clearance to the kidney — 60%
+of PFDoDA's elimination is faecal and its urinary clearance was below
+detection — and Stage 30 showed the second conceals a regime reversal. Read 28
+for the method, 30 for the numbers.
+
+**Stage 30's pooled numbers are worse than Stage 28's** (M1b 2.1× → 3.8×).
+That is not a regression. Stage 28's lower numbers came from a tubular factor
+that credited the kidney with the faecal route, and from an f_u whose T
+happens to be more uniform across compounds. A model is not improved by an
+input that is wrong in a convenient direction.
+
+## Rebuilding the documents
+
+```
+python3 -I scripts/make_paper_figures.py            # figures/paper_fig1..8.png
+python3 -I scripts/md_to_pdf.py report/PAPER_DRAFT.md report/PAPER_DRAFT.pdf
+python3 -I scripts/md_to_pdf.py report/ALBUMIN_TK_SUMMARY.md report/ALBUMIN_TK_SUMMARY.pdf
+```
+
+Figure paths in the markdown are `../figures/paper_figN.png`, resolved
+relative to `report/`. If a build reports success but the PDF is ~75 KB
+rather than ~900 KB, the figures did not resolve and the PDF will contain
+`[missing figure]` placeholders — check with `pdftotext`.
+
+## One standing caution
+
+Do **not** regression-test by looping over `scripts/*.py`. Several of the
+older ingestion scripts are not idempotent and will corrupt
+`db/protein_binding.csv`. The seven scripts listed above are safe; run them
+individually.
+
+## Where the numbers live
+
+| file | contents |
+|---|---|
+| `db/stage30_summary.csv` | current model results, by stratum |
+| `db/stage30_T_smeltz.csv` | the f_u and tubular factor each model used, with per-compound f_u provenance |
+| `db/stage30_vs_stage28.csv` | what the two corrections changed |
+| `db/human_fu_consensus.csv` | four human f_u sources, per-compound spread, consensus |
+| `db/abraham2024_route_split.csv` | Abraham Table 4: urinary / total / faecal clearance |
+| `db/human_tubular_factor_renal.csv` | tubular factors before and after the faecal correction |
+| `db/stage31_*.csv` | the three binding-gap tests |
+
+## The two numbers worth carrying forward
+
+On the four long-chain compounds with a determined tubular factor, a
+structure-only regression on chain length predicts human half-life to
+**1.5-fold** and a one-parameter mechanistic model to **2.2-fold**. On the
+short and mid chains the same two give **23.5-fold** and **8.2-fold**. The
+ranking reverses; neither model is generally better.
+
+And the ceiling: replacing a measured unbound fraction with one computed from
+albumin binding moves the prediction 2.2-fold → 2.1-fold, while supplying a
+tubular factor moves it 62-fold → 2-fold. The binding side is not what limits
+this model.

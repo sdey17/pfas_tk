@@ -1364,6 +1364,65 @@ near-complete enterohepatic reabsorption, which Fujii quantifies at sixty
 times the urinary clearance for PFOA, is consistent with both the faecal
 clearance observed and with a renal term well below the bound.
 
+**The volume of distribution is treated as an independent input although it
+depends on the same binding, and we could not make the dependence
+quantitative.** Classical pharmacokinetics gives V_d = V_plasma + Σ V_t
+(f_u,plasma/f_u,tissue), so binding enters the half-life twice — explicitly
+through f_u and implicitly through V_d — while being modelled once. Ryu's
+unbound fractions in human liver, kidney, brain, heart and lung make this
+testable without new data, and we tested it: the prediction gives 2.6-fold
+median error using the five measured tissues and 2.1-fold extending their
+geometric mean to the rest of the body, against **1.2-fold for simply
+predicting the mean V_d**. It does not beat that null, so it has no value as a
+predictor here. Two structural reasons: the five tissues are about 60 of
+roughly 1000 mL/kg of body volume, leaving muscle, adipose, skin, bone and gut
+unmeasured; and V_d spans only 2.9-fold across these nine compounds, so there
+is little to predict. What survives is the direction — the correlation between
+log(f_u,plasma/f_u,tissue) and log V_d is +0.546, the sign the relation
+requires. The coupling is therefore demonstrable but not quantitative, and V_d
+remains a measured input throughout this work.
+
+**Albumin is treated as the only plasma binder, which is wrong above C11, but
+correcting it changes one compound.** Fischer measured gamma-globulin on the
+same partition basis for eight of our nine compounds. Below C10 it binds 2–3
+log units more weakly than albumin and is safely ignored; above C11 it
+overtakes albumin (PFDoDA +0.51 log units, PFUnDA +0.14, PFDS +0.66). Adding
+it as a second capacity term, with albumin at the 38.3 g/L measured in
+Abraham's own subject, leaves the median unbound-fraction error unchanged at
+3.0-fold and moves exactly one compound by more than 5%: PFDoDA, where
+globulin is 30% of the binding capacity and the error falls from 5.3- to
+3.7-fold. The result is robust to the assumed globulin concentration across
+6–37.7 g/L. This is a chain-length-specific correction rather than a general
+improvement, and it is not applied in the models above. Note also that L-FABP
+cannot be added to either term: it is intracellular, so it does not belong in
+a plasma unbound fraction, and the tissue values are measured on whole
+homogenate and therefore already contain it.
+
+**Every binding constant used here was measured about eight orders of
+magnitude away from the loading that matters, and the gap cannot be closed
+with existing data.** Published measurements sit at a median of four ligands
+per albumin molecule; environmental exposure at 10 ng/mL PFOA corresponds to
+4 × 10⁻⁸. Only PFOA, PFOS and PFNA have measurements at enough different
+loadings to estimate a dependence, and the three slopes agree closely at
+−0.401, −0.333 and −0.329 log units per decade of loading. Extrapolated across
+the eight decades, that raises the association constant 685-fold, which would
+lower every unbound fraction and lengthen every predicted half-life by the
+same factor — making PFOA's prediction 685-fold too long rather than about
+twofold. Either the loading dependence saturates well above environmental
+concentrations or the single-site partition description fails across that
+range; no human albumin measurement exists below a loading of 5 × 10⁻⁴, so
+these data cannot distinguish the two. We therefore apply no loading
+correction and record the gap as a limitation on every binding constant in
+this work.
+
+**None of these three tests moves the limiting term.** Replacing a measured
+unbound fraction with one computed from albumin binding changes the half-life
+prediction from 2.2- to 2.1-fold on the long chains, while supplying a tubular
+factor changes it from 62- to about 2-fold. The binding side of this analysis
+is better characterised than the term that actually limits it, and the three
+tests above do not alter that. We state this rather than present the binding
+refinements as progress toward prediction.
+
 The cynomolgus calculation assumes a GFR twice the human value per kilogram;
 the conclusion would require that factor to be wrong by orders of magnitude to
 change.
