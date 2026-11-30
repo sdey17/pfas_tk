@@ -30,15 +30,20 @@ TRANSPLACENTAL  (R_CM): 13 values, 5 sources
   human values span 0.120 to 1.46 (12-fold), geometric mean 0.572
 
 ==============================================================================
-LACTATIONAL  (R_BM): 13 values, 5 sources
+LACTATIONAL  (R_BM): 18 values, 8 sources
 ==============================================================================
   cmpd      nC   value  statistic             species      n  source
+  range of 31 PFAS  0   0.002  median, lower bound   human       76  Zhang 2024
+  range of 31 PFAS  0   0.169  median, upper bound   human       76  Zhang 2024
+  range of 7 PFAS  0   0.009  median, lower bound   human      126  Blomberg 2023 (Ronneby)
+  range of 7 PFAS  0   0.043  median, upper bound   human      126  Blomberg 2023 (Ronneby)
   PFBA       4   3.310  median                human      551  Xu 2024 (Shanghai)
   PFBS       4   0.860  median                human       60  Zheng 2022
   PFHxS      6   0.260  median                human      551  Xu 2024 (Shanghai)
   PFOA       8   0.030  PBPK parameter        human           EFSA 2020 CONTAM
   PFOA       8   0.320  observed M/P          mouse           Fujii 2020 (mouse)
   PFOS       8   0.015  PBPK parameter        human           EFSA 2020 CONTAM
+  PFOS       8   0.070  mean                  human       46  Eick 2025 (Thailand)
   PFOS       8   0.010  mean                  human       12  Karrman 2007 (Sweden)
   PFOS       8   0.070  median                human      551  Xu 2024 (Shanghai)
   PFNA       9   0.300  observed M/P          mouse           Fujii 2020 (mouse)
@@ -47,14 +52,21 @@ LACTATIONAL  (R_BM): 13 values, 5 sources
   PFDoDA    12   0.320  observed M/P          mouse           Fujii 2020 (mouse)
   PFTriDA   13   0.490  observed M/P          mouse           Fujii 2020 (mouse)
 
-  human values span 0.010 to 3.31 (331-fold), geometric mean 0.113
+  human values span 0.002 to 3.31 (1655-fold), geometric mean 0.060
 
 ==============================================================================
 WHERE THE SOURCES DISAGREE, AND BY HOW MUCH
 ==============================================================================
-  R_BM PFOS: 0.01 to 0.07  (7.0-fold across 2 cohorts)
+  R_BM PFOS: 0.01 to 0.0703  (7.0-fold across 3 cohorts)
        0.010   Karrman 2007 (Sweden)
        0.070   Xu 2024 (Shanghai)
+       0.070   Eick 2025 (Thailand)
+  R_BM range of 31 PFAS: 0.002 to 0.169  (84.5-fold across 2 cohorts)
+       0.002   Zhang 2024
+       0.169   Zhang 2024
+  R_BM range of 7 PFAS: 0.009 to 0.043  (4.8-fold across 2 cohorts)
+       0.009   Blomberg 2023 (Ronneby)
+       0.043   Blomberg 2023 (Ronneby)
   R_CM PFBA: 1 to 1.46  (1.5-fold across 2 cohorts)
        1.000   Xu 2024 (Shanghai)
        1.460   Gao 2019 (Beijing)
@@ -162,7 +174,7 @@ THE WORD 'REABSORPTION' COVERS THREE DIFFERENT PROCESSES HERE
   placenta        MRP2                  mRNA expression association, n = 187 ter
   placenta        BCRP                  ex vivo perfusion
   maternal kidney OAT4 (SLC22A11)       review statement, mechanism established 
-  fetus           amniotic fluid recircumechanism established for drugs; PFOS pr
+  fetus           amniotic fluid recircumechanism established for drugs; amnioti
   infant kidney   immature renal clearanpaired cord blood and urine, single time
   infant          postnatal GFR maturatimodel
   maternal serum  albumin and GFR       linear regression, 100 paired samples
@@ -209,6 +221,6 @@ WHAT THIS ADDS TO THE WORK ALREADY IN HAND
   argument, not a new argument -- and it is currently supported
   by n = 4.
 
-wrote db/materno_fetal_coefficients.csv  (26 rows)
-wrote db/materno_fetal_summary.csv  (5 rows)
+wrote db/materno_fetal_coefficients.csv  (31 rows)
+wrote db/materno_fetal_summary.csv  (7 rows)
 wrote db/materno_fetal_mechanism.csv  (11 rows)

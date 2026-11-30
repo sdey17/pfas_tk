@@ -115,6 +115,26 @@ COEFF = [
     ("R_BM", "PFOA", 8, "carboxylate", 0.03, "PBPK parameter", "human", 0,
      "EFSA 2020 CONTAM", "10.2903/j.efsa.2020.6223",
      "model input for PFOA and PFNA"),
+    # Blomberg 2023, Ronneby, 126 mothers, matched serum/colostrum/milk.
+    # Reports a RANGE of medians across 7 PFAS rather than per-compound
+    # values in the abstract, so the bounds are entered, flagged as such.
+    ("R_BM", "range of 7 PFAS", 0, "mixed", 0.009, "median, lower bound",
+     "human", 126, "Blomberg 2023 (Ronneby)", "10.1289/EHP11000",
+     "TE 0.9%; higher for carboxylic acids than sulfonates"),
+    ("R_BM", "range of 7 PFAS", 0, "mixed", 0.043, "median, upper bound",
+     "human", 126, "Blomberg 2023 (Ronneby)", "10.1289/EHP11000",
+     "TE 4.3%; same cohort as Noren 2025's R_CM values"),
+    # Zhang 2024, 76 women, milk at 0.5, 1 and 3 months.
+    ("R_BM", "range of 31 PFAS", 0, "mixed", 0.002, "median, lower bound",
+     "human", 76, "Zhang 2024", "10.1021/acs.est.3c09538",
+     "TE 0.20% at 0.5 months"),
+    ("R_BM", "range of 31 PFAS", 0, "mixed", 0.169, "median, upper bound",
+     "human", 76, "Zhang 2024", "10.1021/acs.est.3c09538",
+     "TE 16.9% at 0.5 months"),
+    # Eick 2025, Thailand farmworkers, milk at 9.5 and 11.5 months.
+    ("R_BM", "PFOS", 8, "sulfonate", 0.0703, "mean", "human", 46,
+     "Eick 2025 (Thailand)", "10.1016/j.ijheh.2024.114492",
+     "7.03% at 9.5 months; 5.83% at 11.5 months"),
     # Fujii 2020, MOUSE, milk drawn directly with a milking device.
     ("R_BM", "PFOA", 8, "carboxylate", 0.32, "observed M/P", "mouse", 0,
      "Fujii 2020 (mouse)", "10.3390/toxics8020023", "C8"),
@@ -170,10 +190,14 @@ MECH = [
      "Hudson 2023: compounds renally excreted by the fetus recirculate "
      "through amniotic fluid and are reabsorbed by fetal swallowing. PFOS "
      "is measurable in human amniotic fluid (median 1.1 ng/mL, Jensen 2012)",
-     "mechanism established for drugs; PFOS presence confirmed, loop not "
-     "quantified for PFAS", "10.3389/fphar.2023.1111601",
+     "mechanism established for drugs; amniotic:maternal RATIOS now measured "
+     "in humans (Zhang 2026, Chengdu, 47 pairs, 24 PFAS) but the FLUX around "
+     "the loop still not quantified", "10.3389/fphar.2023.1111601",
      "pregnancy PBPK models (Loccisano 2013, Verner 2015) carry an amniotic "
-     "fluid compartment, so the loop is modelled but not measured"),
+     "fluid compartment. Zhang 2026 measured maternal serum, cord serum, "
+     "amniotic fluid, maternal urine, infant urine and milk in the same 47 "
+     "pairs, with OBS dominant in amniotic fluid - so the compartment is no "
+     "longer unmeasured, only the recirculation rate is"),
     ("infant kidney", "immature renal clearance", "proximal tubule",
      "Yao 2023: estimated infant half-lives of long-chain PFCAs (>C8) are "
      "3- to 8-fold longer than adult values; infant PFOA renal clearance "
