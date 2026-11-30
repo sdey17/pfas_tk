@@ -339,6 +339,61 @@ ax.set(yscale="log", xticks=list(xs), xticklabels=cs,
        title="Which link carries the failure? (equation 5)")
 ax.legend(loc="upper left", fontsize=9)
 plt.tight_layout(); plt.show()'''),
+md(r"""## What number does binding alone actually give?
+
+Before the fold errors, the blunt version. Equation (4) has no fitted
+parameter, so just evaluate it and read the answer in days. A reasonable prior
+before looking is "a few days" — albumin binding is strong, so the compound is
+mostly protein-bound, so filtration is slow. That prior is **right**, and that
+is the problem: the measured half-lives are years.
+
+The cell below evaluates (4) on every human albumin study in the dataset
+separately, rather than only the pooled value, because the choice of source
+moves the answer and pretending otherwise would hide the real uncertainty."""),
+co(r'''ours = set(HUM.index)
+sub = KA_ROWS[(KA_ROWS["species"] == "human") & (KA_ROWS["chemical"].isin(ours))]
+
+
+def binding_only(ka_by_compound, n=2):
+    """Equation (4) in days, for the compounds we have a V_d for."""
+    return {c: LN2 * HUM.loc[c, "vd_mL_kg"] * (1 + n * ALBUMIN_M * k) / GFR_HUMAN
+            for c, k in ka_by_compound.items() if c in HUM.index}
+
+
+print("BINDING-ONLY HALF-LIFE BY ALBUMIN SOURCE   (n = 2, T = 1, nothing fitted)")
+print("%-28s %7s %11s %14s" % ("albumin study", "n cmpd", "median K_a", "t_half (days)"))
+for s, g in sorted(sub.groupby("study")):
+    K = g.groupby("chemical")["ka_M"].apply(gmean)
+    if len(K) < 3:
+        continue
+    print("%-28s %7d %11.3g %14.2f"
+          % (s, len(K), K.median(), gmean(binding_only(K.to_dict()).values())))
+
+pooled = binding_only(KA)
+print()
+print("pooled over all studies        %.2f days" % gmean(pooled.values()))
+print("MEASURED, same compounds      %.0f days  (%.1f years)"
+      % (gmean(HUM["t_half_d"]), gmean(HUM["t_half_d"]) / 365))
+print()
+print("stoichiometry moves it, but not by three orders of magnitude:")
+for n in (1, 2, 3, 6):
+    print("   n = %d  ->  %.2f days" % (n, gmean(binding_only(KA, n).values())))'''),
+md(r"""**So "about three days" is a fair reading of the albumin data** — Li's
+constants give 2.9 days, Chen's 5.0, and six sites per albumin on the pooled
+constants give 2.8. The pooled two-site answer is nearer 1 day. Across the nine
+studies the binding-only prediction spans 0.05 to 36 days, a 700-fold range
+that is entirely disagreement between albumin assays.
+
+And that range is the point. **Every value in it is in days, and the measured
+half-lives are in years** — PFOA 2011 days against 0.9 predicted, PFHxS 1635
+against 0.8. Being wrong by 700-fold about $K_a$ barely matters when the thing
+you are predicting is wrong by 2000-fold. Binding is not the term that sets a
+PFAS half-life, and no improvement in albumin chemistry will make it so.
+
+What does set it is the tubule: the kidney reabsorbs most of what it filters,
+and that is a factor of $1/T$, typically 20–150 here, applied on top. Attempt 3
+supplies it and the prediction lands within about 2-fold."""),
+
 md("""## What Attempt 1 establishes
 
 A binding constant alone cannot supply a half-life to better than about an order
