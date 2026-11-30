@@ -1,0 +1,10 @@
+chemical,n_rows,loading_min,loading_max,slope_dlogK_dlogloading,note
+PFBA,1,,,,too few rows to estimate a slope
+PFBS,2,,,,too few rows to estimate a slope
+PFDA,2,,,,too few rows to estimate a slope
+PFDoDA,2,,,,too few rows to estimate a slope
+PFHpA,2,,,,too few rows to estimate a slope
+PFHxS,2,,,,too few rows to estimate a slope
+PFNA,3,0.00048,2.0,-0.3292,estimated
+PFOA,9,0.004,60.0,-0.4013,estimated
+PFOS,4,0.004,10.0,-0.3334,estimated

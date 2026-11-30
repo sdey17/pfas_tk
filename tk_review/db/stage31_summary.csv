@@ -1,0 +1,8 @@
+test,variant,n,median_fold,worst_fold
+1 V_d from tissue binding,NULL: geometric mean V_d,9,1.212,2.331
+1 V_d from tissue binding,extended (extrapolated),9,2.066,7.169
+1 V_d from tissue binding,strict (5 tissues),9,2.648,3.063
+2 plasma capacity,NULL: geometric mean f_u,9,2.375,49.09
+2 plasma capacity,albumin + gamma-globulin,9,2.97,7.2
+2 plasma capacity,albumin only,9,2.969,7.2
+3 loading regime,extrapolated K rise,3,685.2,

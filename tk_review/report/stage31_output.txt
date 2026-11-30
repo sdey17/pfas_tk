@@ -1,0 +1,148 @@
+==============================================================================
+TEST 1  V_d FROM TISSUE BINDING  (equation 8)
+==============================================================================
+  Measured tissues: liver, kidney, brain, heart, lung = 60 mL/kg
+  Plasma: 43 mL/kg.  Body: 1000 mL/kg.
+  UNMEASURED: 897 mL/kg = 90% of body volume (muscle, adipose,
+  skin, bone, gut). The strict variant cannot reach V_d values
+  above about 104 mL/kg by construction.
+
+  cmpd       V_d meas   strict   fold  extended   fold
+  PFBA            132     60.6    2.2     313.3    2.4
+  PFBS            137     44.7    3.1      67.0    2.0
+  PFHxS           125     44.3    2.8      60.5    2.1
+  PFHpA           128     43.3    3.0      46.7    2.7
+  PFOA            121     45.7    2.6      71.4    1.7
+  PFOS            152    130.3    1.2    1089.6    7.2
+  PFNA            124     61.2    2.0     236.7    1.9
+  PFDA            184    152.9    1.2    1156.1    6.3
+  PFDoDA          354    128.4    2.8     698.9    2.0
+
+  strict (5 tissues)         median    2.6x   worst    3.1x
+  extended (extrapolated)    median    2.1x   worst    7.2x
+
+  NULL MODEL -- predict the geometric mean V_d (152 mL/kg) for
+  every compound: median 1.2x, worst 2.3x.
+  V_d spans only 2.9-fold across these 9 compounds, so
+  a constant is hard to beat and the fold errors above cannot be
+  read without this benchmark.
+
+  NEITHER VARIANT BEATS THE NULL. The tissue-binding prediction
+  is worse than predicting a constant, so as a predictor of
+  V_d it has no value on these data. That is a clear negative
+  result, and it is the one to report.
+
+  THE WEAKER CLAIM SURVIVES EVEN IF THE PREDICTION DOES NOT.
+  r(log f_u,plasma/f_u,tissue , log V_d) = +0.546 over 9 compounds,
+  slope +0.092. Equation (8) requires a POSITIVE
+  association, and that is what the data show. So tissue binding
+  carries real information about V_d even where the absolute
+  prediction fails.
+
+==============================================================================
+TEST 2  PLASMA CAPACITY, ALBUMIN THEN ALBUMIN + GAMMA-GLOBULIN
+==============================================================================
+  Albumin   38.3 g/L (Abraham's subject, measured)
+  gamma-glob 12 g/L (assumed; subject's total
+             globulins were 37.7 g/L, the gamma fraction was not
+             reported, so this carries a sensitivity below)
+
+  L-FABP IS NOT INCLUDED HERE, AND CANNOT BE ADDED TO TEST 1
+  EITHER, FOR A REASON WORTH STATING. It is intracellular, so it
+  does not belong in a plasma unbound fraction. But neither can it
+  be added to the tissue term, because Ryu's tissue values are
+  measured on WHOLE HOMOGENATE (total protein) and therefore
+  already contain whatever L-FABP contributes in the liver.
+  Adding the purified-protein L-FABP constants on top would double
+  count. The staged plan -- albumin, then add L-FABP and globulin
+  -- resolves to: globulin is a genuine addition to the plasma
+  term, L-FABP is already inside the tissue term.
+
+  cmpd       f_u meas  alb only   fold  alb+glob   fold glob share
+  PFBA        0.09300   0.01292    7.2   0.01292    7.2         0%
+  PFBS        0.00460   0.00484    1.1   0.00481    1.0         1%
+  PFHxS       0.00090   0.00030    3.0   0.00030    3.0         0%
+  PFHpA       0.00040   0.00116    2.9   0.00116    2.9         0%
+  PFOA        0.00100   0.00067    1.5   0.00067    1.5         0%
+  PFOS        0.00450   0.00064    7.0   0.00063    7.1         2%
+  PFNA        0.00160   0.00061    2.6   0.00061    2.6         0%
+  PFDA        0.00270   0.00056    4.8   0.00055    4.9         3%
+  PFDoDA      0.00011   0.00055    5.3   0.00039    3.7        30%
+
+  albumin only               median    3.0x   worst    7.2x
+  albumin + gamma-globulin   median    3.0x   worst    7.2x
+  NULL: geometric mean f_u   median    2.4x   worst   49.1x
+  f_u spans 886-fold here, against 2.9-fold for V_d, so the
+  binding model has far more to explain on this quantity and the
+  null is correspondingly easier to beat on the worst case.
+
+  WHERE GLOBULIN MATTERS: PFDoDA 30%, PFDA 3%, PFOS 2%
+  Adding globulin improves 1 compound(s) (PFDoDA)
+  and worsens 0 (none).
+
+  SENSITIVITY TO THE ASSUMED GLOBULIN CONCENTRATION:
+      6.0 g/L -> median   3.0x, worst   7.2x
+     12.0 g/L -> median   3.0x, worst   7.2x
+     25.0 g/L -> median   2.9x, worst   7.3x
+     37.7 g/L -> median   2.9x, worst   7.4x (all globulins, upper bound)
+
+==============================================================================
+TEST 3  THE LOADING REGIME
+==============================================================================
+  cmpd       n         loading range  slope dlogK/dlog(load)
+  PFOA       9     0.004 to 60                       -0.401
+  PFOS       4     0.004 to 10                       -0.333
+  PFNA       3   0.00048 to 2                        -0.329
+  no slope estimable: PFBA, PFBS, PFHxS, PFHpA, PFDA, PFDoDA
+
+  Pooled slope -0.355 per decade of loading, from 3 compounds
+  spanning -0.401 to -0.329 -- consistent, which is
+  the only thing recommending the extrapolation below.
+
+  Median assay loading 4; environmental 4.03e-08: 8.0 decades.
+  Extrapolating the slope raises logK by 2.84, i.e. K by 685-fold.
+
+  THAT CANNOT BE APPLIED AS A CORRECTION, AND SAYING SO IS THE
+  RESULT. A 10^3-fold rise in K lowers f_u by the same
+  factor and lengthens every predicted half-life by it. PFOA's
+  prediction would move from about 2-fold to 685-fold
+  too long. Either the loading dependence saturates well above
+  environmental concentrations, or the single-site partition
+  model does not hold across eight decades. The data cannot
+  distinguish these, because no human albumin measurement
+  exists below a loading of 5e-4.
+
+==============================================================================
+WHAT THE THREE TESTS ESTABLISH, WITHOUT OVERPROMISING
+==============================================================================
+  1. V_d FROM TISSUE BINDING FAILS, AND FAILS AGAINST THE NULL.
+     2.6x strict and 2.1x extended against 1.2x for simply
+     predicting the mean V_d. The structural reason is known: 90%
+     of body volume is unmeasured, and V_d varies so little across
+     these compounds that there is almost nothing to predict.
+     What survives is the sign: r = +0.546, the direction
+     equation (8) requires. So the coupling is demonstrable but
+     not quantitative, and V_d must stay a measured input. We do
+     not claim tissue binding predicts V_d.
+  2. ADDING GAMMA-GLOBULIN DOES NOT IMPROVE the plasma f_u
+     prediction overall (3.0x -> 3.0x median, null 2.4x), and
+     changes one compound materially: PFDoDA, where globulin is
+     30% of the capacity and the error falls 5.3x -> 3.7x. Every
+     other compound moves by under 3%. Treat it as a correction
+     for C11+ specifically, not a general improvement, and note
+     that the albumin-only model already beats the null on worst
+     case (7.2x against 49x) while losing on median.
+  3. THE LOADING GAP IS REAL AND CANNOT BE CLOSED with these data.
+     It is a stated limitation on every binding constant used
+     here, not a correction we can apply.
+
+  NONE OF THE THREE CHANGES THE CEILING. Stage 30 showed that
+  swapping a measured f_u for a binding-derived one moves the
+  half-life prediction from 2.2-fold to 2.1-fold, while the
+  tubular factor moves it from 62-fold to 2-fold. The binding side
+  is not what limits the model, and these tests do not make it so.
+
+wrote db/stage31_vd_from_tissue.csv  (9 rows)
+wrote db/stage31_plasma_capacity.csv  (9 rows)
+wrote db/stage31_loading_sensitivity.csv  (9 rows)
+wrote db/stage31_summary.csv  (7 rows)
