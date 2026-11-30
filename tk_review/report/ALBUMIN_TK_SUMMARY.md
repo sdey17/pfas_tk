@@ -125,6 +125,110 @@ cannot be used to infer stoichiometry.
 
 ---
 
+## Three further tests of the link, and a methodological note
+
+Attempts 1–3 ask whether binding predicts a half-life. Three remaining
+questions ask whether the *link itself* is properly specified. All three were
+run; two return negative results and one is confined to a single compound.
+
+### A note that changed a verdict
+
+None of the fold errors below can be read without a **null model** — what you
+get by predicting a constant. I nearly reported Test 1 as a modest success at
+2.6-fold before computing that predicting the mean V_d gives 1.2-fold. The
+benchmark reversed the conclusion. It is stated here because the same trap
+applies to every fold error in this document: a 3-fold error is impressive on
+a quantity spanning 886-fold and worthless on one spanning 2.9-fold.
+
+### Test 1 — V_d is coupled to binding, and is not predictable from it
+
+The model treats V_d as an independent input, but classical pharmacokinetics
+makes it a function of the same binding:
+
+> V_d = V_plasma + Σ V_t · (f_u,plasma / f_u,tissue)
+
+so binding enters the half-life twice and is modelled once. Ryu measured
+unbound fractions in human liver, kidney, brain, heart and lung for these
+compounds, so this is testable with data in hand.
+
+| model | median | worst |
+|---|---|---|
+| five measured tissues | 2.6-fold | 3.1 |
+| extended to whole body | 2.1-fold | 7.2 |
+| **null — predict the mean V_d** | **1.2-fold** | **2.3** |
+
+**It does not beat the null, so it has no value as a predictor here.** Two
+structural reasons: the five tissues are about 60 of roughly 1000 mL/kg of
+body volume, leaving muscle, adipose, skin, bone and gut unmeasured; and V_d
+spans only 2.9-fold across the nine compounds, so there is almost nothing to
+predict.
+
+What survives is the direction. The correlation between
+log(f_u,plasma/f_u,tissue) and log V_d is **+0.546** — the sign the relation
+requires. So the coupling is demonstrable but not quantitative, and V_d must
+stay a measured input.
+
+### Test 2 — albumin is not the only plasma binder above C11
+
+Fischer measured gamma-globulin on the same partition basis for eight of the
+nine compounds. Below C10 it binds 2–3 log units more weakly than albumin and
+can be ignored. Above C11 it overtakes albumin: PFDoDA +0.51 log units,
+PFUnDA +0.14, PFDS +0.66.
+
+Adding it as a second capacity term, in partition form so the unidentifiable
+stoichiometry never appears, and with albumin at the **38.3 g/L measured in
+Abraham's own subject**:
+
+> f_u = 1 / (1 + 10^logD_alb · C_alb + 10^logD_glob · C_glob)
+
+| model | median | worst |
+|---|---|---|
+| albumin only | 3.0-fold | 7.2 |
+| albumin + gamma-globulin | 3.0-fold | 7.2 |
+| null — predict the mean f_u | 2.4-fold | 49 |
+
+**Exactly one compound moves by more than 5%: PFDoDA**, where globulin is 30%
+of the binding capacity and the error falls from 5.3- to 3.7-fold. Every other
+compound moves under 3%, and the median does not change. Robust to the assumed
+globulin concentration across 6–37.7 g/L. So this is a chain-length-specific
+correction, not a general improvement.
+
+Note where the albumin-only model does beat the null: on the worst case,
+7.2-fold against 49. f_u spans 886-fold across these compounds, against V_d's
+2.9-fold, so there is real signal to capture on this quantity and little on
+the other.
+
+**L-FABP belongs in neither term.** It is intracellular, so it has no place in
+a plasma unbound fraction; and it cannot be added to Test 1's tissue term
+either, because Ryu's tissue values are measured on whole homogenate and
+therefore already contain whatever it contributes. The staged plan — albumin,
+then add L-FABP and globulin — resolves to: globulin is a genuine addition,
+L-FABP is already inside.
+
+### Test 3 — the constants were measured eight decades from the relevant regime
+
+| | ligand : albumin |
+|---|---|
+| published measurements, median | 4 : 1 |
+| environmental, 10 ng/mL PFOA | 4 × 10⁻⁸ : 1 |
+
+Only PFOA, PFOS and PFNA have measurements at enough different loadings to
+estimate a dependence. The three slopes agree closely — **−0.401, −0.333,
+−0.329** log units per decade — which is the only thing recommending the
+extrapolation.
+
+Carried across the eight decades, that raises K by **685-fold**, which would
+lower every unbound fraction and lengthen every predicted half-life by the
+same factor: PFOA's prediction would move from about 2-fold to 685-fold too
+long. **So the extrapolation is self-defeating, and that is the finding.**
+Either the loading dependence saturates well above environmental
+concentrations, or the single-site partition description fails across that
+range. No human albumin measurement exists below a loading of 5 × 10⁻⁴, so
+these data cannot distinguish the two. No correction is applied, and the gap
+stands as a limitation on every binding constant used here.
+
+---
+
 ## Bottom line
 
 1. **Albumin binding cannot set the scale.** Alone it predicts no half-life;
@@ -137,6 +241,14 @@ cannot be used to infer stoichiometry.
    parameter doing the work is the tubular factor, not the binding.
 4. **Stoichiometry is unrecoverable** once T is fitted, by algebra rather than
    by noise.
+5. **V_d is coupled to binding in direction but not in magnitude.** The
+   coupling is demonstrable (r = +0.546) and the prediction loses to a
+   constant. V_d stays a measured input.
+6. **Globulin matters above C11 and nowhere else**, changing one compound of
+   nine. L-FABP cannot be added to either term without double-counting.
+7. **The loading gap is eight decades wide and cannot be closed** with
+   existing measurements. It is a limitation on every constant used, not a
+   correction available to us.
 
 This is consistent with the main finding of the larger analysis: binding is
 arithmetically incapable of carrying the interspecies difference in the rat,
@@ -145,7 +257,7 @@ same place from the forward direction.
 
 ---
 
-## Caveats that bound all three attempts
+## Caveats that bound everything above
 
 - **Every human half-life and volume of distribution is from one volunteer**
   (Abraham et al. 2024). No fold error above is an estimate of population
@@ -158,6 +270,13 @@ same place from the forward direction.
   long-chain compound, so they are not measurements.
 - f_u is Smeltz 2023 except PFDoDA, which Smeltz does not report and which
   takes Ryu's value.
+- **Nine compounds throughout**, and in Test 1 only five tissues of a body.
+  Several comparisons here turn on one or two compounds, and are reported as
+  such rather than as trends.
+- The gamma-globulin concentration is **assumed at 12 g/L**. Abraham's subject
+  had 37.7 g/L of total globulins but the gamma fraction was not reported. The
+  conclusion is unchanged across 6–37.7 g/L, which is the whole plausible
+  range, so this assumption does not carry the result.
 
 ---
 
@@ -169,3 +288,9 @@ same place from the forward direction.
 | `scripts/stage26_albumin_only_model.py` | Attempt 2: fitted log t½ ~ log K_a, slope diagnostic |
 | `scripts/stage30_rerun_corrected.py` | Attempt 3: M1d within the stratified model comparison |
 | `scripts/stage29_pfdoda_and_fu_consensus.py` | the f_u consensus and faecal correction both rely on |
+| `scripts/stage31_binding_gaps.py` | Tests 1–3: V_d from tissue binding, gamma-globulin, the loading regime |
+
+Each writes only into `db/` and is idempotent. Run as
+`python3 -I scripts/<name>.py` from `tk_review/`. See
+`report/SCRIPTS_README.md` for run order and for the two claims in Stage 28
+that later stages withdrew.
