@@ -7,13 +7,15 @@ The project's other renderer, md_to_pdf.py, lays out tables and figures well
 but has no mathematics: it prints "$f_u$" literally, and a "<" inside maths is
 swallowed. This one exists for documents whose content IS the equations.
 
-Pipeline: pandoc converts the markdown to standalone HTML with the maths as
-MathML, and headless Chromium prints that to PDF. MathML is rendered natively
-by the browser, so nothing is fetched from the network -- no MathJax CDN, no
-LaTeX installation. Both tools are already present in this environment.
+Pipeline: pandoc converts the markdown to standalone HTML wiring in a LOCAL
+MathJax, and headless Chromium prints that to PDF. Nothing is fetched from
+the network -- no CDN, no
+LaTeX installation. Needs pandoc, the pre-installed Chromium, and MathJax
+from the system package libjs-mathjax (apt-get install -y libjs-mathjax);
+each is checked for by name below, with the fix printed if one is missing.
 
-Unsupported by pandoc's LaTeX reader, so do not use them in the source:
-\\vphantom, \\boxed is fine, \\underbrace is fine, \\tag is fine.
+\\boxed, \\underbrace and \\tag all render. \\vphantom does not: pandoc's
+LaTeX reader rejects it.
 """
 import pathlib
 import re
@@ -22,6 +24,7 @@ import subprocess
 import sys
 
 CHROMIUM = "/opt/pw-browsers/chromium"
+MATHJAX = ("file:///usr/share/javascript/mathjax/MathJax.js?config=TeX-AMS_CHTML")
 
 CSS = """
 @page { size: A4; margin: 20mm 18mm; }
@@ -47,10 +50,10 @@ code { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt;
 pre { background: #f4f3f1; padding: 6pt 8pt; font-size: 8.5pt;
       overflow-x: auto; page-break-inside: avoid; }
 hr { border: none; border-top: 0.5pt solid #c9c6c2; margin: 16pt 0; }
-/* display maths: give each equation room and never split one across pages */
-math[display="block"] { display: block; margin: 10pt 0; font-size: 11pt;
-                        page-break-inside: avoid; }
-math { font-size: 1.02em; }
+/* MathJax output: room for each equation, never split one across pages */
+.MathJax_Display { margin: 11pt 0 !important; page-break-inside: avoid; }
+.MathJax { font-size: 108% !important; }
+.MathJax_Display .MathJax { font-size: 112% !important; }
 h2, h3 { page-break-after: avoid; }
 """
 
@@ -59,26 +62,28 @@ def main(src, out):
     src, out = pathlib.Path(src), pathlib.Path(out)
     if not src.is_file():
         sys.exit(f"no such file: {src}")
-    for tool, name in ((shutil.which("pandoc"), "pandoc"),
-                       (CHROMIUM if pathlib.Path(CHROMIUM).exists() else None,
-                        "chromium")):
-        if not tool:
-            sys.exit(f"{name} is required and was not found")
+    mathjax = pathlib.Path(MATHJAX.removeprefix("file://").split("?")[0])
+    for ok, name, fix in (
+            (shutil.which("pandoc"), "pandoc", "apt-get install -y pandoc"),
+            (pathlib.Path(CHROMIUM).exists(), "chromium",
+             "expected the pre-installed browser at " + CHROMIUM),
+            (mathjax.is_file(), "MathJax", "apt-get install -y libjs-mathjax")):
+        if not ok:
+            sys.exit(f"{name} is required and was not found -- {fix}")
 
     work = out.parent / (out.stem + ".build")
     work.mkdir(exist_ok=True)
     css, html, md = work / "style.css", work / "page.html", work / "src.md"
     css.write_text(CSS)
 
-    # pandoc PARSES \tag{n} and then drops it from the MathML, so equation
-    # numbers vanish. Rewrite them as ordinary trailing text here rather than
-    # in the source, which stays canonical LaTeX for Jupyter.
-    text = re.sub(r"\\tag\{([^}]*)\}", r"\\qquad\\mathrm{(\1)}",
-                  src.read_text())
-    md.write_text(text)
+    md.write_text(src.read_text())
 
+    # MathJax, loaded from the local install -- no network. Unlike MathML it
+    # typesets \tag and \boxed properly and uses real TeX fonts, so the source
+    # needs no rewriting and the output looks like LaTeX rather than like a
+    # browser's best guess.
     subprocess.run(
-        ["pandoc", "--standalone", "--mathml", "--css", css.name,
+        ["pandoc", "--standalone", f"--mathjax={MATHJAX}", "--css", css.name,
          "--metadata", f"title={src.stem.replace('_', ' ')}",
          str(md.resolve()), "-o", str(html.resolve())],
         check=True, cwd=work)
@@ -86,7 +91,7 @@ def main(src, out):
     subprocess.run(
         [CHROMIUM, "--headless", "--no-sandbox", "--disable-gpu",
          "--run-all-compositor-stages-before-draw",
-         "--virtual-time-budget=10000", "--no-pdf-header-footer",
+         "--virtual-time-budget=60000", "--no-pdf-header-footer",
          f"--print-to-pdf={out.resolve()}", html.resolve().as_uri()],
         check=True, capture_output=True)
 

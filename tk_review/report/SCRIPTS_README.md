@@ -69,9 +69,18 @@ python3 -I scripts/md_to_pdf_math.py \
 
 `md_to_pdf.py` cannot be used for that document: it prints `$f_u$` literally
 and silently eats a `<` inside maths. `md_to_pdf_math.py` goes through pandoc
-(LaTeX → MathML) and headless Chromium, both already installed, and needs no
-network. It rewrites `\tag{n}` to trailing text, because pandoc parses the tag
-and then drops it from its MathML.
+and headless Chromium with a **local MathJax**, so `\boxed`, `\underbrace`
+and `\tag` all typeset properly in real TeX fonts and nothing is fetched from
+the network. It needs one system package:
+
+```
+apt-get install -y libjs-mathjax
+```
+
+The script checks for pandoc, Chromium and MathJax by name and prints the fix
+if one is missing. (Native MathML was tried first and rejected: the browser
+falls back to a non-maths font, and pandoc parses `\tag` then drops it, so
+every equation number vanished silently.)
 
 ## Two things to know before reading the outputs
 
