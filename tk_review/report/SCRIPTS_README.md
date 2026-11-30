@@ -26,6 +26,27 @@ order below, and the narrative only makes sense that way.
 | 30 | `stage30_rerun_corrected.py` | The models re-run on renal-only T with Smeltz f_u, stratified by chain length. The ranking reversal between regimes. **This is the current result.** |
 | 31 | `stage31_binding_gaps.py` | Three tests of the binding/half-life link: V_d from tissue binding (fails against the null), gamma-globulin (one compound), the loading regime (8 decades, cannot be closed). |
 
+## The notebooks
+
+`notebooks/` holds the same three attempts as runnable Jupyter notebooks, with
+the equations derived in LaTeX and the figures plotted inline. They read the
+same `db/` CSVs as the scripts and compute everything from scratch — nothing is
+copied across — so a disagreement between a notebook and a script is a real
+disagreement, which is how the gamma-globulin method confound was found.
+
+| notebook | equations | what it plots |
+|---|---|---|
+| `01_attempt1_binding_only.ipynb` | (1)–(5) | the two-link decomposition; where each link fails |
+| `02_attempt2_fitted_regression.ipynb` | (6)–(7) | fitted slopes against the +1 the mechanism requires |
+| `03_attempt3_mechanistic.ipynb` | (8)–(10) | model comparison; the n-cancellation |
+| `04_gap_tests.ipynb` | (11)–(13) | the three gap tests, each against its null |
+
+Regenerate them with `python3 scripts/build_albumin_notebooks.py` (needs
+`nbformat`; on this machine that is `/usr/bin/python3`, not `python3`). The
+generator is the source of truth — edit it, not the `.ipynb` files, or your
+changes are overwritten on the next build. Run order does not matter; each is
+self-contained.
+
 ## Two things to know before reading the outputs
 
 **Stage 28 contains two withdrawn claims.** It reports PFDoDA as net

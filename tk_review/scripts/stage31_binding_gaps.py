@@ -124,11 +124,24 @@ def load_tissue_fu():
     return out
 
 
-def load_logd():
+# The albumin-vs-globulin comparison must be WITHIN METHOD. On the logD basis
+# three studies report albumin (Fischer 28 compounds, Muensterman 82, Bischel 1)
+# but only Fischer reports globulin (28). Averaging albumin across studies while
+# globulin comes from one of them is the same method confound the L-FABP
+# comparison in this project was corrected for, and it manufactures a false
+# crossover: Muensterman's albumin runs lower than Fischer's on the long
+# chains, so pooling makes globulin appear to overtake albumin above C11 when
+# within Fischer it never does.
+PAIRED_STUDY = "Fischer et al."
+
+
+def load_logd(paired_only=True):
     """{chemical: {'albumin'|'globulin'|'lfabp': logD}} human, partition basis."""
     acc = {}
     for r in csv.DictReader((HERE / "db" / "combined" / "binding.csv").open()):
         if r["species"] != "human" or r["measure"] != "log D" or not r["logK"]:
+            continue
+        if paired_only and r["study"] != PAIRED_STUDY:
             continue
         p = r["protein"].lower()
         k = ("globulin" if "globulin" in p else
@@ -448,9 +461,17 @@ def main():
     print(f"  2. ADDING GAMMA-GLOBULIN {verdict.upper()} the plasma f_u")
     print(f"     prediction overall ({fam:.1f}x -> {fgm:.1f}x median, null "
           f"{fnf[len(fnf)//2]:.1f}x), and")
-    print("     changes one compound materially: PFDoDA, where globulin is")
-    print(f"     30% of the capacity and the error falls 5.3x -> 3.7x. Every")
-    print("     other compound moves by under 3%. Treat it as a correction")
+    top = max(prows, key=lambda r: r["globulin_share_of_capacity_pct"])
+    rest = [r for r in prows if r is not top]
+    worst_other = max(abs(r["fold_albumin_plus_globulin"]
+                          / r["fold_albumin_only"] - 1.0) for r in rest)
+    print(f"     changes one compound materially: {top['chemical']}, where "
+          f"globulin is")
+    print(f"     {top['globulin_share_of_capacity_pct']:.0f}% of the capacity "
+          f"and the error falls {top['fold_albumin_only']:.1f}x -> "
+          f"{top['fold_albumin_plus_globulin']:.1f}x. Every")
+    print(f"     other compound moves by under {100*worst_other:.0f}%. "
+          f"Treat it as a correction")
     print("     for C11+ specifically, not a general improvement, and note")
     print(f"     that the albumin-only model already beats the null on worst")
     print(f"     case ({sorted(fa)[-1]:.1f}x against {fnf[-1]:.0f}x) while losing on median.")

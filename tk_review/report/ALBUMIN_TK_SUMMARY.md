@@ -171,9 +171,29 @@ stay a measured input.
 ### Test 2 — albumin is not the only plasma binder above C11
 
 Fischer measured gamma-globulin on the same partition basis for eight of the
-nine compounds. Below C10 it binds 2–3 log units more weakly than albumin and
-can be ignored. Above C11 it overtakes albumin: PFDoDA +0.51 log units,
-PFUnDA +0.14, PFDS +0.66.
+nine compounds. The comparison has to stay **within one study**. On the logD
+basis three studies report albumin (Fischer 28 compounds, Muensterman 82,
+Bischel 1) but only Fischer reports globulin. Averaging albumin across studies
+while globulin comes from one of them is the same method confound this project
+corrected for in the L-FABP comparison, and here it manufactures a crossover
+the paired data do not contain. Muensterman's albumin sits about 0.75 log
+units below Fischer's on exactly the long-chain compounds at issue, so pooling
+drags the albumin term down while the globulin term stays put.
+
+The sign flips on that alone. Writing (globulin − albumin) in log units:
+
+| | within Fischer | albumin pooled across studies |
+|---|---|---|
+| PFDoDA | −0.24 | **+0.13** |
+| PFUnDA | −0.54 | −0.20 |
+| PFDS | −0.09 | **+0.29** |
+
+Within Fischer's paired design globulin binds 2–3 log units more weakly than
+albumin below C10, and the gap narrows with chain length but never closes for
+any compound studied here. Across all 27 compounds Fischer measured both
+proteins for, globulin exceeds albumin in two — FDSA (+0.31) and PFTeDA
+(+0.13) — neither of them ours. So the correct statement is not that globulin
+takes over above C11, but that it stops being negligible there.
 
 Adding it as a second capacity term, in partition form so the unidentifiable
 stoichiometry never appears, and with albumin at the **38.3 g/L measured in
@@ -183,27 +203,31 @@ Abraham's own subject**:
 
 | model | median | worst |
 |---|---|---|
-| albumin only | 3.0-fold | 7.2 |
-| albumin + gamma-globulin | 3.0-fold | 7.2 |
-| null — predict the mean f_u | 2.4-fold | 49 |
+| albumin only | 3.1-fold | 7.2 |
+| albumin + gamma-globulin | 3.0-fold | 7.3 |
+| null — predict the geometric mean f_u | 2.9-fold | 11.1 |
 
-**Exactly one compound moves by more than 5%: PFDoDA**, where globulin is 30%
-of the binding capacity and the error falls from 5.3- to 3.7-fold. Every other
-compound moves under 3%, and the median does not change. Robust to the assumed
+**Exactly one compound moves by more than 5%: PFDoDA**, where globulin is 15%
+of the binding capacity and the error falls from 2.2- to 1.9-fold. Every other
+compound moves under 3%, and two of them (PFDA, PFOS) move the wrong way. The
+median shifts 3.1 → 3.0-fold, which is not a result. Robust to the assumed
 globulin concentration across 6–37.7 g/L. So this is a chain-length-specific
 correction, not a general improvement.
 
 Note where the albumin-only model does beat the null: on the worst case,
-7.2-fold against 49. f_u spans 886-fold across these compounds, against V_d's
-2.9-fold, so there is real signal to capture on this quantity and little on
-the other.
+7.2-fold against 11.1, while losing on the median. Across these eight
+compounds measured f_u spans 44-fold against V_d's 2.9-fold, so there is more
+for a binding model to explain on this quantity than on the other — but 44-fold
+is a far easier target than the 886-fold of the full nine-compound set, and
+the model does not clear it.
 
 **L-FABP belongs in neither term.** It is intracellular, so it has no place in
 a plasma unbound fraction; and it cannot be added to Test 1's tissue term
 either, because Ryu's tissue values are measured on whole homogenate and
 therefore already contain whatever it contributes. The staged plan — albumin,
-then add L-FABP and globulin — resolves to: globulin is a genuine addition,
-L-FABP is already inside.
+then add L-FABP and globulin — resolves to: globulin is a real second term
+that happens to matter for one compound, and L-FABP is already inside the
+tissue term.
 
 ### Test 3 — the constants were measured eight decades from the relevant regime
 

@@ -1382,17 +1382,28 @@ log(f_u,plasma/f_u,tissue) and log V_d is +0.546, the sign the relation
 requires. The coupling is therefore demonstrable but not quantitative, and V_d
 remains a measured input throughout this work.
 
-**Albumin is treated as the only plasma binder, which is wrong above C11, but
-correcting it changes one compound.** Fischer measured gamma-globulin on the
-same partition basis for eight of our nine compounds. Below C10 it binds 2–3
-log units more weakly than albumin and is safely ignored; above C11 it
-overtakes albumin (PFDoDA +0.51 log units, PFUnDA +0.14, PFDS +0.66). Adding
-it as a second capacity term, with albumin at the 38.3 g/L measured in
-Abraham's own subject, leaves the median unbound-fraction error unchanged at
-3.0-fold and moves exactly one compound by more than 5%: PFDoDA, where
-globulin is 30% of the binding capacity and the error falls from 5.3- to
-3.7-fold. The result is robust to the assumed globulin concentration across
-6–37.7 g/L. This is a chain-length-specific correction rather than a general
+**Albumin is treated as the only plasma binder, which stops being safe above
+C11, but correcting it changes one compound.** Fischer measured gamma-globulin
+on the same partition basis for eight of our nine compounds. The comparison
+must stay within that one study: on the logD basis three studies report
+albumin (Fischer 28 compounds, Muensterman 82, Bischel 1) and only Fischer
+reports globulin, so pooling albumin across studies against a single study's
+globulin reproduces exactly the method confound identified for L-FABP above,
+and it manufactures a crossover that the paired data do not contain:
+Muensterman's albumin sits about 0.75 log units below Fischer's on exactly the
+long-chain compounds at issue, so pooling drags the albumin term down while
+globulin stays put, and the sign of (globulin − albumin) flips for PFDoDA
+(−0.24 within Fischer, +0.13 pooled) and PFDS (−0.09 against +0.29). Within
+Fischer, globulin binds 2–3 log units more weakly than albumin below C10 and
+the gap narrows but never closes on the long chains (PFDoDA −0.24 log units,
+PFUnDA −0.54, PFDS −0.09); of the 27 compounds measured for both, globulin
+exceeds albumin in two — FDSA and PFTeDA — neither of them ours. Adding it as
+a second capacity term, with albumin at the 38.3 g/L measured in Abraham's own
+subject, moves the median unbound-fraction error from 3.1- to 3.0-fold against
+a null of 2.9-fold, and moves exactly one compound by more than 5%: PFDoDA,
+where globulin is 15% of the binding capacity and the error falls from 2.2- to
+1.9-fold. Two compounds move slightly the wrong way. The result is robust to
+the assumed globulin concentration across 6–37.7 g/L. This is a chain-length-specific correction rather than a general
 improvement, and it is not applied in the models above. Note also that L-FABP
 cannot be added to either term: it is intracellular, so it does not belong in
 a plasma unbound fraction, and the tissue values are measured on whole
