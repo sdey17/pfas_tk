@@ -1,0 +1,6 @@
+coefficient,chemical,n_sources,lowest,highest,spread_fold,sources
+R_BM,PFOS,2,0.01,0.07,7.0,0.01 Karrman 2007 (Sweden) | 0.07 Xu 2024 (Shanghai)
+R_CM,PFBA,2,1.0,1.46,1.46,1 Xu 2024 (Shanghai) | 1.46 Gao 2019 (Beijing)
+R_CM,PFHxS,2,0.36,0.68,1.889,0.36 Kang 2021 (Korea) | 0.68 Noren 2025 (Ronneby)
+R_CM,PFOA,3,0.32,0.75,2.344,0.32 Kang 2021 (Korea) | 0.65 Yang 2016 (Beijing) | 0.75 Xu 2024 (Shanghai)
+R_CM,PFOS,2,0.12,0.33,2.75,0.12 Kang 2021 (Korea) | 0.33 Noren 2025 (Ronneby)

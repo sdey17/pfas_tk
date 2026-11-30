@@ -1,0 +1,214 @@
+==============================================================================
+MATERNAL-CHILD PFAS TRANSFER: THE TWO DISTRIBUTION COEFFICIENTS
+==============================================================================
+  R_CM = cord serum : maternal serum   (transplacental)
+  R_BM = breast milk : maternal serum  (lactational)
+
+  Both are CONCENTRATION RATIOS between two matrices sampled once.
+  Neither is a rate or a clearance, and a value above 1 means the
+  fetal or milk compartment has concentrated the compound, not
+  that more was delivered than the mother held.
+
+==============================================================================
+TRANSPLACENTAL  (R_CM): 13 values, 5 sources
+==============================================================================
+  cmpd      nC   value  statistic             species      n  source
+  PFBA       4   1.460  mean                  human      132  Gao 2019 (Beijing)
+  PFBA       4   1.000  median (approx, text) human      988  Xu 2024 (Shanghai)
+  PFBS       4   0.970  mean                  human      132  Gao 2019 (Beijing)
+  PFPeA      5   1.180  mean                  human      132  Gao 2019 (Beijing)
+  PFHxA      6   1.100  mean                  human      132  Gao 2019 (Beijing)
+  PFHxS      6   0.360  mean                  human       62  Kang 2021 (Korea)
+  PFHxS      6   0.680  median                human      200  Noren 2025 (Ronneby)
+  PFOA       8   0.320  mean                  human       62  Kang 2021 (Korea)
+  PFOA       8   0.750  median                human      988  Xu 2024 (Shanghai)
+  PFOA       8   0.650  median                human      157  Yang 2016 (Beijing)
+  PFOS       8   0.120  mean                  human       62  Kang 2021 (Korea)
+  PFOS       8   0.330  median                human      200  Noren 2025 (Ronneby)
+  PFDA      10   0.250  median                human      157  Yang 2016 (Beijing)
+
+  human values span 0.120 to 1.46 (12-fold), geometric mean 0.572
+
+==============================================================================
+LACTATIONAL  (R_BM): 13 values, 5 sources
+==============================================================================
+  cmpd      nC   value  statistic             species      n  source
+  PFBA       4   3.310  median                human      551  Xu 2024 (Shanghai)
+  PFBS       4   0.860  median                human       60  Zheng 2022
+  PFHxS      6   0.260  median                human      551  Xu 2024 (Shanghai)
+  PFOA       8   0.030  PBPK parameter        human           EFSA 2020 CONTAM
+  PFOA       8   0.320  observed M/P          mouse           Fujii 2020 (mouse)
+  PFOS       8   0.015  PBPK parameter        human           EFSA 2020 CONTAM
+  PFOS       8   0.010  mean                  human       12  Karrman 2007 (Sweden)
+  PFOS       8   0.070  median                human      551  Xu 2024 (Shanghai)
+  PFNA       9   0.300  observed M/P          mouse           Fujii 2020 (mouse)
+  PFDA      10   0.170  observed M/P          mouse           Fujii 2020 (mouse)
+  PFUnDA    11   0.210  observed M/P          mouse           Fujii 2020 (mouse)
+  PFDoDA    12   0.320  observed M/P          mouse           Fujii 2020 (mouse)
+  PFTriDA   13   0.490  observed M/P          mouse           Fujii 2020 (mouse)
+
+  human values span 0.010 to 3.31 (331-fold), geometric mean 0.113
+
+==============================================================================
+WHERE THE SOURCES DISAGREE, AND BY HOW MUCH
+==============================================================================
+  R_BM PFOS: 0.01 to 0.07  (7.0-fold across 2 cohorts)
+       0.010   Karrman 2007 (Sweden)
+       0.070   Xu 2024 (Shanghai)
+  R_CM PFBA: 1 to 1.46  (1.5-fold across 2 cohorts)
+       1.000   Xu 2024 (Shanghai)
+       1.460   Gao 2019 (Beijing)
+  R_CM PFHxS: 0.36 to 0.68  (1.9-fold across 2 cohorts)
+       0.360   Kang 2021 (Korea)
+       0.680   Noren 2025 (Ronneby)
+  R_CM PFOA: 0.32 to 0.75  (2.3-fold across 3 cohorts)
+       0.320   Kang 2021 (Korea)
+       0.650   Yang 2016 (Beijing)
+       0.750   Xu 2024 (Shanghai)
+  R_CM PFOS: 0.12 to 0.33  (2.8-fold across 2 cohorts)
+       0.120   Kang 2021 (Korea)
+       0.330   Noren 2025 (Ronneby)
+
+  These are not measurement errors. The cohorts differ in exposure
+  level, in whether the denominator is third-trimester or delivery
+  serum, and in gestational age at sampling. A single 'transfer
+  coefficient' per compound is therefore not supportable from this
+  literature; a range is.
+
+==============================================================================
+THE ONE REGULARITY THAT SURVIVES EVERY COHORT: A U IN CHAIN LENGTH
+==============================================================================
+  Reported as curvilinear or U-shaped in: Gao 2019 (complete C4-C13
+  for carboxylates), Pan 2017, Xu 2024 (minimum at PFUnDA, C11),
+  Appel 2022 meta-analysis (39 studies, 20 PFAS), and the
+  McAdam 2023 determinants review. Short AND long chains transfer
+  better than intermediate ones.
+
+  Xu 2024 adds the detail that makes it mechanistically readable:
+  the MINIMUM of transfer and the MAXIMUM of binding affinity to
+  L-FABP and P-gp fall at the same compound, PFUnDA. Transfer is
+  lowest exactly where binding is tightest.
+
+  AND THE SAME SHAPE IS NOT SEEN IN EVERY ARM. Kim 2011 reports
+  transfer falling 70% per added CF2 across the carboxylates with
+  no upturn, and Hanssen 2013 reports maternal-cord ratios RISING
+  with chain length. So the U is the modal finding, not a law.
+
+==============================================================================
+THE MOUSE IS NOT A MODEL FOR HUMAN LACTATIONAL TRANSFER
+==============================================================================
+  cmpd       mouse M/P  human R_BM   ratio   human source
+  PFOA           0.320       0.030    10.7x   EFSA 2020 CONTAM
+
+  ONLY ONE COMPOUND IS MEASURED IN BOTH, and on it the mouse transfers
+  PFAS into milk 11-fold more efficiently than the human. That single
+  comparison is too thin to carry a species claim on its
+  own, and it is weaker still because the human side is
+  EFSA's PBPK model parameter rather than a measurement.
+
+  THE WIDER COMPARISON IS THE DEFENSIBLE ONE. Every mouse M/P
+  ratio Fujii measured (0.17 to 0.49, C8 to C13) lies above every
+  human R_BM reported here for a long-chain compound (0.010 to 0.070).
+  Fujii drew mouse milk directly with a milking device, so the
+  gap is not a sampling artefact on the animal side.
+
+  AND THE MOUSE CHAIN-LENGTH PATTERN IS ITS OWN. Across C8 to C13
+  the mouse M/P ratios run 0.32, 0.30, 0.17, 0.21, 0.32, 0.49,
+  a shallow U with its minimum at C10 and a span of only
+  2.9-fold. Fujii's own conclusion is that the
+  M/P ratio is NOT related to lipophilicity. Meanwhile the
+  relative daily intake delivered to the pups rose monotonically
+  with chain length, 4.16 to 10.49, because the long chains are
+  cleared more slowly, not because more of them enter the milk.
+
+  SO TWO QUANTITIES THAT ARE EASY TO CONFLATE MOVE IN DIFFERENT
+  DIRECTIONS: what fraction of maternal serum reaches the milk
+  (flat, ~0.2-0.5 in mouse) and what dose the pup accumulates
+  (rising with chain length). Only the second tracks chain length.
+
+==============================================================================
+THE WORD 'REABSORPTION' COVERS THREE DIFFERENT PROCESSES HERE
+==============================================================================
+  They are worth separating because only one of them is
+  reabsorption in the renal sense.
+
+  1. MATERNAL RENAL TUBULAR REABSORPTION, via OAT4. This is the
+     strict sense, and it is the process this project has already
+     quantified: human tubular factors of 0.0066 to 0.093, i.e.
+     98-99.5% of the filtered load returned to blood. OAT4 is
+     absent from the rat and mouse genomes. Pregnancy raises GFR
+     by about 50% by the third trimester, and Nielsen 2020 notes
+     OAT4 activity may itself change, so the maternal tubular
+     factor is not necessarily the non-pregnant one.
+
+  2. FETAL AMNIOTIC RECIRCULATION. The fetus excretes into
+     amniotic fluid, swallows it, and reabsorbs solute through the
+     gut. PFOS is measurable in human amniotic fluid (median
+     1.1 ng/mL, Jensen 2012) and pregnancy PBPK models carry an
+     amniotic compartment, but the loop has never been quantified
+     for PFAS. This is a genuine gap rather than a settled
+     mechanism.
+
+  3. INFANT INTESTINAL AND RENAL HANDLING. Milk PFAS are nearly
+     completely absorbed, and infant renal clearance is immature:
+     Yao 2023 estimates long-chain PFCA half-lives 3- to 8-fold
+     longer than adult. So the same milk concentration delivers a
+     larger internal dose to an infant than to an adult.
+
+  compartment     mechanism             evidence strength
+  placenta        OAT4 (SLC22A11)       n = 4 placentas; correlation only
+  placenta        OAT4 (SLC22A11)       molecular docking, not measurement
+  placenta        P-glycoprotein        molecular docking plus literature
+  placenta        MRP2                  mRNA expression association, n = 187 ter
+  placenta        BCRP                  ex vivo perfusion
+  maternal kidney OAT4 (SLC22A11)       review statement, mechanism established 
+  fetus           amniotic fluid recircumechanism established for drugs; PFOS pr
+  infant kidney   immature renal clearanpaired cord blood and urine, single time
+  infant          postnatal GFR maturatimodel
+  maternal serum  albumin and GFR       linear regression, 100 paired samples
+  maternal serum  protein binding affini21 PFAS, 132 paired sera, binding measur
+
+  THE PLACENTAL DIRECTION IS UNRESOLVED AND SHOULD NOT BE STATED
+  AS SETTLED. Kummu 2015 measured OAT4 protein against transfer
+  index in ex vivo perfused human placenta and found a NEGATIVE
+  correlation, i.e. OAT4 limiting fetal transfer -- on n = 4.
+  Xu 2024 argues from docking that OAT4 restricts the return leg
+  instead. These have opposite signs and both rest on weak
+  evidence. Placental OAT4 is therefore NOT a straightforward
+  analogue of renal reabsorption, and this compilation does not
+  treat it as one.
+
+==============================================================================
+WHAT THIS ADDS TO THE WORK ALREADY IN HAND
+==============================================================================
+  Gao 2019 is the result that connects the two. In 132 paired
+  sera, with binding measured in the same study, the dissociation
+  constants of PFAS complexes correlated with placental transfer
+  efficiency at r = 0.92 (albumin), 0.89 (whole serum protein) and
+  0.86 (L-FABP). That is a far stronger binding-outcome
+  association than anything in the renal arm, where binding
+  carries 3-8% of the rat/human half-life ratio.
+
+  SO THE TWO COMPARTMENTS BEHAVE DIFFERENTLY, AND THAT IS
+  INTERESTING RATHER THAN CONTRADICTORY. Placental transfer is a
+  partition across a barrier, where the unbound fraction is
+  directly the thing that moves, so binding should dominate.
+  Renal elimination adds an active tubular step that binding does
+  not touch, which is why binding is a minority there. The same
+  albumin data predict one well and the other badly, for a
+  reason.
+
+  AND OAT4 APPEARS IN BOTH, WHICH BEARS ON THE PAPER'S CENTRAL
+  CLAIM. The transporter that carries six of the measured human
+  renal clearances, and that is absent from both rodent genomes,
+  is also expressed in human placenta. If placental handling of
+  PFAS depends on it to any degree, then rodent studies are
+  mechanistically uninformative about human maternal-fetal
+  transfer for the same genomic reason they are uninformative
+  about human renal reabsorption. That is an extension of the
+  argument, not a new argument -- and it is currently supported
+  by n = 4.
+
+wrote db/materno_fetal_coefficients.csv  (26 rows)
+wrote db/materno_fetal_summary.csv  (5 rows)
+wrote db/materno_fetal_mechanism.csv  (11 rows)
