@@ -26,6 +26,9 @@ from reportlab.platypus import (BaseDocTemplate, CondPageBreak, Frame,
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+# header + up to this many body rows is kept on one page (see table_block)
+SHORT_TABLE_ROWS = 9
+
 INK = colors.HexColor("#111111")
 SOFT = colors.HexColor("#55534f")
 RULE = colors.HexColor("#d8d7d3")
@@ -232,7 +235,12 @@ def table_block(rows):
         ("LEFTPADDING", (0, 0), (-1, -1), 4),
         ("RIGHTPADDING", (0, 0), (-1, -1), 4),
     ]))
-    return t
+    # A short table that splits across a page orphans a row or two under a
+    # repeated header, which reads as a second table and hides the row --
+    # typically the null-model row, the one a reader most needs to see next to
+    # the others. Keep small tables whole; long data tables still split, since
+    # forcing those onto a fresh page would waste most of one.
+    return KeepTogether(t) if len(rows) <= SHORT_TABLE_ROWS else t
 
 
 def quote_block(parts):
