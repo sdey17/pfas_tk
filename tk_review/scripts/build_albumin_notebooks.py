@@ -740,7 +740,7 @@ for ax, c in zip(axes, LONG):
                 ha="center", color=MUTED, fontsize=8)
 axes[0].set_ylabel("fold error of eq. (8)")
 fig.suptitle("$n$ cancels: equation (10) in the data "
-             "(shaded band = $\\pm$1%)", y=1.02)
+             r"(shaded band = $\\pm$1%)", y=1.02)
 plt.tight_layout(); plt.show()'''),
 md("""## What Attempt 3 establishes
 
