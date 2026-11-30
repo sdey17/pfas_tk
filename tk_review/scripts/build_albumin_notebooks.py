@@ -153,13 +153,14 @@ $$\boxed{\;f_u = \frac{1}{1 + n[\mathrm{Alb}]K_a}\;}\tag{1}$$
 with $n$ the number of equivalent sites per albumin and $[\mathrm{Alb}]=0.6$ mM.
 
 **Flag that approximation.** $[P]_{\text{free}} \approx n[\mathrm{Alb}]$ says
-the ligand never depletes the sites. It is excellent at environmental loading
-and false at the loading these constants were actually measured at — the
-published assays run near 4 ligands per albumin, where the sites are 79–98%
-full. That is not a footnote: notebook 4 shows it is an exact, quantifiable
-bias, $K_{\text{app}} = K_{\text{true}}(1-\theta)$, and that it accounts for
-about half of the loading dependence Test 3 measures. Equation (1) and Test 3
-are the same assumption seen from two ends.
+the ligand never depletes the sites. It is excellent at environmental loading,
+and whether it holds in a given *assay* depends entirely on which assay: the
+measurements behind these constants span 5×10⁻⁴ to 150 ligands per albumin, so
+the sites are essentially empty in some studies and 99.8% full in others. That
+is not a footnote. Notebook 4 shows it is an exact, quantifiable, study-by-study
+bias, $K_{\text{app}} = K_{\text{true}}(1-\theta)$, which is part of why the
+nine albumin studies below disagree 700-fold. Equation (1) and Test 3 are the
+same assumption seen from two ends.
 
 ### (2) renal clearance, from the filtration balance
 
@@ -864,8 +865,10 @@ could never have recovered rather than hiding it.
 
 ## Test 3 — the loading regime
 
-Published constants were measured near 4 ligands per albumin; environmental
-exposure is near $4\times10^{-8}$. Where enough measurements exist:
+Published constants were measured anywhere from $5\times10^{-4}$ to 150
+ligands per albumin, median 2; environmental exposure is near
+$4\times10^{-8}$. Fitting **within compound**, so that a loading effect cannot
+be a chain-length effect in disguise:
 
 $$\log_{10} K = \alpha + \beta \log_{10}(\text{loading})\tag{13}$$
 
@@ -1032,8 +1035,14 @@ ax.set(xlabel="", ylabel="$\\\\log D$  (L water / kg protein)",
 ax.legend(loc="center right", fontsize=9)
 plt.tight_layout(); plt.show()'''),
 co('''# ---- Test 3: the loading regime, equation (13)
-_l = pd.read_csv(DATA / "albumin_loading.csv")
-_l = _l[_l["chemical"].isin(HUM.index)]          # the nine compounds studied
+# Source: the curated albumin partition table, which records the ligand:protein
+# ratio each constant was MEASURED at. Earlier versions of this test used a
+# ratio-max column from a different table and could only fit 3 compounds.
+_l = pd.read_csv(DATA / "albumin_logk_loading.csv")
+_l = _l[(_l["species"] == "human") & _l["logK"].notna()
+        & _l["ligand_per_albumin"].notna()]
+# the workbook warns that quenching rows use a fitted exponent, not a site count
+_l = _l[~_l["route"].str.contains("quenching", case=False, na=False)]
 load = {c: list(zip(g["ligand_per_albumin"], g["logK"]))
         for c, g in _l.groupby("chemical")}
 
@@ -1043,65 +1052,96 @@ def ols(xs, ys):
     b=sum((x-mx)*(y-my) for x,y in zip(xs,ys))/sxx
     return my-b*mx, b
 
-few = sorted(c for c, v in load.items() if len(v) < 3)
-print("Of the nine compounds, %d have a loading-paired logK and %d of those"
-      % (len(load), len(load) - len(few)))
-print("have enough points for a slope. The rest: %s" % ", ".join(few))
+# A slope needs at least 3 distinct loadings for the SAME compound. Fitting
+# within compound is what makes this a loading effect and not a chain-length
+# effect wearing a disguise.
+usable = {c: v for c, v in load.items()
+          if len({x for x, _ in v}) >= 3}
+print("%d human compounds carry a loading-paired logK; %d have >= 3 distinct"
+      % (len(load), len(usable)))
+print("loadings and can be fitted within compound.")
 print()
-print("%-8s %4s %14s %9s" % ("cmpd","n","loading range","slope"))
+print("%-10s %4s %18s %9s" % ("cmpd", "n", "loading range", "slope"))
 slopes, t3 = [], {}
-for c, v in sorted(load.items()):
-    if len(v) < 3:
-        continue
-    a, b = ols([math.log10(x) for x,_ in v], [y for _,y in v])
-    slopes.append(b); t3[c] = (v, a, b)
-    print("%-8s %4d %6.4g to %-6.4g %+9.3f"
-          % (c, len(v), min(x for x,_ in v), max(x for x,_ in v), b))
+for c, v in sorted(usable.items()):
+    a, b = ols([math.log10(x) for x, _ in v], [y for _, y in v])
+    slopes.append(b)
+    t3[c] = (v, a, b)
+    print("%-10s %4d %8.2g to %-8.2g %+9.3f"
+          % (c, len(v), min(x for x, _ in v), max(x for x, _ in v), b))
 
-sl = sum(slopes)/len(slopes)
-env = (10e-9/414)/6.0e-4          # 10 ng/mL PFOA against 0.6 mM albumin
-dec = math.log10(4.0/env)
+slopes.sort()
+sl = slopes[len(slopes) // 2]                    # median, not mean
+neg = sum(1 for b in slopes if b < 0)
+assay = sorted(x for v in usable.values() for x, _ in v)
+assay_med = assay[len(assay) // 2]
+env = (10e-9 / 414) / 6.0e-4      # 10 ng/mL PFOA against 0.6 mM albumin
+dec = math.log10(assay_med / env)
 print()
-print("pooled slope %+.3f per decade, from %d compounds (%.3f to %.3f)"
-      % (sl, len(slopes), min(slopes), max(slopes)))
-print("median assay loading 4; environmental %.2e -> %.1f decades" % (env, dec))
-print("extrapolating raises log K by %.2f, i.e. K by %.0f-fold." % (-sl*dec, 10**(-sl*dec)))
+print("median within-compound slope %+.3f per decade (%d of %d negative)"
+      % (sl, neg, len(slopes)))
+print("slopes span %+.2f to %+.2f" % (slopes[0], slopes[-1]))
+print()
+print("median assay loading %.3g, spanning %.1e to %.1e across studies"
+      % (assay_med, assay[0], assay[-1]))
+print("environmental %.2e -> %.1f decades of extrapolation" % (env, dec))
+print("extrapolating raises log K by %.2f, i.e. K by %.0f-fold."
+      % (-sl*dec, 10**(-sl*dec)))
 print()
 print("THAT CANNOT BE APPLIED. It would lengthen every predicted half-life by")
-print("the same factor, making PFOA %.0f-fold too long instead of about 2-fold." % 10**(-sl*dec))'''),
-co('''fig, ax = plt.subplots(figsize=(7.0, 4.4))
-lab_y = []
-# Job: show a relationship plus an extrapolation far beyond the data -> scatter
-# + fitted lines, with the extrapolated region visibly distinguished.
-for i, (c, (v, a, b)) in enumerate(sorted(t3.items())):
-    col = CAT[i]
-    ax.scatter([math.log10(x) for x,_ in v], [y for _,y in v], s=40, color=col,
-               edgecolor="white", linewidth=0.9, zorder=3, label=c)
-    lo, hi = min(math.log10(x) for x,_ in v), max(math.log10(x) for x,_ in v)
-    ax.plot([lo, hi], [a+b*lo, a+b*hi], color=col, lw=2, zorder=2)
-    xe = math.log10(env)
-    ax.plot([xe, lo], [a+b*xe, a+b*lo], color=col, lw=1.2, dashes=(3, 3),
-            alpha=0.55, zorder=1)
-    lab_y.append((a + b*hi, c, col, hi))
-# direct labels at the right end of the MEASURED segments, de-collided by
-# nudging each a fixed step apart in display space
-for k, (y, c, col, x) in enumerate(sorted(lab_y, reverse=True)):
-    ax.annotate(c, (x, y), xytext=(8, 9 - 11*k), textcoords="offset points",
-                color=col, fontsize=9, va="center")
-ax.axvline(math.log10(env), color=INK, lw=1.2)
-ax.annotate("environmental loading", (math.log10(env), ax.get_ylim()[0]),
-            xytext=(7, 34), textcoords="offset points", color=INK, fontsize=9)
-ax.axvspan(ax.get_xlim()[0], min(math.log10(x) for c in t3 for x,_ in t3[c][0]),
-           color=GRID, alpha=0.5, zorder=0)
-ax.annotate("extrapolated — no measurement in this region",
-            (math.log10(env), ax.get_ylim()[0]), xytext=(7, 12),
-            textcoords="offset points", color=MUTED, fontsize=9)
-ax.set_xlim(math.log10(env) - 0.9, None)
-ax.margins(x=0.10)
-ax.set(xlabel="$\\\\log_{10}$ (ligand : albumin loading)",
-       ylabel="$\\\\log_{10} K$", title="Test 3: eight decades of extrapolation")
-assert len(t3) <= len(CAT), "more series than validated hues; do not cycle"
-ax.legend(loc="upper right", fontsize=9)
+print("the same factor, making PFOA %.0f-fold too long instead of about 2-fold."
+      % 10**(-sl*dec))'''),
+co(r'''fig, ax = plt.subplots(figsize=(7.4, 4.6))
+# Job: show that MANY compounds share one slope, then show how far the
+# extrapolation reaches. 24 series cannot take 24 hues, so the ensemble is a
+# recessive grey and three well-sampled compounds carry the categorical hues.
+# Only the MEDIAN slope is extrapolated, once: drawing 24 extrapolations lets
+# a single outlier (HFPO-DA, -2.23) set the y-axis and hide everything else.
+env_x = math.log10(env)
+HILITE = [c for c in ("PFOA", "PFOS", "PFNA") if c in t3]
+assert len(HILITE) <= len(CAT), "more highlighted series than validated hues"
+
+ys_meas = [y for v, _, _ in t3.values() for _, y in v]
+for c, (v, a, b) in sorted(t3.items()):
+    if c in HILITE:
+        continue
+    xs = [math.log10(x) for x, _ in v]
+    ax.plot([min(xs), max(xs)], [a + b*min(xs), a + b*max(xs)],
+            color=GRID, lw=1.6, zorder=1)
+
+for i, c in enumerate(HILITE):
+    v, a, b = t3[c]
+    xs = [math.log10(x) for x, _ in v]
+    lo, hi = min(xs), max(xs)
+    ax.scatter(xs, [y for _, y in v], s=32, color=CAT[i], edgecolor="white",
+               linewidth=0.8, zorder=4, label="%s  (%+.2f)" % (c, b))
+    ax.plot([lo, hi], [a + b*lo, a + b*hi], color=CAT[i], lw=2.2, zorder=3)
+
+# the one extrapolation: median slope, anchored at the median measured point
+anchor_x = math.log10(assay_med)
+anchor_y = sorted(ys_meas)[len(ys_meas)//2]
+ax.plot([env_x, anchor_x], [anchor_y + sl*(env_x - anchor_x), anchor_y],
+        color=INK, lw=1.8, ls=(0, (4, 3)), zorder=5)
+ax.annotate("median slope %+.2f,\nextrapolated %.1f decades" % (sl, dec),
+            (env_x, anchor_y + sl*(env_x - anchor_x)), xytext=(8, -4),
+            textcoords="offset points", color=INK, fontsize=9, va="top")
+
+ax.axvspan(env_x - 0.5, min(math.log10(x) for v, _, _ in t3.values() for x, _ in v),
+           color=GRID, alpha=0.45, zorder=0)
+ax.axvline(env_x, color=MUTED, lw=1.2, ls=":", zorder=2)
+ax.set_ylim(min(ys_meas) - 0.6, anchor_y + sl*(env_x - anchor_x) + 1.2)
+ax.set_xlim(env_x - 0.5, None)
+ax.annotate("environmental exposure", (env_x, ax.get_ylim()[1]), xytext=(5, -58),
+            textcoords="offset points", color=MUTED, fontsize=9, rotation=90,
+            va="top")
+ax.annotate("no measurement in this region", (env_x + 0.45, ax.get_ylim()[1]),
+            xytext=(0, -12), textcoords="offset points", color=MUTED, fontsize=9,
+            va="top")
+ax.set(xlabel=r"$\log_{10}$ (ligand : albumin loading)",
+       ylabel=r"$\log_{10} K$",
+       title="Test 3: %d compounds share one slope across %d decades of loading"
+             % (len(t3), math.ceil(math.log10(assay[-1]/assay[0]))))
+ax.legend(loc="upper right", fontsize=9, title="fitted slope")
 plt.tight_layout(); plt.show()'''),
 md(r"""## Test 3 and equation (1) are the same assumption, from two ends
 
@@ -1137,8 +1177,8 @@ reported constant collapses toward zero however strong the binding.
 
 So Test 3's negative slope is not a separate empirical nuisance — it is what
 (1)'s assumption failing *looks like* when you vary loading. The cell below
-computes $\theta$ at both loadings and asks how much of the eight-decade gap
-(14) actually accounts for."""),
+computes $\theta$ for each study at its own loading, and asks how much of the
+gap (14) actually accounts for."""),
 co(r'''NINE = sorted(HUM.index)
 N_SITES = 2
 L_ASSAY = 4.0            # median ligand:albumin in the published measurements
@@ -1158,30 +1198,42 @@ def occupancy(K, L, n=N_SITES):
     return (lo + hi) / 2 / n
 
 
-print("%-8s %10s %11s %11s %14s"
-      % ("cmpd", "K_a", "theta assay", "theta envt", "K_true/K_app"))
-ratios = []
-for c in NINE:
-    if c not in KA:
-        continue
-    th_a, th_e = occupancy(KA[c], L_ASSAY), occupancy(KA[c], L_ENVT)
-    ratios.append(1 / (1 - th_a))
-    print("%-8s %10.3g %10.1f%% %10.2g%% %13.1fx"
-          % (c, KA[c], 100*th_a, 100*th_e, 1/(1 - th_a)))
+# Loading is a property of the STUDY, not of "the literature": across these
+# measurements it spans 5e-4 to 150 ligands per albumin. So theta is computed
+# per study, at that study's own median loading, on a reference constant.
+by_study = (_l.groupby("study")["ligand_per_albumin"].median()
+            .sort_values())
+K_ref = gmean([KA[c] for c in NINE if c in KA])
+
+print("reference K_a = %.3g M^-1 (geometric mean over the nine compounds)"
+      % K_ref)
+print()
+print("%-20s %14s %10s %14s"
+      % ("study", "median loading", "theta", "K_true/K_app"))
+for s, L in by_study.items():
+    th = occupancy(K_ref, L)
+    print("%-20s %14.4g %9.1f%% %13.1fx" % (s, L, 100*th, 1/(1 - th)))
 
 print()
-print("At the assay loading the sites are %.0f-%.0f%% full, so equation (1)'s"
-      % (100*min(1 - 1/r for r in ratios), 100*max(1 - 1/r for r in ratios)))
-print("free-site assumption is wrong there by a median %.0f-fold." % gmean(ratios))
-print("At environmental loading theta ~ 2e-6%: the assumption is exact.")'''),
+print("environmental        %14.2g %9.2g%% %13.3fx"
+      % (L_ENVT, 100*occupancy(K_ref, L_ENVT), 1/(1 - occupancy(K_ref, L_ENVT))))
+print()
+print("So (1)'s free-site assumption is EXACT for the low-loading studies")
+print("(Fischer, Bischel, Allendorf, Li) and badly violated for the")
+print("high-loading ones. It is not a blanket flaw in the literature: it is a")
+print("study-by-study bias, and the studies nearest the environmental regime")
+print("are the ones whose constants need no correction at all.")
+
+# the bias that remains when constants are pooled across studies, as KA is
+ratios = [1 / (1 - occupancy(K_ref, L)) for L in by_study]'''),
 md(r"""### How much of the gap does this explain?
 
-Test 3 extrapolated an empirical slope across eight decades and found $K$ rising
-by $10^{2.84}$, a 685-fold correction it refused to apply. Equation (14) now
+Test 3 extrapolated an empirical slope across the measured range and found $K$
+rising by $10^{3.5}$, a correction it refused to apply. Equation (14) now
 supplies a *mechanistic* part of that rise, with no fitting at all — and the
 comparison below is the point of this section."""),
 co(r'''site_depletion = gmean(ratios)                 # from (14), no fitting
-empirical = 10 ** 2.84                          # Test 3's extrapolated slope
+empirical = 10 ** (-sl * dec)                   # Test 3's own extrapolation
 
 print("empirical extrapolation (Test 3)      %8.0fx   = %.2f log units"
       % (empirical, math.log10(empirical)))
@@ -1210,8 +1262,11 @@ md("""## What the three tests establish
    which was an artefact of pairing Muensterman's albumin against Fischer's
    globulin. Note L-FABP belongs in *neither* term: it is intracellular, and
    the tissue values are whole-homogenate so already contain it.
-3. **The loading gap is eight decades wide and cannot be closed**, because the
-   extrapolation is self-defeating.
+3. **The loading gap cannot be closed.** 23 of 24 compounds show $K$ falling
+   with loading, median slope $-0.46$ per decade, consistent across six decades
+   of measurement — but the extrapolation to environmental loading is
+   self-defeating. Equation (14) explains about 38% of it mechanically; the
+   rest needs a binding model this work does not have.
 
 **None of the three moves the limiting term.** Swapping a measured $f_u$ for a
 binding-derived one moves the prediction 2.2× → 2.1×; supplying a tubular factor

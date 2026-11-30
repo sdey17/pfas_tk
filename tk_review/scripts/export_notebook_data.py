@@ -21,6 +21,8 @@ import csv
 import math
 import pathlib
 
+import pandas as pd
+
 HERE = pathlib.Path(__file__).resolve().parent.parent      # tk_review/
 DB = HERE / "db"
 OUT = HERE.parent / "Data"                                 # repo-root/Data
@@ -155,20 +157,33 @@ for r in rows("protein_binding.csv"):
 write("tissue_fu_human.csv",
       ["chemical", "tissue", "study", "fu_tissue"], sorted(tis))
 
-# ---------------------------------------------------------- loading series
-# Source: db/combined/binding.csv. Human albumin rows that record the
-# ligand:protein ratio the constant was measured at -- the input to Test 3,
-# and (new) to the check on equation (1)'s free-site assumption.
-load = []
-for r in rows("combined/binding.csv"):
-    if r["species"] != "human" or "albumin" not in r["protein"].lower():
-        continue
-    if not r["logK"] or not (r.get("ligand_protein_ratio_max") or "").strip():
-        continue
-    load.append([r["chemical"], r["study"], r["year"],
-                 r["ligand_protein_ratio_max"], r["logK"]])
-write("albumin_loading.csv",
-      ["chemical", "study", "year", "ligand_per_albumin", "logK"], sorted(load))
+# ------------------------------------------- albumin logK with its loading
+# Source: db/albumin_logK_Kd.xlsx, the curated albumin partition-coefficient
+# table (288 rows, 20 studies, human and bovine). This supersedes the loading
+# column taken from db/combined/binding.csv, which carried a ligand:protein
+# ratio (MAX) rather than the ratio each constant was actually measured at.
+#
+# The workbook's own Notes sheet states the conversion used:
+#     log K = log10(1e9 / M) + log n - log Kd(uM),  M = 66,463 g/mol
+# and warns that fluorescence-quenching rows use the paper's fitted exponent,
+# which is not a counted binding site. The `route` column preserves that
+# distinction so quenching rows can be excluded.
+import openpyxl                                     # noqa: F401  (engine)
+xl = pd.read_excel(HERE / "db" / "albumin_logK_Kd.xlsx", sheet_name="Coefficients")
+xl = xl.loc[:, ~xl.columns.astype(str).str.startswith("Column")].dropna(how="all")
+xl = xl.rename(columns={
+    "PFAS": "chemical", "Species": "species", "Kd (uM)": "kd_uM",
+    "n used": "n_used", "log K (L water / kg protein)": "logK",
+    "Route": "route", "Source": "study",
+    "PFAS conc (uM)": "pfas_uM", "Protein conc (uM)": "protein_uM",
+    "ligand:protein ratio": "ligand_per_albumin", "f_bound (%)": "f_bound_pct"})
+cols = ["chemical", "species", "study", "route", "logK", "kd_uM", "n_used",
+        "pfas_uM", "protein_uM", "ligand_per_albumin", "f_bound_pct"]
+xl = xl[cols].sort_values(["chemical", "species", "study"])
+OUT.mkdir(parents=True, exist_ok=True)
+xl.to_csv(OUT / "albumin_logk_loading.csv", index=False)
+print("wrote Data/%-28s %4d rows" % ("albumin_logk_loading.csv", len(xl)))
+
 
 # ------------------------------------------------------ clearance by route
 # Source: Abraham K et al. (2024) Environ Int 193:109047, Table 4, as entered

@@ -28,6 +28,7 @@ below it (`tk_review/notebooks/`).
 | **Fischer 2024** | protein–water partition coefficients (log D) for albumin **and** gamma-globulin on the same compounds | C18 solid-phase microextraction, 29 PFAS |
 | **Muensterman 2026** | albumin log D, 82 compounds | used for coverage, *not* mixed with Fischer's globulin — see the warning below |
 | binding K_a studies | Li 2021, Chen 2025, Gao 2019/2025, Qin 2024, Starnes 2024/2025, Sheng 2016, Fan 2025, Allendorf 2019, Yang 2020 and others | 40 studies in all |
+| **`albumin_logK_Kd.xlsx`** | the curated albumin log K / K_d table **with the ligand:protein ratio each constant was measured at** — the primary albumin source here | user-supplied, 288 rows across 20 studies |
 
 **Abraham is not an independent binding series.** Its Table 4 carries the
 footnote "as published by Smeltz et al. (2023)", and its filtration clearance
@@ -97,11 +98,28 @@ already contain L-FABP and everything else in the tissue. Adding purified
 L-FABP constants on top would double-count, which is why the notebooks say
 L-FABP belongs in neither the plasma term nor the tissue term.
 
-### `albumin_loading.csv` (109 rows)
-From `db/combined/binding.csv`: human albumin rows that record the
-ligand:protein ratio the constant was measured at. Input to Test 3 and to the
-check on equation (1)'s free-site assumption. Only three compounds (PFOA,
-PFOS, PFNA) have measurements at enough different loadings to fit a slope.
+### `albumin_logk_loading.csv` (288 rows) — *user-supplied, primary*
+From `db/albumin_logK_Kd.xlsx`, the curated albumin partition-coefficient
+table: 288 rows, 20 studies, 63 compounds, human and bovine. **This is the
+primary albumin source and supersedes the loading column previously taken from
+`db/combined/binding.csv`**, which carried a ligand:protein ratio *(max)*
+rather than the ratio each constant was actually measured at. The replacement
+took Test 3 from 3 fittable compounds to 24.
+
+The workbook's own Notes sheet states the conversion used:
+
+> `log K = log10(1e9 / M) + log n − log Kd(µM)`, M = 66,463 g/mol.
+> Quenching rows use the paper's own fitted exponent, which is not a counted
+> site.
+
+The `route` column preserves that distinction, and the notebooks drop
+quenching rows before fitting.
+
+> **Loading is a property of the study, not of "the literature".** It spans
+> 5×10⁻⁴ to 150 ligands per albumin, median 2. Fischer 2024 measures at 0.004
+> and Han 2003 at 60 — so equation (1)'s free-site assumption is exact in the
+> first and violated by 650-fold in the second. Any statement about "the
+> assay loading" that does not name a study is wrong.
 
 ### `abraham2024_clearance_routes.csv` (4 rows)
 Abraham 2024 Table 4: urinary, total and faecal clearance in mL/min as
