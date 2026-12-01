@@ -94,11 +94,14 @@ def main(src, out):
     # typesets \tag and \boxed properly and uses real TeX fonts, so the source
     # needs no rewriting and the output looks like LaTeX rather than like a
     # browser's best guess.
-    subprocess.run(
-        ["pandoc", "--standalone", f"--mathjax={MATHJAX}", "--css", css.name,
-         "--metadata", f"title={src.stem.replace('_', ' ')}",
-         str(md.resolve()), "-o", str(html.resolve())],
-        check=True, cwd=work)
+    # Only supply a title when the document has no H1 of its own; otherwise
+    # pandoc prints the filename above the real heading, which reads as a
+    # duplicate.
+    cmd = ["pandoc", "--standalone", f"--mathjax={MATHJAX}", "--css", css.name]
+    if not any(l.startswith("# ") for l in body.splitlines()):
+        cmd += ["--metadata", f"title={src.stem.replace('_', ' ')}"]
+    cmd += [str(md.resolve()), "-o", str(html.resolve())]
+    subprocess.run(cmd, check=True, cwd=work)
 
     subprocess.run(
         [CHROMIUM, "--headless", "--no-sandbox", "--disable-gpu",
