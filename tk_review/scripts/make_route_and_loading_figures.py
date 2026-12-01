@@ -81,8 +81,15 @@ FIGS = os.path.join(HERE, "..", "figures")
 
 # Ordinal: most direct first. The ramp is applied in this order.
 ROUTES = [
+    # The tests below match the CURATED table's Route vocabulary
+    # (db/albumin_logK_Kd.xlsx). The earlier workbook spelled these
+    # differently -- "counted by ITC", "fitted by the paper", "assumed by the
+    # reader" -- and because route_of() falls through to the LAST route, a
+    # stale test does not raise: it silently relabels the row as "n = 1
+    # assumed". That hid 15 rows (4 ITC, 11 isotherm fits) in the wrong band.
     ("measured directly", lambda r: r.startswith("measured")),
-    ("converted, n counted by ITC", lambda r: "counted by ITC" in r),
+    ("converted, n counted by ITC",
+     lambda r: "counted by ITC" in r or r.startswith("ITC")),
     # Two data routes share this ramp step. The Excel keeps them
     # apart -- an n fitted from a binding isotherm is not an n = 1
     # fixed by a single-site model -- but a six-step single-hue
@@ -91,11 +98,12 @@ ROUTES = [
     # than stepping the ramp past what it can carry. The same
     # collapse already applies to Kd inside vs beyond the range.
     ("converted, n from the paper's own fit",
-     lambda r: "single-site model" in r or "fitted by the paper" in r),
+     lambda r: "single-site model" in r or "fitted by the paper" in r
+     or "fitted by binding isotherm" in r),
     ("converted, n = the paper's quenching exponent",
      lambda r: "quenching-plot exponent" in r),
     ("converted, n = 1 assumed by the reader",
-     lambda r: "assumed by the reader" in r),
+     lambda r: "assumed by the reader" in r or r == "n = 1 assumed"),
 ]
 RAMP = ["#0d366b", "#1c5cab", "#2a78d6", "#5598e7", "#86b6ef"]
 ORANGE, GREY = "#eb6834", "#9a9a93"
@@ -134,10 +142,17 @@ def qin_nu_table():
             for r in a.anchor()}
 
 
+UNMATCHED_ROUTES = set()
+
+
 def route_of(r):
     for i, (name, test) in enumerate(ROUTES):
         if test(r):
             return i, name
+    # Falling through is not an error -- the last route is the intended
+    # default -- but it IS how a stale vocabulary hides. Record it so load()
+    # can refuse rather than quietly relabel.
+    UNMATCHED_ROUTES.add(r)
     return len(ROUTES) - 1, ROUTES[-1][0]
 
 
@@ -170,6 +185,13 @@ def load():
                         source=str(d["Source"]), log_k=lk,
                         route=name, route_rank=i, ratio=ratio,
                         plot_ratio=plot_ratio, ratio_basis=basis, nu=nu))
+    if UNMATCHED_ROUTES:
+        raise SystemExit(
+            "Route values that no test in ROUTES matches:\n  "
+            + "\n  ".join(sorted(UNMATCHED_ROUTES))
+            + "\n\nThese were silently relabelled as %r. Update ROUTES to the\n"
+              "table's vocabulary rather than letting the fall-through hide them."
+              % ROUTES[-1][0])
     return out
 
 

@@ -24,7 +24,11 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(HERE, "..", "db", "protein_binding.csv")
-SRC = os.path.join(HERE, "..", "db", "albumin_logK_shareable.xlsx")
+# Both log K and the loading ratio now come from the SAME curated table.
+# They used to be split: log K from albumin_logK_shareable.xlsx (the
+# older 448-row generation) and the ratio from the curated file, which
+# disagreed on 17 of 266 shared keys by up to 0.38 log units.
+SRC = os.path.join(HERE, "..", "db", "albumin_logK_Kd.xlsx")
 # The same extract with the assay conditions joined on, which is where
 # the ligand:protein ratio lives.
 COND = os.path.join(HERE, "..", "db", "albumin_logK_Kd.xlsx")
