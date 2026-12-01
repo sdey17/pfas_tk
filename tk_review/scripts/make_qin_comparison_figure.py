@@ -28,7 +28,7 @@ EDITING IT. The chart is drawn from a CSV, not from the workbook, so
 every mark can be changed without touching this file:
 
     python3 .../make_qin_comparison_figure.py
-        reads db/albumin_logK_shareable.xlsx, writes the CSV AND the PNG
+        reads db/albumin_logK_Kd.xlsx, writes the CSV AND the PNG
 
     python3 .../make_qin_comparison_figure.py mine.csv
         reads mine.csv, writes the PNG only -- the workbook is not opened
@@ -57,7 +57,11 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "..", "db", "albumin_logK_shareable.xlsx")
+# The curated table. It was the breadth-first extract, whose values sit at
+# 0 mM added salt and the lowest temperature each paper reports; the curated
+# one takes 310 K and physiological ionic strength throughout, which is the
+# right comparator for a number used in a human model.
+SRC = os.path.join(HERE, "..", "db", "albumin_logK_Kd.xlsx")
 OUT = os.path.join(HERE, "..", "figures", "qin2024_albumin_comparison.png")
 OUT_CSV = os.path.join(HERE, "..", "figures",
                        "qin2024_albumin_comparison_data.csv")
@@ -99,8 +103,12 @@ plt.rcParams.update({
 })
 
 
-def category_of(route):
-    if route.startswith("measured; Qin"):
+def category_of(route, source):
+    # The anchor is identified by SOURCE, not by a prose Route string. The
+    # curated table records Qin's rows as a plain "measured directly", so the
+    # old route.startswith("measured; Qin") test would silently drop the
+    # anchor and leave the figure with nothing to compare against.
+    if str(source).startswith("Qin 2024"):
         return "qin"
     if route == "measured directly":
         return "measured"
@@ -108,7 +116,7 @@ def category_of(route):
 
 
 def from_workbook():
-    """The plotted data, derived once from the shareable workbook."""
+    """The plotted data, derived once from the curated workbook."""
     from openpyxl import load_workbook
     ws = load_workbook(SRC)["Coefficients"]
     head = [c.value for c in ws[1]]
@@ -119,20 +127,28 @@ def from_workbook():
         if v is None:
             continue
         route = str(r[ix["Route"]])
-        # The anchor names the free concentration it was read at, as
-        # "Cw = x uM" or "IC10,free = x uM" depending on which paper
-        # qin2024_anchor.py has active.  Take either.
+        source = r[ix["Source"]]
+        # The operating point. The breadth-first extract spelled it inside the
+        # Route prose ("IC10,free = x uM"); the curated table carries it as a
+        # column, so read the column and fall back to the prose.
         cw = ""
-        for tag in ("IC10,free = ", "Cw = "):
-            if tag in route:
-                cw = route.split(tag)[1].split(" uM")[0]
-                break
+        if "PFAS conc (uM)" in ix and r[ix["PFAS conc (uM)"]] is not None:
+            cw = str(r[ix["PFAS conc (uM)"]])
+        else:
+            for tag in ("IC10,free = ", "Cw = "):
+                if tag in route:
+                    cw = route.split(tag)[1].split(" uM")[0]
+                    break
         rows.append({"pfas": str(r[ix["PFAS"]]), "log_k": float(v),
-                     "category": category_of(route),
-                     "source": str(r[ix["Source"]]), "cw_uM": cw,
+                     "category": category_of(route, source),
+                     "source": str(source), "cw_uM": cw,
                      "route": route})
     # only the compounds the anchor covers, ordered by the anchor's value
     qin = {r["pfas"]: r["log_k"] for r in rows if r["category"] == "qin"}
+    if not qin:
+        raise SystemExit("no Qin 2024 anchor rows found -- the figure has "
+                         "nothing to compare against. Check the Source "
+                         "column in " + os.path.basename(SRC))
     rows = [r for r in rows if r["pfas"] in qin]
     order = {c: i for i, c in enumerate(sorted(qin, key=qin.get))}
     for r in rows:

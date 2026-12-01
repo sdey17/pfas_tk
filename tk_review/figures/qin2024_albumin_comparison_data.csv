@@ -1,181 +1,147 @@
 row_order,pfas,category,log_k,source,cw_uM,route
-10,PFUnDA,converted,2.28,Gao 2019,,"converted; n = 1 assumed by the reader, the paper reports none"
-10,PFUnDA,converted,2.558,Fan 2025,,converted; n counted by ITC
-10,PFUnDA,converted,2.908,Hebert 2010,,"converted; n = 1 assumed by the reader, the paper reports none"
-10,PFUnDA,converted,3.503,Chen 2025,,"converted; n = 1 fixed by the paper's single-site model, Kd beyond the range tested"
-10,PFUnDA,measured,3.565,Bischel 2011,,measured directly
-10,PFUnDA,measured,4.6,Allendorf 2019,,measured directly
-10,PFUnDA,measured,4.72,Allendorf 2019,,measured directly
+10,PFUnDA,converted,1.047,Starnes 2025,,n = 1 by single-site model
+10,PFUnDA,converted,2.28,Gao 2019,12,n = 1 assumed
+10,PFUnDA,converted,2.802,Li 2021,60,n = 1 by single-site model
+10,PFUnDA,converted,2.908,Hebert 2010,100,n = 1 assumed
+10,PFUnDA,converted,3.503,Chen 2025,2,n = 1 by single-site model
+10,PFUnDA,measured,3.565,Bischel 2011,0.38,measured directly
+10,PFUnDA,measured,4.6,Allendorf 2019,0.00518,measured directly
+10,PFUnDA,measured,4.72,Allendorf 2019,0.0053,measured directly
 10,PFUnDA,measured,5.17,Fischer 2024,,measured directly
 10,PFUnDA,measured,5.18,Fischer 2024,,measured directly
-10,PFUnDA,qin,4.616,Qin 2024,0.383,"measured; Qin Table S6 equation at IC10,free = 0.383 uM, read off the fit; dosed IC10,nom = 21.6 uM over 19.2 uM medium protein (PPARgamma assay)"
-9,PFOS,converted,2.146,Hebert 2010,,"converted; n = 1 assumed by the reader, the paper reports none"
-9,PFOS,converted,2.51,Fan 2025,,converted; n counted by ITC
-9,PFOS,converted,2.598,Gao 2019,,"converted; n = 1 assumed by the reader, the paper reports none"
-9,PFOS,converted,3.702,Fan 2025,,"converted; n fitted by the paper from its own binding isotherm, Kd beyond the range tested"
-9,PFOS,converted,3.943,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-9,PFOS,converted,3.944,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-9,PFOS,converted,4.142,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-9,PFOS,converted,4.148,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-9,PFOS,converted,4.204,Chen 2025,,"converted; n = 1 fixed by the paper's single-site model, Kd inside the range tested"
-9,PFOS,converted,4.221,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-9,PFOS,converted,4.334,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-9,PFOS,converted,4.336,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-9,PFOS,converted,4.433,Alesio 2022,,"converted; n = 1 fixed by the paper's single-site model, Kd inside the range tested"
-9,PFOS,converted_quenching,0.713,Wu 2024,,"converted; n is the paper's fitted quenching-plot exponent, not a counted site"
-9,PFOS,converted_quenching,3.666,Chen 2009,,"converted; n is the paper's fitted quenching-plot exponent, not a counted site"
-9,PFOS,measured,3.965,Bischel 2011,,measured directly
+10,PFUnDA,qin,4.616,Qin 2024,21.6,measured directly
+9,PFOS,converted,1.243,Starnes 2024,3000,n = 1 assumed
+9,PFOS,converted,1.339,Starnes 2024,3000,n = 1 assumed
+9,PFOS,converted,1.351,Starnes 2025,,n = 1 by single-site model
+9,PFOS,converted,2.146,Hebert 2010,500,n = 1 assumed
+9,PFOS,converted,2.598,Gao 2019,12,n = 1 assumed
+9,PFOS,converted,2.921,Li 2021,60,n = 1 by single-site model
+9,PFOS,converted,3.27,Sheng 2020,50,n fitted by binding isotherm
+9,PFOS,converted,3.478,Chi 2018,2.5,n fitted by binding isotherm
+9,PFOS,converted,4.142,Gao 2025,10,n = 1 assumed
+9,PFOS,converted,4.173,Chi 2018,2.5,n fitted by binding isotherm
+9,PFOS,converted,4.204,Chen 2025,2,n = 1 by single-site model
+9,PFOS,converted,4.433,Alesio 2022,1,n = 1 by single-site model
+9,PFOS,converted_quenching,3.666,Chen 2009,4000,n = fitted quenching-plot exponent
+9,PFOS,measured,3.965,Bischel 2011,0.26,measured directly
 9,PFOS,measured,4.62,Fischer 2024,,measured directly
-9,PFOS,measured,4.67,Allendorf 2019,,measured directly
+9,PFOS,measured,4.67,Allendorf 2019,0.01262,measured directly
 9,PFOS,measured,4.76,Fischer 2024,,measured directly
-9,PFOS,measured,4.83,Allendorf 2019,,measured directly
-9,PFOS,qin,4.386,Qin 2024,3.89,"measured; Qin Table S6 equation at IC10,free = 3.89 uM, read off the fit; dosed IC10,nom = 47.8 uM over 19.2 uM medium protein (PPARgamma assay)"
-8,PFNA,converted,2.275,Hebert 2010,,"converted; n = 1 assumed by the reader, the paper reports none"
-8,PFNA,converted,2.314,Gao 2019,,"converted; n = 1 assumed by the reader, the paper reports none"
-8,PFNA,converted,2.656,Hebert 2010,,"converted; n = 1 assumed by the reader, the paper reports none"
-8,PFNA,converted,2.709,Fan 2025,,converted; n counted by ITC
-8,PFNA,converted,3.603,Chen 2025,,"converted; n = 1 fixed by the paper's single-site model, Kd beyond the range tested"
-8,PFNA,converted,3.679,Fan 2025,,"converted; n fitted by the paper from its own binding isotherm, Kd beyond the range tested"
-8,PFNA,converted,3.935,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-8,PFNA,converted,4.033,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-8,PFNA,converted,4.106,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-8,PFNA,converted,4.175,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-8,PFNA,converted,4.821,Alesio 2022,,"converted; n = 1 fixed by the paper's single-site model, Kd inside the range tested"
-8,PFNA,converted,4.882,Bischel 2010,,"converted; n fitted by the paper from its own binding isotherm, Kd inside the range tested"
-8,PFNA,converted,5.158,Bischel 2010,,"converted; n fitted by the paper from its own binding isotherm, Kd inside the range tested"
-8,PFNA,converted_quenching,3.214,Peng 2024,,"converted; n is the paper's fitted quenching-plot exponent, not a counted site"
-8,PFNA,converted_quenching,3.555,Peng 2024,,"converted; n is the paper's fitted quenching-plot exponent, not a counted site"
-8,PFNA,converted_quenching,5.249,Peng 2024,,"converted; n is the paper's fitted quenching-plot exponent, not a counted site"
-8,PFNA,measured,3.915,Bischel 2011,,measured directly
-8,PFNA,measured,4.32,Allendorf 2019,,measured directly
-8,PFNA,measured,4.425,Bischel 2010,,measured directly
-8,PFNA,measured,4.48,Allendorf 2019,,measured directly
+9,PFOS,measured,4.83,Allendorf 2019,0.01142,measured directly
+9,PFOS,qin,4.386,Qin 2024,47.8,measured directly
+8,PFNA,converted,1.413,Starnes 2025,,n = 1 by single-site model
+8,PFNA,converted,2.275,Hebert 2010,600,n = 1 assumed
+8,PFNA,converted,2.314,Gao 2019,12,n = 1 assumed
+8,PFNA,converted,2.656,Hebert 2010,240,n = 1 assumed
+8,PFNA,converted,3.542,Li 2021,60,n = 1 by single-site model
+8,PFNA,converted,3.603,Chen 2025,2,n = 1 by single-site model
+8,PFNA,converted,3.935,Gao 2025,200,n = 1 assumed
+8,PFNA,converted,4.821,Alesio 2022,1,n = 1 by single-site model
+8,PFNA,converted,4.882,Bischel 2010,5,n fitted by binding isotherm
+8,PFNA,converted,5.158,Bischel 2010,120,n fitted by binding isotherm
+8,PFNA,measured,3.915,Bischel 2011,0.46,measured directly
+8,PFNA,measured,4.32,Allendorf 2019,0.0139,measured directly
+8,PFNA,measured,4.48,Allendorf 2019,0.01317,measured directly
 8,PFNA,measured,4.49,Fischer 2024,,measured directly
 8,PFNA,measured,4.54,Fischer 2024,,measured directly
-8,PFNA,measured,4.605,Bischel 2010,,measured directly
-8,PFNA,measured,4.665,Bischel 2010,,measured directly
-8,PFNA,measured,4.795,Bischel 2010,,measured directly
-8,PFNA,qin,4.256,Qin 2024,7.72,"measured; Qin Table S6 equation at IC10,free = 7.72 uM, read off the fit; dosed IC10,nom = 90.7 uM over 19.2 uM medium protein (PPARgamma assay)"
-7,PFOSA,converted,3.129,Chen 2025,,"converted; n = 1 fixed by the paper's single-site model, Kd beyond the range tested"
+8,PFNA,measured,4.605,Bischel 2010,0.3,measured directly
+8,PFNA,measured,4.795,Bischel 2010,0.25,measured directly
+8,PFNA,qin,4.256,Qin 2024,90.7,measured directly
+7,PFOSA,converted,2.946,Li 2021,60,n = 1 by single-site model
+7,PFOSA,converted,3.129,Chen 2025,2,n = 1 by single-site model
 7,PFOSA,measured,4.33,Fischer 2024,,measured directly
 7,PFOSA,measured,4.34,Fischer 2024,,measured directly
-7,PFOSA,qin,4.196,Qin 2024,0.328,"measured; Qin Table S6 equation at IC10,free = 0.328 uM, read off the fit; dosed IC10,nom = 7.85 uM over 19.2 uM medium protein (PPARgamma assay)"
-6,PFOA,converted,0.685,Klevens 1954,,"converted; n = 1 assumed by the reader, the paper reports none"
-6,PFOA,converted,1.997,Wu 2009,,converted; n counted by ITC
-6,PFOA,converted,2.117,Gao 2019,,"converted; n = 1 assumed by the reader, the paper reports none"
-6,PFOA,converted,2.351,Hebert 2010,,"converted; n = 1 assumed by the reader, the paper reports none"
-6,PFOA,converted,2.561,Moro 2022,,converted; n counted by ITC
-6,PFOA,converted,2.568,Hebert 2010,,"converted; n = 1 assumed by the reader, the paper reports none"
-6,PFOA,converted,2.57,Wu 2009,,converted; n counted by ITC
-6,PFOA,converted,2.695,Fan 2025,,converted; n counted by ITC
-6,PFOA,converted,3.327,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-6,PFOA,converted,3.358,Moro 2022,,converted; n counted by ITC
-6,PFOA,converted,3.377,Fan 2025,,"converted; n fitted by the paper from its own binding isotherm, Kd beyond the range tested"
-6,PFOA,converted,3.486,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-6,PFOA,converted,3.492,Moro 2022,,converted; n counted by ITC
-6,PFOA,converted,3.543,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-6,PFOA,converted,3.668,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-6,PFOA,converted,3.754,Alesio 2022,,"converted; n = 1 fixed by the paper's single-site model, Kd beyond the range tested"
-6,PFOA,converted,3.767,Chen 2025,,"converted; n = 1 fixed by the paper's single-site model, Kd beyond the range tested"
-6,PFOA,converted,3.786,Wu 2009,,"converted; n fitted by the paper from its own binding isotherm, Kd beyond the range tested"
-6,PFOA,converted,4.112,Bischel 2010,,"converted; n fitted by the paper from its own binding isotherm, Kd inside the range tested"
-6,PFOA,converted,4.47,Bischel 2010,,"converted; n fitted by the paper from its own binding isotherm, Kd inside the range tested"
-6,PFOA,converted,4.525,Moro 2022,,converted; n counted by ITC
-6,PFOA,converted_quenching,0.025,Wu 2024,,"converted; n is the paper's fitted quenching-plot exponent, not a counted site"
-6,PFOA,converted_quenching,2.455,Han 2003,,"converted; n is the paper's fitted quenching-plot exponent, not a counted site"
-6,PFOA,converted_quenching,2.513,Han 2003,,"converted; n is the paper's fitted quenching-plot exponent, not a counted site"
-6,PFOA,converted_quenching,3.634,Peng 2024,,"converted; n is the paper's fitted quenching-plot exponent, not a counted site"
-6,PFOA,converted_quenching,4.372,Chen 2009,,"converted; n is the paper's fitted quenching-plot exponent, not a counted site"
-6,PFOA,converted_quenching,4.641,Peng 2024,,"converted; n is the paper's fitted quenching-plot exponent, not a counted site"
-6,PFOA,converted_quenching,4.643,Peng 2024,,"converted; n is the paper's fitted quenching-plot exponent, not a counted site"
-6,PFOA,measured,4.005,Bischel 2011,,measured directly
-6,PFOA,measured,4.17,Allendorf 2019,,measured directly
-6,PFOA,measured,4.2,Allendorf 2019,,measured directly
+7,PFOSA,qin,4.196,Qin 2024,7.85,measured directly
+6,PFOA,converted,1.182,Starnes 2024,3000,n = 1 assumed
+6,PFOA,converted,1.257,Starnes 2025,,n = 1 by single-site model
+6,PFOA,converted,1.28,Starnes 2024,3000,n = 1 assumed
+6,PFOA,converted,1.827,Chen 2020,80,n = 1 assumed
+6,PFOA,converted,2.117,Gao 2019,12,n = 1 assumed
+6,PFOA,converted,2.351,Hebert 2010,600,n = 1 assumed
+6,PFOA,converted,2.455,Han 2003,3000,n fitted by binding isotherm
+6,PFOA,converted,2.568,Hebert 2010,240,n = 1 assumed
+6,PFOA,converted,2.644,Qin 2010,20,n = 1 assumed
+6,PFOA,converted,3.223,Li 2021,60,n = 1 by single-site model
+6,PFOA,converted,3.291,Chi 2018,2.5,n fitted by binding isotherm
+6,PFOA,converted,3.327,Gao 2025,1500,n = 1 assumed
+6,PFOA,converted,3.754,Alesio 2022,1,n = 1 by single-site model
+6,PFOA,converted,3.767,Chen 2025,2,n = 1 by single-site model
+6,PFOA,converted,4.096,Chi 2018,2.5,n fitted by binding isotherm
+6,PFOA,converted,4.112,Bischel 2010,5,n fitted by binding isotherm
+6,PFOA,converted,4.47,Bischel 2010,70,n fitted by binding isotherm
+6,PFOA,converted,4.525,Moro 2022,683,"ITC, high-affinity set of 2 sets, 25 C "
+6,PFOA,converted_quenching,4.372,Chen 2009,800,n = fitted quenching-plot exponent
+6,PFOA,measured,4.005,Bischel 2011,0.32,measured directly
+6,PFOA,measured,4.17,Allendorf 2019,0.02922,measured directly
+6,PFOA,measured,4.2,Allendorf 2019,0.0255,measured directly
 6,PFOA,measured,4.2,Fischer 2024,,measured directly
 6,PFOA,measured,4.48,Fischer 2024,,measured directly
-6,PFOA,qin,3.846,Qin 2024,18.4,"measured; Qin Table S6 equation at IC10,free = 18.4 uM, read off the fit; dosed IC10,nom = 130 uM over 19.2 uM medium protein (PPARgamma assay)"
-5,6:2 FTSA,converted,3.794,Chen 2025,,"converted; n = 1 fixed by the paper's single-site model, Kd beyond the range tested"
+6,PFOA,qin,3.846,Qin 2024,130,measured directly
+5,6:2 FTSA,converted,1.034,Starnes 2024,3000,n = 1 assumed
+5,6:2 FTSA,converted,1.565,Starnes 2024,3000,n = 1 assumed
+5,6:2 FTSA,converted,1.609,Starnes 2025,,n = 1 by single-site model
+5,6:2 FTSA,converted,3.343,Li 2021,60,n = 1 by single-site model
+5,6:2 FTSA,converted,3.794,Chen 2025,2,n = 1 by single-site model
 5,6:2 FTSA,measured,3.35,Fischer 2024,,measured directly
 5,6:2 FTSA,measured,3.44,Fischer 2024,,measured directly
-5,6:2 FTSA,qin,3.576,Qin 2024,42.5,"measured; Qin Table S6 equation at IC10,free = 42.5 uM, read off the fit; dosed IC10,nom = 307 uM over 19.2 uM medium protein (PPARgamma assay)"
-4,PFHxS,converted,2.28,Gao 2019,,"converted; n = 1 assumed by the reader, the paper reports none"
-4,PFHxS,converted,2.295,Hebert 2010,,"converted; n = 1 assumed by the reader, the paper reports none"
-4,PFHxS,converted,2.908,Fan 2025,,"converted; n fitted by the paper from its own binding isotherm, Kd beyond the range tested"
-4,PFHxS,converted,3.081,Fan 2025,,converted; n counted by ITC
-4,PFHxS,converted,3.146,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-4,PFHxS,converted,3.267,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-4,PFHxS,converted,3.298,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-4,PFHxS,converted,3.458,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-4,PFHxS,converted,3.989,Alesio 2022,,"converted; n = 1 fixed by the paper's single-site model, Kd beyond the range tested"
-4,PFHxS,converted,4.06,Chen 2025,,"converted; n = 1 fixed by the paper's single-site model, Kd inside the range tested"
-4,PFHxS,converted_quenching,0.241,Wu 2024,,"converted; n is the paper's fitted quenching-plot exponent, not a counted site"
-4,PFHxS,measured,4.165,Bischel 2011,,measured directly
-4,PFHxS,measured,4.49,Allendorf 2019,,measured directly
+5,6:2 FTSA,qin,3.576,Qin 2024,307,measured directly
+4,PFHxS,converted,1.327,Starnes 2025,,n = 1 by single-site model
+4,PFHxS,converted,2.28,Gao 2019,12,n = 1 assumed
+4,PFHxS,converted,2.295,Hebert 2010,600,n = 1 assumed
+4,PFHxS,converted,3.145,Gao 2025,600,n = 1 assumed
+4,PFHxS,converted,3.165,Li 2021,60,n = 1 by single-site model
+4,PFHxS,converted,3.989,Alesio 2022,1,n = 1 by single-site model
+4,PFHxS,converted,4.06,Chen 2025,2,n = 1 by single-site model
+4,PFHxS,measured,4.165,Bischel 2011,0.27,measured directly
+4,PFHxS,measured,4.49,Allendorf 2019,0.02299,measured directly
 4,PFHxS,measured,4.61,Fischer 2024,,measured directly
 4,PFHxS,measured,4.77,Fischer 2024,,measured directly
-4,PFHxS,measured,4.81,Allendorf 2019,,measured directly
-4,PFHxS,qin,3.386,Qin 2024,42.2,"measured; Qin Table S6 equation at IC10,free = 42.2 uM, read off the fit; dosed IC10,nom = 146 uM over 19.2 uM medium protein (PPARgamma assay)"
-3,PFHpA,converted,1.942,Gao 2019,,"converted; n = 1 assumed by the reader, the paper reports none"
-3,PFHpA,converted,2.029,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-3,PFHpA,converted,2.122,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-3,PFHpA,converted,2.165,Hebert 2010,,"converted; n = 1 assumed by the reader, the paper reports none"
-3,PFHpA,converted,2.264,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-3,PFHpA,converted,2.339,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-3,PFHpA,converted,2.461,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-3,PFHpA,converted,2.47,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-3,PFHpA,converted,2.563,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-3,PFHpA,converted,2.72,Fan 2025,,converted; n counted by ITC
-3,PFHpA,converted,3.385,Chen 2025,,"converted; n = 1 fixed by the paper's single-site model, Kd beyond the range tested"
-3,PFHpA,converted,3.651,Fan 2025,,"converted; n fitted by the paper from its own binding isotherm, Kd beyond the range tested"
-3,PFHpA,converted_quenching,1.816,Peng 2024,,"converted; n is the paper's fitted quenching-plot exponent, not a counted site"
-3,PFHpA,converted_quenching,4.058,Peng 2024,,"converted; n is the paper's fitted quenching-plot exponent, not a counted site"
-3,PFHpA,converted_quenching,4.227,Peng 2024,,"converted; n is the paper's fitted quenching-plot exponent, not a counted site"
-3,PFHpA,measured,3.79,Allendorf 2019,,measured directly
+4,PFHxS,measured,4.81,Allendorf 2019,0.02374,measured directly
+4,PFHxS,qin,3.386,Qin 2024,146,measured directly
+3,PFHpA,converted,1.533,Starnes 2025,,n = 1 by single-site model
+3,PFHpA,converted,1.942,Gao 2019,12,n = 1 assumed
+3,PFHpA,converted,2.165,Hebert 2010,600,n = 1 assumed
+3,PFHpA,converted,2.264,Gao 2025,8000,n = 1 assumed
+3,PFHpA,converted,3.385,Chen 2025,2,n = 1 by single-site model
+3,PFHpA,converted,3.705,Li 2021,60,n = 1 by single-site model
+3,PFHpA,measured,3.79,Allendorf 2019,0.01967,measured directly
 3,PFHpA,measured,3.93,Fischer 2024,,measured directly
-3,PFHpA,measured,4.02,Allendorf 2019,,measured directly
-3,PFHpA,measured,4.095,Bischel 2011,,measured directly
+3,PFHpA,measured,4.02,Allendorf 2019,0.01673,measured directly
+3,PFHpA,measured,4.095,Bischel 2011,0.3,measured directly
 3,PFHpA,measured,4.1,Fischer 2024,,measured directly
-3,PFHpA,qin,3.266,Qin 2024,67.6,"measured; Qin Table S6 equation at IC10,free = 67.6 uM, read off the fit; dosed IC10,nom = 375 uM over 19.2 uM medium protein (PPARgamma assay)"
-2,PFHxA,converted,1.291,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-2,PFHxA,converted,1.408,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-2,PFHxA,converted,1.433,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-2,PFHxA,converted,1.52,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-2,PFHxA,converted,1.887,Gao 2019,,"converted; n = 1 assumed by the reader, the paper reports none"
-2,PFHxA,converted,1.987,Hebert 2010,,"converted; n = 1 assumed by the reader, the paper reports none"
-2,PFHxA,converted,2.241,Fan 2025,,converted; n counted by ITC
-2,PFHxA,converted,3.032,Chen 2025,,"converted; n = 1 fixed by the paper's single-site model, Kd beyond the range tested"
-2,PFHxA,converted,3.207,Fan 2025,,"converted; n fitted by the paper from its own binding isotherm, Kd beyond the range tested"
-2,PFHxA,converted,3.419,Moro 2022,,converted; n counted by ITC
-2,PFHxA,converted,3.533,Moro 2022,,converted; n counted by ITC
+3,PFHpA,qin,3.266,Qin 2024,375,measured directly
+2,PFHxA,converted,0.841,Starnes 2024,3000,n = 1 assumed
+2,PFHxA,converted,0.944,Starnes 2024,3000,n = 1 assumed
+2,PFHxA,converted,0.963,Starnes 2025,,n = 1 by single-site model
+2,PFHxA,converted,1.291,Gao 2025,10000,n = 1 assumed
+2,PFHxA,converted,1.887,Gao 2019,12,n = 1 assumed
+2,PFHxA,converted,1.987,Hebert 2010,600,n = 1 assumed
+2,PFHxA,converted,2.773,Li 2021,60,n = 1 by single-site model
+2,PFHxA,converted,3.032,Chen 2025,2,n = 1 by single-site model
+2,PFHxA,converted,3.419,Moro 2022,346,"ITC, one set of sites, 37 C"
 2,PFHxA,measured,2.83,Fischer 2024,,measured directly
-2,PFHxA,measured,3.02,Allendorf 2019,,measured directly
+2,PFHxA,measured,3.02,Allendorf 2019,0.02703,measured directly
 2,PFHxA,measured,3.2,Fischer 2024,,measured directly
-2,PFHxA,measured,3.43,Allendorf 2019,,measured directly
-2,PFHxA,measured,3.915,Bischel 2011,,measured directly
-2,PFHxA,qin,2.566,Qin 2024,472,"measured; Qin Table S6 equation at IC10,free = 472 uM, read off the fit; dosed IC10,nom = 995 uM over 19.2 uM medium protein (PPARgamma assay)"
-1,HFPO-DA,converted,1.324,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-1,HFPO-DA,converted,1.5,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-1,HFPO-DA,converted,1.52,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-1,HFPO-DA,converted,1.558,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-1,HFPO-DA,converted,2.252,Moro 2022,,converted; n counted by ITC
-1,HFPO-DA,converted,2.74,Fan 2025,,converted; n counted by ITC
-1,HFPO-DA,converted,2.746,Moro 2022,,converted; n counted by ITC
-1,HFPO-DA,converted,2.899,Moro 2022,,converted; n counted by ITC
-1,HFPO-DA,converted,2.99,Alesio 2022,,"converted; n = 1 fixed by the paper's single-site model, Kd inside the range tested"
-1,HFPO-DA,converted,3.182,Moro 2022,,converted; n counted by ITC
-1,HFPO-DA,converted,3.36,Chen 2025,,"converted; n = 1 fixed by the paper's single-site model, Kd beyond the range tested"
-1,HFPO-DA,converted,3.439,Fan 2025,,"converted; n fitted by the paper from its own binding isotherm, Kd beyond the range tested"
-1,HFPO-DA,converted_quenching,-0.259,Wu 2024,,"converted; n is the paper's fitted quenching-plot exponent, not a counted site"
-1,HFPO-DA,measured,2.71,Allendorf 2019,,measured directly
-1,HFPO-DA,measured,3.06,Allendorf 2019,,measured directly
-1,HFPO-DA,qin,2.146,Qin 2024,220,"measured; Qin Table S6 equation at IC10,free = 220 uM, read off the fit; dosed IC10,nom = 654 uM over 19.2 uM medium protein (PPARgamma assay)"
-0,PFBA,converted,0.478,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-0,PFBA,converted,0.655,Gao 2025,,"converted; n = 1 assumed by the reader, the paper reports none"
-0,PFBA,converted,1.555,Gao 2019,,"converted; n = 1 assumed by the reader, the paper reports none"
-0,PFBA,converted,2.249,Chen 2025,,"converted; n = 1 fixed by the paper's single-site model, Kd beyond the range tested"
-0,PFBA,converted,2.404,Fan 2025,,converted; n counted by ITC
-0,PFBA,converted,3.617,Fan 2025,,"converted; n fitted by the paper from its own binding isotherm, Kd beyond the range tested"
-0,PFBA,converted_quenching,-0.842,Wu 2024,,"converted; n is the paper's fitted quenching-plot exponent, not a counted site"
-0,PFBA,measured,1.9,Allendorf 2019,,measured directly
-0,PFBA,measured,2.52,Allendorf 2019,,measured directly
-0,PFBA,qin,1.806,Qin 2024,1.78e+03,"measured; Qin Table S6 equation at IC10,free = 1.78e+03 uM, read off the fit; dosed IC10,nom = 3190 uM over 19.2 uM medium protein (PPARgamma assay)"
+2,PFHxA,measured,3.43,Allendorf 2019,0.01821,measured directly
+2,PFHxA,measured,3.915,Bischel 2011,0.43,measured directly
+2,PFHxA,qin,2.566,Qin 2024,995,measured directly
+1,HFPO-DA,converted,0.771,Starnes 2024,3000,n = 1 assumed
+1,HFPO-DA,converted,0.977,Starnes 2025,,n = 1 by single-site model
+1,HFPO-DA,converted,0.982,Starnes 2024,3000,n = 1 assumed
+1,HFPO-DA,converted,1.324,Gao 2025,5000,n = 1 assumed
+1,HFPO-DA,converted,2.99,Alesio 2022,20,n = 1 by single-site model
+1,HFPO-DA,converted,3.182,Moro 2022,628,"ITC, sequential site 1 of 2, 37 C"
+1,HFPO-DA,converted,3.36,Chen 2025,2,n = 1 by single-site model
+1,HFPO-DA,measured,2.71,Allendorf 2019,0.02818,measured directly
+1,HFPO-DA,measured,3.06,Allendorf 2019,0.02463,measured directly
+1,HFPO-DA,qin,2.146,Qin 2024,654,measured directly
+0,PFBA,converted,0.478,Gao 2025,10000,n = 1 assumed
+0,PFBA,converted,0.692,Starnes 2024,3000,n = 1 assumed
+0,PFBA,converted,0.756,Starnes 2024,3000,n = 1 assumed
+0,PFBA,converted,0.769,Starnes 2025,,n = 1 by single-site model
+0,PFBA,converted,1.555,Gao 2019,12,n = 1 assumed
+0,PFBA,converted,2.249,Chen 2025,2,n = 1 by single-site model
+0,PFBA,converted,2.274,Li 2021,60,n = 1 by single-site model
+0,PFBA,measured,1.9,Allendorf 2019,0.03934,measured directly
+0,PFBA,measured,2.52,Allendorf 2019,0.02696,measured directly
+0,PFBA,qin,1.806,Qin 2024,3190,measured directly
