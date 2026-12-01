@@ -1,5 +1,12 @@
 # Can albumin binding carry a toxicokinetic model?
 
+**Scope.** Straight-chain perfluoroalkyl carboxylic (PFCA) and sulfonic
+(PFSA) acids with 4 to 12 carbons — the well-studied PFAS, and the set the
+human toxicokinetic data covers. Fluorotelomers, ethers (HFPO-DA, ADONA),
+sulfonamides and Cl-PFESAs are excluded by name, because they bind by
+different chemistry.
+
+
 **A short summary of three attempts and what each established**
 
 Souvik Dey · Office of Environmental Health Hazard Assessment, California
@@ -229,27 +236,38 @@ then add L-FABP and globulin — resolves to: globulin is a real second term
 that happens to matter for one compound, and L-FABP is already inside the
 tissue term.
 
-### Test 3 — the constants were measured eight decades from the relevant regime
+### Test 3 — the constants were measured far from the relevant regime
 
 | | ligand : albumin |
 |---|---|
-| published measurements, median | 4 : 1 |
+| published measurements, median | 2 : 1 |
+| published measurements, range | 5 × 10⁻⁴ to 150 : 1 |
 | environmental, 10 ng/mL PFOA | 4 × 10⁻⁸ : 1 |
 
-Only PFOA, PFOS and PFNA have measurements at enough different loadings to
-estimate a dependence. The three slopes agree closely — **−0.401, −0.333,
-−0.329** log units per decade — which is the only thing recommending the
-extrapolation.
+Fitted **within compound**, so that a loading effect cannot be a chain-length
+effect in disguise. Sixteen compounds carry three or more distinct loadings:
+**15 of 16 give a negative slope**, median **−0.473** log units per decade,
+spanning −0.85 to +0.07 across six decades of measured loading. Only PFPeA is
+flat. That consistency is the only thing recommending the extrapolation.
 
-Carried across the eight decades, that raises K by **685-fold**, which would
-lower every unbound fraction and lengthen every predicted half-life by the
-same factor: PFOA's prediction would move from about 2-fold to 685-fold too
-long. **So the extrapolation is self-defeating, and that is the finding.**
-Either the loading dependence saturates well above environmental
-concentrations, or the single-site partition description fails across that
-range. No human albumin measurement exists below a loading of 5 × 10⁻⁴, so
-these data cannot distinguish the two. No correction is applied, and the gap
-stands as a limitation on every binding constant used here.
+Carried the 7.7 decades to environmental loading, that raises K by
+**4393-fold**, which would lower every unbound fraction and lengthen every
+predicted half-life by the same factor: PFOA's prediction would move from
+about 2-fold to thousands-fold too long. **So the extrapolation is
+self-defeating, and that is the finding.**
+
+Part of it is explicable. Equation (14) — $K_{app} = K_{true}(1-\theta)$,
+exact, with $\theta$ the fractional site occupancy — says a published constant
+is the true one scaled by the fraction of sites still free. Evaluated per
+study, that accounts for **1.32 of the 3.64 log units, about 36%**. The
+remaining 211-fold cannot come from single-site Langmuir binding at all.
+
+Crucially, **loading is a property of the study, not of the literature**:
+Fischer 2024 measures at 0.004 ligands per albumin and Han 2003 at 60, so the
+free-site assumption behind equation (1) is exact in the first and violated
+650-fold in the second. The studies nearest the environmental regime need no
+correction. No correction is applied here, and the gap stands as a limitation
+on every binding constant used.
 
 ---
 
@@ -270,7 +288,7 @@ stands as a limitation on every binding constant used here.
    constant. V_d stays a measured input.
 6. **Globulin matters above C11 and nowhere else**, changing one compound of
    nine. L-FABP cannot be added to either term without double-counting.
-7. **The loading gap is eight decades wide and cannot be closed** with
+7. **The loading gap cannot be closed** with
    existing measurements. It is a limitation on every constant used, not a
    correction available to us.
 
