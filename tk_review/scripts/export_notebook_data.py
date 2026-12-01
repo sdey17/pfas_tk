@@ -186,11 +186,20 @@ print("wrote Data/%-28s %4d rows" % ("albumin_logk_loading.csv", len(xl)))
 
 
 # ------------------------------------------------------ clearance by route
-# Source: Abraham K et al. (2024) Environ Int 193:109047, Table 4, as entered
-# in this project. Urinary / total / faecal clearance, mL/min as published.
-# Needed for the faecal correction, equation (7).
+# Source: Abraham K et al. (2024) Environ Int 193:109047, Table 4.
+#
+# WARNING ON THE "URINARY" COLUMN. Table 4 prints CL_Uri as "n.d." -- NOT
+# DETECTED -- for all four of these compounds; long-chain PFAS were below the
+# limit of detection in urine (paper section 4.5: "We ourselves were not able
+# to detect long-chain PFAS in urine with the reported methods"). The values
+# below are NOT transcribed from that column. They are total minus measured
+# faecal: a RESIDUAL, meaning everything not accounted for by faeces. Any
+# renal clearance or tubular factor derived from them is an UPPER BOUND.
+# The total and faecal columns ARE as published; total was cross-checked
+# against human_tk.csv at 82.9 kg and agrees to 1.4%.
 ABRAHAM_T4 = [
     # chemical, urinary, total, faecal      (mL/min, as published)
+    # chemical, urinary (= total - faecal, a RESIDUAL), total, faecal
     ("PFOA",   0.0020, 0.0024, 0.0004),
     ("PFNA",   0.0016, 0.0038, 0.0022),
     ("PFDA",   0.0033, 0.0084, 0.0051),
