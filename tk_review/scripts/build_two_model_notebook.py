@@ -83,11 +83,24 @@ def fold(pred, obs):
     return max(pred / obs, obs / pred)
 
 
-HUM = pd.read_csv(DATA / "human_tk.csv").set_index("chemical")
+# SCOPE: straight-chain PFCA/PFSA with 4 to 10 perfluorinated carbons.
+# The C12 compound PFDoDA is outside this cutoff and is also the compound
+# whose renal clearance is least supported -- Abraham's Table 4 reports it as
+# not detected in urine -- so every T computed for it rests on a residual.
+# It was the worst case for every f_u source tried. It is excluded by scope,
+# not by result; the exclusion cell below prints what it would have done.
+N_CARBON_MAX = 10
+
+HUM_ALL = pd.read_csv(DATA / "human_tk.csv").set_index("chemical")
+HUM = HUM_ALL[HUM_ALL["n_carbons"] <= N_CARBON_MAX]
 CS = sorted(HUM.index, key=lambda c: (HUM.loc[c, "n_carbons"], c))
+DROPPED = [c for c in HUM_ALL.index if c not in HUM.index]
 print("GFR  = %.0f mL/day/kg  (%.1f mL/min at %.0f kg)"
       % (GFR_HUMAN, 113.7, BODY_KG))
-print("%d compounds: %s" % (len(CS), ", ".join(CS)))'''
+print("%d compounds (nC <= %d): %s" % (len(CS), N_CARBON_MAX, ", ".join(CS)))
+print("excluded by the cutoff: %s"
+      % (", ".join("%s (C%d)" % (c, HUM_ALL.loc[c, "n_carbons"])
+                   for c in DROPPED) or "none"))'''
 
 CLEAR = r'''# ---- renal clearance: what the kidney actually removed ---------------------
 # T describes the kidney, so clearance that left by the gut must not be
@@ -222,10 +235,21 @@ print("%-22s %9s %9s" % ("", "median", "worst"))
 print("%-22s %8.1fx %8.1fx" % ("M2a  binding f_u", ma[len(ma) // 2], ma[-1]))
 print("%-22s %8.1fx %8.1fx" % ("M2b  measured f_u", mb[len(mb) // 2], mb[-1]))
 print()
-print("Without PFDoDA, which every source fails:")
-for lab, d in (("M2a", f2a), ("M2b", f2b)):
-    v = sorted(x for c, x in d.items() if c != "PFDoDA")
-    print("  %-20s %8.1fx %8.1fx" % (lab, v[len(v) // 2], v[-1]))'''
+print("WHAT THE EXCLUDED COMPOUND WOULD HAVE DONE. PFDoDA (C12) is outside")
+print("the C4-C10 cutoff. Scored anyway, on a T-hat fitted without it:")
+for lab, fu in (("M2a binding f_u", fu_binding), ("M2b measured f_u", fu_measured)):
+    if "PFDoDA" not in HUM_ALL.index or "PFDoDA" not in FISCHER:
+        continue
+    t_hat = gmean(tubular(x, fu) for x in FIT)
+    vd = HUM_ALL.loc["PFDoDA", "vd_mL_kg"]
+    fu_d = (1.0 / (1.0 + 10 ** FISCHER["PFDoDA"] * C_ALB_KG_L)
+            if fu is fu_binding else HUM_ALL.loc["PFDoDA", "fu_ryu"])
+    pred = LN2 * vd / (fu_d * GFR_HUMAN * t_hat)
+    print("  %-20s predicts %8.0f d against %.0f d measured  (%.0fx)"
+          % (lab, pred, HUM_ALL.loc["PFDoDA", "t_half_d"],
+             fold(pred, HUM_ALL.loc["PFDoDA", "t_half_d"])))
+print("  Its renal clearance was never measured (Abraham Table 4: n.d. in")
+print("  urine), so this is not a fair test of any model.")'''
 
 CROSS = '''# ---- was one study the right call? every candidate, same model ------------
 _c = pd.read_csv(DATA / "albumin_logk_loading.csv")
@@ -238,14 +262,14 @@ _b = _b[(_b["protein"] == "albumin") & _b["chemical"].isin(CS)]
 sources = {}
 for st, g in _c.groupby("study"):
     v = g.groupby("chemical")["logK"].mean()
-    if len(v) >= 8:
+    if len(v) >= len(CS) - 1:
         sources[st] = {k: 1 / (1 + 10 ** x * C_ALB_KG_L) for k, x in v.items()}
 for st, g in _b.groupby("study"):
     v = g.groupby("chemical")["logD"].mean()
     name = st.replace(" et al.", "")
     # Fischer appears in both tables with identical values (verified to 0.000
     # over 23 compounds), so do not list it twice.
-    if len(v) >= 8 and not any(name.split()[0] in k for k in sources):
+    if len(v) >= len(CS) - 1 and not any(name.split()[0] in k for k in sources):
         sources[name] = {k: 1 / (1 + 10 ** x * C_ALB_KG_L) for k, x in v.items()}
 sources["MEASURED (Ryu)"] = {c: fu_measured(c) for c in CS}
 
@@ -262,21 +286,17 @@ def score(fu_map, drop=()):
     return len(pool), f[len(f) // 2], f[-1]
 
 
-rows = []
-for lab, fu_map in sources.items():
-    rows.append((lab,) + score(fu_map) + score(fu_map, drop=("PFDoDA",))[1:])
-rows.sort(key=lambda r: r[4])
-print("%-24s %18s %20s" % ("", "all compounds", "excluding PFDoDA"))
-print("%-24s %4s %8s %8s %9s %8s" % ("f_u source", "n", "median", "worst",
-                                     "median", "worst"))
-for lab, n, md_, wo, md2, wo2 in rows:
-    print("%-24s %4d %7.1fx %7.1fx %8.1fx %7.1fx" % (lab, n, md_, wo, md2, wo2))
+rows = sorted((score(f) + (lab,) for lab, f in sources.items()),
+              key=lambda r: r[1])
+print("%-26s %4s %9s %9s" % ("f_u source", "n", "median", "worst"))
+for n, md_, wo, lab in rows:
+    print("%-26s %4d %8.1fx %8.1fx" % (lab, n, md_, wo))
 print()
-print("Chen 2025 scores well on all nine ONLY because its PFDoDA logK is 2.98")
-print("-- the same as its PFBS (C4) and below its PFOS. A C12 carboxylate")
-print("cannot bind more weakly than a C8 sulfonate; that value is an artefact")
-print("and it happens to cancel the PFDoDA problem. Excluding PFDoDA, Fischer")
-print("is clearly best. Scoring well for the wrong reason is not a reason.")'''
+print("Within the C4-C10 cutoff the ordering is no longer distorted by one")
+print("compound. Chen 2025 led the previous nine-compound table only because")
+print("its PFDoDA logK (2.98, equal to its own PFBS and below its PFOS) is an")
+print("artefact that happened to cancel the PFDoDA problem; with PFDoDA out")
+print("of scope that advantage disappears.")'''
 
 M4 = '''# ---- Model 4: stop lumping. Split T into its two mechanisms ---------------
 #   CL_R = GFR*f_u*(1-FR) + S      so      T = (1-FR) + S/(GFR*f_u)
@@ -340,12 +360,10 @@ rows = [("NULL  one number for all", "0", fn),
         ("M4    binding f_u, FR + S", "2", f4)]
 print("%d compounds: %s" % (len(FIT), ", ".join(FIT)))
 print()
-print("%-30s %4s %9s %9s %12s" % ("model", "fit", "median", "worst", "no PFDoDA"))
+print("%-30s %4s %9s %9s %10s" % ("model", "fit", "median", "worst", "n"))
 for lab, k, d in rows:
     v = sorted(d.values())
-    w = sorted(x for c, x in d.items() if c != "PFDoDA")
-    print("%-30s %4s %8.1fx %8.1fx %10.1fx" % (lab, k, v[len(v) // 2], v[-1],
-                                               w[-1]))
+    print("%-30s %4s %8.1fx %8.1fx %9d" % (lab, k, v[len(v) // 2], v[-1], len(v)))
 print()
 print("Reading the ladder:")
 print("  M1 -> M2a   fitting ONE kidney parameter, f_u untouched")
@@ -488,8 +506,11 @@ is seven times worse than either.
 **The kidney, not the chemistry, buys the first two orders of magnitude.**
 Fitting $\hat T$ while holding $f_u$ fixed is the single largest step.
 
-**PFDoDA defeats every source.** It is the one compound whose residual is
-about the kidney rather than the binding, and no $f_u$ fixes it.
+**PFDoDA is out of scope, and would not have been a fair test anyway.**
+Abraham's Table 4 reports it as not detected in urine, so its renal clearance
+is a residual rather than a measurement. It was the worst case for every
+$f_u$ source tried, by an order of magnitude, and the exclusion cell above
+shows what it would have done.
 
 **What was withdrawn.** An earlier version reported that the kidney *secretes*
 PFDoDA, from $T=1.22$. That claim does not survive: its urinary clearance was

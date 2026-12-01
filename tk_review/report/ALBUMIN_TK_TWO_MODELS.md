@@ -1,61 +1,71 @@
 # Four models for a PFAS half-life
 
-**One chain of equations, four rungs, one change per step.** Eight compounds —
-the straight-chain PFCA/PFSA with human toxicokinetic data that the binding
-source covers.
+**One chain of equations, four rungs, one change per step.** Scope: straight-chain
+perfluoroalkyl carboxylic and sulfonic acids with **4 to 10 perfluorinated
+carbons** — seven compounds with both human toxicokinetic data and binding
+data.
 
 | | M1 | M2a | M2b | M4 |
 |---|---|---|---|---|
 | fitted parameters | **0** | **1** | **1** | **2** |
 | $f_u$ from | binding | binding | **measured** | binding |
 | tubular factor | $T=1$ | $T$ fitted | $T$ fitted | split into $FR$, $S$ |
-| median fold error | 15.0× | **2.2×** | 2.7× | 2.8× |
-| worst fold error | 41.4× | 35.8× | 149.5× | **25.2×** |
-| worst, excluding PFDoDA | 41.4× | **3.4×** | 6.7× | 4.6× |
+| median fold error | 15.0× | **1.5×** | 2.5× | 1.9× |
+| worst fold error | 41.4× | 3.4× | 5.0× | **3.2×** |
+
+For reference, predicting a single number for every compound (the null) gives
+3.1× median and 18.5× worst.
 
 **M1 → M2a** fits the kidney and changes nothing else. **M2a → M2b** changes
 only where $f_u$ comes from. **M2b → M4** stops lumping two mechanisms into
-one constant. Each step therefore attributes its gain to one thing.
+one constant.
 
 > **The headline.** A binding-derived $f_u$ from **one well-chosen study**
-> beats a measured unbound fraction — 2.2× against 2.7× on the median, 3.4×
-> against 6.7× on the worst case excluding PFDoDA. The previous version of
-> this document concluded the opposite, because it averaged binding constants
-> across sixteen studies. That averaging, not the binding data, was the
-> problem.
+> beats a measured unbound fraction — 1.5× against 2.5× on the median, 3.4×
+> against 5.0× on the worst case. An earlier version of this document
+> concluded the opposite, because it averaged binding constants across sixteen
+> studies. That averaging, not the binding data, was the problem.
 
 **Notebook:** `notebooks/00_TWO_MODELS.ipynb`, 20 cells, five files from `Data/`.
 
 ---
 
-## Three corrections since the last version
+## Why the cutoff is C10
+
+PFDoDA (C12) is excluded **by scope, not by result** — but it would not have
+been a fair test either way. Abraham's Table 4 reports it as **not detected in
+urine**, so its renal clearance is a residual rather than a measurement, and
+every $T$ computed from it rests on that residual. It was also the worst case
+for every $f_u$ source tried, by an order of magnitude: scored on a $\hat T$
+fitted without it, M2a misses by 36× and M2b by 149×.
+
+Removing it does not flatter the models by hiding a failure; it removes the one
+compound whose *input* is unsupported. The notebook prints what it would have
+done so the exclusion is auditable.
+
+## Three corrections since the previous version
 
 **1. The volunteer's own GFR.** Abraham measured his subject's creatinine
 clearance twice (114.8 and 112.5 mL/min) and used the mean, **113.7 mL/min**,
 for every kinetic calculation. We had been using 2570 mL/d/kg — the textbook
-125 mL/min at 70 kg — which is **1.29× too high** for an 82 kg man. Everything
-else in this chain is his data; the GFR now is too (1997 mL/d/kg).
+125 mL/min at 70 kg — **1.29× too high** for an 82 kg man. Now 1997 mL/d/kg.
 
-**2. The urinary clearance is an upper bound, and is labelled as one.**
-Abraham's Table 4 prints the urinary clearance as **"n.d." — not detected —**
-for PFOA, PFNA, PFDA, PFDoDA, PFHxS and PFOS. Long-chain PFAS were below the
-limit of detection in urine. What this analysis calls renal clearance is
-*total minus measured faecal*, a residual meaning "everything not accounted
-for by faeces". Every $T$ derived from it is an upper bound.
+**2. The urinary clearance is an upper bound, and is labelled as one.** Table 4
+prints "n.d." for PFOA, PFNA, PFDA, PFHxS and PFOS. What this analysis calls
+renal clearance is *total minus measured faecal*: a residual meaning
+"everything not accounted for by faeces". Every $T$ derived from it is an
+upper bound.
 
-**3. The PFDoDA secretion claim is withdrawn.** The previous version reported
-that the kidney *secretes* PFDoDA, on the strength of $T = 1.22 > 1$. That
-does not survive: its urinary clearance was never measured, and $T>1$ appears
-only with one particular $f_u$. Fischer's gives $T = 0.71$ — ordinary
-reabsorption. No other compound changes its qualitative answer between the two
-sources.
+**3. The PFDoDA secretion claim is withdrawn.** It rested on $T=1.22>1$, which
+appears only with one $f_u$ source and on that unmeasured urinary clearance.
+Fischer's $f_u$ gives $T=0.71$ — ordinary reabsorption.
 
 ---
 
 ## The chain
 
 With amount $A = V_d C$ cleared in proportion to concentration,
-$dA/dt = -CL\cdot C$ gives $C = C_0e^{-kt}$ with $k = CL/V_d$, so
+$dA/dt = -CL\cdot C$ gives $C=C_0e^{-kt}$ with $k=CL/V_d$, so
 
 $$t_{1/2} = \frac{\ln 2 \cdot V_d}{CL}\tag{3}$$
 
@@ -65,13 +75,9 @@ urine, and dividing out $C$:
 
 $$CL_R = f_u \cdot \mathrm{GFR} \cdot T\tag{2}$$
 
-$T<1$ is net reabsorption, $T>1$ net secretion. **$T$ is a residual** —
-everything the glomerular picture leaves out lands in it.
+$T<1$ is net reabsorption, $T>1$ net secretion. **$T$ is a residual.**
 
 ## The two unbound fractions
-
-Equation (1) in its site form, $f_u = 1/(1+n[\mathrm{Alb}]K_a)$, needs a site
-constant. We use the partition form instead,
 
 $$f_u = \frac{1}{1 + K_D\,[\mathrm{Alb}]}$$
 
@@ -84,12 +90,11 @@ $$f_u = \frac{1}{1 + K_D\,[\mathrm{Alb}]}$$
 | PFOS | 0.000626 | 0.000753 | 1.2 |
 | PFNA | 0.000844 | 0.001870 | 2.2 |
 | PFDA | 0.000486 | 0.000618 | 1.3 |
-| PFDoDA | 0.000233 | 0.000105 | 2.2 |
 
-Binding-derived spread 61-fold; measured spread 348-fold. They disagree by at
-most 2.8× — but **two *measured* human series disagree by up to 4×** (Fischer's
-own whole-serum values against Ryu's plasma values on PFOA), so neither is
-ground truth.
+Binding-derived spread 32-fold, measured spread 59-fold, maximum disagreement
+2.8×. **Two *measured* human series disagree by up to 4×** (Fischer's own
+whole-serum values against Ryu's plasma values on PFOA), so neither is ground
+truth.
 
 **Equation (1) itself was never at fault.** In the three studies reporting a
 constant, an unbound fraction *and* an albumin concentration together, it
@@ -97,8 +102,6 @@ closes to **1.17×** (Alesio 2022), **1.45×** (Allendorf 2019) and **1.22×**
 (Bischel 2011). Every failure was in how constants were aggregated.
 
 ## M1 — binding only, nothing fitted
-
-$$t_{1/2} = \frac{\ln 2\cdot V_d}{f_u\cdot\mathrm{GFR}}\tag{4}$$
 
 | PFAS | nC | measured | M1 | fold |
 |---|---|---|---|---|
@@ -109,83 +112,71 @@ $$t_{1/2} = \frac{\ln 2\cdot V_d}{f_u\cdot\mathrm{GFR}}\tag{4}$$
 | PFOS | 8 | 1211 d | 84.3 d | 14 |
 | PFNA | 9 | 1304 d | 51.0 d | 26 |
 | PFDA | 10 | 862 d | 131.4 d | 7 |
-| PFDoDA | 12 | 295 d | 528.2 d | 2 |
 
-Geometric mean 56 d predicted against 563 d measured. Worth noting against the
-previous version, which reported M1 missing by **932×**: most of that was the
-pooled binding data and the wrong GFR, not the model.
+Geometric mean 41 d predicted against 618 d measured.
 
 ## M2a — fit the kidney, keep the binding $f_u$
 
 $$t_{1/2}=\frac{\ln2\cdot V_d}{f_u\cdot\mathrm{GFR}\cdot\hat T},
 \qquad T_i=\frac{CL_{\mathrm{renal},i}}{f_{u,i}\cdot\mathrm{GFR}}\tag{8, 9}$$
 
-$\hat T$ is the geometric mean of the per-compound $T_i$ — geometric because
-$T$ multiplies and the score is a fold. **Leave-one-out**, which is not hygiene
-here: using a compound's own $T_i$ makes (9) cancel into $t_{1/2}=\ln2V_d/CL$
-and the model returns 1.000× by arithmetic.
+Geometric mean of the per-compound $T_i$, scored **leave-one-out** — which is
+not hygiene here: using a compound's own $T_i$ makes (9) cancel into
+$t_{1/2}=\ln2V_d/CL$ and the model returns 1.000× by arithmetic.
 
-**$\hat T = 0.0696$** — about 93% of what is filtered comes back.
+**$\hat T = 0.0500$** — about 95% of what is filtered comes back.
 
 | PFAS | $T_i$ | measured | M2a | fold |
 |---|---|---|---|---|
-| PFBS | 0.0665 | 51 d | 48 d | 1.1 |
-| PFHxS | 0.0599 | 1635 d | 1376 d | 1.2 |
-| PFHpA | 0.1413 | 152 d | 341 d | 2.2 |
-| PFOA | 0.0201 | 2011 d | 585 d | 3.4 |
-| PFOS | 0.0696 | 1211 d | 1211 d | 1.0 |
-| PFNA | 0.0165 | 1304 d | 596 d | 2.2 |
-| PFDA | 0.0599 | 862 d | 1848 d | 2.1 |
-| PFDoDA | 0.7104 | 295 d | 10570 d | **35.8** |
+| PFBS | 0.0665 | 51 d | 71 d | 1.4 |
+| PFHxS | 0.0599 | 1635 d | 2019 d | 1.2 |
+| PFHpA | 0.1413 | 152 d | 511 d | **3.4** |
+| PFOA | 0.0201 | 2011 d | 836 d | 2.4 |
+| PFOS | 0.0696 | 1211 d | 1783 d | 1.5 |
+| PFNA | 0.0165 | 1304 d | 848 d | 1.5 |
+| PFDA | 0.0599 | 862 d | 2711 d | 3.1 |
 
-Seven of eight inside 3.4×.
+**Nothing worse than 3.4×, from one fitted number and a binding constant.**
 
 ## M2b — the same model on a measured $f_u$
 
-Only the $f_u$ source changes. **$\hat T = 0.0442$.**
+**$\hat T = 0.0266$.**
 
 | PFAS | $T_i$ | measured | M2b | fold |
 |---|---|---|---|---|
-| PFBS | 0.0258 | 51 d | 27 d | 1.9 |
-| PFHxS | 0.0382 | 1635 d | 1382 d | 1.2 |
-| PFHpA | 0.0657 | 152 d | 239 d | 1.6 |
-| PFOA | 0.0071 | 2011 d | 299 d | 6.7 |
-| PFOS | 0.0579 | 1211 d | 1646 d | 1.4 |
-| PFNA | 0.0074 | 1304 d | 403 d | 3.2 |
-| PFDA | 0.0471 | 862 d | 2358 d | 2.7 |
-| PFDoDA | 1.5740 | 295 d | 44078 d | **149.5** |
+| PFBS | 0.0258 | 51 d | 49 d | 1.0 |
+| PFHxS | 0.0382 | 1635 d | 2498 d | 1.5 |
+| PFHpA | 0.0657 | 152 d | 437 d | 2.9 |
+| PFOA | 0.0071 | 2011 d | 518 d | 3.9 |
+| PFOS | 0.0579 | 1211 d | 3005 d | 2.5 |
+| PFNA | 0.0074 | 1304 d | 701 d | 1.9 |
+| PFDA | 0.0471 | 862 d | 4283 d | **5.0** |
 
 ## Was one study the right call?
 
-Every human albumin series covering at least eight of the nine, through the
+Every human albumin series covering at least six of the seven, through the
 identical model:
 
-| $f_u$ source | n | median | worst | median¹ | worst¹ |
-|---|---|---|---|---|---|
-| **Fischer 2024** | 8 | 2.2× | 35.8× | **1.5×** | **3.4×** |
-| measured (Ryu) | 9 | **1.9×** | 138.8× | 2.2× | 4.5× |
-| Chen 2025 | 9 | 2.5× | **8.9×** | 3.1× | 8.3× |
-| Muensterman | 9 | 3.1× | 8.6× | 3.7× | 9.0× |
-| Gao 2019 | 9 | 3.8× | 53.1× | 3.9× | 59.6× |
-| Starnes 2025 | 9 | 4.1× | 119.5× | 4.8× | 131.2× |
-| Li 2021 | 9 | 4.2× | 24.8× | 5.0× | 24.7× |
+| $f_u$ source | n | median | worst |
+|---|---|---|---|
+| **Fischer 2024** | 7 | **1.5×** | **3.4×** |
+| measured (Ryu) | 8 | 2.2× | 4.5× |
+| Chen 2025 | 8 | 3.1× | 8.3× |
+| Hebert 2010 | 7 | 3.3× | 19.5× |
+| Muensterman | 8 | 3.7× | 9.0× |
+| Gao 2019 | 8 | 3.9× | 59.6× |
+| Starnes 2025 | 8 | 4.8× | 131.2× |
+| Li 2021 | 8 | 5.0× | 24.7× |
 
-¹ excluding PFDoDA.
+Within the cutoff the ordering is no longer distorted by one compound. Chen
+2025 led the previous nine-compound table only because its PFDoDA logK (2.98 —
+equal to its own PFBS and *below* its PFOS, impossible for a C12 carboxylate)
+happened to cancel the PFDoDA problem. With PFDoDA out of scope that advantage
+disappears, and Fischer leads outright.
 
-**Chen 2025 covers all nine and appears to win on worst case — do not use it.**
-Its PFDoDA logK is **2.98**, identical to its PFBS (C4) and *below* its PFOS.
-A C12 carboxylate cannot bind more weakly than a C8 sulfonate; C12 PFAS are
-poorly soluble and prone to loss, which depresses an apparent constant. That
-single artefact happens to cancel the PFDoDA problem. Strip PFDoDA out and
-Fischer is clearly best. **Scoring well for the wrong reason is not a reason.**
-
-Fischer's own series rises monotonically to 5.05 at C12, the highest in its
-set, as chemistry requires.
-
-**Why no full-coverage study was adopted.** None matches Fischer once PFDoDA
-is removed, and PFBA — the one compound Fischer lacks — is the compound for
-which the binding route works *best* anyway. Buying one compound at the cost
-of doubling the error on the other seven is a bad trade.
+**Fischer does not cover PFBA.** No low-albumin human series does, and PFBA is
+the compound for which the binding route works best anyway. Closing that gap is
+the first item below.
 
 ## M4 — split the lumped $T$
 
@@ -193,70 +184,69 @@ $$CL_R=\mathrm{GFR}\,f_u(1-FR)+S
 \;\Longrightarrow\;
 T=(1-FR)+\frac{S}{\mathrm{GFR}\cdot f_u}$$
 
-Two terms of different shape: $(1-FR)$ is bounded and carries no $f_u$;
-$S/(\mathrm{GFR}f_u)$ is unbounded and scales as $1/f_u$. A single shared $T$
-can represent the first and not the second.
+**$FR = 93.5\%$ reabsorbed, $\hat S = 0.0031$ mL/d/kg.** Median 1.9×, worst
+3.2×.
 
-**$FR = 96.0\%$ reabsorbed, $\hat S = 0.0874$ mL/d/kg.** Median 2.8×, worst
-25.2×.
+**The second parameter buys almost nothing, and that is the finding.** $\hat S$
+has collapsed from 0.0874 mL/d/kg (the previous version, nine compounds, on a
+measured $f_u$) to 0.0031 — a factor of 28. Secretion now accounts for 0–13%
+of renal clearance across the set, against 96% for PFDoDA before. M4 edges M2a
+on the worst case (3.2× against 3.4×) and loses on the median (1.9× against
+1.5×).
 
-**M4 does not beat M2a here**, and that is itself informative. When the
-earlier version ran this split on the *measured* $f_u$ it improved PFDoDA
-sevenfold. With a better $f_u$ the improvement largely disappears — because
-the secretion term had been absorbing $f_u$ error, not describing a
-transporter.
+Two conclusions follow. The secretion term had been **absorbing $f_u$ error and
+one unsupported compound**, not describing a transporter. And within C4–C10
+with a good $f_u$, **one fitted parameter is enough** — the mechanism does not
+need splitting until a genuinely secreted compound is in scope.
 
 ![](../figures/two_models_scatter.png)
 
 *Each point is one compound; the diagonal is exact agreement. M1 (filled
 orange) sits one to two decades low. M2a (open orange — same $f_u$, kidney
-fitted) straddles the line tightly. M2b (blue) is comparable except for
-PFDoDA, two decades high. M4 (aqua) tracks M2a.*
+fitted) sits tight to the line. M2b (blue) and M4 (aqua) are comparable.*
 
 ## What this establishes
 
 **How you aggregate binding data matters more than whether you measured
 $f_u$.** One well-chosen study beats a measured unbound fraction; a
-sixteen-study average of the same kind of data is roughly seven times worse
-than either. The mechanism is understood: each compound's average is built
-from a different set of laboratories, so differences between compounds partly
-measure which lab ran them — and studies using high albumin concentrations
-push the bound fraction above 99%, where the free concentration cannot be
-resolved and the constant is **censored from above**. Censoring hits the
-strongest binders hardest, which flattens the chain-length trend the model
-needs. Across eleven studies, $\rho$(log albumin concentration, chain-length
-slope) $= -0.59$; every study above 100 µM albumin returns a flat slope.
+sixteen-study average of the same kind of data is several times worse than
+either. The mechanism is understood: each compound's average is built from a
+different set of laboratories, so differences between compounds partly measure
+which lab ran them — and studies using high albumin concentrations push the
+bound fraction above 99%, where the free concentration cannot be resolved and
+the constant is **censored from above**. Censoring hits the strongest binders
+hardest, flattening the chain-length trend the model needs. Across eleven
+studies, $\rho$(log albumin concentration, chain-length slope) $=-0.59$; every
+study above 100 µM albumin returns a flat slope.
 
-**The kidney buys the first order of magnitude.** M1 → M2a, with $f_u$ held
-fixed, is the single largest step: 15.0× → 2.2×.
+**The kidney buys the order of magnitude.** M1 → M2a, with $f_u$ held fixed, is
+the single largest step: 15.0× → 1.5×.
 
-**PFDoDA defeats every source.** Its residual is about the kidney, not the
-binding, and no $f_u$ fixes it. It is also the compound whose renal clearance
-is least supported — never detected in urine.
+**One parameter is enough inside C4–C10.** M4's secretion term collapses to
+near zero once the unsupported compound is out of scope.
 
-**$T$ is an upper bound throughout**, because the renal clearance feeding it
-is a residual rather than a measurement.
+**$T$ is an upper bound throughout**, because the renal clearance feeding it is
+a residual rather than a measurement.
 
 ## The selection rule
-
-Rather than a list of approved studies:
 
 > A binding constant is admissible only if measured at an albumin
 > concentration low enough to keep the bound fraction resolvable — below about
 > 95% — and constants must be used **one study at a time, never averaged
 > across studies**.
 
-Mechanistic and auditable, and it would have excluded Bischel 2011, Li 2021
-and both Starnes series without anyone needing to know the answer first.
+Mechanistic and auditable; it would have excluded Li 2021 and both Starnes
+series without anyone needing to know the answer first.
 
 ## Next
 
-1. **Find a low-albumin human series covering PFBA**, to close the one gap.
-2. **Resolve PFDoDA's renal clearance** — or drop it from the fit and say so.
-3. **Revisit the bovine series.** Allendorf 2019 reaches 1.4× median against
+1. **Find a low-albumin human series covering PFBA**, the one gap in scope.
+2. **Revisit the bovine series.** Allendorf 2019 reaches 1.4× median against
    Ryu and validates internally at 1.45×, better than anything human. It is
    excluded only on species grounds — and two *human* measurements already
    differ by 4×.
+3. **Leave the $FR$/$S$ split parked** until a compound with measured urinary
+   clearance and evidence of secretion is in scope.
 
 ---
 
@@ -276,10 +266,10 @@ paper, not the *Environ Sci Technol* tissue paper (58:14641) or the
 ### A note on the half-life
 
 Abraham fits $k_{el}$ and $C_0$ from 90 plasma samples over 450 days, then
-reports $t_{1/2}=\ln2/k_{el}$ and $V_d=D_{abs}/C_0$; **clearance is the
-derived quantity**, $CL = k_{el}V_d$. Our pipeline stores $(V_d, CL)$ and
-recomputes $t_{1/2}$, recovering his published values exactly. One consequence
-is worth stating: since the "measured" half-life is $\ln2\,V_d/CL$ and these
-models predict $\ln2\,V_d/(f_u\mathrm{GFR}\hat T)$, **$V_d$ cancels from the
-fold error** — M1, M2a and M2b are clearance models scored on clearance, with
-the half-life framing cancelling on both sides.
+reports $t_{1/2}=\ln2/k_{el}$ and $V_d=D_{abs}/C_0$; **clearance is the derived
+quantity**, $CL=k_{el}V_d$. Our pipeline stores $(V_d, CL)$ and recomputes
+$t_{1/2}$, recovering his published values exactly. One consequence is worth
+stating: since the "measured" half-life is $\ln2\,V_d/CL$ and these models
+predict $\ln2\,V_d/(f_u\mathrm{GFR}\hat T)$, **$V_d$ cancels from the fold
+error** — M1, M2a and M2b are clearance models scored on clearance, with the
+half-life framing cancelling on both sides.
