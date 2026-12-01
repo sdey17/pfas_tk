@@ -48,6 +48,14 @@ PFNA,8,carboxylate,human,L-FABP,4.35,direct,Sheng 2016,native
 PFNA,8,carboxylate,human,L-FABP S39G,4.51,displacement,Sheng 2016,S39G
 PFNA,8,carboxylate,human,L-FABP M74G,4.58,displacement,Sheng 2016,M74G
 PFNA,8,carboxylate,human,L-FABP,4.73,displacement,Sheng 2016,native
+HFPO-DA,4,carboxylate,human,L-FABP,3.66,displacement,Sheng 2018,native
+6:2 FTCA,6,carboxylate,human,L-FABP,2.21,displacement,Sheng 2018,native
+6:2 FTSA,6,sulfonate,human,L-FABP,2.31,displacement,Sheng 2018,native
+PFOA,7,carboxylate,human,L-FABP,3.94,displacement,Sheng 2018,native
+PFOS,8,sulfonate,human,L-FABP,4.15,displacement,Sheng 2018,native
+HFPO-TA,8,carboxylate,human,L-FABP,4.21,displacement,Sheng 2018,native
+6:2 Cl-PFESA,8,sulfonate,human,L-FABP,4.24,displacement,Sheng 2018,native
+HFPO-TeA,11,carboxylate,human,L-FABP,4.32,displacement,Sheng 2018,native
 "PFBS, potassium salt",4,sulfonate,human,L-FABP,2.75,displacement,Yang 2020,native
 PFBS,4,sulfonate,human,L-FABP,2.78,displacement,Yang 2020,native
 PFHxA,5,carboxylate,human,L-FABP,2.7,displacement,Yang 2020,native
@@ -59,6 +67,9 @@ N-ethylperfluorooctanesulfonamide (NEtFOSA),8,other,human,L-FABP,3.63,displaceme
 PFOS,8,sulfonate,human,L-FABP,3.94,displacement,Yang 2020,native
 "PFOSA (FOSA, perfluorooctanesulfonamide)",8,other,human,L-FABP,4.08,displacement,Yang 2020,native
 PFNA,8,carboxylate,human,L-FABP,4.21,displacement,Yang 2020,native
+PFNA,8,carboxylate,human,L-FABP,4.11,displacement,Yang 2026,native
+HFPO-TA,8,carboxylate,human,L-FABP,5.12,displacement,Yang 2026,native
+HFPO-TeA,11,carboxylate,human,L-FABP,6.15,displacement,Yang 2026,native
 PFBS,4,sulfonate,human,L-FABP,1.83,displacement,Zhang 2013,native
 PFHpA,6,carboxylate,human,L-FABP,2.32,displacement,Zhang 2013,native
 PFHxS,6,sulfonate,human,L-FABP,2.91,displacement,Zhang 2013,native
@@ -84,5 +95,13 @@ PFDA,9,carboxylate,rat,L-FABP,4.12,displacement,Fan 2025,native
 PFUnDA,10,carboxylate,rat,L-FABP,4.0,displacement,Fan 2025,native
 PFDoDA,11,carboxylate,rat,L-FABP,3.72,displacement,Fan 2025,native
 PFTeDA,13,carboxylate,rat,L-FABP,4.04,displacement,Fan 2025,native
-PFOA,7,carboxylate,rat,L-FABP,3.92,displacement,Woodcroft 2010,native
-PFOA,7,carboxylate,rat,L-FABP,4.42,direct,Woodcroft 2010,native
+PFPeA,4,carboxylate,rat,L-FABP,2.06,displacement,Woodcroft 2010,native
+PFHxA,5,carboxylate,rat,L-FABP,2.43,displacement,Woodcroft 2010,native
+PFHpA,6,carboxylate,rat,L-FABP,3.06,displacement,Woodcroft 2010,native
+PFOA,7,carboxylate,rat,L-FABP,3.12,direct,Woodcroft 2010,native
+PFOA,7,carboxylate,rat,L-FABP,3.43,direct,Woodcroft 2010,native
+PFOA,7,carboxylate,rat,L-FABP,3.47,displacement,Woodcroft 2010,native
+PFOA,7,carboxylate,rat,L-FABP,3.73,displacement,Woodcroft 2010,native
+PFOA,7,carboxylate,rat,L-FABP,4.35,direct,Woodcroft 2010,native
+PFNA,8,carboxylate,rat,L-FABP,3.85,displacement,Woodcroft 2010,native
+PFNA,8,carboxylate,rat,L-FABP,4.06,displacement,Woodcroft 2010,native

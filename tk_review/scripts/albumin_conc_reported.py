@@ -22,7 +22,13 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT = os.path.join(HERE, "..", "db", "albumin_logK_shareable.xlsx")
+# The curated table, not the breadth-first extract. The extract takes the
+# first row of each multi-condition series -- 0 mM added salt, the lowest
+# temperature a paper reports -- while the curated one takes 310 K and
+# physiological ionic strength. This file feeds fu_physiological.py, where
+# an error in log K lands directly on a fraction unbound, so the condition
+# matters more here than almost anywhere else in the project.
+DEFAULT = os.path.join(HERE, "..", "db", "albumin_logK_Kd.xlsx")
 OUT = os.path.join(HERE, "..", "db", "albumin_logK_reported_conc.xlsx")
 
 NEW = ["PFAS conc (as reported)", "Protein conc (as reported)",

@@ -80,6 +80,14 @@ def basis_of(text):
     return "unstated"
 
 
+KNOWN_ROUTE_MARKERS = (
+    "n counted", "fixed by the paper", "single-site model",
+    "fitted by binding isotherm", "assumed by the reader", "n = 1 assumed",
+    "quenching-plot exponent",
+)
+UNRANKED_ROUTES = set()
+
+
 def rank(row):
     """Lower sorts better. Each element is one preference, in order."""
     route = str(row["route"] or "")
@@ -98,10 +106,22 @@ def rank(row):
     # at both, they are one experiment, not two, and a physiological
     # calculation wants body temperature.
     temp = 1 if str(row.get("temp") or "").startswith("25") else 0
-    n_how = (0 if "n counted" in route else
-             1 if "fixed by the paper" in route else
-             2 if "assumed by the reader" in route else
+    # These tests must cover the CURATED table's Route vocabulary as well as
+    # the older extract's. They spell the same four routes differently, and
+    # because the last branch is a silent fallback a stale test does not
+    # raise -- it just collapses two tiers into one and changes which row is
+    # chosen. That is how PFBA's pick moved from Chen 2025 to Starnes 2024
+    # and its fu from 0.16 to 0.81 against a measured 0.093.
+    n_how = (0 if ("n counted" in route or route.startswith("ITC")) else
+             1 if ("fixed by the paper" in route
+                   or "single-site model" in route
+                   or "fitted by binding isotherm" in route) else
+             2 if ("assumed by the reader" in route
+                   or route.strip() == "n = 1 assumed") else
              3 if "quenching-plot exponent" in route else 2)
+    if not (route.startswith(("ITC", "measured"))
+            or any(s in route for s in KNOWN_ROUTE_MARKERS)):
+        UNRANKED_ROUTES.add(route)
     return (
         0 if (reported and not freundlich) else 1 if reported else 2,
         0 if basis != "unstated" else 1,
@@ -265,6 +285,13 @@ def main():
         w = csv.DictWriter(fh, fieldnames=list(out[0]))
         w.writeheader()
         w.writerows(out)
+    if UNRANKED_ROUTES:
+        raise SystemExit(
+            "Route values that no rank() test matches:\n  "
+            + "\n  ".join(sorted(UNRANKED_ROUTES))
+            + "\n\nThese fall to the default tier and silently change which "
+              "coefficient is chosen. Update KNOWN_ROUTE_MARKERS and the "
+              "n_how tests together.")
     print(f"wrote {os.path.relpath(OUT, os.path.join(HERE, '..'))}")
 
 
