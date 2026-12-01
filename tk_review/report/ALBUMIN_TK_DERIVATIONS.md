@@ -423,6 +423,63 @@ different binding model.
 
 ---
 
+## Every method compared, compound by compound
+
+The equations above were each tested in their own section, scored by a median
+over compounds. A median hides what a risk assessment actually needs: whether a
+method that is good on average is good on *this* compound. Fold error, with
+leave-one-out wherever a parameter is fitted:
+
+| PFAS | nC | measured | (4) | M1a | (6) | QSAR | M1c | M1b | M1d | NULL |
+|---|---|---|---|---|---|---|---|---|---|---|
+| PFBA | 4 | 4 d | 28 | 27 | 2.4 | 63 | 2.4 | 2.1 | 23 | 135 |
+| PFBS | 4 | 51 d | 78 | 50 | 4.0 | **1.5** | 5.6 | 3.8 | 7.4 | 8.2 |
+| PFHxS | 6 | 1635 d | 1994 | 34 | 5.6 | 15 | 2.5 | **2.3** | 5.2 | 6.1 |
+| PFHpA | 7 | 152 d | 153 | 20 | 4.0 | **1.8** | 16 | 16 | 3.4 | 2.4 |
+| PFOA | 8 | 2011 d | 2340 | 151 | 5.8 | 6.2 | **3.5** | **3.5** | 6.4 | 7.7 |
+| PFOS | 8 | 1211 d | 932 | 22 | **2.1** | 3.5 | 8.0 | 8.0 | 2.2 | 4.4 |
+| PFNA | 9 | 1304 d | 938 | 73 | **1.1** | 2.4 | 4.1 | 3.8 | 2.5 | 4.7 |
+| PFDA | 10 | 862 d | 500 | 11 | **1.1** | 1.2 | 3.5 | 2.8 | 1.2 | 3.0 |
+| PFDoDA | 12 | 295 d | 73 | **3.1** | 5.6 | 50 | 1187 | 96 | 7.0 | 1.1 |
+| **median** | | | 500 | 27 | 4.0 | **3.5** | 4.1 | 3.8 | 5.2 | 4.7 |
+| **worst** | | | 2340 | 151 | **5.8** | 63 | 1187 | 96 | 23 | 135 |
+
+Methods: **(4)** binding only, nothing fitted · **M1a** measured $f_u$, $T=1$ ·
+**(6)** regression on $\log K_a$ · **QSAR** chain length only · **M1c** $T$
+from chain length · **M1b** measured $f_u$, $T$ fitted · **M1d** $K_a$-derived
+$f_u$, $T$ fitted · **NULL** the geometric mean half-life, no chemistry at all.
+
+![Fold error by compound and method](../figures/halflife_method_heatmap.png)
+
+![Predicted against measured, one panel per method](../figures/halflife_method_scatter.png)
+
+### What the comparison says
+
+**Only four of seven methods beat the null on median.** Predicting a constant
+— the geometric mean half-life — scores 4.7-fold, and M1d (5.2×) and both
+unfitted mechanistic models are worse than that. This is not a quirk of the
+null: six of these nine compounds have half-lives between 150 and 2011 days,
+so a constant is a genuinely strong baseline on this set.
+
+**The null's weakness is the extremes, not the middle.** It is 135× wrong on
+PFBA and 1.1× right on PFDoDA. Any method that beats it does so by handling
+the short chains, which is why worst-case is the more informative column:
+(6) at 5.8× and M1d at 23× are the only methods that never fail badly.
+
+**The ranking depends on which compound you care about.** QSAR wins the median
+and is 63× wrong on PFBA. M1c is excellent on PFOA (3.5×) and 1187× wrong on
+PFDoDA. There is no method here that is best everywhere, and a median alone
+would have concealed that.
+
+**PFDoDA breaks the mechanistic models.** It is the one compound with $T>1$,
+and M1c — which infers $T$ from chain length — extrapolates straight past it.
+The earlier report of 2.2-fold for M1b was on four long-chain compounds
+excluding PFDoDA; across all nine it is 3.8-fold.
+
+**Binding alone (4) is last by two orders of magnitude**, and adding a measured
+$f_u$ (M1a) recovers only part of the gap. Everything that works does so by
+supplying $T$ or by calibrating against half-lives directly.
+
 ## What the sixteen equations establish
 
 1. **Binding alone gives days; the measurements are years.** Equation (4) with

@@ -76,7 +76,19 @@ def main(src, out):
     css, html, md = work / "style.css", work / "page.html", work / "src.md"
     css.write_text(CSS)
 
-    md.write_text(src.read_text())
+    # Image paths in the source are relative to the SOURCE file, but pandoc
+    # runs in the build directory and Chromium resolves against the generated
+    # HTML, so a relative path would silently produce a missing image. Make
+    # them absolute here.
+    def absolutise(m):
+        target = m.group(2)
+        if target.startswith(("http:", "https:", "/", "data:")):
+            return m.group(0)
+        return "![%s](%s)" % (m.group(1),
+                              (src.parent / target).resolve().as_posix())
+
+    body = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", absolutise, src.read_text())
+    md.write_text(body)
 
     # MathJax, loaded from the local install -- no network. Unlike MathML it
     # typesets \tag and \boxed properly and uses real TeX fonts, so the source
