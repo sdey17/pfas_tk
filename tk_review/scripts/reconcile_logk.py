@@ -81,35 +81,58 @@ print("   scope by chemistry. They cannot move a published number.")
 
 # ---- 4. where the differing Kd values come from
 print()
-print("4. CAUSE, for the three that do reach it. db/protein_binding.csv holds")
-print("   SEVERAL co-equal Kd per compound for these studies, all under the")
-print("   SAME stated conditions -- same protein concentration, same ligand")
-print("   range, same ligand:protein maximum:")
-# group by the assay CONDITION, not just by study: the same paper can
-# report one Kd at a low loading and a replicate set at a high one, and
-# lumping them would overstate the case being made here.
-series = {}
+print("4. CAUSE. Every one of the 17 is a CONDITION selection. These studies")
+print("   report the same compound at several temperatures or ionic strengths,")
+print("   and the two workbooks took different rows. The curated table takes")
+print("   the PHYSIOLOGICAL one every time:")
+print()
+rows = []
 for r in csv.DictReader(open(os.path.join(DB, "protein_binding.csv"))):
-    if "ALBUMIN" not in r["protein"].upper() or r["protein_species"] != "human":
+    if "ALBUMIN" not in r["protein"].upper():
         continue
-    kd = (r.get("kd") or "").strip()
-    if not kd:
+    if not (r.get("kd") or "").strip():
         continue
-    for c, s in (("PFOA", "Chen et"), ("PFDA", "Chen et"), ("PFHxA", "Moro")):
-        if r["chemical"] == c and r["study"].startswith(s):
-            cond = (r.get("protein_conc", ""), r.get("protein_conc_units", ""),
-                    r.get("ligand_over_protein_max", ""))
-            series.setdefault((c, r["study"], cond), []).append(float(kd))
-for (c, s, cond), v in sorted(series.items()):
-    v = sorted(set(v))
-    if len(v) > 1:
-        print("     %-7s %-12s [albumin %s %s, L:P max %s]  Kd = %s uM"
-              % (c, s[:12], cond[0], cond[1], cond[2],
-                 ", ".join("%g" % x for x in v)))
-print("   The two workbooks each took a different member of the same series.")
-print("   Neither is a misreading: it is a selection rule, and the curated")
-print("   table's rule is the defensible one because that file is the one")
-print("   that records the loading each value belongs to.")
+    rows.append(r)
+
+
+def variants(chem, study_prefix, species):
+    out = []
+    for r in rows:
+        if (r["chemical"].startswith(chem) and r["protein_species"] == species
+                and r["study"].startswith(study_prefix)):
+            out.append((float(r["kd"]), r.get("temperature_c", "?"),
+                        r.get("buffer", "?")))
+    return sorted(out)
+
+
+for chem, study, species, axis in (
+        ("PFOA", "Gao", "bovine", "buffer"),
+        ("PFOA", "Qin", "bovine", "temp"),
+        ("PFOA", "Chen et", "human", "temp"),
+        ("PFHxA", "Moro", "human", "temp")):
+    v = variants(chem, study, species)
+    if len(v) < 2:
+        continue
+    print("   %-6s %-9s %-7s" % (chem, study, species))
+    for kd, temp, buf in v:
+        tag = buf.split("plus")[-1].strip() if axis == "buffer" else temp
+        print("        Kd = %-8g uM   at %s" % (kd, tag))
+
+print()
+print("   Shareable takes the first row of each series -- 0 mM added salt,")
+print("   or the lowest temperature. Curated takes the last: 80 mM added NaCl,")
+print("   or 310 K, which is body temperature. For a toxicokinetic model that")
+print("   is the correct choice and it is clearly deliberate.")
+print()
+print("   This also explains the single disagreement that runs the other way.")
+print("   HFPO-DA in Moro 2022 binds MORE tightly at 310 K than at 298 K")
+print("   (Kd 19 -> 9.9 uM), so selecting body temperature raises its log K")
+print("   while lowering everyone else's. Same rule, opposite sign.")
+print()
+print("   NOTE: an earlier version of this script claimed these rows shared")
+print("   identical conditions. That was wrong -- it compared protein")
+print("   concentration and ligand:protein ratio, which DO match, and missed")
+print("   the temperature column, which does not.")
 
 # ---- 5. does it change anything?
 print()

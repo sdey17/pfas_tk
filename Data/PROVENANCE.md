@@ -97,13 +97,27 @@ gamma-globulin and L-FABP.
 > and its own notes say "do not take a mean down a column". The two share 266
 > keys and disagree on log K for 17. `scripts/reconcile_logk.py` establishes
 > that both apply the Kd→log K conversion correctly (worst deviation 0.0006
-> log), so every disagreement is an input disagreement about Kd; that only 3
-> of the 17 are human rows in the C4–C12 series and so can reach any analysis;
-> and that for those three the source reports several co-equal Kd under
-> identical stated conditions (Chen 2020 PFOA at 162.5 / 187.5 / 224.1 µM, for
-> instance), which the two workbooks each sampled differently. Impact on the
-> only analysis they feed: the median Test 3 slope is −0.473 either way.
-> **The curated values stand.**
+> log), so every disagreement is an input disagreement about Kd — and that
+> **all 17 are the same thing: a condition selection.** These studies report
+> one compound at several temperatures or ionic strengths. The shareable
+> extract takes the first row of each series; the curated table takes the
+> physiological one, every time:
+>
+> | source | what varies | shareable | curated |
+> |---|---|---|---|
+> | Gao 2025 (10 rows) | added NaCl, 0 → 80 mM | 0 mM | **80 mM** |
+> | Qin 2010 (2) | 300 / 310 / 320 K | 300 K | **310 K** |
+> | Chen 2020 (2) | 296 / 303 / 310 K | 296 K | **310 K** |
+> | Moro 2022 (3) | 298 / 310 K | 298 K | **310 K** |
+>
+> 310 K is body temperature, and 80 mM added NaCl is the nearest Gao offers to
+> plasma ionic strength. For a toxicokinetic model that is the right choice,
+> and it is plainly deliberate. It also explains the one disagreement that
+> runs the other way: HFPO-DA binds *more* tightly at 310 K (Kd 19 → 9.9 µM),
+> so the same rule raises its log K while lowering everyone else's.
+>
+> Impact: the median Test 3 slope is −0.473 either way. **The curated values
+> stand, and the selection rule is the reason.**
 
 ### `tissue_fu_human.csv` (80 rows)
 From `db/protein_binding.csv`, human tissue-homogenate rows (Ryu 2024). These
