@@ -1,23 +1,29 @@
-# Where we are focusing: two models
+# Where we are focusing: three models
 
-**The two simplest, not the two best.** Model 1 fits nothing at all. Model 2
-fits exactly one number. Every other model in this project adds parameters on
-top of Model 2, so these are the rung to stand on before climbing.
+**The three simplest, not the three best.** Model 1 fits nothing at all.
+Model 2 fits exactly one number. Model 3 fits two, and throws the mechanism
+away to get them. Every other model in this project is one of these three with
+parameters added, so this is the rung to stand on before climbing.
 
-| | Model 1 | Model 2 |
-|---|---|---|
-| fitted parameters | **0** | **1** |
-| $f_u$ from | the binding constant $K_a$ | measured |
-| tubular factor $T$ | assumed $=1$ | fitted, one value shared |
-| median fold error | **500×** | **1.9×** |
-| worst fold error | 2340× | 139× |
+| | Model 1 | Model 2 | Model 3 |
+|---|---|---|---|
+| fitted parameters | **0** | **1** | **2** |
+| what it needs | $K_a$, $V_d$ | measured $f_u$, $V_d$, $CL$ | $K_a$ only |
+| $f_u$ from | the binding constant $K_a$ | measured | *not used* |
+| tubular factor $T$ | assumed $=1$ | fitted, one value shared | *not used* |
+| median fold error | **500×** | **1.9×** | **4.0×** |
+| worst fold error | 2340× | 139× | **5.8×** |
+| mechanistic? | yes | yes | **no** |
+
+Model 3 is the most *consistent* of the three and the least *explanatory*.
+That trade is the point of this document.
 
 **Scope.** Straight-chain perfluoroalkyl carboxylic and sulfonic acids with 4
 to 12 carbons — the nine with human toxicokinetic data. Fluorotelomers,
 ethers, sulfonamides and Cl-PFESAs are excluded by name, because they bind by
 different chemistry.
 
-**Notebook:** `notebooks/00_TWO_MODELS.ipynb`, 11 cells, reads three files
+**Notebook:** `notebooks/00_TWO_MODELS.ipynb`, 14 cells, reads three files
 from `Data/`.
 
 ---
@@ -102,7 +108,87 @@ compound it predicts.
 | PFDA | 862 d | 2332 d | 2.7 |
 | PFDoDA | 295 d | 40947 d | **139** |
 
-![Model 1 against Model 2](../figures/two_models_scatter.png)
+## Model 3 — regression on $\log K_a$
+
+Now abandon the mechanism entirely. Do not derive $f_u$, do not model the
+kidney. Just ask the data whether the binding constant predicts the half-life,
+and fit a straight line in log–log space:
+
+$$\boxed{\;\log_{10}t_{1/2} = a + b\log_{10}K_a\;}\tag{6}$$
+
+Two parameters, $a$ and $b$, both fitted by ordinary least squares. Scoring is
+**leave-one-out** again, so each compound is predicted by a line fitted to the
+other eight.
+
+**Fit on all nine: $a = -6.75$, $b = +2.17$, $r^2 = 0.698$.**
+
+| PFAS | $\log_{10}K_a$ | measured | Model 3 | fold |
+|---|---|---|---|---|
+| PFBA | 3.42 | 4 d | 10 d | 2.4 |
+| PFBS | 4.14 | 51 d | 201 d | 4.0 |
+| PFHxS | 4.29 | 1635 d | 291 d | 5.6 |
+| PFHpA | 4.36 | 152 d | 605 d | 4.0 |
+| PFOA | 4.32 | 2011 d | 345 d | **5.8** |
+| PFOS | 4.41 | 1211 d | 582 d | 2.1 |
+| PFNA | 4.53 | 1304 d | 1144 d | 1.1 |
+| PFDA | 4.45 | 862 d | 775 d | 1.1 |
+| PFDoDA | 4.54 | 295 d | 1663 d | 5.6 |
+
+**It is the most consistent of the three.** Nothing is worse than 5.8×, where
+Model 2 misses PFDoDA by 139× and Model 1 misses PFOA by 2340×. If the only
+question were "how wrong might I be on a compound I have not measured", this is
+the model to quote.
+
+### The slope says it is not measuring binding
+
+The mechanism makes a sharp prediction about $b$. In the tight-binding limit
+$n[\mathrm{Alb}]K_a \gg 1$, so $f_u \approx 1/(n[\mathrm{Alb}]K_a)$ and (8)
+becomes
+
+$$t_{1/2} \approx \frac{\ln 2\,V_d\,n[\mathrm{Alb}]}{\mathrm{GFR}\,T}\,K_a$$
+
+If $V_d$, GFR and $T$ do not themselves track $K_a$, then
+$t_{1/2}\propto K_a^{1}$, so
+
+$$\log_{10}t_{1/2} = \text{const} + \underbrace{1}_{b}\cdot\log_{10}K_a
+\;\Longrightarrow\; \boxed{\,b = +1\,}\tag{7}$$
+
+The fit returns $b = +2.17$ — **more than double**. That is not a small
+miscalibration; it is the model telling you it is doing something other than
+what (7) describes.
+
+The arithmetic of why is simple. Across these nine compounds:
+
+| quantity | span |
+|---|---|
+| $K_a$ (human, geometric mean per compound) | **13-fold** |
+| measured $t_{1/2}$ | **481-fold** |
+
+A predictor that moves 13-fold cannot cover 481-fold at unit slope. It needs
+$\log(481)/\log(13) = 2.4$ — and the fit duly returns 2.17. **The slope is set
+by the ratio of the two spans, not by binding chemistry.**
+
+What it is actually tracking is chain length: $\rho(\log K_a, n_C) = +0.75$
+over this set. Model 3 is a chain-length QSAR wearing a binding constant's
+label. The dedicated QSAR in `ALBUMIN_TK_DERIVATIONS.pdf` ($n_C$, $n_C^2$ and
+head group, three parameters) gets median 3.4× and worst 9.0× — the same
+information, stated honestly.
+
+### The second caveat: the input is the least certain number here
+
+The per-compound $K_a$ values above are geometric means over 5 to 23 literature
+values each, and those values disagree by up to **54 000-fold** for PFBA and
+24 000-fold for PFOA. The regression treats each mean as a known $x$. It is
+not. A different defensible averaging rule moves $x$ by more than the whole
+13-fold span the fit is leaning on.
+
+![](../figures/two_models_scatter.png)
+
+*Each point is one compound. The diagonal is exact agreement. Model 1 (orange)
+sits two to three decades low and roughly flat — it carries almost no
+compound-to-compound signal. Model 2 (blue) straddles the line but throws
+PFDoDA two decades high. Model 3 (aqua) hugs the line most tightly and is the
+only one with no outlier.*
 
 ## What this establishes
 
@@ -117,14 +203,25 @@ magnitude; the entire disagreement in the albumin literature is less than one.
 $T > 1$ — the kidney *secretes* it — so a single shared $\hat{T}$ cannot fit
 it. That is a real limit of a one-parameter model, not noise.
 
+**Model 3 wins on the score and loses on the claim.** Best worst-case of the
+three, no mechanism, a slope that contradicts the mechanism it borrowed its
+$x$-axis from, and an $x$-axis uncertain by four orders of magnitude. Quote it
+as an empirical bound; do not quote it as evidence that albumin binding sets
+the half-life.
+
+> **The one-line version for the meeting.** Binding alone is wrong by a
+> thousand-fold. One fitted kidney parameter fixes it. Regressing on the
+> binding constant fits even better — but at a slope of 2.17 where the
+> mechanism demands 1, which means it is reading chain length, not binding.
+
 ## The next rungs
 
 1. **Let $T$ vary with chain length** rather than being one constant. Two
    parameters; fixes the trend, still fails PFDoDA.
 2. **Take $f_u$ from $K_a$ again, now that $T$ is fitted.** This is the real
    test of whether binding can replace a measurement — and it nearly can.
-3. **Drop the mechanism** and regress $\log t_{1/2}$ on $\log K_a$ or on chain
-   length. More accurate on these nine, and it explains nothing.
+3. **Give PFDoDA its own $T$,** or model secretion explicitly. One compound
+   drives Model 2's entire worst-case.
 
 `ALBUMIN_TK_DERIVATIONS.pdf` carries all sixteen equations and a ten-method
 comparison when you want the rest.
@@ -138,3 +235,8 @@ self-consistent choice. The fuller treatment in `ALBUMIN_TK_DERIVATIONS.pdf`
 uses Smeltz where available and Ryu otherwise, and reports 3.8× rather than
 1.9× for the same model. The difference is the $f_u$ source, not the method;
 this document says so rather than quietly presenting the better number.
+
+Model 3's $K_a$ is the per-compound geometric mean of the human serum-albumin
+rows in `Data/albumin_ka.csv`, quenching rows included. It is reported to two
+decimals above because that is what the fit consumes, not because it is known
+to two decimals — see the caveat above.

@@ -46,7 +46,7 @@ LN2 = math.log(2.0)
 GFR_HUMAN = 2570.0       # mL/day/kg, the volunteer in Abraham 2024
 ALBUMIN_M = 6.0e-4       # mol/L plasma albumin
 
-BLUE, ORANGE, GREY = "#2a78d6", "#eb6834", "#6b6b6b"
+BLUE, ORANGE, AQUA, GREY = "#2a78d6", "#eb6834", "#1baf7a", "#6b6b6b"
 plt.rcParams.update({"figure.dpi": 120, "font.size": 10,
                      "axes.spines.top": False, "axes.spines.right": False,
                      "legend.frameon": False, "figure.facecolor": "white"})
@@ -141,19 +141,62 @@ for c in CS:
 print()
 print("median fold error %.1fx" % sorted(f2.values())[len(f2) // 2])'''
 
+M3_CODE = '''# ---- Model 3: abandon the mechanism, fit a line ---------------------------
+# Two parameters, an intercept and a slope, on a single predictor. No V_d, no
+# GFR, no T -- just "bigger K_a, longer half-life" calibrated on these nine.
+
+def ols(xs, ys):
+    n = len(xs)
+    mx, my = sum(xs) / n, sum(ys) / n
+    b = (sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+         / sum((x - mx) ** 2 for x in xs))
+    return my - b * mx, b
+
+
+X = [math.log10(KA[c]) for c in CS]
+Y = [math.log10(HUM.loc[c, "t_half_d"]) for c in CS]
+a_all, b_all = ols(X, Y)
+print("fitted on all nine:  log t_half = %.2f + %.2f * log K_a"
+      % (a_all, b_all))
+print("the mechanism requires a slope of +1 -- see the note below")
+print()
+
+print("%-8s %4s %10s %10s %9s" % ("PFAS", "nC", "measured", "Model 3", "fold"))
+f3 = {}
+for i, c in enumerate(CS):
+    a, b = ols([X[j] for j in range(len(X)) if j != i],   # leave-one-out
+               [Y[j] for j in range(len(Y)) if j != i])
+    pred = 10 ** (a + b * X[i])
+    f3[c] = fold(pred, HUM.loc[c, "t_half_d"])
+    print("%-8s %4d %10.0f %10.0f %8.1fx"
+          % (c, HUM.loc[c, "n_carbons"], HUM.loc[c, "t_half_d"], pred, f3[c]))
+
+m3 = sorted(f3.values())
+print()
+print("median fold error %.1fx   worst %.1fx" % (m3[len(m3) // 2], m3[-1]))'''
+
 FIG_CODE = '''# Job: compare two predictions against an identity -> scatter, 1:1 line.
 # Two series, so two of the three validated hues, both directly labelled.
 fig, ax = plt.subplots(figsize=(5.8, 5.4))
 lo, hi = 0.05, 1e5
 ax.plot([lo, hi], [lo, hi], color=GREY, lw=1.1, zorder=1)
-ax.annotate("exact agreement", (300, 300), xytext=(-6, 8),
+# low on the diagonal, where no series has points, so it cannot collide
+ax.annotate("exact agreement", (0.4, 0.4), xytext=(-4, 7),
             textcoords="offset points", color=GREY, fontsize=9, rotation=45)
 
 obs = [HUM.loc[c, "t_half_d"] for c in CS]
+m3pred = []
+for i, c in enumerate(CS):
+    a, b = ols([X[j] for j in range(len(X)) if j != i],
+               [Y[j] for j in range(len(Y)) if j != i])
+    m3pred.append(10 ** (a + b * X[i]))
+
 ax.scatter(obs, [model1(c) for c in CS], s=42, color=ORANGE,
            edgecolor="white", linewidth=0.8, zorder=3, label="Model 1")
 ax.scatter(obs, [model2(c) for c in CS], s=42, color=BLUE,
            edgecolor="white", linewidth=0.8, zorder=3, label="Model 2")
+ax.scatter(obs, m3pred, s=42, color=AQUA,
+           edgecolor="white", linewidth=0.8, zorder=3, label="Model 3")
 
 # direct labels, so identity never rests on colour alone
 ax.annotate("Model 1\\nbinding only", (obs[-1], model1(CS[-1])),
@@ -162,11 +205,16 @@ ax.annotate("Model 1\\nbinding only", (obs[-1], model1(CS[-1])),
 ax.annotate("Model 2\\n+ one fitted T", (obs[-1], model2(CS[-1])),
             xytext=(10, -4), textcoords="offset points", color=BLUE,
             fontsize=9)
+# anchored on Model 3's LOWEST point, where the panel is empty; anchoring it
+# on PFDoDA like the others puts it straight through the central cluster
+ax.annotate("Model 3\\nfitted line", (obs[0], m3pred[0]),
+            xytext=(14, -22), textcoords="offset points", color=AQUA,
+            fontsize=9)
 
 ax.set(xscale="log", yscale="log", xlim=(lo, hi), ylim=(lo, hi),
        xlabel="measured $t_{1/2}$  (days)",
        ylabel="predicted $t_{1/2}$  (days)",
-       title="One fitted number moves the prediction ~250-fold")
+       title="Three rungs: 0, 1 and 2 fitted parameters")
 ax.grid(True, color="#e4e4e4", lw=0.6)
 ax.set_axisbelow(True)
 ax.legend(loc="upper left", fontsize=9)
@@ -194,21 +242,21 @@ print("rather than reabsorbing it, so a single shared T-hat cannot fit it.")'''
 def main():
     nb = nbf.v4.new_notebook()
     nb.cells = [
-        md(r"""# Two models for a PFAS half-life
+        md(r"""# Three models for a PFAS half-life
 
-**The two simplest, not the two best.** Model 1 fits nothing at all. Model 2
-fits exactly one number. Everything else in this project adds parameters on
-top of Model 2, so these are the rung to stand on before climbing.
+**The simplest rungs, in order of what they add.** Model 1 fits nothing.
+Model 2 fits one number. Model 3 fits two and throws the mechanism away.
 
-| | Model 1 | Model 2 |
-|---|---|---|
-| fitted parameters | **0** | **1** |
-| $f_u$ from | the binding constant $K_a$ | measured |
-| tubular factor $T$ | assumed 1 | fitted, one value for all |
+| | Model 1 | Model 2 | Model 3 |
+|---|---|---|---|
+| fitted parameters | **0** | **1** | **2** |
+| $f_u$ from | the binding constant $K_a$ | measured | — |
+| tubular factor $T$ | assumed 1 | fitted, one value for all | — |
+| what it needs | $K_a$, $V_d$ | $f_u$, $V_d$, clearance | $K_a$ and past half-lives |
 
-Both rest on the same two equations, so the comparison is clean: they differ
-only in where $f_u$ comes from and whether $T$ is allowed to be anything other
-than 1.
+Models 1 and 2 rest on the same two equations, so that comparison is clean:
+they differ only in where $f_u$ comes from and whether $T$ may be anything
+other than 1. Model 3 shares nothing with them except the data.
 
 **Scope.** Straight-chain PFCA/PFSA with 4 to 12 carbons, the nine with human
 toxicokinetic data. Reads three files from `../../Data`."""),
@@ -276,6 +324,36 @@ scored is a *fold* error. Scoring is **leave-one-out**: each compound is
 predicted from a $\hat{T}$ that excluded it, so the one parameter is not
 fitted on the answer."""),
         co(M2_CODE),
+        md(r"""## Model 3 — abandon the mechanism, fit a line
+
+Both models above are built from physiology. This one is not. Regress the
+half-life directly on the binding constant:
+
+$$\boxed{\;\log_{10} t_{1/2} = a + b\,\log_{10} K_a\;}\tag{6}$$
+
+Two parameters, no $V_d$, no GFR, no $T$. Scored leave-one-out, so each
+compound is predicted from a line fitted without it.
+
+**The slope is a diagnostic, and the mechanism fixes its value.** In the
+tight-binding limit $f_u \approx 1/(n[\mathrm{Alb}]K_a)$, so equation (4)
+becomes $t_{1/2} \propto K_a$. If $V_d$, GFR and $T$ do not themselves track
+$K_a$, taking logs gives
+
+$$\log_{10} t_{1/2} = \text{const} + \underbrace{1}_{b}\cdot\log_{10}K_a
+\qquad\Longrightarrow\qquad b = +1\tag{7}$$
+
+So the fitted slope is testable against a prediction. Watch what it comes
+out as."""),
+        co(M3_CODE),
+        md(r"""**The fit works and the slope refutes it.** $b = +2.17$, not
+$+1$ — more than twice the mechanistic value. The line is not reporting
+binding; it is absorbing chain length, which happens to correlate with both
+$K_a$ and the half-life. That is why it predicts well here and would not
+transfer to a compound outside this series, or to another species.
+
+Note also what it costs: Model 3 needs a measured half-life for every
+compound it was fitted on. It cannot be carried to a new compound the way a
+mechanism can."""),
         co(FIG_CODE),
         co(CMP_CODE),
         md(r"""## What this says, and where to go next
