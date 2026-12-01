@@ -91,6 +91,20 @@ gamma-globulin and L-FABP.
 > The `study` column exists so this cannot happen by accident. The same
 > confound was identified and corrected for L-FABP elsewhere in this review.
 
+> **Reconciled against the breadth-first extract.** `db/albumin_logK_shareable.xlsx`
+> (448 rows) is a *different kind of file*, not an older version of this one:
+> it is deliberately maximal, built to show how much the literature disagrees,
+> and its own notes say "do not take a mean down a column". The two share 266
+> keys and disagree on log K for 17. `scripts/reconcile_logk.py` establishes
+> that both apply the Kd→log K conversion correctly (worst deviation 0.0006
+> log), so every disagreement is an input disagreement about Kd; that only 3
+> of the 17 are human rows in the C4–C12 series and so can reach any analysis;
+> and that for those three the source reports several co-equal Kd under
+> identical stated conditions (Chen 2020 PFOA at 162.5 / 187.5 / 224.1 µM, for
+> instance), which the two workbooks each sampled differently. Impact on the
+> only analysis they feed: the median Test 3 slope is −0.473 either way.
+> **The curated values stand.**
+
 ### `tissue_fu_human.csv` (80 rows)
 From `db/protein_binding.csv`, human tissue-homogenate rows (Ryu 2024). These
 are **whole-homogenate** unbound fractions — total tissue protein — so they
