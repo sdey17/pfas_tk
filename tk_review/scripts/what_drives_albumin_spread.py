@@ -47,10 +47,14 @@ CSV = os.path.join(HERE, "..", "notebook", "albumin_logK_Kd_revised.csv")
 LOGK = "log K (L water / kg protein)"
 CONC = "PFAS conc (uM)"
 
+# Each tuple lists every spelling of one route. The curated table and the
+# older extract word them differently, and fam() falls through to "other",
+# so a missing spelling silently moves rows into a catch-all family.
 FAM = [(("quenching-plot exponent",), "fluorescence"),
-       (("counted by ITC",), "ITC"),
-       (("single-site model",), "single-site fit"),
-       (("assumed by the reader",), "reader n=1"),
+       (("counted by ITC", "ITC,"), "ITC"),
+       (("single-site model", "fitted by binding isotherm",
+         "fitted by the paper"), "single-site fit"),
+       (("assumed by the reader", "n = 1 assumed"), "reader n=1"),
        (("measured",), "measured directly")]
 
 # Qin's own slopes, his Table 1 Freundlich fits (slope = n_Fr - 1).
@@ -215,7 +219,7 @@ def main():
           % (both, lab, lab - both))
     print("  log, so method is largely a label for which bench it was")
     print("  measured on rather than an independent term.")
-    print("  Even knowing BOTH, %.2f log (%.0fx) remains inside one"
+    print("  Even knowing BOTH, %.2f log (%.1fx) remains inside one"
           % (both, 10 ** both))
     print("  compound, one laboratory and one method.")
     print()

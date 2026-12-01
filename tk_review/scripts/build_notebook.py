@@ -98,8 +98,13 @@ PHYSIO = 0.01          # mol PFAS per mol albumin, the physiological limit
 
 # ---- the Route ordering, most direct first ----------------------------
 ROUTES = [
+    # These must cover BOTH Route vocabularies: the curated table
+    # (db/albumin_logK_Kd.xlsx) and the older extract spell the same routes
+    # differently, and route_of() falls through to the LAST entry, so a stale
+    # test relabels rather than raising. See report/SCRIPTS_README.md.
     ("measured directly", lambda r: r.startswith("measured")),
-    ("converted, n counted by ITC", lambda r: "counted by ITC" in r),
+    ("converted, n counted by ITC",
+     lambda r: "counted by ITC" in r or r.startswith("ITC")),
     # Two data routes share this ramp step. The Excel keeps them
     # apart -- an n fitted from a binding isotherm is not an n = 1
     # fixed by a single-site model -- but a six-step single-hue
@@ -108,11 +113,12 @@ ROUTES = [
     # than stepping the ramp past what it can carry. The same
     # collapse already applies to Kd inside vs beyond the range.
     ("converted, n from the paper's own fit",
-     lambda r: "single-site model" in r or "fitted by the paper" in r),
+     lambda r: "single-site model" in r or "fitted by the paper" in r
+     or "fitted by binding isotherm" in r),
     ("converted, n = the paper's quenching exponent",
      lambda r: "quenching-plot exponent" in r),
     ("converted, n = 1 assumed by the reader",
-     lambda r: "assumed by the reader" in r),
+     lambda r: "assumed by the reader" in r or r.strip() == "n = 1 assumed"),
 ]
 
 
