@@ -44,7 +44,24 @@ STYLE = {
     "measured":  ("#eb6834", "full", "measured directly"),
     "converted": ("#2a78d6", "full", "converted from a Kd"),
     "quenching": ("#1baf7a", "none", "converted on a quenching exponent"),
+    # Qin 2024 is a measurement, so it takes the measured ink rather than a
+    # fourth hue, and an OPEN face marks it as the anchor. Its rows reach this
+    # plot only since the loading ratio came from the curated table; the older
+    # workbook left them blank, so they were filtered out before styling and
+    # this key was never needed.
+    "qin":       ("#eb6834", "none", "Qin 2024 (the anchor)"),
 }
+def style_for(cat):
+    """Style for a category, with a message naming the culprit if unknown."""
+    try:
+        return STYLE[cat]
+    except KeyError:
+        raise SystemExit(
+            "no STYLE entry for category %r. The data builder emits a "
+            "category this plot does not know; add it to STYLE rather than "
+            "letting it fall through." % cat)
+
+
 SURFACE, INK, INK2, MUTED = "#fcfcfb", "#0b0b0b", "#52514e", "#898781"
 GRID, AXIS, BAND = "#e1e0d9", "#c3c2b7", "#f4f3ee"
 
@@ -126,7 +143,7 @@ def plot(rows=None, save=PNG):
             shrink = 1.0 if n <= 4 else 0.82
             start = -step * (n - 1) / 2.0
             for j, r in enumerate(group):
-                colour, fill, _ = STYLE[r["category"]]
+                colour, fill, _ = style_for(r["category"])
                 stated = r["ratio_reported"] == "yes"
                 ax.plot(r["log_ratio"], y0 + start + j * step,
                         "o" if stated else "s",
