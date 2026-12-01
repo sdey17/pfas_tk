@@ -110,7 +110,9 @@ STAGE30 = {
     "M1b: T = fitted constant": "M1b  measured f_u, T fitted",
     "M1c: log T = a + b*nC": "M1c  T from chain length",
     "M1d: f_u from albumin K_a (n=2), T fitted": "M1d  K_a f_u, T fitted",
-    "QSAR log t½ ~ nC": "QSAR  chain length only",
+    "QSAR log t½ ~ nC": "QSAR  nC",
+    "QSAR log t½ ~ nC + nC^2": "QSAR  nC+nC²",
+    "QSAR log t½ ~ nC + nC^2 + head": "QSAR  nC+nC²+head",
 }
 for r in rows(os.path.join(DB, "stage30_models.csv")):
     if r["stratum"] != "all 9 (f_u mixed)":
@@ -138,9 +140,39 @@ for c in CS:
 pred["NULL  geometric mean"] = null
 
 ORDER = ["(4) binding only", "M1a  measured f_u, T=1",
-         "(6) regression on log K_a", "QSAR  chain length only",
+         "(6) regression on log K_a",
+         "QSAR  nC", "QSAR  nC+nC²", "QSAR  nC+nC²+head",
          "M1c  T from chain length", "M1b  measured f_u, T fitted",
          "M1d  K_a f_u, T fitted", "NULL  geometric mean"]
+
+# What each method must be GIVEN before it can predict at all. For a compound
+# with no measurements this decides the choice more than fold error does:
+# only the QSARs can produce a number from structure alone.
+SHORT = {
+    "(4) binding only": "(4)",
+    "M1a  measured f_u, T=1": "M1a",
+    "(6) regression on log K_a": "(6)",
+    "QSAR  nC": "Q:nC",
+    "QSAR  nC+nC²": "Q:nC²",
+    "QSAR  nC+nC²+head": "Q:+head",
+    "M1c  T from chain length": "M1c",
+    "M1b  measured f_u, T fitted": "M1b",
+    "M1d  K_a f_u, T fitted": "M1d",
+    "NULL  geometric mean": "NULL",
+}
+
+NEEDS = {
+    "(4) binding only": "K_a + V_d",
+    "M1a  measured f_u, T=1": "f_u + V_d",
+    "(6) regression on log K_a": "K_a",
+    "QSAR  nC": "structure",
+    "QSAR  nC+nC²": "structure",
+    "QSAR  nC+nC²+head": "structure",
+    "M1c  T from chain length": "f_u + V_d",
+    "M1b  measured f_u, T fitted": "f_u + V_d + T",
+    "M1d  K_a f_u, T fitted": "K_a + V_d + T",
+    "NULL  geometric mean": "nothing",
+}
 ORDER = [m for m in ORDER if m in pred]
 
 
@@ -153,7 +185,7 @@ print("FOLD ERROR BY COMPOUND AND METHOD  (leave-one-out wherever fitted)")
 print()
 head = "%-8s %4s %9s" % ("PFAS", "nC", "measured")
 for m in ORDER:
-    head += " %>12s".replace(">", "") % m.split()[0]
+    head += " %12s" % SHORT[m]
 print(head)
 print("-" * len(head))
 
@@ -186,6 +218,11 @@ for m in ORDER:
     wor += " %11.1fx" % fs[-1]
 print(wor)
 
+inp = "%-8s %4s %9s" % ("needs", "", "")
+for m in ORDER:
+    inp += " %12s" % NEEDS[m]
+print(inp)
+
 print()
 nullmed = sorted(fold(null[c], HUM[c]["t"]) for c in CS)
 nullmed = nullmed[len(nullmed) // 2]
@@ -194,7 +231,7 @@ beat = [m for m in ORDER if m != "NULL  geometric mean"
                    for c in CS if c in pred[m])[
             len([c for c in CS if c in pred[m]]) // 2] < nullmed]
 print("Methods that beat the null on median (%.1fx): %s"
-      % (nullmed, ", ".join(m.split()[0] for m in beat) or "NONE"))
+      % (nullmed, ", ".join(SHORT[m] for m in beat) or "NONE"))
 
 out = os.path.join(DB, "halflife_method_comparison.csv")
 keys = ["chemical", "n_carbons", "t_half_measured_d"]
@@ -235,7 +272,7 @@ for j, c in enumerate(CS):
 ax.set_xlim(0, len(ORDER))
 ax.set_ylim(0, len(CS))
 ax.set_xticks([i + 0.5 for i in range(len(ORDER))])
-ax.set_xticklabels([m.split()[0] for m in ORDER], fontsize=9)
+ax.set_xticklabels([SHORT[m] for m in ORDER], fontsize=8.5)
 ax.set_yticks([j + 0.5 for j in range(len(CS))])
 ax.set_yticklabels(["%s  C%d" % (c, HUM[c]["nc"]) for c in CS], fontsize=9)
 ax.invert_yaxis()
