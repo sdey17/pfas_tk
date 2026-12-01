@@ -110,6 +110,43 @@ relative to `report/`. If a build reports success but the PDF is ~75 KB
 rather than ~900 KB, the figures did not resolve and the PDF will contain
 `[missing figure]` placeholders — check with `pdftotext`.
 
+## The Route-vocabulary hazard
+
+Several scripts classify a binding measurement by matching prose inside the
+`Route` column, with a silent fallback branch. The two albumin workbooks spell
+the same routes differently:
+
+| route | `albumin_logK_Kd.xlsx` (curated) | `albumin_logK_shareable.xlsx` |
+|---|---|---|
+| ITC | `ITC, one set of sites, 37 C` | `converted; n counted by ITC` |
+| paper's own fit | `n = 1 by single-site model` | `converted; n = 1 fixed by the paper's single-site model, …` |
+| | `n fitted by binding isotherm` | `converted; n fitted by the paper from its own binding isotherm, …` |
+| reader's assumption | `n = 1 assumed` | `converted; n = 1 assumed by the reader, the paper reports none` |
+| Qin anchor | `measured directly` | `measured; Qin Table S6 equation at IC10,free = …` |
+
+**A stale test does not raise. It relabels.** This bit four times in one
+session: ITC and isotherm rows reported as "n = 1 assumed" in the route-split
+figure; the Qin anchor silently vanishing from its comparison figure; and —
+the costly one — `fu_physiological.py` collapsing two preference tiers into
+one, which moved human PFBA's chosen coefficient and its unbound fraction from
+0.16 to 0.81 against a measured 0.093.
+
+Three rules, applied to every script that has been through this:
+
+1. **Key on `Source`, not on `Route`,** when you mean "which study is this".
+2. **Collect unmatched values and fail**, rather than letting the fallback
+   absorb them. `make_route_and_loading_figures.py` and
+   `fu_physiological.py` both now refuse with the offending strings listed.
+3. **Prefer a column to a sentence.** The curated table carries the operating
+   concentration and the loading as data; older files buried them in prose.
+
+Swept and clear: `albumin_loading_data.py` (already keys Qin on `Source`),
+`albumin_chainlength_data.py` (substring tests that match both vocabularies),
+`what_drives_albumin_spread.py` (reads the old-vocabulary snapshot, and its
+tests match it). Not applicable: `make_figures.py` (its "route" is gavage vs
+IV dosing), `stage17_renal_only_decomposition.py` (prose only),
+`albumin_shareable.py` (defines the vocabulary rather than consuming it).
+
 ## One standing caution
 
 Do **not** regression-test by looping over `scripts/*.py`. Several of the
