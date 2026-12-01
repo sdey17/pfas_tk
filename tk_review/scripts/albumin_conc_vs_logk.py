@@ -228,7 +228,35 @@ def fit(xs, ys):
     return b, a, r2
 
 
+RETIRED = """
+RETIRED. This script BUILT db/albumin_logK_with_conc.xlsx, which has been
+superseded by db/albumin_logK_Kd.xlsx -- a hand-curated, cross-checked table
+whose "ligand:protein ratio" is the ratio each constant was MEASURED at,
+rather than this script's "(max)", the highest the assay reached. Running it
+would overwrite a curated file with a derived one, so it refuses.
+
+The analysis it performs is now Test 3 in notebooks/04_gap_tests.ipynb, which
+fits the same regression within compound on the curated data: 15 of 16
+compounds negative, median -0.473 log per decade of loading. That is the
+result to cite; this file is kept for the method and its reasoning.
+
+To run it anyway, against a scratch path:  --i-know-it-is-retired OUT.xlsx
+"""
+
+
 def main():
+    import sys as _sys
+    if "--i-know-it-is-retired" in _sys.argv:
+        i = _sys.argv.index("--i-know-it-is-retired")
+        global OUT
+        OUT = _sys.argv[i + 1]
+        del _sys.argv[i:i + 2]
+    else:
+        _sys.exit(RETIRED)
+    return _main()
+
+
+def _main():
     from openpyxl import load_workbook
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.utils import get_column_letter

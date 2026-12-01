@@ -27,7 +27,7 @@ DB = os.path.join(HERE, "..", "db", "protein_binding.csv")
 SRC = os.path.join(HERE, "..", "db", "albumin_logK_shareable.xlsx")
 # The same extract with the assay conditions joined on, which is where
 # the ligand:protein ratio lives.
-COND = os.path.join(HERE, "..", "db", "albumin_logK_with_conc.xlsx")
+COND = os.path.join(HERE, "..", "db", "albumin_logK_Kd.xlsx")
 OUT = os.path.join(HERE, "..", "figures", "albumin_chainlength_data.csv")
 OUT_EXCLUDED = os.path.join(HERE, "..", "figures",
                             "albumin_chainlength_excluded.csv")
@@ -91,7 +91,7 @@ def ratios():
     out = {}
     for r in ws.iter_rows(min_row=2, values_only=True):
         try:
-            v = float(str(r[ix["ligand:protein ratio (max)"]]).strip())
+            v = float(str(r[ix["ligand:protein ratio"]]).strip())
         except (TypeError, ValueError):
             continue
         if v <= 0:

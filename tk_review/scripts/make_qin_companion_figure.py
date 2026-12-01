@@ -59,7 +59,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DB = os.path.join(HERE, "..", "db", "protein_binding.csv")
-ALB = os.path.join(HERE, "..", "db", "albumin_logK_with_conc.xlsx")
+ALB = os.path.join(HERE, "..", "db", "albumin_logK_Kd.xlsx")
 FIGS = os.path.join(HERE, "..", "figures")
 PNG = os.path.join(FIGS, "qin_companion_structural_protein.png")
 CSV = os.path.join(FIGS, "qin_companion_structural_protein_data.csv")

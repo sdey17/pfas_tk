@@ -2,7 +2,7 @@
 """Audit a working spreadsheet against the database, and list what it lacks.
 
 The reviewer keeps a working copy of the albumin table in Excel and
-edits it by hand.  It drifts from db/albumin_logK_with_conc.xlsx in
+edits it by hand.  It drifts from db/albumin_logK_Kd.xlsx in
 both directions: the workbook gains corrected rows the copy has not
 picked up, and the copy holds choices the workbook does not make
 (one salt level per compound from Gao 2025, one representative row
@@ -48,13 +48,13 @@ import sys
 import openpyxl
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OURS = os.path.join(HERE, "..", "db", "albumin_logK_with_conc.xlsx")
+OURS = os.path.join(HERE, "..", "db", "albumin_logK_Kd.xlsx")
 BRIDGE = 4.1774                      # log10(1e9 / 66463), albumin
 TOL_LOGK, TOL_RATIO = 0.02, 0.02     # absolute log units; relative
 
 # The working copy's headers, and the workbook column each maps from
 # where the two differ.
-ALIAS = {"ligand:protein ratio": "ligand:protein ratio (max)",
+ALIAS = {"ligand:protein ratio": "ligand:protein ratio",
          "PFAS conc (uM)": "PFAS conc (uM)",
          "PFAS conc (μM)": "PFAS conc (uM)",
          "Protein conc (uM)": "Protein conc (uM)",

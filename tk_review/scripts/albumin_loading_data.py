@@ -21,7 +21,7 @@ import math
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "..", "db", "albumin_logK_with_conc.xlsx")
+SRC = os.path.join(HERE, "..", "db", "albumin_logK_Kd.xlsx")
 OUT_CSV = os.path.join(HERE, "..", "figures",
                        "albumin_loading_vs_logk_data.csv")
 
@@ -46,7 +46,7 @@ def from_workbook():
                "measured" if route == "measured directly" else
                "quenching" if "quenching" in route else "converted")
         try:
-            rat = float(str(r[ix["ligand:protein ratio (max)"]]).strip())
+            rat = float(str(r[ix["ligand:protein ratio"]]).strip())
         except (TypeError, ValueError):
             rat = None
         rows.append({

@@ -401,6 +401,34 @@ print()
 print("stoichiometry moves it, but not by three orders of magnitude:")
 for n in (1, 2, 3, 6):
     print("   n = %d  ->  %.2f days" % (n, gmean(binding_only(KA, n).values())))'''),
+co(r'''# The same equation PER COMPOUND, which is the view that matters for any
+# single PFAS. K_a range is across studies, and it is the width of that range
+# -- not the central value -- that the per-study table above was showing.
+print("%-8s %3s %11s %17s %7s %9s %9s %8s"
+      % ("PFAS", "nC", "K_a", "K_a range", "V_d", "pred (d)", "meas (d)",
+         "shortfall"))
+rows_pc = []
+for c in sorted(HUM.index, key=lambda x: (HUM.loc[x, "n_carbons"], x)):
+    g = KA_ROWS[(KA_ROWS["species"] == "human") & (KA_ROWS["chemical"] == c)]
+    if g.empty:
+        continue
+    K = gmean(g["ka_M"])
+    vd = HUM.loc[c, "vd_mL_kg"]
+    pred = LN2 * vd * (1 + 2 * ALBUMIN_M * K) / GFR_HUMAN
+    meas = HUM.loc[c, "t_half_d"]
+    rows_pc.append((c, HUM.loc[c, "n_carbons"], K, pred, meas))
+    print("%-8s %3d %11.3g %8.2g-%-8.2g %7.0f %9.2f %9.0f %7.0fx"
+          % (c, HUM.loc[c, "n_carbons"], K, g["ka_M"].min(), g["ka_M"].max(),
+             vd, pred, meas, meas / pred))
+
+print()
+print("geometric mean    predicted %.2f d    measured %.0f d    shortfall %.0fx"
+      % (gmean([r[3] for r in rows_pc]), gmean([r[4] for r in rows_pc]),
+         gmean([r[4] for r in rows_pc]) / gmean([r[3] for r in rows_pc])))
+print()
+print("The shortfall is not uniform: 28x for PFBA, 2340x for PFOA. It is the")
+print("compounds the kidney reabsorbs hardest that binding misses worst, which")
+print("is the tubule's signature, not the binding's.")'''),
 md(r"""**So "about three days" is a fair reading of the albumin data** — Li's
 constants give 2.9 days, Chen's 5.0, and six sites per albumin on the pooled
 constants give 2.8. The pooled two-site answer is nearer 1 day. Across the nine

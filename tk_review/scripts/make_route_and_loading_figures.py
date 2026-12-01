@@ -76,7 +76,7 @@ def use_arial():
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "..", "db", "albumin_logK_with_conc.xlsx")
+SRC = os.path.join(HERE, "..", "db", "albumin_logK_Kd.xlsx")
 FIGS = os.path.join(HERE, "..", "figures")
 
 # Ordinal: most direct first. The ramp is applied in this order.
@@ -152,7 +152,7 @@ def load():
             continue
         i, name = route_of(str(d["Route"]))
         try:
-            ratio = float(str(d["ligand:protein ratio (max)"]))
+            ratio = float(str(d["ligand:protein ratio"]))
         except (TypeError, ValueError):
             ratio = None
         lk = float(d["log K (L water / kg protein)"])

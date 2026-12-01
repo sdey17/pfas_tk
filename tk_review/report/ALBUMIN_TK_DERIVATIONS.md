@@ -99,9 +99,24 @@ $$\boxed{\;t_{1/2}^{\text{pred}} = \frac{\ln 2\cdot V_d}{f_u\,\mathrm{GFR}}
 
 No parameter is fitted. Everything on the right is measured or physiological.
 
-**What it gives.** Evaluated on the nine compounds with human TK data, a
-geometric mean of **0.98 days**, against a measured geometric mean of **327
-days**. By albumin source the prediction ranges from 0.05 days (Wu) to 36 days
+**What it gives, per compound** ($ pooled over studies, 2$):
+
+| PFAS | nC | $K_a$ (M⁻¹) | $V_d$ | predicted | measured | shortfall |
+|---|---|---|---|---|---|---|
+| PFBA | 4 | 2.6×10³ | 132 | 0.15 d | 4 d | 28× |
+| PFBS | 4 | 1.4×10⁴ | 137 | 0.65 d | 51 d | 78× |
+| PFHxS | 6 | 1.9×10⁴ | 125 | 0.82 d | 1635 d | 1994× |
+| PFHpA | 7 | 2.3×10⁴ | 128 | 0.99 d | 152 d | 153× |
+| PFOA | 8 | 2.1×10⁴ | 121 | 0.86 d | 2011 d | 2340× |
+| PFOS | 8 | 2.6×10⁴ | 152 | 1.30 d | 1211 d | 932× |
+| PFNA | 9 | 3.4×10⁴ | 124 | 1.39 d | 1304 d | 938× |
+| PFDA | 10 | 2.8×10⁴ | 184 | 1.73 d | 862 d | 500× |
+| PFDoDA | 12 | 3.4×10⁴ | 354 | 4.02 d | 295 d | 73× |
+
+Geometric mean **0.98 days predicted** against **327 days measured**, a
+333-fold shortfall. **It is not uniform** — 28× for PFBA, 2340× for PFOA — and
+the compounds the kidney reabsorbs hardest are the ones binding misses worst.
+That is the tubule's signature, not the binding's. By albumin source the prediction ranges from 0.05 days (Wu) to 36 days
 (Chen & Guo); Li's constants give 2.9 days and Chen's 5.0. So "about three
 days" is a fair reading of the albumin literature — and every value in that
 700-fold range is in *days* while the measurements are in *years*. Being wrong

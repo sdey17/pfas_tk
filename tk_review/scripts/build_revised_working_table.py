@@ -4,7 +4,7 @@
 The working copy had drifted: 228 rows against the workbook's 320,
 one duplicated measurement, a study split across two n policies, and
 nine sources absent.  Rather than patch it cell by cell, this rebuilds
-it from db/albumin_logK_with_conc.xlsx in the working copy's own
+it from db/albumin_logK_Kd.xlsx in the working copy's own
 columns and column order, and keeps the two reductions the reviewer
 made ON PURPOSE:
 
@@ -48,7 +48,7 @@ import openpyxl
 from openpyxl.styles import Alignment, Font, PatternFill
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "..", "db", "albumin_logK_with_conc.xlsx")
+SRC = os.path.join(HERE, "..", "db", "albumin_logK_Kd.xlsx")
 # NOT the record. The albumin record is albumin_logK_Kd_FINAL.xlsx, the
 # reviewer's own workbook, and this script must never overwrite it. Its
 # former output name was deleted at their request, so a re-run writes a
@@ -59,7 +59,7 @@ COLS = ["PFAS", "Species", "Kd (uM)", "n used",
         "log K (L water / kg protein)", "Route", "Source",
         "PFAS conc (uM)", "Protein conc (uM)", "ligand:protein ratio",
         "f_bound (%)"]
-FROM = {"ligand:protein ratio": "ligand:protein ratio (max)"}
+FROM = {"ligand:protein ratio": "ligand:protein ratio"}
 
 # Reductions the reviewer made deliberately, preserved.
 ONE_PER_COMPOUND = {
@@ -845,12 +845,12 @@ def main():
         "",
         ("Gao 2025 is reduced to one row per compound, the no-added-salt "
          "condition; its full four-level salt series is in "
-         "db/albumin_logK_with_conc.xlsx."),
+         "db/albumin_logK_Kd.xlsx."),
         ("Moro 2022 is reduced to the representative row per compound: "
          "tightest site class, 37 C where usable."),
         "",
         ("Rebuilt by scripts/build_revised_working_table.py from "
-         "db/albumin_logK_with_conc.xlsx."),
+         "db/albumin_logK_Kd.xlsx."),
     ]:
         nt.append([line])
     nt.column_dimensions["A"].width = 110

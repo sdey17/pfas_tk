@@ -135,7 +135,7 @@ ARTIFACTS = [
     ("plot", "figures/lfabp_by_compound_data.csv"),
     ("predict", "figures/albumin_docking_data.csv"),
     ("ship", "db/albumin_logK_shareable.xlsx"),
-    ("ship", "db/albumin_logK_with_conc.xlsx"),
+    ("ship", "db/albumin_logK_Kd.xlsx"),
     ("ship", "db/albumin_lfabp_reported_conc.xlsx"),
     ("ship", "db/binding_affinity.xlsx"),
     ("ship", "db/binding_major_sources.xlsx"),
