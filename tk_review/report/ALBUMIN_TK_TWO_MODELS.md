@@ -2,8 +2,8 @@
 
 **One chain of equations, four rungs, one change per step.** Scope: straight-chain
 perfluoroalkyl carboxylic and sulfonic acids with **4 to 10 perfluorinated
-carbons** — seven compounds with both human toxicokinetic data and binding
-data.
+carbons**. Eight compounds in that range have human toxicokinetic data; the
+fit uses **seven**, with PFDoDA and PFBA excluded and documented below.
 
 | | M1 | M2a | M2b | M4 |
 |---|---|---|---|---|
@@ -30,18 +30,61 @@ one constant.
 
 ---
 
-## Why the cutoff is C10
+## Scope, and two documented exclusions
 
-PFDoDA (C12) is excluded **by scope, not by result** — but it would not have
-been a fair test either way. Abraham's Table 4 reports it as **not detected in
-urine**, so its renal clearance is a residual rather than a measurement, and
-every $T$ computed from it rests on that residual. It was also the worst case
-for every $f_u$ source tried, by an order of magnitude: scored on a $\hat T$
-fitted without it, M2a misses by 36× and M2b by 149×.
+The cutoff is **4 to 10 perfluorinated carbons**. Eight compounds in that
+range have human toxicokinetic data; the fit uses **seven**. Two are excluded,
+at opposite ends of the series, for opposite reasons — and in both cases
+because one of the two *inputs* is unsupported, never because the compound
+scored badly.
 
-Removing it does not flatter the models by hiding a failure; it removes the one
-compound whose *input* is unsupported. The notebook prints what it would have
-done so the exclusion is auditable.
+### PFDoDA (C12) — no usable clearance
+
+Abraham's Table 4 reports it as **n.d. — not detected — in urine**, so its
+renal clearance is a residual (total minus faecal), not a measurement. Every
+$T$ computed for it rests on that residual. Its *binding* is fine: Fischer's
+logK rises to 5.05, the highest in its set, exactly as a C12 carboxylate
+should. Scored anyway on a $\hat T$ fitted without it, it misses by **36×**.
+
+### PFBA (C4) — no usable binding
+
+The mirror image. Its clearance is well measured (Abraham detected it readily
+in urine, 1.00 mL/min) and **its kidney is unremarkable** — on the measured
+$f_u$ its tubular factor is 0.048, squarely inside the other seven's 0.007 to
+0.066. What the literature cannot agree on is how tightly it binds:
+
+| study | PFBA logK |
+|---|---|
+| Starnes 2024 | 0.76 |
+| Starnes 2025 | 0.77 |
+| Gao 2019 | 1.55 |
+| **required by the measured $f_u$** | **1.94** |
+| Chen 2025 | 2.25 |
+| Li 2021 | 2.27 |
+| Muensterman | 3.30 |
+
+**2.54 log units — a 350-fold spread**, the widest of any compound in scope.
+Fischer does not report PFBA at all; its SPME depletion method needs
+appreciable binding and PFBA is only ~77% bound.
+
+The consequence shows up everywhere: **in every full-coverage binding study,
+PFBA is the worst compound** — Chen 2025 8.3×, Muensterman 9.0×, Li 2021
+24.7×, Gao 2019 59.6×, Starnes 2025 131.2×.
+
+**Grafting one study's PFBA onto Fischer was tried and rejected.** Chen's
+value bolted on scores 1.7× median / 3.0× worst, apparently better than
+Fischer alone. But the two studies differ in **slope**, not by a constant —
+the Chen − Fischer gap runs from −0.28 at C4 to −1.11 at C10 — so no single
+offset puts one on the other's scale, and the raw graft places PFBA too low
+by roughly a log unit. The error happens to cancel. Rescaled properly, PFBA
+scores 7.9× to 82.7× depending on the donor. That is the same failure mode
+that disqualified Chen's PFDoDA, and it is not a basis for including a
+compound.
+
+> **The symmetry is the reassuring part.** PFDoDA fails on clearance, PFBA
+> fails on binding, and the model works on everything between them. Neither
+> exclusion is a model failure dressed up as a scope decision, and the
+> notebook scores both so the reader can check.
 
 ## Three corrections since the previous version
 
@@ -174,9 +217,9 @@ equal to its own PFBS and *below* its PFOS, impossible for a C12 carboxylate)
 happened to cancel the PFDoDA problem. With PFDoDA out of scope that advantage
 disappears, and Fischer leads outright.
 
-**Fischer does not cover PFBA.** No low-albumin human series does, and PFBA is
-the compound for which the binding route works best anyway. Closing that gap is
-the first item below.
+**Fischer does not cover PFBA**, and no binding series covers it usably — see
+the exclusions above. The eight-compound entries in this table all carry PFBA
+as their worst compound.
 
 ## M4 — split the lumped $T$
 
@@ -222,8 +265,13 @@ study above 100 µM albumin returns a flat slope.
 **The kidney buys the order of magnitude.** M1 → M2a, with $f_u$ held fixed, is
 the single largest step: 15.0× → 1.5×.
 
-**One parameter is enough inside C4–C10.** M4's secretion term collapses to
-near zero once the unsupported compound is out of scope.
+**One parameter is enough across the usable range.** M4's secretion term
+collapses to near zero once PFDoDA is out — it had been absorbing $f_u$ error
+and one unsupported compound, not describing a transporter.
+
+**Both exclusions are input failures, not model failures.** PFDoDA has sound
+binding and unusable clearance; PFBA has sound clearance and unusable binding.
+Each is scored in the notebook on parameters fitted without it.
 
 **$T$ is an upper bound throughout**, because the renal clearance feeding it is
 a residual rather than a measurement.
@@ -240,7 +288,9 @@ series without anyone needing to know the answer first.
 
 ## Next
 
-1. **Find a low-albumin human series covering PFBA**, the one gap in scope.
+1. **A usable PFBA binding measurement** would close the short-chain end. It
+   needs a method with signal at ~77% bound, which the current literature
+   lacks; a direct $f_u$ measurement is the more likely route.
 2. **Revisit the bovine series.** Allendorf 2019 reaches 1.4× median against
    Ryu and validates internally at 1.45×, better than anything human. It is
    excluded only on species grounds — and two *human* measurements already

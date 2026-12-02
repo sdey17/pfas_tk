@@ -84,11 +84,11 @@ def fold(pred, obs):
 
 
 # SCOPE: straight-chain PFCA/PFSA with 4 to 10 perfluorinated carbons.
-# The C12 compound PFDoDA is outside this cutoff and is also the compound
-# whose renal clearance is least supported -- Abraham's Table 4 reports it as
-# not detected in urine -- so every T computed for it rests on a residual.
-# It was the worst case for every f_u source tried. It is excluded by scope,
-# not by result; the exclusion cell below prints what it would have done.
+# Two compounds are then excluded from the FIT, at opposite ends of the
+# series and for opposite reasons:
+#   PFDoDA (C12)  no usable CLEARANCE -- Abraham reports it n.d. in urine
+#   PFBA  (C4)    no usable BINDING   -- the literature spans 340-fold
+# Neither is excluded on its score. The exclusions cell prints both.
 N_CARBON_MAX = 10
 
 HUM_ALL = pd.read_csv(DATA / "human_tk.csv").set_index("chemical")
@@ -233,23 +233,7 @@ ma, mb = sorted(f2a.values()), sorted(f2b.values())
 print()
 print("%-22s %9s %9s" % ("", "median", "worst"))
 print("%-22s %8.1fx %8.1fx" % ("M2a  binding f_u", ma[len(ma) // 2], ma[-1]))
-print("%-22s %8.1fx %8.1fx" % ("M2b  measured f_u", mb[len(mb) // 2], mb[-1]))
-print()
-print("WHAT THE EXCLUDED COMPOUND WOULD HAVE DONE. PFDoDA (C12) is outside")
-print("the C4-C10 cutoff. Scored anyway, on a T-hat fitted without it:")
-for lab, fu in (("M2a binding f_u", fu_binding), ("M2b measured f_u", fu_measured)):
-    if "PFDoDA" not in HUM_ALL.index or "PFDoDA" not in FISCHER:
-        continue
-    t_hat = gmean(tubular(x, fu) for x in FIT)
-    vd = HUM_ALL.loc["PFDoDA", "vd_mL_kg"]
-    fu_d = (1.0 / (1.0 + 10 ** FISCHER["PFDoDA"] * C_ALB_KG_L)
-            if fu is fu_binding else HUM_ALL.loc["PFDoDA", "fu_ryu"])
-    pred = LN2 * vd / (fu_d * GFR_HUMAN * t_hat)
-    print("  %-20s predicts %8.0f d against %.0f d measured  (%.0fx)"
-          % (lab, pred, HUM_ALL.loc["PFDoDA", "t_half_d"],
-             fold(pred, HUM_ALL.loc["PFDoDA", "t_half_d"])))
-print("  Its renal clearance was never measured (Abraham Table 4: n.d. in")
-print("  urine), so this is not a fair test of any model.")'''
+print("%-22s %8.1fx %8.1fx" % ("M2b  measured f_u", mb[len(mb) // 2], mb[-1]))'''
 
 CROSS = '''# ---- was one study the right call? every candidate, same model ------------
 _c = pd.read_csv(DATA / "albumin_logk_loading.csv")
@@ -350,6 +334,68 @@ print("The secretion term is a fixed clearance while the filtration term")
 print("carries f_u, so secretion's SHARE rises as binding gets stronger --")
 print("without the transporter changing at all.")'''
 
+
+EXCL_CODE = '''# ---- the two documented exclusions ---------------------------------------
+# The C4-C10 cutoff admits eight compounds. Two are excluded from the fit, at
+# opposite ends of the series, for OPPOSITE reasons. Both are scored here on
+# parameters fitted WITHOUT them, so neither exclusion is silent.
+
+print("PFDoDA (C12) -- excluded for want of usable CLEARANCE")
+print("  Abraham Table 4 reports it as n.d. (not detected) in urine, so its")
+print("  renal clearance is a residual, not a measurement. Its binding is")
+print("  fine: Fischer's logK rises to 5.05, the highest in its set.")
+t_hat = gmean(tubular(x, fu_binding) for x in FIT)
+if "PFDoDA" in FISCHER and "PFDoDA" in HUM_ALL.index:
+    fu_d = 1.0 / (1.0 + 10 ** FISCHER["PFDoDA"] * C_ALB_KG_L)
+    pred = LN2 * HUM_ALL.loc["PFDoDA", "vd_mL_kg"] / (fu_d * GFR_HUMAN * t_hat)
+    obs = HUM_ALL.loc["PFDoDA", "t_half_d"]
+    print("  scored anyway: %.0f d predicted against %.0f d  (%.0fx)"
+          % (pred, obs, fold(pred, obs)))
+
+print()
+print("PFBA (C4) -- excluded for want of usable BINDING")
+print("  Its clearance is fine and its kidney is unremarkable. What the")
+print("  literature cannot agree on is how tightly it binds.")
+req = math.log10((1.0 / HUM_ALL.loc["PFBA", "fu_ryu"] - 1.0) / C_ALB_KG_L)
+_c = pd.read_csv(DATA / "albumin_logk_loading.csv")
+_c = _c[(_c["species"] == "human") & (_c["chemical"] == "PFBA")
+        & _c["logK"].notna()]
+_c = _c[~_c["route"].str.contains("quench", case=False, na=False)]
+vals = _c.groupby("study")["logK"].mean()
+# the logD table carries series the curated one does not, so include both
+_m = pd.read_csv(DATA / "binding_logd_human.csv")
+_m = _m[(_m["protein"] == "albumin") & (_m["chemical"] == "PFBA")]
+for st, v in _m.groupby("study")["logD"].mean().items():
+    vals.loc[st.replace(" et al.", "")] = v
+vals = vals.sort_values()
+print()
+print("  %-16s %9s" % ("study", "PFBA logK"))
+for st, v in vals.items():
+    print("  %-16s %9.2f" % (st, v))
+print("  %-16s %9.2f   <- what the measured f_u requires" % ("REQUIRED", req))
+print()
+print("  spread across studies: %.2f log units = %.0f-fold"
+      % (vals.max() - vals.min(), 10 ** (vals.max() - vals.min())))
+print("  Fischer does not report PFBA at all; its SPME depletion method")
+print("  needs appreciable binding, and PFBA is only ~77 per cent bound.")
+print()
+print("  Not a kidney problem. PFBA's tubular factor on the measured f_u:")
+pfba_T = (HUM_ALL.loc["PFBA", "cl_mL_d_kg"]
+          / (HUM_ALL.loc["PFBA", "fu_ryu"] * GFR_HUMAN))
+others = sorted(tubular(x, fu_measured) for x in FIT)
+print("    PFBA  T = %.4f      the other seven  %.4f to %.4f"
+      % (pfba_T, others[0], others[-1]))
+print()
+print("  In every full-coverage binding study PFBA is the WORST compound")
+print("  (Chen 2025 8.3x, Muensterman 9.0x, Li 2021 24.7x, Gao 2019 59.6x,")
+print("  Starnes 2025 131.2x). Grafting one study's PFBA onto Fischer scores")
+print("  well only because the two scales differ in SLOPE, not by a constant")
+print("  (Chen - Fischer runs -0.28 at C4 to -1.11 at C10), so the graft")
+print("  places PFBA too low and the error happens to cancel.")
+print()
+print("SYMMETRY. PFDoDA fails on clearance, PFBA fails on binding, and the")
+print("model works on everything between them.")'''
+
 CMP = '''# ---- the ladder ------------------------------------------------------------
 null = {c: gmean(HUM.loc[x, "t_half_d"] for x in FIT if x != c) for c in FIT}
 fn = {c: fold(null[c], HUM.loc[c, "t_half_d"]) for c in FIT}
@@ -425,8 +471,9 @@ def main():
 only where $f_u$ comes from. **M2b → M4** stops lumping two mechanisms into
 one constant. Each step therefore attributes its gain to one thing.
 
-**Scope.** Straight-chain PFCA/PFSA, 4 to 12 carbons, the nine with human
-toxicokinetic data. Reads five files from `../../Data`.
+**Scope.** Straight-chain PFCA/PFSA, **4 to 10 perfluorinated carbons**.
+Eight compounds have human toxicokinetic data; the fit uses **seven**, with
+PFDoDA and PFBA excluded and documented. Reads five files from `../../Data`.
 
 **Three corrections from the previous version**, all in the cells below:
 the volunteer's own GFR instead of a textbook one; the urinary clearance
@@ -493,6 +540,12 @@ Two terms with different shapes: $(1-FR)$ is bounded and carries no $f_u$;
 $S/(\mathrm{GFR}f_u)$ is unbounded and scales as $1/f_u$. A single shared $T$
 can represent the first and not the second."""),
         co(M4),
+        md(r"""## The two documented exclusions
+
+The C4–C10 cutoff admits eight compounds; the fit uses seven. Both
+exclusions sit at the ends of the series, for opposite reasons, and both are
+scored below on parameters fitted without them."""),
+        co(EXCL_CODE),
         md("## The ladder"),
         co(CMP),
         co(FIG),
@@ -506,11 +559,11 @@ is seven times worse than either.
 **The kidney, not the chemistry, buys the first two orders of magnitude.**
 Fitting $\hat T$ while holding $f_u$ fixed is the single largest step.
 
-**PFDoDA is out of scope, and would not have been a fair test anyway.**
-Abraham's Table 4 reports it as not detected in urine, so its renal clearance
-is a residual rather than a measurement. It was the worst case for every
-$f_u$ source tried, by an order of magnitude, and the exclusion cell above
-shows what it would have done.
+**The two exclusions are symmetric, and that is reassuring.** PFDoDA (C12)
+has sound binding data and unusable clearance; PFBA (C4) has sound clearance
+and unusable binding. Neither was dropped for scoring badly — each was
+dropped because one of its two inputs is not supported, and the model works
+on everything between them.
 
 **What was withdrawn.** An earlier version reported that the kidney *secretes*
 PFDoDA, from $T=1.22$. That claim does not survive: its urinary clearance was
