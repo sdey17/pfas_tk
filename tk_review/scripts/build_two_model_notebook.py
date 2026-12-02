@@ -84,11 +84,9 @@ def fold(pred, obs):
 
 
 # SCOPE: straight-chain PFCA/PFSA with 4 to 10 perfluorinated carbons.
-# Two compounds are then excluded from the FIT, at opposite ends of the
-# series and for opposite reasons:
-#   PFDoDA (C12)  no usable CLEARANCE -- Abraham reports it n.d. in urine
-#   PFBA  (C4)    no usable BINDING   -- the literature spans 340-fold
-# Neither is excluded on its score. The exclusions cell prints both.
+# All eight are fitted. PFDoDA (C12) is outside the cutoff and is excluded
+# for want of usable CLEARANCE -- Abraham reports it n.d. in urine -- not on
+# its score; the exclusion cell prints what it would have done.
 N_CARBON_MAX = 10
 
 HUM_ALL = pd.read_csv(DATA / "human_tk.csv").set_index("chemical")
@@ -133,42 +131,84 @@ print()
 print("'no route data' means faecal loss was never measured, so renal")
 print("clearance is set equal to total. Also an upper bound.")'''
 
-FU = r'''# ---- the two unbound fractions --------------------------------------------
-# BINDING-DERIVED, from Fischer 2024 alone. A protein-water partition
-# coefficient needs no site model:  f_u = 1 / (1 + K_D * [albumin in kg/L])
-_fi = pd.read_csv(DATA / "binding_logd_human.csv")
-_fi = _fi[(_fi["study"].astype(str).str.startswith("Fischer"))
-          & (_fi["protein"] == "albumin")]
-FISCHER = _fi.groupby("chemical")["logD"].mean().to_dict()
+FU = r'''# ---- the binding-derived f_u ----------------------------------------------
+# A protein-water partition coefficient needs no site model:
+#     f_u = 1 / (1 + K_D * [albumin in kg/L])
+#
+# PRIMARY SOURCE: Fischer 2024, human albumin, C18 solid-phase microextraction.
+# It covers every in-scope compound except PFBA.
+#
+# PFBA comes from Allendorf 2019 (bovine, 1.5 uM albumin, bound fractions
+# 29-77%). Two things make that admissible, and both are checked below:
+#   (i)  bovine and human albumin agree -- paired within Fischer, 27 compounds
+#   (ii) Allendorf and Fischer differ by a CONSTANT offset, not a slope, so a
+#        single number puts one on the other's scale
+_c = pd.read_csv(DATA / "albumin_logk_loading.csv")
+_c = _c[_c["logK"].notna()]
+_c = _c[~_c["route"].str.contains("quench", case=False, na=False)]
+_lk = lambda study, sp: (_c[(_c["study"] == study) & (_c["species"] == sp)]
+                         .groupby("chemical")["logK"].mean().to_dict())
+FISCHER_H = _lk("Fischer 2024", "human")
+FISCHER_B = _lk("Fischer 2024", "bovine")
+ALLENDORF = _lk("Allendorf 2019", "bovine")
+CHEN = _lk("Chen 2025", "human")
+
+# (i) the species check
+sh = [c for c in FISCHER_H if c in FISCHER_B]
+dsp = sorted(FISCHER_B[c] - FISCHER_H[c] for c in sh)
+print("SPECIES. Fischer reports both, so this is paired within one study.")
+print("  bovine - human over %d compounds: median %+.2f log (%.1fx)"
+      % (len(sh), dsp[len(dsp) // 2], 10 ** abs(dsp[len(dsp) // 2])))
+print("  BSA and HSA are interchangeable for PFAS in this series.")
+
+# (ii) the scale check, on the compounds both cover
+def offset(donor, host):
+    both = [c for c in host if c in donor and c in CS]
+    d = sorted(donor[c] - host[c] for c in both)
+    return d[len(d) // 2], d[0], d[-1], len(d)
+
+
+print()
+print("SCALE. Donor minus Fischer, on the in-scope compounds both cover:")
+for name, donor in (("Allendorf 2019", ALLENDORF), ("Chen 2025", CHEN)):
+    m, lo, hi, n = offset(donor, FISCHER_H)
+    print("  %-16s n=%d  median %+.2f  range %+.2f to %+.2f  %s"
+          % (name, n, m, lo, hi,
+             "CONSTANT -> correctable" if hi - lo < 0.6 else
+             "a SLOPE difference -> NOT correctable"))
+
+OFFSET_ALL = offset(ALLENDORF, FISCHER_H)[0]
+LOGK = dict(FISCHER_H)
+LOGK["PFBA"] = ALLENDORF["PFBA"] - OFFSET_ALL      # put on Fischer's scale
+print()
+print("  PFBA: Allendorf %.2f, rescaled onto Fischer's scale %+.2f -> %.2f"
+      % (ALLENDORF["PFBA"], -OFFSET_ALL, LOGK["PFBA"]))
 
 
 def fu_binding(chem):
-    return 1.0 / (1.0 + 10 ** FISCHER[chem] * C_ALB_KG_L)
+    return 1.0 / (1.0 + 10 ** LOGK[chem] * C_ALB_KG_L)
 
 
-# MEASURED, Ryu 2024 (Toxics 12:253, Table 1), human plasma.
 def fu_measured(chem):
     return HUM.loc[chem, "fu_ryu"]
 
 
-FIT = [c for c in CS if c in FISCHER]      # Fischer has no PFBA
-print("Fischer covers %d of %d compounds (no %s)"
-      % (len(FIT), len(CS), ", ".join(c for c in CS if c not in FISCHER)))
+FIT = [c for c in CS if c in LOGK]
 print()
-print("%-8s %12s %12s %8s" % ("PFAS", "f_u binding", "f_u measured", "fold"))
+print("%-8s %12s %12s %8s %10s"
+      % ("PFAS", "f_u binding", "f_u measured", "fold", "source"))
 for c in FIT:
     a, b = fu_binding(c), fu_measured(c)
-    print("%-8s %12.6f %12.6f %7.1fx" % (c, a, b, fold(a, b)))
+    print("%-8s %12.6f %12.6f %7.1fx %10s"
+          % (c, a, b, fold(a, b), "Allendorf" if c == "PFBA" else "Fischer"))
 print()
-print("binding-derived spread %5.0f-fold" % (max(map(fu_binding, FIT))
-                                             / min(map(fu_binding, FIT))))
-print("measured spread        %5.0f-fold" % (max(map(fu_measured, FIT))
-                                             / min(map(fu_measured, FIT))))
-print()
+print("binding-derived spread %5.0f-fold   measured spread %5.0f-fold"
+      % (max(map(fu_binding, FIT)) / min(map(fu_binding, FIT)),
+         max(map(fu_measured, FIT)) / min(map(fu_measured, FIT))))
 print("They disagree by up to %.1fx -- but two MEASURED human series"
       % max(fold(fu_binding(c), fu_measured(c)) for c in FIT))
-print("(Fischer's own whole-serum values and Ryu's plasma values) disagree")
-print("by up to 4x on PFOA, so neither is ground truth.")'''
+print("(Fischer's whole-serum values and Ryu's plasma values) disagree by up")
+print("to 4x on PFOA, so neither is ground truth.")'''
 
 M1 = '''# ---- Model 1: binding only, nothing fitted --------------------------------
 def model1(chem):
@@ -335,66 +375,63 @@ print("carries f_u, so secretion's SHARE rises as binding gets stronger --")
 print("without the transporter changing at all.")'''
 
 
-EXCL_CODE = '''# ---- the two documented exclusions ---------------------------------------
-# The C4-C10 cutoff admits eight compounds. Two are excluded from the fit, at
-# opposite ends of the series, for OPPOSITE reasons. Both are scored here on
-# parameters fitted WITHOUT them, so neither exclusion is silent.
-
+EXCL_CODE = '''# ---- PFDoDA: the one documented exclusion ---------------------------------
 print("PFDoDA (C12) -- excluded for want of usable CLEARANCE")
 print("  Abraham Table 4 reports it as n.d. (not detected) in urine, so its")
 print("  renal clearance is a residual, not a measurement. Its binding is")
 print("  fine: Fischer's logK rises to 5.05, the highest in its set.")
 t_hat = gmean(tubular(x, fu_binding) for x in FIT)
-if "PFDoDA" in FISCHER and "PFDoDA" in HUM_ALL.index:
-    fu_d = 1.0 / (1.0 + 10 ** FISCHER["PFDoDA"] * C_ALB_KG_L)
+if "PFDoDA" in FISCHER_H and "PFDoDA" in HUM_ALL.index:
+    fu_d = 1.0 / (1.0 + 10 ** FISCHER_H["PFDoDA"] * C_ALB_KG_L)
     pred = LN2 * HUM_ALL.loc["PFDoDA", "vd_mL_kg"] / (fu_d * GFR_HUMAN * t_hat)
     obs = HUM_ALL.loc["PFDoDA", "t_half_d"]
-    print("  scored anyway: %.0f d predicted against %.0f d  (%.0fx)"
-          % (pred, obs, fold(pred, obs)))
+    print("  scored anyway on a T-hat fitted without it: %.0f d against %.0f d"
+          % (pred, obs))
+    print("  (%.0fx). Not a fair test of any model." % fold(pred, obs))'''
 
+
+GRAFT_CODE = '''# ---- why PFBA comes from Allendorf and not from Chen ----------------------
+# Both cover PFBA at low albumin. Only one can be put on Fischer's scale.
+# The test that separates them: does the graft survive RESCALING? A graft
+# that only works raw is working by accident.
+def score_with(logk_map, label):
+    fu = {c: 1.0 / (1.0 + 10 ** v * C_ALB_KG_L)
+          for c, v in logk_map.items() if c in CS}
+    pool = [c for c in CS if c in fu]
+    T = {c: cl_renal(c) / (fu[c] * GFR_HUMAN) for c in pool}
+    f, pf = [], None
+    for c in pool:
+        t = gmean(T[x] for x in pool if x != c)
+        pr = LN2 * HUM.loc[c, "vd_mL_kg"] / (fu[c] * GFR_HUMAN * t)
+        f.append(fold(pr, HUM.loc[c, "t_half_d"]))
+        if c == "PFBA":
+            pf = f[-1]
+    f.sort()
+    return (label, len(pool), f[len(f) // 2], f[-1], pf)
+
+
+rows = [score_with(FISCHER_H, "Fischer alone (no PFBA)"),
+        score_with(ALLENDORF, "Allendorf alone"),
+        score_with(CHEN, "Chen 2025 alone")]
+for name, donor in (("Allendorf", ALLENDORF), ("Chen", CHEN)):
+    off = offset(donor, FISCHER_H)[0]
+    raw = dict(FISCHER_H); raw["PFBA"] = donor["PFBA"]
+    adj = dict(FISCHER_H); adj["PFBA"] = donor["PFBA"] - off
+    rows.append(score_with(raw, "Fischer + %s PFBA, raw" % name))
+    rows.append(score_with(adj, "Fischer + %s PFBA, rescaled" % name))
+
+print("%-36s %4s %9s %9s %9s"
+      % ("f_u source", "n", "median", "worst", "PFBA"))
+for lab, n, md, wo, pf in rows:
+    print("%-36s %4d %8.1fx %8.1fx %8s"
+          % (lab, n, md, wo, "%.1fx" % pf if pf else "-"))
 print()
-print("PFBA (C4) -- excluded for want of usable BINDING")
-print("  Its clearance is fine and its kidney is unremarkable. What the")
-print("  literature cannot agree on is how tightly it binds.")
-req = math.log10((1.0 / HUM_ALL.loc["PFBA", "fu_ryu"] - 1.0) / C_ALB_KG_L)
-_c = pd.read_csv(DATA / "albumin_logk_loading.csv")
-_c = _c[(_c["species"] == "human") & (_c["chemical"] == "PFBA")
-        & _c["logK"].notna()]
-_c = _c[~_c["route"].str.contains("quench", case=False, na=False)]
-vals = _c.groupby("study")["logK"].mean()
-# the logD table carries series the curated one does not, so include both
-_m = pd.read_csv(DATA / "binding_logd_human.csv")
-_m = _m[(_m["protein"] == "albumin") & (_m["chemical"] == "PFBA")]
-for st, v in _m.groupby("study")["logD"].mean().items():
-    vals.loc[st.replace(" et al.", "")] = v
-vals = vals.sort_values()
-print()
-print("  %-16s %9s" % ("study", "PFBA logK"))
-for st, v in vals.items():
-    print("  %-16s %9.2f" % (st, v))
-print("  %-16s %9.2f   <- what the measured f_u requires" % ("REQUIRED", req))
-print()
-print("  spread across studies: %.2f log units = %.0f-fold"
-      % (vals.max() - vals.min(), 10 ** (vals.max() - vals.min())))
-print("  Fischer does not report PFBA at all; its SPME depletion method")
-print("  needs appreciable binding, and PFBA is only ~77 per cent bound.")
-print()
-print("  Not a kidney problem. PFBA's tubular factor on the measured f_u:")
-pfba_T = (HUM_ALL.loc["PFBA", "cl_mL_d_kg"]
-          / (HUM_ALL.loc["PFBA", "fu_ryu"] * GFR_HUMAN))
-others = sorted(tubular(x, fu_measured) for x in FIT)
-print("    PFBA  T = %.4f      the other seven  %.4f to %.4f"
-      % (pfba_T, others[0], others[-1]))
-print()
-print("  In every full-coverage binding study PFBA is the WORST compound")
-print("  (Chen 2025 8.3x, Muensterman 9.0x, Li 2021 24.7x, Gao 2019 59.6x,")
-print("  Starnes 2025 131.2x). Grafting one study's PFBA onto Fischer scores")
-print("  well only because the two scales differ in SLOPE, not by a constant")
-print("  (Chen - Fischer runs -0.28 at C4 to -1.11 at C10), so the graft")
-print("  places PFBA too low and the error happens to cancel.")
-print()
-print("SYMMETRY. PFDoDA fails on clearance, PFBA fails on binding, and the")
-print("model works on everything between them.")'''
+print("ALLENDORF: raw and rescaled land in the same place, because the")
+print("donor-host gap is a constant. The graft is doing real work.")
+print("CHEN: rescaling moves PFBA from ~1.7x to ~8x. The raw version was")
+print("working because the two scales differ in SLOPE, so grafting put PFBA")
+print("about a log unit too low and the error cancelled. Same failure mode")
+print("that disqualified Chen's PFDoDA earlier. Not used.")'''
 
 CMP = '''# ---- the ladder ------------------------------------------------------------
 null = {c: gmean(HUM.loc[x, "t_half_d"] for x in FIT if x != c) for c in FIT}
@@ -441,8 +478,12 @@ for c in FIT:
 ax.scatter(obs, m4p, s=42, color=AQUA, edgecolor="white", linewidth=0.8,
            zorder=3, label="M4  FR + S")
 
-ax.annotate("M1\\nbinding only", (obs[0], model1(FIT[0])),
-            xytext=(12, -6), textcoords="offset points", color=ORANGE, fontsize=9)
+# anchor on M1's LOWEST prediction: the panel below it is empty, and the
+# first point now sits on the diagonal label.
+_lo = min(FIT, key=model1)
+ax.annotate("M1\\nbinding only", (HUM.loc[_lo, "t_half_d"], model1(_lo)),
+            xytext=(14, -4), textcoords="offset points", color=ORANGE,
+            fontsize=9)
 ax.set(xscale="log", yscale="log", xlim=(lo, hi), ylim=(lo, hi),
        xlabel="measured $t_{1/2}$  (days)",
        ylabel="predicted $t_{1/2}$  (days)",
@@ -471,9 +512,11 @@ def main():
 only where $f_u$ comes from. **M2b → M4** stops lumping two mechanisms into
 one constant. Each step therefore attributes its gain to one thing.
 
-**Scope.** Straight-chain PFCA/PFSA, **4 to 10 perfluorinated carbons**.
-Eight compounds have human toxicokinetic data; the fit uses **seven**, with
-PFDoDA and PFBA excluded and documented. Reads five files from `../../Data`.
+**Scope.** Straight-chain PFCA/PFSA, **4 to 10 perfluorinated carbons** —
+**eight** compounds, all fitted. The binding $f_u$ is Fischer 2024 throughout
+except PFBA, which Fischer does not report and which comes from Allendorf
+2019 rescaled onto Fischer's scale. PFDoDA (C12) is outside the cutoff and
+documented. Reads five files from `../../Data`.
 
 **Three corrections from the previous version**, all in the cells below:
 the volunteer's own GFR instead of a textbook one; the urinary clearance
@@ -511,6 +554,12 @@ report a constant, an unbound fraction and an albumin concentration together
 1.22× respectively. The failures were all in how constants were aggregated,
 never in the algebra."""),
         co(FU),
+        md(r"""### Why PFBA comes from Allendorf and not from Chen
+
+Both cover PFBA at low albumin concentration. The test that separates them is
+whether the graft survives being **rescaled** onto Fischer's scale: a graft
+that only works raw is working by accident."""),
+        co(GRAFT_CODE),
         md("## M1 — binding only, nothing fitted"),
         co(M1),
         md(r"""## M2a — fit the kidney, keep the binding $f_u$
@@ -540,11 +589,11 @@ Two terms with different shapes: $(1-FR)$ is bounded and carries no $f_u$;
 $S/(\mathrm{GFR}f_u)$ is unbounded and scales as $1/f_u$. A single shared $T$
 can represent the first and not the second."""),
         co(M4),
-        md(r"""## The two documented exclusions
+        md(r"""## The documented exclusion
 
-The C4–C10 cutoff admits eight compounds; the fit uses seven. Both
-exclusions sit at the ends of the series, for opposite reasons, and both are
-scored below on parameters fitted without them."""),
+The C4–C10 cutoff admits eight compounds and the fit uses all eight. PFDoDA
+(C12) sits outside the cutoff and is scored below on a $\hat T$ fitted
+without it, so the exclusion is not silent."""),
         co(EXCL_CODE),
         md("## The ladder"),
         co(CMP),
@@ -559,11 +608,15 @@ is seven times worse than either.
 **The kidney, not the chemistry, buys the first two orders of magnitude.**
 Fitting $\hat T$ while holding $f_u$ fixed is the single largest step.
 
-**The two exclusions are symmetric, and that is reassuring.** PFDoDA (C12)
-has sound binding data and unusable clearance; PFBA (C4) has sound clearance
-and unusable binding. Neither was dropped for scoring badly — each was
-dropped because one of its two inputs is not supported, and the model works
-on everything between them.
+**Bovine albumin is usable, and that was worth testing rather than
+assuming.** Paired within Fischer over 27 compounds, bovine minus human is
++0.02 log — a factor of 1.0. The species objection that kept Allendorf out of
+this analysis did not survive its first direct test.
+
+**A graft is legitimate only if it survives rescaling.** Allendorf's PFBA
+gives the same answer raw or rescaled, because its gap from Fischer is a
+constant. Chen's does not, because the gap is a slope. Scoring well raw is
+not evidence.
 
 **What was withdrawn.** An earlier version reported that the kidney *secretes*
 PFDoDA, from $T=1.22$. That claim does not survive: its urinary clearance was

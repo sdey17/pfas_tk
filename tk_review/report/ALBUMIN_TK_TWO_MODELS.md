@@ -2,27 +2,26 @@
 
 **One chain of equations, four rungs, one change per step.** Scope: straight-chain
 perfluoroalkyl carboxylic and sulfonic acids with **4 to 10 perfluorinated
-carbons**. Eight compounds in that range have human toxicokinetic data; the
-fit uses **seven**, with PFDoDA and PFBA excluded and documented below.
+carbons** — **eight** compounds, all fitted.
 
 | | M1 | M2a | M2b | M4 |
 |---|---|---|---|---|
 | fitted parameters | **0** | **1** | **1** | **2** |
 | $f_u$ from | binding | binding | **measured** | binding |
 | tubular factor | $T=1$ | $T$ fitted | $T$ fitted | split into $FR$, $S$ |
-| median fold error | 15.0× | **1.5×** | 2.5× | 1.9× |
-| worst fold error | 41.4× | 3.4× | 5.0× | **3.2×** |
+| median fold error | 15.0× | **2.0×** | 2.2× | 1.9× |
+| worst fold error | 41.4× | **3.0×** | 4.5× | 3.4× |
 
 For reference, predicting a single number for every compound (the null) gives
-3.1× median and 18.5× worst.
+6.2× median and 147.8× worst.
 
 **M1 → M2a** fits the kidney and changes nothing else. **M2a → M2b** changes
 only where $f_u$ comes from. **M2b → M4** stops lumping two mechanisms into
 one constant.
 
-> **The headline.** A binding-derived $f_u$ from **one well-chosen study**
-> beats a measured unbound fraction — 1.5× against 2.5× on the median, 3.4×
-> against 5.0× on the worst case. An earlier version of this document
+> **The headline.** A binding-derived $f_u$ from **two well-chosen studies,
+> put on a common scale** beats a measured unbound fraction — 2.0× against
+> 2.2× on the median, 3.0× against 4.5× on the worst case. An earlier version of this document
 > concluded the opposite, because it averaged binding constants across sixteen
 > studies. That averaging, not the binding data, was the problem.
 
@@ -30,61 +29,75 @@ one constant.
 
 ---
 
-## Scope, and two documented exclusions
+## Where the binding data comes from
 
-The cutoff is **4 to 10 perfluorinated carbons**. Eight compounds in that
-range have human toxicokinetic data; the fit uses **seven**. Two are excluded,
-at opposite ends of the series, for opposite reasons — and in both cases
-because one of the two *inputs* is unsupported, never because the compound
-scored badly.
+**Fischer 2024** (human albumin, C18 solid-phase microextraction) supplies
+seven of the eight. It does not report PFBA — its depletion method needs
+appreciable binding and PFBA is only ~77% bound — so PFBA comes from
+**Allendorf 2019** (bovine, 1.5 µM albumin, bound fractions 29–77%),
+rescaled onto Fischer's scale.
 
-### PFDoDA (C12) — no usable clearance
+Two checks make that admissible, and both are in the notebook.
 
-Abraham's Table 4 reports it as **n.d. — not detected — in urine**, so its
-renal clearance is a residual (total minus faecal), not a measurement. Every
-$T$ computed for it rests on that residual. Its *binding* is fine: Fischer's
-logK rises to 5.05, the highest in its set, exactly as a C12 carboxylate
-should. Scored anyway on a $\hat T$ fitted without it, it misses by **36×**.
+### Bovine and human albumin agree
 
-### PFBA (C4) — no usable binding
+Fischer reports both species, so this is a **paired, within-study** test over
+27 compounds:
 
-The mirror image. Its clearance is well measured (Abraham detected it readily
-in urine, 1.00 mL/min) and **its kidney is unremarkable** — on the measured
-$f_u$ its tubular factor is 0.048, squarely inside the other seven's 0.007 to
-0.066. What the literature cannot agree on is how tightly it binds:
+$$\text{bovine} - \text{human} = +0.02 \text{ log} \;(1.0\times)$$
 
-| study | PFBA logK |
-|---|---|
-| Starnes 2024 | 0.76 |
-| Starnes 2025 | 0.77 |
-| Gao 2019 | 1.55 |
-| **required by the measured $f_u$** | **1.94** |
-| Chen 2025 | 2.25 |
-| Li 2021 | 2.27 |
-| Muensterman | 3.30 |
+BSA and HSA are interchangeable for PFAS in this series. Starnes, paired on
+seven compounds, agrees (−0.10 log, 1.3×). The species objection that had kept
+Allendorf out of this analysis did not survive its first direct test — and it
+had never been tested, only assumed.
 
-**2.54 log units — a 350-fold spread**, the widest of any compound in scope.
-Fischer does not report PFBA at all; its SPME depletion method needs
-appreciable binding and PFBA is only ~77% bound.
+### Allendorf differs from Fischer by a constant; Chen by a slope
 
-The consequence shows up everywhere: **in every full-coverage binding study,
-PFBA is the worst compound** — Chen 2025 8.3×, Muensterman 9.0×, Li 2021
-24.7×, Gao 2019 59.6×, Starnes 2025 131.2×.
+| donor | n | median | range | verdict |
+|---|---|---|---|---|
+| **Allendorf 2019** | 7 | −0.12 | −0.33 to +0.13 | **constant → correctable** |
+| Chen 2025 | 7 | −0.71 | −1.11 to −0.28 | a slope difference → not correctable |
 
-**Grafting one study's PFBA onto Fischer was tried and rejected.** Chen's
-value bolted on scores 1.7× median / 3.0× worst, apparently better than
-Fischer alone. But the two studies differ in **slope**, not by a constant —
-the Chen − Fischer gap runs from −0.28 at C4 to −1.11 at C10 — so no single
-offset puts one on the other's scale, and the raw graft places PFBA too low
-by roughly a log unit. The error happens to cancel. Rescaled properly, PFBA
-scores 7.9× to 82.7× depending on the donor. That is the same failure mode
-that disqualified Chen's PFDoDA, and it is not a basis for including a
-compound.
+Allendorf's PFBA logK of 2.21 becomes **2.33** on Fischer's scale.
 
-> **The symmetry is the reassuring part.** PFDoDA fails on clearance, PFBA
-> fails on binding, and the model works on everything between them. Neither
-> exclusion is a model failure dressed up as a scope decision, and the
-> notebook scores both so the reader can check.
+### Why Chen's PFBA was rejected
+
+Both studies cover PFBA at low albumin, so the choice is not obvious from
+coverage. The test that separates them is whether the graft **survives
+rescaling**:
+
+| $f_u$ source | n | median | worst | PFBA |
+|---|---|---|---|---|
+| Fischer alone (no PFBA) | 7 | 1.5× | 3.4× | — |
+| Allendorf alone | 8 | 2.4× | 4.5× | 2.1× |
+| Chen 2025 alone | 8 | 3.1× | 8.3× | 8.3× |
+| Fischer + Allendorf PFBA, raw | 8 | 1.6× | 3.1× | 1.6× |
+| **Fischer + Allendorf PFBA, rescaled** | 8 | **2.0×** | **3.0×** | **2.0×** |
+| Fischer + Chen PFBA, raw | 8 | 1.7× | 3.0× | 1.7× |
+| Fischer + Chen PFBA, rescaled | 8 | 2.3× | 7.9× | 7.9× |
+
+**Allendorf lands in the same place raw or rescaled** — the mark of a graft
+that is doing real work, because the donor–host gap is a constant.
+
+**Chen's moves from 1.7× to 7.9×.** The raw version scored well only because
+the two scales differ in slope, so grafting placed PFBA about a log unit too
+low and the error cancelled. That is the same failure mode that disqualified
+Chen's PFDoDA, and scoring well raw is not evidence.
+
+Note the honest cost of the choice: the raw Chen graft and the raw Allendorf
+graft score almost identically (1.7×/3.0× against 1.6×/3.1×). Picking between
+them on score alone would have been a coin flip. The rescaling test is what
+makes it a decision.
+
+## The one documented exclusion
+
+**PFDoDA (C12)** sits outside the cutoff and is excluded for want of usable
+**clearance**: Abraham's Table 4 reports it as **n.d. — not detected — in
+urine**, so its renal clearance is a residual (total minus faecal) rather than
+a measurement. Its *binding* is sound — Fischer's logK rises to 5.05, the
+highest in its set. Scored on a $\hat T$ fitted without it, it misses by 36×.
+The exclusion is for an unsupported input, not a bad score, and the notebook
+scores it so a reader can check.
 
 ## Three corrections since the previous version
 
@@ -124,18 +137,19 @@ $T<1$ is net reabsorption, $T>1$ net secretion. **$T$ is a residual.**
 
 $$f_u = \frac{1}{1 + K_D\,[\mathrm{Alb}]}$$
 
-| PFAS | $f_u$ binding | $f_u$ measured | fold |
-|---|---|---|---|
-| PFBS | 0.014145 | 0.036500 | 2.6 |
-| PFHxS | 0.000443 | 0.000695 | 1.6 |
-| PFHpA | 0.002070 | 0.004450 | 2.2 |
-| PFOA | 0.000864 | 0.002450 | 2.8 |
-| PFOS | 0.000626 | 0.000753 | 1.2 |
-| PFNA | 0.000844 | 0.001870 | 2.2 |
-| PFDA | 0.000486 | 0.000618 | 1.3 |
+| PFAS | $f_u$ binding | $f_u$ measured | fold | source |
+|---|---|---|---|---|
+| PFBA | 0.108833 | 0.229000 | 2.1 | **Allendorf** |
+| PFBS | 0.014145 | 0.036500 | 2.6 | Fischer |
+| PFHxS | 0.000443 | 0.000695 | 1.6 | Fischer |
+| PFHpA | 0.002070 | 0.004450 | 2.2 | Fischer |
+| PFOA | 0.000864 | 0.002450 | 2.8 | Fischer |
+| PFOS | 0.000626 | 0.000753 | 1.2 | Fischer |
+| PFNA | 0.000844 | 0.001870 | 2.2 | Fischer |
+| PFDA | 0.000486 | 0.000618 | 1.3 | Fischer |
 
-Binding-derived spread 32-fold, measured spread 59-fold, maximum disagreement
-2.8×. **Two *measured* human series disagree by up to 4×** (Fischer's own
+Binding-derived spread 246-fold, measured spread 371-fold, maximum
+disagreement 2.8×. **Two *measured* human series disagree by up to 4×** (Fischer's own
 whole-serum values against Ryu's plasma values on PFOA), so neither is ground
 truth.
 
@@ -148,6 +162,7 @@ closes to **1.17×** (Alesio 2022), **1.45×** (Allendorf 2019) and **1.22×**
 
 | PFAS | nC | measured | M1 | fold |
 |---|---|---|---|---|
+| PFBA | 4 | 4 d | 0.42 d | 10 |
 | PFBS | 4 | 51 d | 3.4 d | 15 |
 | PFHxS | 6 | 1635 d | 97.9 d | 17 |
 | PFHpA | 7 | 152 d | 21.5 d | 7 |
@@ -156,7 +171,7 @@ closes to **1.17×** (Alesio 2022), **1.45×** (Allendorf 2019) and **1.22×**
 | PFNA | 9 | 1304 d | 51.0 d | 26 |
 | PFDA | 10 | 862 d | 131.4 d | 7 |
 
-Geometric mean 41 d predicted against 618 d measured.
+Geometric mean 23 d predicted against 331 d measured.
 
 ## M2a — fit the kidney, keep the binding $f_u$
 
@@ -167,38 +182,40 @@ Geometric mean of the per-compound $T_i$, scored **leave-one-out** — which is
 not hygiene here: using a compound's own $T_i$ makes (9) cancel into
 $t_{1/2}=\ln2V_d/CL$ and the model returns 1.000× by arithmetic.
 
-**$\hat T = 0.0500$** — about 95% of what is filtered comes back.
+**$\hat T = 0.0545$** — about 95% of what is filtered comes back.
 
 | PFAS | $T_i$ | measured | M2a | fold |
 |---|---|---|---|---|
-| PFBS | 0.0665 | 51 d | 71 d | 1.4 |
-| PFHxS | 0.0599 | 1635 d | 2019 d | 1.2 |
-| PFHpA | 0.1413 | 152 d | 511 d | **3.4** |
-| PFOA | 0.0201 | 2011 d | 836 d | 2.4 |
-| PFOS | 0.0696 | 1211 d | 1783 d | 1.5 |
-| PFNA | 0.0165 | 1304 d | 848 d | 1.5 |
-| PFDA | 0.0599 | 862 d | 2711 d | 3.1 |
+| PFBA | 0.1007 | 4 d | 8 d | 2.0 |
+| PFBS | 0.0665 | 51 d | 63 d | 1.3 |
+| PFHxS | 0.0599 | 1635 d | 1819 d | 1.1 |
+| PFHpA | 0.1413 | 152 d | 451 d | **3.0** |
+| PFOA | 0.0201 | 2011 d | 773 d | 2.6 |
+| PFOS | 0.0696 | 1211 d | 1600 d | 1.3 |
+| PFNA | 0.0165 | 1304 d | 788 d | 1.7 |
+| PFDA | 0.0599 | 862 d | 2442 d | 2.8 |
 
-**Nothing worse than 3.4×, from one fitted number and a binding constant.**
+**Nothing worse than 3.0×, from one fitted number and binding constants.**
 
 ## M2b — the same model on a measured $f_u$
 
-**$\hat T = 0.0266$.**
+**$\hat T = 0.0286$.**
 
 | PFAS | $T_i$ | measured | M2b | fold |
 |---|---|---|---|---|
-| PFBS | 0.0258 | 51 d | 49 d | 1.0 |
-| PFHxS | 0.0382 | 1635 d | 2498 d | 1.5 |
-| PFHpA | 0.0657 | 152 d | 437 d | 2.9 |
-| PFOA | 0.0071 | 2011 d | 518 d | 3.9 |
-| PFOS | 0.0579 | 1211 d | 3005 d | 2.5 |
-| PFNA | 0.0074 | 1304 d | 701 d | 1.9 |
-| PFDA | 0.0471 | 862 d | 4283 d | **5.0** |
+| PFBA | 0.0479 | 4 d | 8 d | 1.8 |
+| PFBS | 0.0258 | 51 d | 45 d | 1.1 |
+| PFHxS | 0.0382 | 1635 d | 2277 d | 1.4 |
+| PFHpA | 0.0657 | 152 d | 393 d | 2.6 |
+| PFOA | 0.0071 | 2011 d | 492 d | 4.1 |
+| PFOS | 0.0579 | 1211 d | 2712 d | 2.2 |
+| PFNA | 0.0074 | 1304 d | 664 d | 2.0 |
+| PFDA | 0.0471 | 862 d | 3884 d | **4.5** |
 
-## Was one study the right call?
+## Was a single-study source the right call?
 
-Every human albumin series covering at least six of the seven, through the
-identical model:
+Every human albumin series covering at least seven of the eight, through the
+identical model. Fischer's row is its seven alone, before the graft:
 
 | $f_u$ source | n | median | worst |
 |---|---|---|---|
@@ -217,9 +234,9 @@ equal to its own PFBS and *below* its PFOS, impossible for a C12 carboxylate)
 happened to cancel the PFDoDA problem. With PFDoDA out of scope that advantage
 disappears, and Fischer leads outright.
 
-**Fischer does not cover PFBA**, and no binding series covers it usably — see
-the exclusions above. The eight-compound entries in this table all carry PFBA
-as their worst compound.
+Fischer's row here is its seven compounds alone, before the Allendorf graft.
+Every eight-compound entry carries PFBA as its worst compound, which is what
+made a graft preferable to adopting a full-coverage series outright.
 
 ## M4 — split the lumped $T$
 
@@ -227,20 +244,25 @@ $$CL_R=\mathrm{GFR}\,f_u(1-FR)+S
 \;\Longrightarrow\;
 T=(1-FR)+\frac{S}{\mathrm{GFR}\cdot f_u}$$
 
-**$FR = 93.5\%$ reabsorbed, $\hat S = 0.0031$ mL/d/kg.** Median 1.9×, worst
-3.2×.
+**$FR = 93.1\%$ reabsorbed, $\hat S = 0.0000$ mL/d/kg.** Median 1.9×, worst
+3.4×.
 
-**The second parameter buys almost nothing, and that is the finding.** $\hat S$
-has collapsed from 0.0874 mL/d/kg (the previous version, nine compounds, on a
-measured $f_u$) to 0.0031 — a factor of 28. Secretion now accounts for 0–13%
-of renal clearance across the set, against 96% for PFDoDA before. M4 edges M2a
-on the worst case (3.2× against 3.4×) and loses on the median (1.9× against
-1.5×).
+**The secretion parameter has gone to exactly zero.** Not small — zero. With
+PFDoDA out of scope and a good $f_u$ in place, nothing in the data asks for a
+secretion term, and M4 collapses into M2a with its single parameter fitted by
+least squares instead of as a geometric mean. (That is the whole difference
+between $\hat T = 0.0545$ and $1-FR = 0.0692$, and between their scores.)
 
-Two conclusions follow. The secretion term had been **absorbing $f_u$ error and
-one unsupported compound**, not describing a transporter. And within C4–C10
-with a good $f_u$, **one fitted parameter is enough** — the mechanism does not
-need splitting until a genuinely secreted compound is in scope.
+Its history is worth recording. Two versions ago, on nine compounds and a
+measured $f_u$, this split returned $\hat S = 0.0874$ mL/d/kg and improved
+PFDoDA sevenfold, which read as evidence of active secretion. It was not.
+$\hat S$ was the only unbounded parameter available, and it was absorbing
+$f_u$ error and one compound whose renal clearance was never measured. Fix
+both and it vanishes.
+
+**One fitted parameter is enough across C4–C10.** The mechanism does not need
+splitting until a compound with measured urinary clearance and genuine
+evidence of secretion is in scope.
 
 ![](../figures/two_models_scatter.png)
 
@@ -263,15 +285,18 @@ studies, $\rho$(log albumin concentration, chain-length slope) $=-0.59$; every
 study above 100 µM albumin returns a flat slope.
 
 **The kidney buys the order of magnitude.** M1 → M2a, with $f_u$ held fixed, is
-the single largest step: 15.0× → 1.5×.
+the single largest step: 15.0× → 2.0×.
 
 **One parameter is enough across the usable range.** M4's secretion term
 collapses to near zero once PFDoDA is out — it had been absorbing $f_u$ error
 and one unsupported compound, not describing a transporter.
 
-**Both exclusions are input failures, not model failures.** PFDoDA has sound
-binding and unusable clearance; PFBA has sound clearance and unusable binding.
-Each is scored in the notebook on parameters fitted without it.
+**Bovine albumin is usable, and that was worth testing rather than assuming.**
+Paired within Fischer over 27 compounds, bovine minus human is +0.02 log.
+
+**A graft is legitimate only if it survives rescaling.** Allendorf's PFBA
+gives the same answer raw or rescaled; Chen's does not. Two grafts scoring
+within 0.1× of each other raw were separated entirely by that test.
 
 **$T$ is an upper bound throughout**, because the renal clearance feeding it is
 a residual rather than a measurement.
@@ -288,13 +313,10 @@ series without anyone needing to know the answer first.
 
 ## Next
 
-1. **A usable PFBA binding measurement** would close the short-chain end. It
-   needs a method with signal at ~77% bound, which the current literature
-   lacks; a direct $f_u$ measurement is the more likely route.
-2. **Revisit the bovine series.** Allendorf 2019 reaches 1.4× median against
-   Ryu and validates internally at 1.45×, better than anything human. It is
-   excluded only on species grounds — and two *human* measurements already
-   differ by 4×.
+1. **Apply the species finding across the review.** Bovine series have been
+   excluded project-wide on an assumption that now fails a direct paired test.
+   Allendorf is one of several that become available.
+2. **Resolve PFDoDA's renal clearance**, the one input that blocks C11–C12.
 3. **Leave the $FR$/$S$ split parked** until a compound with measured urinary
    clearance and evidence of secretion is in scope.
 
