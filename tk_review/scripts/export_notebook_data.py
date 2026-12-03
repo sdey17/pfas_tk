@@ -209,5 +209,39 @@ write("abraham2024_clearance_routes.csv",
       ["chemical", "cl_urinary_mL_min", "cl_total_mL_min", "cl_faecal_mL_min"],
       [[c, u, t, f] for c, u, t, f in ABRAHAM_T4])
 
+
+# ------------------------------------------------ PHG-guided human half-lives
+# TARGET HALF-LIVES, selected under the criteria OEHHA applies in the 2024
+# PFOA/PFOS Public Health Goal, section 4.7:
+#   * serum-decay studies in populations whose exposure has CEASED
+#   * NOT derived through an assumed Vd or a kinetic model (the PHG rejects
+#     Worley 2017b, Zhang 2013b, Fu 2016, Gomis 2017 and Dourson 2019 on
+#     exactly this ground)
+#   * prefer large N and documented drinking-water decline
+#
+# PFOA and PFOS are OEHHA's own stated choices (2.7 and 3.4 years, Li 2017e /
+# Li 2018c). The PHG covers no other compound, so the remaining five are
+# picked from db/human_halflife_extended.csv by the same criteria.
+#
+# Abraham 2024 is EXCLUDED throughout. Its half-life is a fitted one- or
+# two-compartment terminal slope (t = ln2/k_el) and its clearance is derived
+# from that same fit (CL = k_el*Vd), so neither is an independent observation
+# of elimination in a population.
+PHG_HALFLIFE = [
+    # chemical, t_half_y, ci_low_y, ci_high_y, n_subjects, study, oehha_selected
+    ("PFBA",  0.0082, 0.0049, 0.0115,    9, "Chang 2008 PFBA workers", False),
+    ("PFBS",  0.1200, 0.1000, 0.1500,   17, "Xu 2020 Arvidsjaur airport", False),
+    ("PFHpA", 0.1700, 0.1400, 0.2200,   17, "Xu 2020 Arvidsjaur airport", False),
+    ("PFHxS", 5.3900, 5.2800, 5.5100, 5757, "Batzella 2024 Veneto", False),
+    ("PFOA",  2.7000, 2.5000, 2.9000,  455, "Li 2017e / Li 2018c", True),
+    ("PFOS",  3.4000, None,   None,     106, "Li 2018c", True),
+    ("PFNA",  3.5200, None,   None,      68, "Yu 2021 New Jersey", False),
+]
+write("human_halflife_phg.csv",
+      ["chemical", "t_half_y", "t_half_d", "ci_low_y", "ci_high_y",
+       "n_subjects", "study", "oehha_selected"],
+      [[c, y, round(y * 365.25, 1), lo, hi, n, st, sel]
+       for c, y, lo, hi, n, st, sel in PHG_HALFLIFE])
+
 print()
 print("Data/ is self-contained: the notebooks read nothing else.")

@@ -2,26 +2,28 @@
 
 **One chain of equations, four rungs, one change per step.** Scope: straight-chain
 perfluoroalkyl carboxylic and sulfonic acids with **4 to 10 perfluorinated
-carbons** — **eight** compounds, all fitted.
+carbons** — **seven** compounds, scored against observed population
+half-lives selected under the OEHHA PHG's own criteria.
 
 | | M1 | M2a | M2b | M4 |
 |---|---|---|---|---|
 | fitted parameters | **0** | **1** | **1** | **2** |
 | $f_u$ from | binding | binding | **measured** | binding |
 | tubular factor | $T=1$ | $T$ fitted | $T$ fitted | split into $FR$, $S$ |
-| median fold error | 15.0× | **2.0×** | 2.2× | 1.9× |
-| worst fold error | 41.4× | **3.0×** | 4.5× | 3.4× |
+| median fold error | 14.7× | **1.6×** | 2.1× | 1.8× |
+| worst fold error | 25.2× | 6.4× | 6.0× | **5.4×** |
 
 For reference, predicting a single number for every compound (the null) gives
-6.2× median and 147.8× worst.
+7.5× median and 150.4× worst.
 
 **M1 → M2a** fits the kidney and changes nothing else. **M2a → M2b** changes
 only where $f_u$ comes from. **M2b → M4** stops lumping two mechanisms into
 one constant.
 
 > **The headline.** A binding-derived $f_u$ from **two well-chosen studies,
-> put on a common scale** beats a measured unbound fraction — 2.0× against
-> 2.2× on the median, 3.0× against 4.5× on the worst case. An earlier version of this document
+> put on a common scale** beats a measured unbound fraction — 1.6× against
+> 2.1× on the median. The two are level on the worst case (6.4× against
+> 6.0×), both missing on PFHpA. An earlier version of this document
 > concluded the opposite, because it averaged binding constants across sixteen
 > studies. That averaging, not the binding data, was the problem.
 
@@ -89,15 +91,72 @@ graft score almost identically (1.7×/3.0× against 1.6×/3.1×). Picking betwee
 them on score alone would have been a coin flip. The rescaling test is what
 makes it a decision.
 
-## The one documented exclusion
+## The half-life target: observed, not modelled
 
-**PFDoDA (C12)** sits outside the cutoff and is excluded for want of usable
-**clearance**: Abraham's Table 4 reports it as **n.d. — not detected — in
-urine**, so its renal clearance is a residual (total minus faecal) rather than
-a measurement. Its *binding* is sound — Fischer's logK rises to 5.05, the
-highest in its set. Scored on a $\hat T$ fitted without it, it misses by 36×.
-The exclusion is for an unsupported input, not a bad score, and the notebook
-scores it so a reader can check.
+**Abraham 2024 is no longer the target.** His half-life is a fitted one- or
+two-compartment terminal slope, $t_{1/2} = \ln 2/k_{el}$, and his clearance
+comes from the same fit, $CL = k_{el}V_d$ — so neither is an independent
+observation of elimination in a population.
+
+The targets are now observed population half-lives, selected under the
+criteria OEHHA applies in the **2024 PFOA/PFOS Public Health Goal, §4.7**:
+serum-decay studies in populations whose exposure has *ceased*, and **not**
+values derived through an assumed $V_d$ or a kinetic model — the PHG rejects
+Worley 2017b, Zhang 2013b, Fu 2016, Gomis 2017 and Dourson 2019 on exactly
+that ground.
+
+| PFAS | nC | $t_{1/2}$ (y) | $t_{1/2}$ (d) | N | source |
+|---|---|---|---|---|---|
+| PFBA | 4 | 0.0082 | 3 | 9 | Chang 2008, PFBA workers |
+| PFBS | 4 | 0.12 | 44 | 17 | Xu 2020, Arvidsjaur airport |
+| PFHpA | 7 | 0.17 | 62 | 17 | Xu 2020, Arvidsjaur airport |
+| PFHxS | 6 | 5.39 | 1969 | 5757 | Batzella 2024, Veneto |
+| **PFOA** | 8 | **2.7** | 986 | 455 | **Li 2017e / Li 2018c — OEHHA's choice** |
+| **PFOS** | 8 | **3.4** | 1242 | 106 | **Li 2018c — OEHHA's choice** |
+| PFNA | 9 | 3.52 | 1286 | 68 | Yu 2021, New Jersey |
+
+PFOA and PFOS are OEHHA's own stated values. The PHG covers no other
+compound, so the remaining five are drawn from `db/human_halflife_extended.csv`
+by the same criteria.
+
+**Against Abraham**, these differ by 1.0× to 2.4× — closest on PFOS and PFNA,
+furthest on PFHpA (62 d against 152 d) and PFOA (986 d against 2011 d).
+
+**$V_d$ is still Abraham's**, because no other source covers these compounds.
+That is a real limitation: the volume comes from the same fit whose half-life
+we just rejected. It is stated rather than hidden, and it is the next thing to
+fix.
+
+## The modified equation (9)
+
+Dropping Abraham's clearance means $T$ can no longer be built from it.
+Reconstruct it instead from the observed half-life and the volume. From (3),
+$CL = \ln 2\,V_d/t_{1/2}$; substituting into (2) rearranged:
+
+$$\boxed{\;T_i = \frac{\ln 2\;V_d\,s_i}{t_{1/2,i}\;f_{u,i}\;\mathrm{GFR}}\;}\tag{9'}$$
+
+with $s_i$ the urinary share. Still an upper bound on $T$, because $s$ is a
+residual for the long-chain compounds. The prediction form (8) is unchanged.
+
+One consequence is an improvement: because the observed $t_{1/2}$ is no longer
+$\ln2\,V_d/CL$ from the same source, **$V_d$ no longer cancels from the fold
+error**. The earlier version was, in effect, a clearance test wearing a
+half-life label. This one is not.
+
+## What is excluded, and why
+
+**PFDoDA (C12)** — outside the cutoff, and no usable clearance: Abraham's
+Table 4 reports it **n.d. in urine**. Its binding is sound (Fischer's logK
+reaches 5.05, the highest in its set).
+
+**PFDA (C10)** — in scope by chain length, but **no usable half-life**. Every
+value for it in the compilation comes from Abraham; no population serum-decay
+study reports it.
+
+Of the seven that remain, only **PFOA (N=455), PFOS (N=106) and PFHxS
+(N=5757)** have a well-determined target. PFBA, PFBS, PFHpA and PFNA rest on
+one or two studies each, N = 9 to 68. Conclusions about those four are
+correspondingly weak.
 
 ## Three corrections since the previous version
 
@@ -106,13 +165,15 @@ clearance twice (114.8 and 112.5 mL/min) and used the mean, **113.7 mL/min**,
 for every kinetic calculation. We had been using 2570 mL/d/kg — the textbook
 125 mL/min at 70 kg — **1.29× too high** for an 82 kg man. Now 1997 mL/d/kg.
 
-**2. The urinary clearance is an upper bound, and is labelled as one.** Table 4
-prints "n.d." for PFOA, PFNA, PFDA, PFHxS and PFOS. What this analysis calls
-renal clearance is *total minus measured faecal*: a residual meaning
+**2. The urinary share is an upper bound, and is labelled as one.** Abraham's
+Table 4 prints "n.d." for PFOA, PFNA, PFDA, PFHxS and PFOS, so the renal
+fraction used in (9′) is *total minus measured faecal* — a residual meaning
 "everything not accounted for by faeces". Every $T$ derived from it is an
 upper bound.
 
-**3. The PFDoDA secretion claim is withdrawn.** It rested on $T=1.22>1$, which
+**3. Abraham's half-life and clearance are no longer used** — see above.
+
+**4. The PFDoDA secretion claim is withdrawn.** It rested on $T=1.22>1$, which
 appears only with one $f_u$ source and on that unmeasured urinary clearance.
 Fischer's $f_u$ gives $T=0.71$ — ordinary reabsorption.
 
@@ -160,18 +221,17 @@ closes to **1.17×** (Alesio 2022), **1.45×** (Allendorf 2019) and **1.22×**
 
 ## M1 — binding only, nothing fitted
 
-| PFAS | nC | measured | M1 | fold |
+| PFAS | nC | observed | M1 | fold |
 |---|---|---|---|---|
-| PFBA | 4 | 4 d | 0.42 d | 10 |
-| PFBS | 4 | 51 d | 3.4 d | 15 |
-| PFHxS | 6 | 1635 d | 97.9 d | 17 |
-| PFHpA | 7 | 152 d | 21.5 d | 7 |
-| PFOA | 8 | 2011 d | 48.6 d | **41** |
-| PFOS | 8 | 1211 d | 84.3 d | 14 |
-| PFNA | 9 | 1304 d | 51.0 d | 26 |
-| PFDA | 10 | 862 d | 131.4 d | 7 |
+| PFBA | 4 | 3 d | 0.42 d | 7 |
+| PFBS | 4 | 44 d | 3.4 d | 13 |
+| PFHxS | 6 | 1969 d | 97.9 d | 20 |
+| PFHpA | 7 | 62 d | 21.5 d | 3 |
+| PFOA | 8 | 986 d | 48.6 d | 20 |
+| PFOS | 8 | 1242 d | 84.3 d | 15 |
+| PFNA | 9 | 1286 d | 51.0 d | **25** |
 
-Geometric mean 23 d predicted against 331 d measured.
+Geometric mean 18 d predicted against 220 d observed.
 
 ## M2a — fit the kidney, keep the binding $f_u$
 
@@ -182,35 +242,36 @@ Geometric mean of the per-compound $T_i$, scored **leave-one-out** — which is
 not hygiene here: using a compound's own $T_i$ makes (9) cancel into
 $t_{1/2}=\ln2V_d/CL$ and the model returns 1.000× by arithmetic.
 
-**$\hat T = 0.0545$** — about 95% of what is filtered comes back.
+**$\hat T = 0.0705$** — about 93% of what is filtered comes back.
 
-| PFAS | $T_i$ | measured | M2a | fold |
+| PFAS | $T_i$ | observed | M2a | fold |
 |---|---|---|---|---|
-| PFBA | 0.1007 | 4 d | 8 d | 2.0 |
-| PFBS | 0.0665 | 51 d | 63 d | 1.3 |
-| PFHxS | 0.0599 | 1635 d | 1819 d | 1.1 |
-| PFHpA | 0.1413 | 152 d | 451 d | **3.0** |
-| PFOA | 0.0201 | 2011 d | 773 d | 2.6 |
-| PFOS | 0.0696 | 1211 d | 1600 d | 1.3 |
-| PFNA | 0.0165 | 1304 d | 788 d | 1.7 |
-| PFDA | 0.0599 | 862 d | 2442 d | 2.8 |
+| PFBA | 0.1403 | 3 d | 7 d | 2.2 |
+| PFBS | 0.0768 | 44 d | 48 d | 1.1 |
+| PFHxS | 0.0497 | 1969 d | 1311 d | 1.5 |
+| PFHpA | 0.3457 | 62 d | 397 d | **6.4** |
+| PFOA | 0.0411 | 986 d | 631 d | 1.6 |
+| PFOS | 0.0679 | 1242 d | 1189 d | 1.0 |
+| PFNA | 0.0167 | 1286 d | 569 d | 2.3 |
 
-**Nothing worse than 3.0×, from one fitted number and binding constants.**
+**Six of seven inside 2.3×**, from one fitted number and binding constants.
+PFHpA is the outlier at 6.4× — and its target rests on a single 17-person
+cohort (Xu 2020), which differs from Abraham by 2.4×. It is the least
+well-determined point in the set.
 
 ## M2b — the same model on a measured $f_u$
 
-**$\hat T = 0.0286$.**
+**$\hat T = 0.0348$.**
 
-| PFAS | $T_i$ | measured | M2b | fold |
+| PFAS | $T_i$ | observed | M2b | fold |
 |---|---|---|---|---|
-| PFBA | 0.0479 | 4 d | 8 d | 1.8 |
-| PFBS | 0.0258 | 51 d | 45 d | 1.1 |
-| PFHxS | 0.0382 | 1635 d | 2277 d | 1.4 |
-| PFHpA | 0.0657 | 152 d | 393 d | 2.6 |
-| PFOA | 0.0071 | 2011 d | 492 d | 4.1 |
-| PFOS | 0.0579 | 1211 d | 2712 d | 2.2 |
-| PFNA | 0.0074 | 1304 d | 664 d | 2.0 |
-| PFDA | 0.0471 | 862 d | 3884 d | **4.5** |
+| PFBA | 0.0667 | 3 d | 6 d | 2.1 |
+| PFBS | 0.0297 | 44 d | 36 d | 1.2 |
+| PFHxS | 0.0317 | 1969 d | 1764 d | 1.1 |
+| PFHpA | 0.1608 | 62 d | 370 d | **6.0** |
+| PFOA | 0.0145 | 986 d | 425 d | 2.3 |
+| PFOS | 0.0564 | 1242 d | 2179 d | 1.8 |
+| PFNA | 0.0075 | 1286 d | 512 d | 2.5 |
 
 ## Was a single-study source the right call?
 
@@ -244,8 +305,8 @@ $$CL_R=\mathrm{GFR}\,f_u(1-FR)+S
 \;\Longrightarrow\;
 T=(1-FR)+\frac{S}{\mathrm{GFR}\cdot f_u}$$
 
-**$FR = 93.1\%$ reabsorbed, $\hat S = 0.0000$ mL/d/kg.** Median 1.9×, worst
-3.4×.
+**$FR = 91.9\%$ reabsorbed, $\hat S = 0.0000$ mL/d/kg.** Median 1.8×, worst
+5.4×.
 
 **The secretion parameter has gone to exactly zero.** Not small — zero. With
 PFDoDA out of scope and a good $f_u$ in place, nothing in the data asks for a
@@ -285,7 +346,7 @@ studies, $\rho$(log albumin concentration, chain-length slope) $=-0.59$; every
 study above 100 µM albumin returns a flat slope.
 
 **The kidney buys the order of magnitude.** M1 → M2a, with $f_u$ held fixed, is
-the single largest step: 15.0× → 2.0×.
+the single largest step: 14.7× → 1.6×.
 
 **One parameter is enough across the usable range.** M4's secretion term
 collapses to near zero once PFDoDA is out — it had been absorbing $f_u$ error
@@ -313,10 +374,14 @@ series without anyone needing to know the answer first.
 
 ## Next
 
-1. **Apply the species finding across the review.** Bovine series have been
-   excluded project-wide on an assumption that now fails a direct paired test.
-   Allendorf is one of several that become available.
-2. **Resolve PFDoDA's renal clearance**, the one input that blocks C11–C12.
+1. **Replace Abraham's $V_d$.** It is now the only input still coming from
+   the fit whose half-life this analysis rejects. OEHHA reviews $V_d$ in PHG
+   §4.8 but settles on no single value, and notes the estimates are wide.
+   Until it is replaced, (9′) inherits that dependence.
+2. **Strengthen the four thin targets.** PFBA, PFBS, PFHpA and PFNA rest on
+   one or two studies each; PFHpA is already the model's worst case.
+3. **Apply the species finding across the review.** Bovine series have been
+   excluded project-wide on an assumption that fails a direct paired test.
 3. **Leave the $FR$/$S$ split parked** until a compound with measured urinary
    clearance and evidence of secretion is in scope.
 

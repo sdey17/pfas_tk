@@ -90,15 +90,40 @@ def fold(pred, obs):
 N_CARBON_MAX = 10
 
 HUM_ALL = pd.read_csv(DATA / "human_tk.csv").set_index("chemical")
-HUM = HUM_ALL[HUM_ALL["n_carbons"] <= N_CARBON_MAX]
+
+# TARGET HALF-LIVES: observed population values, selected under the criteria
+# OEHHA applies in the 2024 PFOA/PFOS Public Health Goal (section 4.7). PFOA
+# (2.7 y) and PFOS (3.4 y) are OEHHA's own stated choices.
+#
+# Abraham 2024 is NOT used for the half-life. His t_half is a fitted one- or
+# two-compartment terminal slope, t = ln2/k_el, and his clearance comes from
+# the same fit (CL = k_el*Vd) -- so neither is an independent observation of
+# elimination. V_d is still his, because no other source covers these
+# compounds; that is stated as a limitation rather than hidden.
+PHG = pd.read_csv(DATA / "human_halflife_phg.csv").set_index("chemical")
+HUM = HUM_ALL[(HUM_ALL["n_carbons"] <= N_CARBON_MAX)
+              & HUM_ALL.index.isin(PHG.index)]
 CS = sorted(HUM.index, key=lambda c: (HUM.loc[c, "n_carbons"], c))
 DROPPED = [c for c in HUM_ALL.index if c not in HUM.index]
+
+
+def t_half(chem):
+    """Observed half-life, days. PHG-guided, never Abraham."""
+    return PHG.loc[chem, "t_half_d"]
 print("GFR  = %.0f mL/day/kg  (%.1f mL/min at %.0f kg)"
       % (GFR_HUMAN, 113.7, BODY_KG))
 print("%d compounds (nC <= %d): %s" % (len(CS), N_CARBON_MAX, ", ".join(CS)))
-print("excluded by the cutoff: %s"
+print("excluded: %s"
       % (", ".join("%s (C%d)" % (c, HUM_ALL.loc[c, "n_carbons"])
-                   for c in DROPPED) or "none"))'''
+                   for c in DROPPED) or "none"))
+print()
+print("%-8s %10s %11s %9s  %s"
+      % ("PFAS", "t_half (y)", "t_half (d)", "n", "source"))
+for c in CS:
+    print("%-8s %10.4f %11.0f %9s  %s%s"
+          % (c, PHG.loc[c, "t_half_y"], PHG.loc[c, "t_half_d"],
+             PHG.loc[c, "n_subjects"], PHG.loc[c, "study"],
+             "  [OEHHA's choice]" if PHG.loc[c, "oehha_selected"] else ""))'''
 
 CLEAR = r'''# ---- renal clearance: what the kidney actually removed ---------------------
 # T describes the kidney, so clearance that left by the gut must not be
@@ -219,7 +244,7 @@ def model1(chem):
 print("%-8s %4s %10s %10s %9s" % ("PFAS", "nC", "measured", "Model 1", "fold"))
 f1 = {}
 for c in FIT:
-    obs = HUM.loc[c, "t_half_d"]
+    obs = t_half(c)
     f1[c] = fold(model1(c), obs)
     print("%-8s %4d %10.0f %10.2f %8.0fx"
           % (c, HUM.loc[c, "n_carbons"], obs, model1(c), f1[c]))
@@ -228,15 +253,24 @@ print()
 print("median %.0fx   worst %.0fx" % (m[len(m) // 2], m[-1]))
 print("geometric mean  predicted %.1f d   measured %.0f d"
       % (gmean(model1(c) for c in FIT),
-         gmean(HUM.loc[c, "t_half_d"] for c in FIT)))'''
+         gmean(t_half(c) for c in FIT)))'''
 
 M2A = '''# ---- Model 2a: same f_u, but T is fitted ----------------------------------
 # One number, shared by all compounds, scored LEAVE-ONE-OUT. The leave-one-out
 # is not hygiene here: using a compound's own T_i makes equation (9) cancel
 # into t = ln2*Vd/CL, and the "model" becomes arithmetic that returns 1.000x.
 def tubular(chem, fu):
-    """Equation (9). An UPPER BOUND, because cl_renal is one."""
-    return cl_renal(chem) / (fu(chem) * GFR_HUMAN)
+    """Equation (9), revised. Clearance is no longer taken from Abraham --
+    it is reconstructed from the OBSERVED half-life and the volume:
+
+        CL = ln2 * Vd / t_half                        (3) rearranged
+        T  = CL * s / (f_u * GFR)                     (2) rearranged
+           = ln2 * Vd * s / (t_half * f_u * GFR)
+
+    with s the urinary share. Still an UPPER BOUND on T, because s is a
+    residual for the long-chain compounds."""
+    return (LN2 * HUM.loc[chem, "vd_mL_kg"] * URINARY_SHARE.get(chem, 1.0)
+            / (t_half(chem) * fu(chem) * GFR_HUMAN))
 
 
 def fitted_T_model(chem, fu, pool):
@@ -250,7 +284,7 @@ print()
 print("%-8s %10s %10s %10s %8s" % ("PFAS", "T_i", "measured", "Model 2a", "fold"))
 f2a = {}
 for c in FIT:
-    obs = HUM.loc[c, "t_half_d"]
+    obs = t_half(c)
     pred = fitted_T_model(c, fu_binding, FIT)
     f2a[c] = fold(pred, obs)
     print("%-8s %10.4f %10.0f %10.0f %7.1fx" % (c, Ta[c], obs, pred, f2a[c]))
@@ -265,7 +299,7 @@ print()
 print("%-8s %10s %10s %10s %8s" % ("PFAS", "T_i", "measured", "Model 2b", "fold"))
 f2b = {}
 for c in FIT:
-    obs = HUM.loc[c, "t_half_d"]
+    obs = t_half(c)
     pred = fitted_T_model(c, fu_measured, FIT)
     f2b[c] = fold(pred, obs)
     print("%-8s %10.4f %10.0f %10.0f %7.1fx" % (c, Tb[c], obs, pred, f2b[c]))
@@ -305,7 +339,7 @@ def score(fu_map, drop=()):
         t_hat = gmean(cl_renal(x) / (fu_map[x] * GFR_HUMAN)
                       for x in pool if x != c)
         p = LN2 * HUM.loc[c, "vd_mL_kg"] / (fu_map[c] * GFR_HUMAN * t_hat)
-        f.append(fold(p, HUM.loc[c, "t_half_d"]))
+        f.append(fold(p, t_half(c)))
     f.sort()
     return len(pool), f[len(f) // 2], f[-1]
 
@@ -340,7 +374,7 @@ def fit_FR_S(pool, fu):
                 for c in pool:
                     cl = fu(c) * GFR_HUMAN * a + S
                     e += (math.log(LN2 * HUM.loc[c, "vd_mL_kg"] / cl)
-                          - math.log(HUM.loc[c, "t_half_d"])) ** 2
+                          - math.log(t_half(c))) ** 2
                 if best is None or e < best[0]:
                     best = (e, a, S)
         _, a, S = best
@@ -362,7 +396,7 @@ for c in FIT:
     a, S = fit_FR_S([x for x in FIT if x != c], fu_binding)   # leave-one-out
     ft, st_ = fu_binding(c) * GFR_HUMAN * a, S
     pred = LN2 * HUM.loc[c, "vd_mL_kg"] / (ft + st_)
-    obs = HUM.loc[c, "t_half_d"]
+    obs = t_half(c)
     f4[c] = fold(pred, obs)
     print("%-8s %12.4f %12.4f %6.0f%% %10.0f %9.0f %6.1fx"
           % (c, ft, st_, 100 * st_ / (ft + st_), obs, pred, f4[c]))
@@ -375,19 +409,21 @@ print("carries f_u, so secretion's SHARE rises as binding gets stronger --")
 print("without the transporter changing at all.")'''
 
 
-EXCL_CODE = '''# ---- PFDoDA: the one documented exclusion ---------------------------------
-print("PFDoDA (C12) -- excluded for want of usable CLEARANCE")
-print("  Abraham Table 4 reports it as n.d. (not detected) in urine, so its")
-print("  renal clearance is a residual, not a measurement. Its binding is")
-print("  fine: Fischer's logK rises to 5.05, the highest in its set.")
-t_hat = gmean(tubular(x, fu_binding) for x in FIT)
-if "PFDoDA" in FISCHER_H and "PFDoDA" in HUM_ALL.index:
-    fu_d = 1.0 / (1.0 + 10 ** FISCHER_H["PFDoDA"] * C_ALB_KG_L)
-    pred = LN2 * HUM_ALL.loc["PFDoDA", "vd_mL_kg"] / (fu_d * GFR_HUMAN * t_hat)
-    obs = HUM_ALL.loc["PFDoDA", "t_half_d"]
-    print("  scored anyway on a T-hat fitted without it: %.0f d against %.0f d"
-          % (pred, obs))
-    print("  (%.0fx). Not a fair test of any model." % fold(pred, obs))'''
+EXCL_CODE = '''# ---- what is excluded, and why -------------------------------------------
+print("PFDoDA (C12) -- outside the C4-C10 cutoff, and no usable CLEARANCE")
+print("  Abraham Table 4 reports it n.d. (not detected) in urine. Its")
+print("  binding is fine: Fischer's logK reaches 5.05, highest in its set.")
+print()
+print("PFDA (C10) -- in scope by chain length, but no usable HALF-LIFE")
+print("  Every half-life for it in db/human_halflife_extended.csv comes")
+print("  from Abraham, which this analysis does not use. No population")
+print("  serum-decay study in the compilation reports PFDA.")
+print()
+print("PFBA, PFBS, PFHpA, PFNA rest on ONE or TWO studies each (n = 9 to")
+print("68). Only PFOA, PFOS and PFHxS have a well-determined target:")
+for c in CS:
+    k = PHG.loc[c, "n_subjects"]
+    print("   %-7s n = %-6s %s" % (c, k, PHG.loc[c, "study"]))'''
 
 
 GRAFT_CODE = '''# ---- why PFBA comes from Allendorf and not from Chen ----------------------
@@ -403,7 +439,7 @@ def score_with(logk_map, label):
     for c in pool:
         t = gmean(T[x] for x in pool if x != c)
         pr = LN2 * HUM.loc[c, "vd_mL_kg"] / (fu[c] * GFR_HUMAN * t)
-        f.append(fold(pr, HUM.loc[c, "t_half_d"]))
+        f.append(fold(pr, t_half(c)))
         if c == "PFBA":
             pf = f[-1]
     f.sort()
@@ -434,8 +470,8 @@ print("about a log unit too low and the error cancelled. Same failure mode")
 print("that disqualified Chen's PFDoDA earlier. Not used.")'''
 
 CMP = '''# ---- the ladder ------------------------------------------------------------
-null = {c: gmean(HUM.loc[x, "t_half_d"] for x in FIT if x != c) for c in FIT}
-fn = {c: fold(null[c], HUM.loc[c, "t_half_d"]) for c in FIT}
+null = {c: gmean(t_half(x) for x in FIT if x != c) for c in FIT}
+fn = {c: fold(null[c], t_half(c)) for c in FIT}
 rows = [("NULL  one number for all", "0", fn),
         ("M1    binding f_u, T = 1", "0", f1),
         ("M2a   binding f_u, T fitted", "1", f2a),
@@ -462,7 +498,7 @@ ax.plot([lo, hi], [lo, hi], color=GREY, lw=1.1, zorder=1)
 ax.annotate("exact agreement", (1.3, 1.3), xytext=(-2, 7),
             textcoords="offset points", color=GREY, fontsize=9, rotation=45)
 
-obs = [HUM.loc[c, "t_half_d"] for c in FIT]
+obs = [t_half(c) for c in FIT]
 ax.scatter(obs, [model1(c) for c in FIT], s=42, color=ORANGE,
            edgecolor="white", linewidth=0.8, zorder=3, label="M1  T = 1")
 ax.scatter(obs, [fitted_T_model(c, fu_binding, FIT) for c in FIT], s=46,
@@ -481,7 +517,7 @@ ax.scatter(obs, m4p, s=42, color=AQUA, edgecolor="white", linewidth=0.8,
 # anchor on M1's LOWEST prediction: the panel below it is empty, and the
 # first point now sits on the diagonal label.
 _lo = min(FIT, key=model1)
-ax.annotate("M1\\nbinding only", (HUM.loc[_lo, "t_half_d"], model1(_lo)),
+ax.annotate("M1\\nbinding only", (t_half(_lo), model1(_lo)),
             xytext=(14, -4), textcoords="offset points", color=ORANGE,
             fontsize=9)
 ax.set(xscale="log", yscale="log", xlim=(lo, hi), ylim=(lo, hi),
@@ -589,11 +625,10 @@ Two terms with different shapes: $(1-FR)$ is bounded and carries no $f_u$;
 $S/(\mathrm{GFR}f_u)$ is unbounded and scales as $1/f_u$. A single shared $T$
 can represent the first and not the second."""),
         co(M4),
-        md(r"""## The documented exclusion
+        md(r"""## What is excluded, and why
 
-The C4–C10 cutoff admits eight compounds and the fit uses all eight. PFDoDA
-(C12) sits outside the cutoff and is scored below on a $\hat T$ fitted
-without it, so the exclusion is not silent."""),
+Two compounds drop out, for different reasons: PFDoDA for want of usable
+clearance, PFDA for want of a half-life that is not Abraham's."""),
         co(EXCL_CODE),
         md("## The ladder"),
         co(CMP),
