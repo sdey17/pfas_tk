@@ -863,38 +863,63 @@ excluded from the fit. This is a genuine out-of-sample test.
 | PFUnDA | 11 | 5.18 | 0.000172 | 2288 d | Abraham, n=1 — 584 d | 3.9× |
 | PFDoDA | 12 | 5.05 | 0.000233 | 1696 d | Abraham, n=1 — 295 d | 5.7× |
 
-### Where it works, and where it stops
+### Is Abraham a valid yardstick?
 
-**C6–C10 — three out-of-sample hits inside 1.3×.** PFHxA 1.3×, PFPeS 1.2×,
-PFDA 1.1×, matching the 1.3× median of the eight *fitted* compounds. **PFDA
-is the one that matters**: it is the C10 endpoint, the question left open by
-PFNA's 3.2× miss at C9, and the model reaches it to within 10% having never
-seen it.
+Abraham is **not a target anywhere in the fitted set** — that decision
+stands. But four of the six rows above are *checked* against him, which is a
+different role and one I had not examined. His half-life series must face the
+same graft test as every other donor in this document:
 
-**C5 — PFPeA at 5.2×.** Its $f_u$ is 0.15: the compound is barely bound, so
-an albumin-binding model has little to work with. The chain assumes binding
-governs filtration; at 85% free it does not.
+| PFBA | PFBS | PFHpA | PFHxS | PFNA | PFOA | PFOS | spread |
+|---|---|---|---|---|---|---|---|
+| +0.15 | +0.06 | +0.39 | −0.08 | +0.01 | +0.31 | −0.01 | **0.47 log** |
 
-**C11–C12 — over-predicted, 3.9× and 5.7×.** Binding keeps rising with chain
-length, but the observed half-life *turns over*: PFDA 862 d, PFUnDA 584 d,
-PFDoDA 295 d. Very long chains leave the plasma for tissue and the faecal
-route, and equation (8) models renal elimination of an albumin-bound solute.
-Past C10 that is no longer what sets the half-life.
+**That is not a common scale**, by the same criterion that rejected Chen
+(0.61), OEHHA's $V_d$ (0.62) and Abraham's own $V_d$ (0.37). And the
+disagreement is compound-specific rather than a constant offset:
 
-> **Domain of applicability: roughly C6 to C10.** Inside it, the model
-> predicts an unmeasured half-life about as well as it reproduces a measured
-> one. Outside it, in both directions, it does not — and the failures are
-> mechanistically interpretable rather than random.
+- **sulfonates** — PFBS +0.06, PFHxS −0.08, PFOS −0.01: all within 20%
+- **carboxylates** — PFNA +0.01, PFBA +0.14, PFOA +0.31, PFHpA +0.39
 
-### What this is worth, honestly
+Worse, his own C4–C7 carboxylates are **non-monotonic**: 4.2, 0.5, 1.5,
+152 d at C4, C5, C6, C7. A series that disorders itself by 8× cannot
+calibrate a prediction at C5 or C6.
 
-Every comparison above rests on **one study**, three of them on Abraham's
-single subject. PFHxA's three sources span **400-fold**, so its 1.3× against
-Russell is a choice as much as a result — against Abraham it is 16.2×. The
-defensible claim is the *range*, C6–C10, not the individual fold errors.
+### What survives, what I withdraw
 
-The two cleanest points are PFPeS (1.2× against a 17-person cohort) and PFDA
-(1.1× against a controlled oral dose). Those are the ones to quote.
+**Survives — PFDA, 1.1×.** The strongest check available. Abraham's
+long-chain values are his best (PFOS, PFNA, PFHxS all within 20% of
+population estimates) and his C10–C12 series turns over smoothly
+(862, 584, 295 d). Still one subject, and the yardstick carries roughly 2× of
+its own uncertainty — so read it as *"the right order of magnitude at C10"*,
+not as 1.1×.
+
+**Survives, weakly — PFHxA, 1.3× against Russell 2013.** Russell is $n=5$,
+observed decay, and independent of Abraham, which makes it the better
+yardstick here. But the three sources span 400-fold.
+
+**Withdrawn — PFPeS, 1.2×.** The yardstick is Xu's 230 d: *the same value
+this document rejects as a target* because Xu's 152 d follow-up covers only
+0.66 of a PFPeS half-life. A number not good enough to fit to is not good
+enough to validate against. I should not have quoted it as one of the two
+cleanest points.
+
+**Withdrawn — PFPeA, 5.2×.** The yardstick is Abraham's 0.5 d, from the
+non-monotonic segment. It cannot support the claim I drew from it — that the
+model fails at C5 because binding is too weak. That may well be true; this is
+not evidence for it.
+
+**Kept — the C11–C12 over-prediction (3.9×, 5.7×).** It rests on Abraham
+alone, but on his reliable segment, and the mechanism is independently
+sensible: binding keeps rising with chain length while the observed half-life
+turns over, because very long chains leave plasma for tissue and the faecal
+route. Equation (8) models renal elimination of an albumin-bound solute; past
+C10 that is not what sets the half-life.
+
+> **Net: one defensible out-of-sample check (PFDA), one weak one (PFHxA), and
+> a mechanistically sensible upper bound near C10.** The domain is still best
+> stated as C6–C10, but the evidence for the *lower* edge is weaker than the
+> evidence for the upper.
 
 ## What this establishes
 
