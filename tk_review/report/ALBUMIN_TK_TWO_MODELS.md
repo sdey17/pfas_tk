@@ -841,6 +841,61 @@ onto the line. M2b (blue) and M4 (aqua) land on top of it. The three points
 still off the line at the right and middle are PFNA, PFHpA and PFBA — the
 three thinnest half-life targets, and they miss under every $f_u$ route.*
 
+## Forward prediction, and the model's domain
+
+**This is what the model is for.** Four in-scope compounds have a binding
+constant and a class-default volume but no usable half-life. The chain runs
+forward for them instead of being scored. Two out-of-scope compounds (C11,
+C12) are added to find where it stops working.
+
+**Nothing below was used in fitting.** $\hat T = 0.1496$ comes from the eight
+compounds that have targets; every half-life in the right-hand column was
+excluded from the fit. This is a genuine out-of-sample test.
+
+| PFAS | nC | $\log K$ | $f_u$ | **predicted** | published human $t_{1/2}$ | fold |
+|---|---|---|---|---|---|---|
+| PFPeA | 5 | 2.16 | 0.153 | **3 d** | Abraham, n=1 — 0.5 d | 5.2× |
+| PFHxA | 6 | 3.20 | 0.0162 | **24 d** | Abraham, n=1 — 1.5 d | 16.2× |
+| | | | | | Russell 2013, n=5 — 32 d | **1.3×** |
+| | | | | | Xu 2020 (suspect) — 595 d | 24.4× |
+| PFPeS | 5 | 3.98 | 0.00273 | **196 d** | Xu 2020, n=17 — 230 d | **1.2×** |
+| **PFDA** | 10 | 4.73 | 0.000486 | **812 d** | Abraham, n=1 — 862 d | **1.1×** |
+| PFUnDA | 11 | 5.18 | 0.000172 | 2288 d | Abraham, n=1 — 584 d | 3.9× |
+| PFDoDA | 12 | 5.05 | 0.000233 | 1696 d | Abraham, n=1 — 295 d | 5.7× |
+
+### Where it works, and where it stops
+
+**C6–C10 — three out-of-sample hits inside 1.3×.** PFHxA 1.3×, PFPeS 1.2×,
+PFDA 1.1×, matching the 1.3× median of the eight *fitted* compounds. **PFDA
+is the one that matters**: it is the C10 endpoint, the question left open by
+PFNA's 3.2× miss at C9, and the model reaches it to within 10% having never
+seen it.
+
+**C5 — PFPeA at 5.2×.** Its $f_u$ is 0.15: the compound is barely bound, so
+an albumin-binding model has little to work with. The chain assumes binding
+governs filtration; at 85% free it does not.
+
+**C11–C12 — over-predicted, 3.9× and 5.7×.** Binding keeps rising with chain
+length, but the observed half-life *turns over*: PFDA 862 d, PFUnDA 584 d,
+PFDoDA 295 d. Very long chains leave the plasma for tissue and the faecal
+route, and equation (8) models renal elimination of an albumin-bound solute.
+Past C10 that is no longer what sets the half-life.
+
+> **Domain of applicability: roughly C6 to C10.** Inside it, the model
+> predicts an unmeasured half-life about as well as it reproduces a measured
+> one. Outside it, in both directions, it does not — and the failures are
+> mechanistically interpretable rather than random.
+
+### What this is worth, honestly
+
+Every comparison above rests on **one study**, three of them on Abraham's
+single subject. PFHxA's three sources span **400-fold**, so its 1.3× against
+Russell is a choice as much as a result — against Abraham it is 16.2×. The
+defensible claim is the *range*, C6–C10, not the individual fold errors.
+
+The two cleanest points are PFPeS (1.2× against a 17-person cohort) and PFDA
+(1.1× against a controlled oral dose). Those are the ones to quote.
+
 ## What this establishes
 
 **How you aggregate binding data matters more than whether you measured

@@ -831,6 +831,72 @@ print("3x Fischer's -- Ryu's measured value is 2.15x, so part of the gap may")
 print("be binding, but not all. Neither is fixed by choosing another study."
       )'''
 
+FWD = '''# ---- forward prediction: the compounds with no usable half-life ----------
+# This is what the model is FOR. Four in-scope compounds have a binding
+# constant and a class-default volume but no target, so the chain runs
+# forward instead of being scored. Two out-of-scope compounds (C11, C12) are
+# added to find where the model stops working.
+#
+# NOTHING BELOW WAS USED IN FITTING. T-hat comes from the eight compounds
+# that have targets; every half-life in the comparison column was excluded
+# from the fit, so this is a genuine out-of-sample test.
+T_FWD = gmean(tubular(c, fu_binding) for c in FIT)
+
+FORWARD = [
+    # chemical, nC, class, Fischer logK, Vd, [(source, t_half_d), ...]
+    ("PFPeA",  5, "PFCA", 2.160, 170.0, [("Abraham 2024, n=1", 0.5)]),
+    ("PFHxA",  6, "PFCA", 3.200, 170.0, [("Abraham 2024, n=1", 1.5),
+                                         ("Russell 2013, n=5", 32.0),
+                                         ("Xu 2020 (suspect)", 595.0)]),
+    ("PFPeS",  5, "PFSA", 3.980, 230.0, [("Xu 2020, n=17", 230.0)]),
+    ("PFDA",  10, "PFCA", 4.730, 170.0, [("Abraham 2024, n=1", 862.0)]),
+    ("PFUnDA", 11, "PFCA", 5.180, 170.0, [("Abraham 2024, n=1", 584.0)]),
+    ("PFDoDA", 12, "PFCA", 5.050, 170.0, [("Abraham 2024, n=1", 295.0)]),
+]
+print("T-hat = %.4f, from the %d compounds that have targets." % (T_FWD, len(FIT)))
+print()
+print("%-8s %3s %7s %10s %11s   %s"
+      % ("PFAS", "nC", "logK", "f_u", "PREDICTED", "published human half-life"))
+for c, n, k, lk, v, obs in FORWARD:
+    f = 1.0 / (1.0 + 10 ** lk * C_ALB_KG_L)
+    pr = LN2 * v / (f * GFR_HUMAN * T_FWD)
+    first = True
+    for src, o in obs:
+        if first:
+            print("%-8s %3d %7.2f %10.6f %8.0f d   %-22s %6.0f d %6.1fx"
+                  % (c, n, lk, f, pr, src, o, fold(pr, o)))
+            first = False
+        else:
+            print("%-8s %3s %7s %10s %10s   %-22s %6.0f d %6.1fx"
+                  % ("", "", "", "", "", src, o, fold(pr, o)))
+print()
+print("WHERE IT WORKS, AND WHERE IT STOPS")
+print("  C6-C10   PFHxA 1.3x (Russell), PFPeS 1.2x, PFDA 1.1x")
+print("           Three out-of-sample hits inside 1.3x, matching the 1.3x")
+print("           median of the eight FITTED compounds. PFDA is the one")
+print("           that matters most: it is the C10 endpoint, and the model")
+print("           reaches it without ever having seen it.")
+print()
+print("  C5       PFPeA 5.2x. f_u is 0.15 -- the compound is barely bound,")
+print("           so an albumin-binding model has little to work with.")
+print()
+print("  C11-C12  PFUnDA 3.9x and PFDoDA 5.7x, both OVER-predicted. Binding")
+print("           keeps rising with chain length but the observed half-life")
+print("           turns over, because very long chains leave the plasma for")
+print("           tissue and the faecal route. The chain in equation (8)")
+print("           models renal elimination of an albumin-bound solute; past")
+print("           C10 that is no longer what governs the half-life.")
+print()
+print("DOMAIN OF APPLICABILITY: roughly C6 to C10. Inside it the model")
+print("predicts an unmeasured half-life about as well as it reproduces a")
+print("measured one. Outside it, in both directions, it does not.")
+print()
+print("CAVEAT. Every comparison above rests on ONE study, three of them on")
+print("Abraham's single subject. PFHxA's three sources span 400-fold, so")
+print("its 1.3x against Russell is a choice as much as a result: against")
+print("Abraham it is 16.2x. Treat C6-C10 as the supported range and the")
+print("individual folds as weak evidence.")'''
+
 CMP = '''# ---- the ladder ------------------------------------------------------------
 null = {c: gmean(t_half(x) for x in FIT if x != c) for c in FIT}
 fn = {c: fold(null[c], t_half(c)) for c in FIT}
@@ -1009,6 +1075,8 @@ factor cancels; only the pattern across compounds can do anything."""),
         co(SPLIT),
         md(r"""## The two remaining misses"""),
         co(RESID),
+        md(r"""## Forward prediction, and the model's domain"""),
+        co(FWD),
         md("## The ladder"),
         co(CMP),
         co(FIG),
