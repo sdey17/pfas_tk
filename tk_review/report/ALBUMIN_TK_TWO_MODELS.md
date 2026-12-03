@@ -10,8 +10,8 @@ half-lives selected under the OEHHA PHG's own criteria.
 | fitted parameters | **0** | **1** | **1** | **2** |
 | $f_u$ from | binding | binding | **measured** | binding |
 | tubular factor | $T=1$ | $T$ fitted | $T$ fitted | split into $FR$, $S$ |
-| median fold error | 14.7× | **1.6×** | 2.1× | 1.8× |
-| worst fold error | 25.2× | 6.4× | 6.0× | **5.4×** |
+| median fold error | 13.2× | **1.4×** | 2.1× | 1.7× |
+| worst fold error | 18.4× | 6.6× | 6.1× | **5.5×** |
 
 For reference, predicting a single number for every compound (the null) gives
 7.5× median and 150.4× worst.
@@ -22,8 +22,8 @@ one constant.
 
 > **The headline.** A binding-derived $f_u$ from **two well-chosen studies,
 > put on a common scale** beats a measured unbound fraction — 1.6× against
-> 2.1× on the median. The two are level on the worst case (6.4× against
-> 6.0×), both missing on PFHpA. An earlier version of this document
+> 2.1× on the median. The two are level on the worst case (6.6× against
+> 6.1×), both missing on PFHpA. An earlier version of this document
 > concluded the opposite, because it averaged binding constants across sixteen
 > studies. That averaging, not the binding data, was the problem.
 
@@ -122,10 +122,51 @@ by the same criteria.
 **Against Abraham**, these differ by 1.0× to 2.4× — closest on PFOS and PFNA,
 furthest on PFHpA (62 d against 152 d) and PFOA (986 d against 2011 d).
 
-**$V_d$ is still Abraham's**, because no other source covers these compounds.
-That is a real limitation: the volume comes from the same fit whose half-life
-we just rejected. It is stated rather than hidden, and it is the next thing to
-fix.
+### $V_d$: Abraham is out of the chain entirely
+
+$V_d$ is now a **single literature constant, 170 mL/kg** — US EPA's figure,
+the one OEHHA cites — applied to every compound. Abraham's fitted volume is
+no longer used, so no quantity from the single-volunteer study remains in the
+model except his *measured* urinary/faecal route split.
+
+That costs nothing, for a reason worth stating. $V_d$ appears in **both** the
+prediction and $\hat T$, so a constant factor cancels exactly; only the
+compound-to-compound *pattern* can affect the result. Abraham's pattern spans
+just **1.3-fold** across C4–C9 (121 to 152 mL/kg), so it carries almost no
+information.
+
+No published source covers all seven compounds, and they disagree badly —
+**PFOA alone runs 67 to 430 mL/kg**:
+
+| source | basis | PFOA | PFOS | PFHxS | PFNA |
+|---|---|---|---|---|---|
+| Chiu 2022 | fitted, Bayesian hierarchical, 13 serum-decay studies | 430 | 320 | 290 | 190 |
+| ATSDR 2021 | assumed from monkey | 200 | 200 | 287 | 200 |
+| OEHHA 2024 | computed, Thompson method / Ronneby | 225 | 693 | — | — |
+| US EPA 2016/2024 | assumed, inherited | **170** | 230 | — | — |
+| Gasiorowski 2022 | mass balance, plasma donation | 67 | 190 | 179 | — |
+| Abraham 2024 | fitted, n = 1 | 121 | 152 | 125 | 124 |
+
+Running the model on each:
+
+| $V_d$ used | median | worst | $\hat T$ |
+|---|---|---|---|
+| **flat 170 mL/kg (used here)** | **1.4×** | 6.6× | 0.0915 |
+| flat 400 mL/kg | 1.4× | 6.6× | 0.2153 |
+| Abraham, per compound | 1.6× | 6.4× | 0.0705 |
+| Abraham × 3 — a pure rescale | 1.6× | 6.4× | 0.2114 |
+| Chiu 2022 (4) + Abraham (3) | 1.6× | **3.7×** | 0.1126 |
+| Gasiorowski (3) + Abraham (4) | 2.2× | 6.4× | 0.0704 |
+
+Flat 170 and flat 400 give the *same* answer, and Abraham × 3 reproduces
+Abraham exactly — the cancellation, demonstrated.
+
+**Chiu 2022 improves the worst case to 3.7×, and I did not adopt it.** Its
+values sit on a different scale from Abraham's (roughly 2–3× higher), so
+filling the three compounds it lacks from Abraham introduces a step between
+the two groups — the same scale-mismatch that disqualified the Chen PFBA
+graft. If Chiu's method were extended to PFBA, PFBS and PFHpA it would be the
+better source; mixing it is not.
 
 ## The modified equation (9)
 
@@ -223,15 +264,15 @@ closes to **1.17×** (Alesio 2022), **1.45×** (Allendorf 2019) and **1.22×**
 
 | PFAS | nC | observed | M1 | fold |
 |---|---|---|---|---|
-| PFBA | 4 | 3 d | 0.42 d | 7 |
-| PFBS | 4 | 44 d | 3.4 d | 13 |
-| PFHxS | 6 | 1969 d | 97.9 d | 20 |
-| PFHpA | 7 | 62 d | 21.5 d | 3 |
-| PFOA | 8 | 986 d | 48.6 d | 20 |
-| PFOS | 8 | 1242 d | 84.3 d | 15 |
-| PFNA | 9 | 1286 d | 51.0 d | **25** |
+| PFBA | 4 | 3 d | 0.54 d | 6 |
+| PFBS | 4 | 44 d | 4.2 d | 10 |
+| PFHxS | 6 | 1969 d | 133.2 d | 15 |
+| PFHpA | 7 | 62 d | 28.5 d | 2 |
+| PFOA | 8 | 986 d | 68.3 d | 14 |
+| PFOS | 8 | 1242 d | 94.3 d | 13 |
+| PFNA | 9 | 1286 d | 69.9 d | **18** |
 
-Geometric mean 18 d predicted against 220 d observed.
+Geometric mean 23 d predicted against 220 d observed.
 
 ## M2a — fit the kidney, keep the binding $f_u$
 
@@ -242,36 +283,36 @@ Geometric mean of the per-compound $T_i$, scored **leave-one-out** — which is
 not hygiene here: using a compound's own $T_i$ makes (9) cancel into
 $t_{1/2}=\ln2V_d/CL$ and the model returns 1.000× by arithmetic.
 
-**$\hat T = 0.0705$** — about 93% of what is filtered comes back.
+**$\hat T = 0.0915$** — about 91% of what is filtered comes back.
 
 | PFAS | $T_i$ | observed | M2a | fold |
 |---|---|---|---|---|
-| PFBA | 0.1403 | 3 d | 7 d | 2.2 |
-| PFBS | 0.0768 | 44 d | 48 d | 1.1 |
-| PFHxS | 0.0497 | 1969 d | 1311 d | 1.5 |
-| PFHpA | 0.3457 | 62 d | 397 d | **6.4** |
-| PFOA | 0.0411 | 986 d | 631 d | 1.6 |
-| PFOS | 0.0679 | 1242 d | 1189 d | 1.0 |
-| PFNA | 0.0167 | 1286 d | 569 d | 2.3 |
+| PFBA | 0.1808 | 3 d | 7 d | 2.2 |
+| PFBS | 0.0953 | 44 d | 46 d | 1.0 |
+| PFHxS | 0.0676 | 1969 d | 1384 d | 1.4 |
+| PFHpA | 0.4592 | 62 d | 408 d | **6.6** |
+| PFOA | 0.0577 | 986 d | 692 d | 1.4 |
+| PFOS | 0.0759 | 1242 d | 999 d | 1.2 |
+| PFNA | 0.0229 | 1286 d | 607 d | 2.1 |
 
-**Six of seven inside 2.3×**, from one fitted number and binding constants.
-PFHpA is the outlier at 6.4× — and its target rests on a single 17-person
+**Six of seven inside 2.2×**, from one fitted number and binding constants.
+PFHpA is the outlier at 6.6× — and its target rests on a single 17-person
 cohort (Xu 2020), which differs from Abraham by 2.4×. It is the least
 well-determined point in the set.
 
 ## M2b — the same model on a measured $f_u$
 
-**$\hat T = 0.0348$.**
+**$\hat T = 0.0452$.**
 
 | PFAS | $T_i$ | observed | M2b | fold |
 |---|---|---|---|---|
-| PFBA | 0.0667 | 3 d | 6 d | 2.1 |
-| PFBS | 0.0297 | 44 d | 36 d | 1.2 |
-| PFHxS | 0.0317 | 1969 d | 1764 d | 1.1 |
-| PFHpA | 0.1608 | 62 d | 370 d | **6.0** |
-| PFOA | 0.0145 | 986 d | 425 d | 2.3 |
-| PFOS | 0.0564 | 1242 d | 2179 d | 1.8 |
-| PFNA | 0.0075 | 1286 d | 512 d | 2.5 |
+| PFBA | 0.0859 | 3 d | 6 d | 2.1 |
+| PFBS | 0.0369 | 44 d | 35 d | 1.3 |
+| PFHxS | 0.0431 | 1969 d | 1862 d | 1.1 |
+| PFHpA | 0.2136 | 62 d | 380 d | **6.1** |
+| PFOA | 0.0204 | 986 d | 466 d | 2.1 |
+| PFOS | 0.0631 | 1242 d | 1831 d | 1.5 |
+| PFNA | 0.0103 | 1286 d | 545 d | 2.4 |
 
 ## Was a single-study source the right call?
 
@@ -305,8 +346,8 @@ $$CL_R=\mathrm{GFR}\,f_u(1-FR)+S
 \;\Longrightarrow\;
 T=(1-FR)+\frac{S}{\mathrm{GFR}\cdot f_u}$$
 
-**$FR = 91.9\%$ reabsorbed, $\hat S = 0.0000$ mL/d/kg.** Median 1.8×, worst
-5.4×.
+**$FR = 89.3\%$ reabsorbed, $\hat S = 0.0000$ mL/d/kg.** Median 1.7×, worst
+5.5×.
 
 **The secretion parameter has gone to exactly zero.** Not small — zero. With
 PFDoDA out of scope and a good $f_u$ in place, nothing in the data asks for a
@@ -346,7 +387,7 @@ studies, $\rho$(log albumin concentration, chain-length slope) $=-0.59$; every
 study above 100 µM albumin returns a flat slope.
 
 **The kidney buys the order of magnitude.** M1 → M2a, with $f_u$ held fixed, is
-the single largest step: 14.7× → 1.6×.
+the single largest step: 13.2× → 1.4×.
 
 **One parameter is enough across the usable range.** M4's secretion term
 collapses to near zero once PFDoDA is out — it had been absorbing $f_u$ error
@@ -374,10 +415,11 @@ series without anyone needing to know the answer first.
 
 ## Next
 
-1. **Replace Abraham's $V_d$.** It is now the only input still coming from
-   the fit whose half-life this analysis rejects. OEHHA reviews $V_d$ in PHG
-   §4.8 but settles on no single value, and notes the estimates are wide.
-   Until it is replaced, (9′) inherits that dependence.
+1. **Extend Chiu 2022's Bayesian $V_d$ fit to PFBA, PFBS and PFHpA.** It is
+   the only multi-study fitted source, it varies enough across compounds to
+   matter, and on the four it covers it cuts the worst case to 3.7×. It
+   cannot be used until it covers the set, because mixing scales is what the
+   Chen graft showed to be unsafe.
 2. **Strengthen the four thin targets.** PFBA, PFBS, PFHpA and PFNA rest on
    one or two studies each; PFHpA is already the model's worst case.
 3. **Apply the species finding across the review.** Bovine series have been

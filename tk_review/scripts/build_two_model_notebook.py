@@ -110,6 +110,23 @@ DROPPED = [c for c in HUM_ALL.index if c not in HUM.index]
 def t_half(chem):
     """Observed half-life, days. PHG-guided, never Abraham."""
     return PHG.loc[chem, "t_half_d"]
+
+
+# VOLUME OF DISTRIBUTION. A single literature value, applied to every
+# compound: 170 mL/kg, US EPA's figure and the one OEHHA cites.
+#
+# Why flat, rather than Abraham's per-compound values. Vd appears in BOTH the
+# prediction and T-hat, so any constant factor cancels exactly -- only the
+# compound-to-compound PATTERN can affect the result. Abraham's pattern spans
+# just 1.3-fold across C4-C9 (121 to 152 mL/kg), so it carries almost no
+# information, and a flat value scores as well (the sensitivity cell below
+# shows 1.4x against his 1.6x). Using one literature constant removes the
+# last fitted quantity from a single volunteer out of the chain.
+VD_FLAT = 170.0        # mL/kg
+
+
+def vd(chem):
+    return VD_FLAT
 print("GFR  = %.0f mL/day/kg  (%.1f mL/min at %.0f kg)"
       % (GFR_HUMAN, 113.7, BODY_KG))
 print("%d compounds (nC <= %d): %s" % (len(CS), N_CARBON_MAX, ", ".join(CS)))
@@ -238,7 +255,7 @@ print("to 4x on PFOA, so neither is ground truth.")'''
 M1 = '''# ---- Model 1: binding only, nothing fitted --------------------------------
 def model1(chem):
     """t_half with T = 1: every filtered molecule is assumed to leave."""
-    return LN2 * HUM.loc[chem, "vd_mL_kg"] / (fu_binding(chem) * GFR_HUMAN)
+    return LN2 * vd(chem) / (fu_binding(chem) * GFR_HUMAN)
 
 
 print("%-8s %4s %10s %10s %9s" % ("PFAS", "nC", "measured", "Model 1", "fold"))
@@ -269,13 +286,13 @@ def tubular(chem, fu):
 
     with s the urinary share. Still an UPPER BOUND on T, because s is a
     residual for the long-chain compounds."""
-    return (LN2 * HUM.loc[chem, "vd_mL_kg"] * URINARY_SHARE.get(chem, 1.0)
+    return (LN2 * vd(chem) * URINARY_SHARE.get(chem, 1.0)
             / (t_half(chem) * fu(chem) * GFR_HUMAN))
 
 
 def fitted_T_model(chem, fu, pool):
     t_hat = gmean(tubular(x, fu) for x in pool if x != chem)   # leave-one-out
-    return LN2 * HUM.loc[chem, "vd_mL_kg"] / (fu(chem) * GFR_HUMAN * t_hat)
+    return LN2 * vd(chem) / (fu(chem) * GFR_HUMAN * t_hat)
 
 
 Ta = {c: tubular(c, fu_binding) for c in FIT}
@@ -338,7 +355,7 @@ def score(fu_map, drop=()):
     for c in pool:
         t_hat = gmean(cl_renal(x) / (fu_map[x] * GFR_HUMAN)
                       for x in pool if x != c)
-        p = LN2 * HUM.loc[c, "vd_mL_kg"] / (fu_map[c] * GFR_HUMAN * t_hat)
+        p = LN2 * vd(c) / (fu_map[c] * GFR_HUMAN * t_hat)
         f.append(fold(p, t_half(c)))
     f.sort()
     return len(pool), f[len(f) // 2], f[-1]
@@ -373,7 +390,7 @@ def fit_FR_S(pool, fu):
                 e = 0.0
                 for c in pool:
                     cl = fu(c) * GFR_HUMAN * a + S
-                    e += (math.log(LN2 * HUM.loc[c, "vd_mL_kg"] / cl)
+                    e += (math.log(LN2 * vd(c) / cl)
                           - math.log(t_half(c))) ** 2
                 if best is None or e < best[0]:
                     best = (e, a, S)
@@ -395,7 +412,7 @@ f4 = {}
 for c in FIT:
     a, S = fit_FR_S([x for x in FIT if x != c], fu_binding)   # leave-one-out
     ft, st_ = fu_binding(c) * GFR_HUMAN * a, S
-    pred = LN2 * HUM.loc[c, "vd_mL_kg"] / (ft + st_)
+    pred = LN2 * vd(c) / (ft + st_)
     obs = t_half(c)
     f4[c] = fold(pred, obs)
     print("%-8s %12.4f %12.4f %6.0f%% %10.0f %9.0f %6.1fx"
@@ -438,7 +455,7 @@ def score_with(logk_map, label):
     f, pf = [], None
     for c in pool:
         t = gmean(T[x] for x in pool if x != c)
-        pr = LN2 * HUM.loc[c, "vd_mL_kg"] / (fu[c] * GFR_HUMAN * t)
+        pr = LN2 * vd(c) / (fu[c] * GFR_HUMAN * t)
         f.append(fold(pr, t_half(c)))
         if c == "PFBA":
             pf = f[-1]
@@ -468,6 +485,53 @@ print("CHEN: rescaling moves PFBA from ~1.7x to ~8x. The raw version was")
 print("working because the two scales differ in SLOPE, so grafting put PFBA")
 print("about a log unit too low and the error cancelled. Same failure mode")
 print("that disqualified Chen's PFDoDA earlier. Not used.")'''
+
+
+VD_CODE = '''# ---- does the Vd source matter? ------------------------------------------
+_vs = pd.read_csv(DATA / "human_vd_sources.csv")
+print("Published human Vd, mL/kg -- no source covers all seven:")
+for st, g in _vs.groupby("study"):
+    got = {r.chemical: r.vd_mL_kg for r in g.itertuples()}
+    print("  %-18s %s" % (st, "  ".join("%s %d" % (k, v)
+                                        for k, v in sorted(got.items()))))
+print("  %-18s %s" % ("Abraham 2024 (n=1)",
+                      "  ".join("%s %.0f" % (c, HUM.loc[c, "vd_mL_kg"])
+                                for c in CS)))
+print()
+print("PFOA alone runs 67 to 430 mL/kg depending on method.")
+print()
+
+
+def rescore(vmap, label):
+    T = {c: LN2 * vmap[c] * URINARY_SHARE.get(c, 1.0)
+            / (t_half(c) * fu_binding(c) * GFR_HUMAN) for c in FIT}
+    f = []
+    for c in FIT:
+        t = gmean(T[x] for x in FIT if x != c)
+        f.append(fold(LN2 * vmap[c] / (fu_binding(c) * GFR_HUMAN * t),
+                      t_half(c)))
+    f.sort()
+    print("  %-42s %7.1fx %8.1fx %9.4f"
+          % (label, f[len(f) // 2], f[-1], gmean(T.values())))
+
+
+ABR = {c: HUM.loc[c, "vd_mL_kg"] for c in FIT}
+CHIU = {"PFOA": 430.0, "PFOS": 320.0, "PFHxS": 290.0, "PFNA": 190.0}
+GAS = {"PFOA": 67.0, "PFOS": 190.0, "PFHxS": 179.0}
+print("  %-42s %8s %8s %9s" % ("Vd used", "median", "worst", "T-hat"))
+rescore({c: VD_FLAT for c in FIT}, "FLAT 170 mL/kg (used here)")
+rescore({c: 400.0 for c in FIT},   "FLAT 400 mL/kg")
+rescore(ABR,                        "Abraham 2024, per compound (n=1)")
+rescore({c: 3 * ABR[c] for c in FIT}, "Abraham x 3 -- a pure rescale")
+rescore({c: CHIU.get(c, ABR[c]) for c in FIT}, "Chiu 2022 (4) + Abraham (3)")
+rescore({c: GAS.get(c, ABR[c]) for c in FIT},  "Gasiorowski (3) + Abraham (4)")
+print()
+print("FLAT 170 and FLAT 400 give the SAME answer: a constant factor cancels")
+print("between the prediction and T-hat. Only the pattern across compounds")
+print("can matter, and Abraham's spans 1.3-fold, so it carries almost none.")
+print("Chiu's values vary more and improve the worst case -- but they sit on")
+print("a different scale from Abraham's, so that mix has the same scale-step")
+print("problem that disqualified the Chen graft. Not adopted.")'''
 
 CMP = '''# ---- the ladder ------------------------------------------------------------
 null = {c: gmean(t_half(x) for x in FIT if x != c) for c in FIT}
@@ -510,7 +574,7 @@ ax.scatter(obs, [fitted_T_model(c, fu_measured, FIT) for c in FIT], s=42,
 m4p = []
 for c in FIT:
     a, S = fit_FR_S([x for x in FIT if x != c], fu_binding)
-    m4p.append(LN2 * HUM.loc[c, "vd_mL_kg"] / (fu_binding(c) * GFR_HUMAN * a + S))
+    m4p.append(LN2 * vd(c) / (fu_binding(c) * GFR_HUMAN * a + S))
 ax.scatter(obs, m4p, s=42, color=AQUA, edgecolor="white", linewidth=0.8,
            zorder=3, label="M4  FR + S")
 
@@ -630,6 +694,12 @@ can represent the first and not the second."""),
 Two compounds drop out, for different reasons: PFDoDA for want of usable
 clearance, PFDA for want of a half-life that is not Abraham's."""),
         co(EXCL_CODE),
+        md(r"""## Does the $V_d$ source matter?
+
+Barely — and the reason is the same one that runs through this whole
+analysis. $V_d$ appears in both the prediction and $\hat T$, so a constant
+factor cancels; only the pattern across compounds can do anything."""),
+        co(VD_CODE),
         md("## The ladder"),
         co(CMP),
         co(FIG),

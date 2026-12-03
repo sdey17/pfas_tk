@@ -243,5 +243,37 @@ write("human_halflife_phg.csv",
       [[c, y, round(y * 365.25, 1), lo, hi, n, st, sel]
        for c, y, lo, hi, n, st, sel in PHG_HALFLIFE])
 
+
+# --------------------------------------------------- human Vd, every source
+# No independent source covers all seven in-scope compounds. The estimates
+# also disagree enormously -- PFOA runs from 67 to 780 mL/kg across methods.
+# This table carries them so the choice can be made in the open and tested.
+#
+# It turns out barely to matter: Vd enters BOTH the prediction and T-hat, so
+# a constant factor cancels exactly and only the compound-to-compound PATTERN
+# has any effect. Abraham's pattern spans 1.3-fold across C4-C9, so a single
+# flat value does as well as his fitted per-compound ones.
+VD_SOURCES = [
+    # chemical, vd_mL_kg, study, basis
+    ("PFOA", 430, "Chiu 2022",        "FITTED, Bayesian hierarchical, 13 serum-decay studies"),
+    ("PFOS", 320, "Chiu 2022",        "FITTED, Bayesian hierarchical"),
+    ("PFHxS", 290, "Chiu 2022",       "FITTED, Bayesian hierarchical"),
+    ("PFNA", 190, "Chiu 2022",        "FITTED, Bayesian hierarchical"),
+    ("PFOA", 67,  "Gasiorowski 2022", "mass balance from plasma donation (derived by this review)"),
+    ("PFOS", 190, "Gasiorowski 2022", "mass balance from plasma donation (derived by this review)"),
+    ("PFHxS", 179,"Gasiorowski 2022", "mass balance from plasma donation (derived by this review)"),
+    ("PFOA", 225, "OEHHA 2024",       "COMPUTED, Thompson method on C8 Science Panel serum"),
+    ("PFOS", 693, "OEHHA 2024",       "COMPUTED, Ronneby drinking-water cohort"),
+    ("PFOA", 170, "US EPA 2016/2024", "ASSUMED, inherited; the value OEHHA cites"),
+    ("PFOS", 230, "US EPA 2016/2024", "ASSUMED, inherited"),
+    ("PFOA", 200, "ATSDR 2021",       "ASSUMED from monkey non-compartmental Vd"),
+    ("PFOS", 200, "ATSDR 2021",       "ASSUMED from monkey non-compartmental Vd"),
+    ("PFHxS", 287,"ATSDR 2021",       "ASSUMED from male monkey non-compartmental Vd"),
+    ("PFNA", 200, "ATSDR 2021",       "ASSUMED equal to PFOA"),
+]
+write("human_vd_sources.csv",
+      ["chemical", "vd_mL_kg", "study", "basis"],
+      [list(r) for r in VD_SOURCES])
+
 print()
 print("Data/ is self-contained: the notebooks read nothing else.")
