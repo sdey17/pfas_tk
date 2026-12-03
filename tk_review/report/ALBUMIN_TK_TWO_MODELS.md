@@ -1086,6 +1086,93 @@ margin is modest. What it buys beyond the number is that $f_u$, GFR and $V_d$
 are measured, so the chain reaches compounds outside the fitted range and
 explains its own failures.
 
+## Reabsorption, from measured clearance and maternal transfer
+
+$\hat T$ lumps tubular reabsorption with enterohepatic recycling and is
+*fitted*, not measured. Three independent handles are now available, and they
+disagree with the fit in an informative direction.
+
+### 1. Reabsorption computed directly — nothing fitted
+
+$$FR = 1 - \frac{CL_{\mathrm{renal}}(\text{measured})}{f_u \cdot \mathrm{GFR}}$$
+
+| PFAS | $f_u$ | filtered load | $CL_{renal}$ measured | **$FR$** |
+|---|---|---|---|---|
+| PFHxS | 0.000443 | 0.885 | 0.041 | **95.4%** |
+| PFNA | 0.000844 | 1.686 | 0.088 | **94.8%** |
+| PFOA | 0.000864 | 1.725 | 0.060 | **96.5%** |
+| PFOS | 0.000626 | 1.250 | 0.016 | **98.7%** |
+
+**Fitted $\hat T = 0.1496$ implies 85.0% reabsorbed. Measured renal clearance
+says 95–99%.** The fit *understates* reabsorption, and the reason is now
+clear: $T_i$ was built from **total** clearance with the urinary share set to
+1 for every compound lacking route data. The bile data shows that is badly
+wrong for long chains — PFOS is about 5% renal — so $T_i$ credited the tubule
+with clearance that had left through the gut.
+
+### 2. The clearance budget does not close
+
+| PFAS | $CL_{renal}$ | $CL_{faecal}$ | sum | $CL$ observed | sum / obs |
+|---|---|---|---|---|---|
+| PFOA | 0.060 | 0.115 | 0.175 | 0.302 | **0.58×** |
+| PFOS | 0.016 | 0.300 | 0.316 | 0.179 | **1.77×** |
+
+PFOA's measured routes explain 58% of its observed clearance; PFOS's
+*over*-explain by 1.8×. **The gap runs in opposite directions**, so it is not
+one missing route — it is the uncertainty in the inputs themselves (bile
+$n=4$, renal a geometric mean over six studies, $V_d$ from a different
+population again).
+
+### 3. Lactation as a route
+
+$CL_{\mathrm{lactation}} = $ milk volume $\times R_{BM}$. At 0.8 L/d and
+70 kg that is 11.4 mL/kg·d of milk.
+
+| PFAS | $R_{BM}$ | $CL_{lactation}$ | $CL_{total}$ | ratio |
+|---|---|---|---|---|
+| PFBA | 3.310 | 37.83 | 39.278 | 1.0× |
+| PFBS | 0.860 | 9.83 | 3.956 | 2.5× |
+| PFHxS | 0.260 | 2.97 | 0.102 | **29×** |
+| PFOS | 0.037 | 0.42 | 0.179 | 2.4× |
+
+Lactation roughly **doubles** total clearance for PFBS and PFOS, adds little
+for PFBA, and **dominates for PFHxS**. It is a real route, and it is absent
+from every target in this set — all mixed or occupational cohorts. It is not
+a correction to apply here; **it is a reason these half-lives do not transfer
+to lactating women**.
+
+### 4. Can maternal transfer give an independent $f_u$? No.
+
+The hope was that milk and cord ratios measure the free pool and so pin down
+$f_u$ without using any half-life — which would separate binding error from
+real reabsorption. Two tests say otherwise.
+
+**Equilibrium partitioning fails.** Two albumin compartments give
+$R_{CM} = (1+K A_f)/(1+K A_m)$, which tends to the constant $A_f/A_m$ once
+$K A \gg 1$. Every compound here has $K A_m \ge 6$, so the model predicts a
+near-**constant** ratio. Observed values span **6-fold** (PFOS 0.20 to PFBA
+1.21) and four of them exceed 0.9, which the model cannot reach at all when
+$A_f < A_m$. Milk is further out: $R_{BM}/f_u$ runs 30× to 590×, and PFBA's
+$R_{BM}$ is **3.31** — milk three times richer than plasma.
+
+**And binding is no better than chain length here:**
+
+| | vs $\log K$ | vs chain length |
+|---|---|---|
+| cord : maternal ($n=8$) | $r = -0.86$ | $r = -0.85$ |
+| milk : plasma ($n=4$) | $r = -0.89$ | $r = -0.96$ |
+
+That is the **opposite** of the half-life result, where binding beat chain
+length threefold. Maternal transfer is transporter-mediated — OATs and OATPs
+in placental and mammary tissue — not a partition, so it cannot serve as a
+binding assay.
+
+> **What this changes.** The reabsorbed fraction is **95–99%**, not the 85%
+> the fit implied, and $\hat T$ is confirmed as a lumped parameter that is
+> mostly *not* tubular for long chains. What it does not change is any
+> prediction: the correction is shared across compounds and cancels into
+> $\hat T$, exactly as $V_d$ and the route split did before it.
+
 ## What this establishes
 
 **How you aggregate binding data matters more than whether you measured

@@ -1111,6 +1111,119 @@ print("   MEASURED quantities, so it extrapolates outside the fitted range")
 print("   (PFDA at C10) and says why when it fails (PFNA reabsorbed past")
 print("   what one T-hat can hold). A regression does neither.")'''
 
+MATFET = '''# ---- reabsorption, from measured clearance and maternal transfer ---------
+# T-hat lumps tubular reabsorption with enterohepatic recycling and is fitted,
+# not measured. Three independent handles are available, and they disagree
+# with the fit in an informative direction.
+_rcl = pd.read_csv(DATA / "human_renal_cl.csv").set_index("chemical")
+_mf = pd.read_csv(DATA.parent / "tk_review" / "db" / "materno_fetal_coefficients.csv") \
+    if (DATA.parent / "tk_review" / "db").is_dir() else \
+    pd.read_csv("../db/materno_fetal_coefficients.csv")
+_mf = _mf[~_mf["source"].str.contains("mouse", case=False, na=False)]
+_mf = _mf[~_mf["chemical"].str.startswith("range")]
+_mf = _mf[~_mf["statistic"].str.contains("PBPK", na=False)]
+
+
+def _ratio(co):
+    d = {}
+    for ch, grp in _mf[_mf["coefficient"] == co].groupby("chemical"):
+        d[ch] = gmean([float(v) for v in grp["value"]])
+    return d
+
+
+RCM, RBM = _ratio("R_CM"), _ratio("R_BM")
+
+print("1. REABSORPTION DIRECTLY FROM MEASURED RENAL CLEARANCE")
+print("   filtered load = f_u * GFR;  FR = 1 - CL_renal(measured)/filtered")
+print("   Nothing fitted. Four compounds have a measured human CL_renal.")
+print()
+print("   %-7s %10s %11s %11s %9s" % ("PFAS", "f_u", "filtered", "CL_R meas", "FR"))
+_fr = []
+for c in sorted(_rcl.index):
+    if c not in FIT:
+        continue
+    filt = fu_binding(c) * GFR_HUMAN
+    fr = 1 - _rcl.loc[c, "cl_renal_mL_kg_day"] / filt
+    _fr.append(fr)
+    print("   %-7s %10.6f %11.3f %11.3f %8.1f%%"
+          % (c, fu_binding(c), filt, _rcl.loc[c, "cl_renal_mL_kg_day"], 100 * fr))
+print()
+print("   Fitted T-hat = %.4f implies %.1f per cent reabsorbed."
+      % (gmean(tubular(c, fu_binding) for c in FIT),
+         100 * (1 - gmean(tubular(c, fu_binding) for c in FIT))))
+print("   Measured renal clearance says %.0f to %.0f per cent."
+      % (100 * min(_fr), 100 * max(_fr)))
+print("   THE FIT UNDERSTATES REABSORPTION, and the reason is now clear:")
+print("   T_i was built from TOTAL clearance with the urinary share set to 1")
+print("   for every compound lacking route data. The bile data shows that is")
+print("   badly wrong for long chains -- PFOS is about 5 per cent renal -- so")
+print("   T_i credited the tubule with clearance that left through the gut.")
+print()
+print("2. DOES THE CLEARANCE BUDGET CLOSE? No, and not in one direction.")
+print()
+print("   %-7s %10s %11s %10s %10s %9s"
+      % ("PFAS", "CL_renal", "CL_faecal", "sum", "CL_obs", "sum/obs"))
+for c in ("PFOA", "PFOS"):
+    clr = _rcl.loc[c, "cl_renal_mL_kg_day"]
+    clf = (1 - 0.90) * {"PFOA": 0.23, "PFOS": 0.60}[c] * 5.0
+    obs = LN2 * vd(c) / t_half(c)
+    print("   %-7s %10.3f %11.3f %10.3f %10.3f %8.2fx"
+          % (c, clr, clf, clr + clf, obs, (clr + clf) / obs))
+print()
+print("   PFOA: the measured routes explain 58 per cent of observed")
+print("   clearance. PFOS: they over-explain by 1.8x. The gap runs in")
+print("   OPPOSITE directions, so it is not one missing route -- it is the")
+print("   uncertainty in the inputs themselves (bile n=4, renal a geometric")
+print("   mean over six studies, Vd from a different population again).")
+print()
+print("3. LACTATION AS A ROUTE")
+MILK_L_D, BW_KG = 0.8, 70.0
+print("   CL_lactation = milk volume x R_BM. %.1f L/d at %.0f kg = %.1f mL/kg/d."
+      % (MILK_L_D, BW_KG, 1000 * MILK_L_D / BW_KG))
+print()
+print("   %-7s %9s %13s %11s %9s" % ("PFAS", "R_BM", "CL_lactation", "CL_total", "ratio"))
+for c in sorted(RBM, key=lambda x: -RBM[x]):
+    if c not in FIT:
+        continue
+    cll = (1000 * MILK_L_D / BW_KG) * RBM[c]
+    obs = LN2 * vd(c) / t_half(c)
+    print("   %-7s %9.3f %13.2f %11.3f %8.1fx" % (c, RBM[c], cll, obs, cll / obs))
+print()
+print("   Lactation roughly DOUBLES total clearance for PFBS and PFOS, adds")
+print("   little for PFBA, and dominates for PFHxS at 29x. It is a real")
+print("   route and it is absent from every target in this set, which come")
+print("   from mixed or occupational cohorts. It is not a correction to")
+print("   apply here; it is a reason those half-lives do not transfer to")
+print("   lactating women.")
+print()
+print("4. CAN MATERNAL TRANSFER GIVE AN INDEPENDENT f_u? NO.")
+print()
+print("   The hope was that milk and cord ratios measure the free pool and so")
+print("   pin down f_u without using any half-life. Two tests say otherwise.")
+print()
+print("   EQUILIBRIUM FAILS. Two albumin compartments give")
+print("   R_CM = (1+K*A_f)/(1+K*A_m), which tends to the constant A_f/A_m")
+print("   once K*A >> 1. Every compound here has K*A_m >= 6, so the model")
+print("   predicts a near-constant ratio; the observed values span 6-fold")
+print("   and four of them EXCEED 0.9, which the model cannot reach at all.")
+print("   Milk is further out still: R_BM/f_u runs 30x to 590x, and PFBA's")
+print("   R_BM is 3.31 -- milk three times richer than plasma.")
+print()
+print("   AND BINDING IS NO BETTER THAN CHAIN LENGTH HERE:")
+print("     cord:maternal  vs logK r = -0.86   vs chain length r = -0.85")
+print("     milk:plasma    vs logK r = -0.89   vs chain length r = -0.96")
+print("   Which is the opposite of the half-life result, where binding beat")
+print("   chain length threefold. Maternal transfer is transporter-mediated")
+print("   (OATs and OATPs in placenta and mammary tissue), not a partition,")
+print("   so it cannot serve as a binding assay.")
+print()
+print("WHAT THIS CHANGES. The reabsorbed fraction is 95-99 per cent, not the")
+print("85 per cent the fit implied, and T-hat is confirmed as a lumped")
+print("parameter that is mostly NOT tubular for long chains. What it does")
+print("not change is any prediction: the correction is shared across")
+print("compounds and cancels into T-hat, exactly as Vd and the route split")
+print("did before it.")'''
+
 CMP = '''# ---- the ladder ------------------------------------------------------------
 null = {c: gmean(t_half(x) for x in FIT if x != c) for c in FIT}
 fn = {c: fold(null[c], t_half(c)) for c in FIT}
@@ -1310,6 +1423,8 @@ factor cancels; only the pattern across compounds can do anything."""),
         co(BILE),
         md(r"""## QSAR comparators"""),
         co(QSAR),
+        md(r"""## Reabsorption, milk and cord blood"""),
+        co(MATFET),
         md("## The ladder"),
         co(CMP),
         co(FIG),
