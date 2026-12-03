@@ -333,19 +333,40 @@ def fu_measured(chem):
 
 
 FIT = [c for c in CS if c in LOGK]
+
+# Ryu 2024 does not cover PFHpS, so every MEASURED-f_u model runs on one
+# compound fewer. Keeping two sets is better than silently scoring different
+# compound lists under the same label.
+FIT_M = [c for c in FIT if pd.notna(fu_measured(c))]
+
+# WEAK TARGETS. PFHpS is in the set at the user's direction, flagged because
+# its two half-lives are 5.1x apart: Xu 2020 1.46 y against Nilsson 2022a
+# 7.4 y. Xu's is rejected -- its 152 d follow-up covers 0.29 of a PFHpS
+# half-life, an 18 per cent decline -- so Nilsson is used. Its own fold error
+# therefore carries almost no information, and it pulls T-hat for everyone
+# else. The ladder cell reports the set both with and without it.
+WEAK = set(PHG.index[PHG["target_weak"].astype(bool)])
+if WEAK:
+    print()
+    print("WEAK TARGET(S): %s -- see the note in this cell. Scored, but the"
+          % ", ".join(sorted(WEAK)))
+    print("fold error of a weak-target compound is not evidence about the model.")
+if set(FIT) - set(FIT_M):
+    print("no measured f_u for: %s -- excluded from M2b and the cross-study table"
+          % ", ".join(sorted(set(FIT) - set(FIT_M))))
 print()
 print("%-8s %12s %12s %8s %10s"
       % ("PFAS", "f_u binding", "f_u measured", "fold", "source"))
-for c in FIT:
+for c in FIT_M:
     a, b = fu_binding(c), fu_measured(c)
     print("%-8s %12.6f %12.6f %7.1fx %10s"
           % (c, a, b, fold(a, b), "Allendorf" if c == "PFBA" else "Fischer"))
 print()
 print("binding-derived spread %5.0f-fold   measured spread %5.0f-fold"
       % (max(map(fu_binding, FIT)) / min(map(fu_binding, FIT)),
-         max(map(fu_measured, FIT)) / min(map(fu_measured, FIT))))
+         max(map(fu_measured, FIT_M)) / min(map(fu_measured, FIT_M))))
 print("They disagree by up to %.1fx -- but two MEASURED human series"
-      % max(fold(fu_binding(c), fu_measured(c)) for c in FIT))
+      % max(fold(fu_binding(c), fu_measured(c)) for c in FIT_M))
 print("(Fischer's whole-serum values and Ryu's plasma values) disagree by up")
 print("to 4x on PFOA, so neither is ground truth.")'''
 
@@ -409,21 +430,29 @@ print()
 print("median %.1fx   worst %.1fx" % (m[len(m) // 2], m[-1]))'''
 
 M2B = '''# ---- Model 2b: the same model on a MEASURED f_u ---------------------------
-Tb = {c: tubular(c, fu_measured) for c in FIT}
+Tb = {c: tubular(c, fu_measured) for c in FIT_M}
 print("T-hat (measured f_u) = %.4f" % gmean(Tb.values()))
 print()
 print("%-8s %10s %10s %10s %8s" % ("PFAS", "T_i", "measured", "Model 2b", "fold"))
 f2b = {}
-for c in FIT:
+for c in FIT_M:
     obs = t_half(c)
-    pred = fitted_T_model(c, fu_measured, FIT)
+    pred = fitted_T_model(c, fu_measured, FIT_M)
     f2b[c] = fold(pred, obs)
     print("%-8s %10.4f %10.0f %10.0f %7.1fx" % (c, Tb[c], obs, pred, f2b[c]))
+for c in sorted(set(FIT) - set(FIT_M)):
+    print("%-8s %10s %10.0f %10s %8s   no measured f_u"
+          % (c, "--", t_half(c), "--", "--"))
 ma, mb = sorted(f2a.values()), sorted(f2b.values())
+# compare M2a on the SAME compounds M2b can reach, else the two columns are
+# scored on different sets and the comparison is not a comparison.
+ma_m = sorted(f2a[c] for c in FIT_M)
 print()
-print("%-22s %9s %9s" % ("", "median", "worst"))
-print("%-22s %8.1fx %8.1fx" % ("M2a  binding f_u", ma[len(ma) // 2], ma[-1]))
-print("%-22s %8.1fx %8.1fx" % ("M2b  measured f_u", mb[len(mb) // 2], mb[-1]))'''
+print("%-30s %9s %9s %5s" % ("", "median", "worst", "n"))
+print("%-30s %8.1fx %8.1fx %5d" % ("M2a  binding f_u", ma[len(ma) // 2], ma[-1], len(ma)))
+print("%-30s %8.1fx %8.1fx %5d" % ("M2b  measured f_u", mb[len(mb) // 2], mb[-1], len(mb)))
+print("%-30s %8.1fx %8.1fx %5d" % ("M2a, same compounds as M2b",
+                                   ma_m[len(ma_m) // 2], ma_m[-1], len(ma_m)))'''
 
 CROSS = '''# ---- was one study the right call? every candidate, same model ------------
 _c = pd.read_csv(DATA / "albumin_logk_loading.csv")
@@ -445,7 +474,7 @@ for st, g in _b.groupby("study"):
     # over 23 compounds), so do not list it twice.
     if len(v) >= len(CS) - 1 and not any(name.split()[0] in k for k in sources):
         sources[name] = {k: 1 / (1 + 10 ** x * C_ALB_KG_L) for k, x in v.items()}
-sources["MEASURED (Ryu)"] = {c: fu_measured(c) for c in CS}
+sources["MEASURED (Ryu)"] = {c: fu_measured(c) for c in FIT_M}
 
 
 def score(fu_map, drop=()):
@@ -529,7 +558,7 @@ EXCL_CODE = '''# ---- what is excluded, and why --------------------------------
 # THE STATED SCOPE IS TWELVE COMPOUNDS, NOT SEVEN. Straight-chain PFCA and
 # PFSA with 4 to 10 perfluorinated carbons means seven carboxylates (PFBA,
 # PFPeA, PFHxA, PFHpA, PFOA, PFNA, PFDA) and five sulfonates (PFBS, PFPeS,
-# PFHxS, PFHpS, PFOS). Five are excluded, every one of them for want of a
+# PFHxS, PFHpS, PFOS). Four are excluded, every one of them for want of a
 # HALF-LIFE -- Fischer 2024 supplies a binding constant for all twelve, and
 # a class-default volume is available for all twelve, so neither of those is
 # ever the blocker.
@@ -549,8 +578,6 @@ EXCLUDED = [
      "paper in which PFDA ROSE, so it yields no halving time."),
     ("PFPeS", 5, "PFSA", 230.0,
      "Xu 2020 only."),
-    ("PFHpS", 7, "PFSA", 533.0,
-     "Xu 2020 1.46 y against Nilsson 2022a 7.4 y -- 5.1-fold apart."),
 ]
 print("SCOPE: C4-C10 straight-chain PFCA/PFSA is TWELVE compounds.")
 print("Modelled: %d.  Excluded: %d, all for want of a half-life."
@@ -564,11 +591,14 @@ for c, n, k, t, why in EXCLUDED:
               " -- NOT RESOLVABLE" % (_hl, 100 * (1 - 0.5 ** _hl)))
     print("     %s" % why)
 print()
-print("PFHpS is the one near-miss: Nilsson 2022a is independent of Xu and")
-print("has adequate follow-up, and adding PFHpS on it scores 2.6x for itself")
-print("with the set at 1.3x/3.6x. It is still left out, because a target")
-print("uncertain by 5.1x cannot test a model aiming at 2x. Revisit if a")
-print("third PFHpS half-life appears.")
+print("PFHpS (C7, PFSA) IS IN THE SET, flagged weak. Nilsson 2022a is")
+print("independent of Xu and has adequate follow-up, so it supplies the")
+print("target; Xu's 1.46 y is rejected because its 152 d follow-up covers")
+print("0.29 of a PFHpS half-life, an 18 per cent decline. The two sources")
+print("are 5.1x apart, so PFHpS's own fold error carries little information")
+print("and it pulls T-hat for everyone else. Ryu 2024 does not cover it, so")
+print("it is absent from every measured-f_u model. Revisit if a third")
+print("PFHpS half-life appears.")
 print()
 print("PFDoDA (C12) -- outside the cutoff anyway, and no usable CLEARANCE:")
 print("  Abraham Table 4 reports it n.d. (not detected) in urine. Its")
@@ -639,37 +669,42 @@ print("  provenance: " + ", ".join(
 print()
 print("  %-18s %s" % ("Abraham 2024 (n=1)",
                       "  ".join("%s %.0f" % (c, HUM.loc[c, "vd_mL_kg"])
-                                for c in CS)))
+                                for c in CS if pd.notna(HUM.loc[c, "vd_mL_kg"]))))
 print()
 print("PFOA alone runs 67 to 430 mL/kg depending on method.")
 print()
 
 
 def rescore(vmap, label):
+    """Score on whichever compounds the candidate source actually covers.
+    Rows therefore differ in n, which the last column reports -- a source
+    missing a hard compound is not thereby better."""
+    pool = [c for c in FIT if c in vmap]
     T = {c: LN2 * vmap[c] * URINARY_SHARE.get(c, 1.0)
-            / (t_half(c) * fu_binding(c) * GFR_HUMAN) for c in FIT}
+            / (t_half(c) * fu_binding(c) * GFR_HUMAN) for c in pool}
     f = []
-    for c in FIT:
-        t = gmean(T[x] for x in FIT if x != c)
+    for c in pool:
+        t = gmean(T[x] for x in pool if x != c)
         f.append(fold(LN2 * vmap[c] / (fu_binding(c) * GFR_HUMAN * t),
                       t_half(c)))
     f.sort()
-    print("  %-42s %7.1fx %8.1fx %9.4f"
-          % (label, f[len(f) // 2], f[-1], gmean(T.values())))
+    print("  %-42s %7.1fx %8.1fx %9.4f %4d"
+          % (label, f[len(f) // 2], f[-1], gmean(T.values()), len(pool)))
 
 
-ABR = {c: HUM.loc[c, "vd_mL_kg"] for c in FIT}
+ABR = {c: HUM.loc[c, "vd_mL_kg"] for c in FIT
+       if pd.notna(HUM.loc[c, "vd_mL_kg"])}
 CHIU = {"PFOA": 430.0, "PFOS": 320.0, "PFHxS": 290.0, "PFNA": 190.0}
 GAS = {"PFOA": 67.0, "PFOS": 190.0, "PFHxS": 179.0}
-print("  %-42s %8s %8s %9s" % ("Vd used", "median", "worst", "T-hat"))
+print("  %-42s %8s %8s %9s %4s" % ("Vd used", "median", "worst", "T-hat", "n"))
 rescore({c: VD.loc[c, "vd_mL_kg"] for c in FIT},
         "Chiu(4) + literature(3)  -- used here")
 rescore({c: VD_FLAT for c in FIT}, "FLAT 170 mL/kg")
 rescore({c: 400.0 for c in FIT},   "FLAT 400 mL/kg")
 rescore(ABR,                        "Abraham 2024, per compound (n=1)")
-rescore({c: 3 * ABR[c] for c in FIT}, "Abraham x 3 -- a pure rescale")
-rescore({c: CHIU.get(c, ABR[c]) for c in FIT}, "Chiu 2022 (4) + Abraham (3)")
-rescore({c: GAS.get(c, ABR[c]) for c in FIT},  "Gasiorowski (3) + Abraham (4)")
+rescore({c: 3 * ABR[c] for c in ABR}, "Abraham x 3 -- a pure rescale")
+rescore({c: CHIU.get(c, ABR[c]) for c in ABR}, "Chiu 2022 (4) + Abraham (3)")
+rescore({c: GAS.get(c, ABR[c]) for c in ABR},  "Gasiorowski (3) + Abraham (4)")
 print()
 print("FLAT 170 and FLAT 400 give the SAME answer: a constant factor cancels")
 print("between the prediction and T-hat. Only the PATTERN across compounds")
@@ -831,7 +866,7 @@ ax.scatter(obs, [model1(c) for c in FIT], s=42, color=ORANGE,
 ax.scatter(obs, [fitted_T_model(c, fu_binding, FIT) for c in FIT], s=46,
            facecolors="none", edgecolors=ORANGE, linewidth=1.5, zorder=3,
            label="M2a  T fitted")
-ax.scatter(obs, [fitted_T_model(c, fu_measured, FIT) for c in FIT], s=42,
+ax.scatter(obs, [fitted_T_model(c, fu_measured, FIT_M) for c in FIT], s=42,
            color=BLUE, edgecolor="white", linewidth=0.8, zorder=3,
            label="M2b  measured $f_u$")
 m4p = []

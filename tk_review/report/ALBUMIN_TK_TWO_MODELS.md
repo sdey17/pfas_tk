@@ -2,7 +2,7 @@
 
 **One chain of equations, four rungs, one change per step.** Scope: straight-chain
 perfluoroalkyl carboxylic and sulfonic acids with **4 to 10 perfluorinated
-carbons** — twelve in principle, **seven** with a usable half-life, scored against observed population
+carbons** — twelve in principle, **eight** with a usable half-life, scored against observed population
 half-lives selected under the OEHHA PHG's own criteria.
 
 | | M1 | M2a | M2b | M4 |
@@ -10,8 +10,9 @@ half-lives selected under the OEHHA PHG's own criteria.
 | fitted parameters | **0** | **1** | **1** | **2** |
 | $f_u$ from | binding | binding | **measured** | binding |
 | tubular factor | $T=1$ | $T$ fitted | $T$ fitted | split into $FR$, $S$ |
-| median fold error | 7.0× | **1.3×** | 1.4× | 1.2× |
-| worst fold error | 16.5× | 4.3× | 4.0× | **3.6×** |
+| median fold error | 7.0× | **1.3×** | 1.4× | 1.6× |
+| worst fold error | 16.5× | **3.6×** | 4.0× | 3.7× |
+| compounds | 8 | 8 | **7** | 8 |
 
 For reference, predicting a single number for every compound (the null) gives
 7.5× median and 150.4× worst.
@@ -22,11 +23,12 @@ one constant.
 
 > **The headline.** A binding-derived $f_u$ from **two well-chosen studies,
 > put on a common scale** beats a measured unbound fraction — 1.3× against
-> 1.4× on the median. An earlier version of this document had the binding
+> 1.4× on the median, and on the seven compounds both can reach, 1.2×
+> against 1.4×. An earlier version of this document had the binding
 > route losing outright, because it averaged binding constants across sixteen
 > studies. That averaging, not the binding data, was the problem.
 
-**Notebook:** `notebooks/00_TWO_MODELS.ipynb`, 26 cells, eight files from `Data/`.
+**Notebook:** `notebooks/00_TWO_MODELS.ipynb`, 30 cells, eight files from `Data/`.
 
 ---
 
@@ -281,28 +283,33 @@ genuine:
 
 ### What actually limits this model
 
-The deeper diagnosis is not any single input. Sort the compounds by $T_i$:
+The deeper diagnosis is not any single input. Sort by $T_i$:
 
 | PFAS | $T_i$ | fold |
 |---|---|---|
-| PFHpA | 0.4592 | **4.3×** |
-| PFBA | 0.1808 | 1.4× |
-| PFOA | 0.1460 | 1.3× |
+| PFHpA | 0.4592 | **3.6×** |
+| *PFHpS* ⚠ | *0.3497* | *2.6×* |
+| PFBA | 0.1808 | 1.2× |
+| PFOA | 0.1460 | 1.2× |
 | PFOS | 0.1429 | 1.1× |
 | PFBS | 0.1401 | 1.1× |
-| PFHxS | 0.1154 | 1.2× |
-| PFNA | 0.0256 | **2.9×** |
+| PFHxS | 0.1154 | 1.3× |
+| PFNA | 0.0256 | **3.2×** |
 
-**Five compounds sit in a 1.6-fold band of $T_i$, and those five are exactly
-the five the model gets inside 1.4×.** The two misses are the two outside the
-band — PFHpA 3.5× above it, PFNA 4.5× below. $\hat T$ is a single number; it
-cannot cover an 18-fold range of $T_i$, and the compounds it fails are the
-ones furthest from its centre, by construction.
+**Five compounds sit in a 1.6-fold band of $T_i$ (0.115–0.181), and those
+five are exactly the five the model gets inside 1.3×.** The two firm misses
+are the two outside it — PFHpA 3.1× above the band, PFNA 4.5× below. $\hat T$
+is a single number; it cannot cover an 18-fold range of $T_i$, and the
+compounds it fails are the ones furthest from its centre, by construction.
 
-That is a statement about the one-parameter kidney, not about PFHpA's or
-PFNA's data quality — though both also have thin targets ($N = 17$ and $N =
-68$). Splitting $\hat T$ by head group does not help: see *Do sulfonates need
-their own $\hat T$?* below.
+PFHpS also sits outside the band, but its $T_i$ inherits its 5.1×-uncertain
+half-life, so it is evidence of nothing.
+
+That is a statement about the one-parameter kidney, not about data quality —
+though PFHpA and PFNA also have thin targets ($N = 17$ and $N = 68$).
+Splitting $\hat T$ by head group does not help: see *Do sulfonates need their
+own $\hat T$?* below. Nor does the $FR$/$S$ split, which on eight compounds
+scores worse than the single parameter it replaces.
 
 ## Equation (9), and where the clearance comes from
 
@@ -463,7 +470,7 @@ PFBA, PFBS or PFHpA — the same three with no measured volume.
 **The stated scope is twelve compounds, not seven.** Straight-chain PFCA and
 PFSA with 4–10 perfluorinated carbons means seven carboxylates (PFBA, PFPeA,
 PFHxA, PFHpA, PFOA, PFNA, PFDA) and five sulfonates (PFBS, PFPeS, PFHxS,
-PFHpS, PFOS). Five are excluded, **every one of them for want of a
+PFHpS, PFOS). **Four** are excluded, **every one of them for want of a
 half-life**. Fischer 2024 supplies a binding constant for all twelve and a
 class-default volume exists for all twelve, so neither is ever the blocker.
 
@@ -473,17 +480,32 @@ class-default volume exists for all twelve, so neither is ever the blocker.
 | PFHxA | 6 | PFCA | Abraham 1 d, Russell 2013 32 d, Xu 2020 595 d — **595-fold apart**. |
 | PFDA | 10 | PFCA | Abraham only (862 d). Drew 2022 is **cattle**; Olsen 2012 is a trends paper in which PFDA *rose*, yielding no halving time. |
 | PFPeS | 5 | PFSA | Xu 2020 only, and Xu's 152 d covers **0.66 half-lives** — 37% decline. Not resolvable. |
-| PFHpS | 7 | PFSA | Xu 2020 1.46 y against Nilsson 2022a 7.4 y — **5.1-fold apart**; Xu's 152 d covers 0.29 half-lives. |
 
-The follow-up criterion applied to PFPeS and PFHpS is the same one that
+
+The follow-up criterion applied to PFPeS is the same one that
 rejected rescaling Xu's series: below about one half-life of observation, the
 fitted terminal slope is biased short by any fast initial phase.
 
-**PFHpS is the one near-miss.** Nilsson 2022a is independent of Xu and has
-adequate follow-up; adding PFHpS on it scores 2.6× for itself, with the set
-at 1.3× / 3.6×. It is still left out, because a target uncertain by 5.1×
-cannot test a model aiming at 2×. Worth revisiting if a third PFHpS half-life
-appears.
+### PFHpS — in the set, and flagged weak
+
+PFHpS (C7, PFSA) **is included**, on Nilsson 2022a's 7.4 y. Nilsson is
+independent of Xu and has adequate follow-up; Xu's 1.46 y is rejected because
+its 152 d covers only 0.29 of a PFHpS half-life — an 18% decline.
+
+**Three things make it weak, and all three are flagged in the notebook:**
+
+1. Its two available half-lives are **5.1× apart**. Its own fold error (2.6×)
+   therefore carries almost no information — on Xu's value instead it would
+   score 13.4×.
+2. It has **no Ryu measured $f_u$**, so it is absent from M2b and from the
+   cross-study comparison. Those run on seven compounds while M2a and M4 run
+   on eight, and the ladder reports $n$ per row for that reason.
+3. It has no Abraham $V_d$ either, so it drops out of the rows of the $V_d$
+   sensitivity table built on Abraham's series.
+
+It also **pulls $\hat T$ for every other compound**, which is the real cost
+of a weak target: $\hat T$ moves from 0.1325 to 0.1496. A reader should treat
+the eight-compound scores as carrying one soft point.
 
 **PFDoDA (C12)** — outside the cutoff anyway, and no usable clearance:
 Abraham's Table 4 reports it n.d. (not detected) in urine. Its binding is
@@ -579,26 +601,33 @@ Geometric mean of the per-compound $T_i$, scored **leave-one-out** — which is
 not hygiene here: using a compound's own $T_i$ makes (9) cancel into
 $t_{1/2}=\ln2V_d/CL$ and the model returns 1.000× by arithmetic.
 
-**$\hat T = 0.1325$** — about 87% of what is filtered comes back.
+**$\hat T = 0.1496$** — about 85% of what is filtered comes back.
 
 | PFAS | $T_i$ | observed | M2a | fold |
 |---|---|---|---|---|
-| PFBA | 0.1808 | 3 d | 4 d | 1.4 |
-| PFBS | 0.1401 | 44 d | 47 d | 1.1 |
-| PFHxS | 0.1154 | 1969 d | 1676 d | 1.2 |
-| PFHpA | 0.4592 | 62 d | 265 d | **4.3** |
-| PFOA | 0.1460 | 986 d | 1326 d | 1.3 |
-| PFOS | 0.1429 | 1242 d | 1357 d | 1.1 |
-| PFNA | 0.0256 | 1286 d | 448 d | 2.9 |
+| PFBA | 0.1808 | 3 d | 4 d | 1.2 |
+| PFBS | 0.1401 | 44 d | 41 d | 1.1 |
+| PFHxS | 0.1154 | 1969 d | 1463 d | 1.3 |
+| PFHpA | 0.4592 | 62 d | 224 d | **3.6** |
+| *PFHpS* ⚠ | *0.3497* | *2703 d* | *7134 d* | *2.6* |
+| PFOA | 0.1460 | 986 d | 1151 d | 1.2 |
+| PFOS | 0.1429 | 1242 d | 1179 d | 1.1 |
+| PFNA | 0.0256 | 1286 d | 406 d | 3.2 |
 
-**Five of seven inside 1.4×.** Only PFHpA (4.3×) and PFNA (2.9×) remain
-outside, and the reason is visible in the $T_i$ column — see below. The three misses are PFBA ($N=9$), PFHpA ($N=17$) and
+⚠ **PFHpS carries a weak target** — its two published half-lives are 5.1×
+apart. Its 2.6× is not evidence about the model.
+
+**Five of eight inside 1.3×.** PFHpA (3.6×) and PFNA (3.2×) remain outside
+for reasons visible in the $T_i$ column — see below — and PFHpS sits between,
+on a target too uncertain to read. The three misses are PFBA ($N=9$), PFHpA ($N=17$) and
 PFNA ($N=68$), the three thinnest targets in the set. The model is most
 accurate where the data is best, which is the pattern you want to see.
 
 ## M2b — the same model on a measured $f_u$
 
-**$\hat T = 0.0655$.** Median 1.4×, worst 4.0×.
+**$\hat T = 0.0655$.** Median 1.4×, worst 4.0×, on **seven** compounds —
+Ryu 2024 does not cover PFHpS. Scored on the same seven, M2a gives 1.2× /
+3.6×, so the binding route still leads on a like-for-like comparison.
 
 | PFAS | $T_i$ | observed | M2b | fold |
 |---|---|---|---|---|
@@ -767,8 +796,18 @@ $$CL_R=\mathrm{GFR}\,f_u(1-FR)+S
 \;\Longrightarrow\;
 T=(1-FR)+\frac{S}{\mathrm{GFR}\cdot f_u}$$
 
-**$FR = 84.5\%$ reabsorbed, $\hat S = 0.0000$ mL/d/kg.** Median 1.2×, worst
-3.6×.
+**$FR = 85.2\%$ reabsorbed, $\hat S = 0.0219$ mL/d/kg.** Median 1.6×, worst
+3.7×.
+
+**The secretion term has come back from zero, and PFHpS is why.** On seven
+compounds $\hat S$ fitted to exactly 0.0000 and M4 collapsed into M2a. Adding
+one compound with a 5.1×-uncertain target revived it at 0.0219 mL/d/kg — and
+the fitted secretion contributes 6–15% for every compound *except* PFHpS,
+where it contributes 0%. That is the signature of a free parameter absorbing
+one awkward point, not of a transporter. It is the same diagnosis this
+document already made when $\hat S$ was absorbing PFDoDA, and the right
+reading is still that **one parameter is enough**: M4's score got *worse*
+(1.2× → 1.6× median) for the extra freedom.
 
 **M4 does not read a clearance at all**, so OEHHA's values never reach it.
 It fits $FR$ and $S$ by least squares directly against the observed

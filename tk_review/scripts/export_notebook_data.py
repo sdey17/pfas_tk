@@ -57,6 +57,12 @@ for r in rows("species_decomposition.csv"):
     seen.add(c)
     tk.append([c, r["n_total_carbons"], r["t_half_human_d"], r["vd_human"],
                r["cl_human"], r["fu_human"]])
+# PFHpS is not in species_decomposition.csv (no animal comparison exists
+# for it), so it is added here. Only n_carbons and fu_ryu are read from this
+# table now; the half-life, volume and clearance all come from the adopted
+# tables below. Ryu 2024 does NOT cover PFHpS, so fu_ryu is blank and PFHpS
+# is absent from every measured-f_u model.
+tk.append(["PFHpS", "7", "", "", "", ""])
 write("human_tk.csv",
       ["chemical", "n_carbons", "t_half_d", "vd_mL_kg", "cl_mL_d_kg", "fu_ryu"],
       sorted(tk))
@@ -237,10 +243,20 @@ PHG_HALFLIFE = [
     ("PFOS",  3.4000, None,   None,     106, "Li 2018c", True),
     ("PFNA",  3.5200, None,   None,      68, "Yu 2021 New Jersey", False),
 ]
+# PFHpS: added at the user's direction and FLAGGED WEAK. Its two available
+# half-lives are 5.1x apart -- Xu 2020 1.46 y against Nilsson 2022a 7.4 y --
+# and Xu's is rejected because its 152 d follow-up covers only 0.29 of a
+# PFHpS half-life (18 per cent decline). Nilsson is independent of Xu with
+# adequate follow-up, so it is used, but a target uncertain by 5.1x cannot
+# test a model aiming at 2x. PFHpS's own fold error is not evidence.
+WEAK_TARGET = {"PFHpS"}
+PHG_HALFLIFE.append(
+    ("PFHpS", 7.4, None, None, "NR",
+     "Nilsson 2022a Australian firefighters", False))
 write("human_halflife_phg.csv",
       ["chemical", "t_half_y", "t_half_d", "ci_low_y", "ci_high_y",
-       "n_subjects", "study", "oehha_selected"],
-      [[c, y, round(y * 365.25, 1), lo, hi, n, st, sel]
+       "n_subjects", "study", "oehha_selected", "target_weak"],
+      [[c, y, round(y * 365.25, 1), lo, hi, n, st, sel, c in WEAK_TARGET]
        for c, y, lo, hi, n, st, sel in PHG_HALFLIFE])
 
 
@@ -323,6 +339,9 @@ VD_ADOPTED = [
     # OEHHA themselves adopted a CLEARANCE and declined to adopt a Vd at all.
     ("PFOS",  320, "Chiu 2022",      "fitted, human population"),
     ("PFNA",  190, "Chiu 2022",      "fitted, human population"),
+    # PFSA class default, 0.23 L/kg (Thompson 2010 / Zhang 2013), the
+    # sulfonate counterpart of the 0.17 L/kg used for PFBA and PFHpA.
+    ("PFHpS", 230, "Thompson 2010",  "PFSA class default"),
 ]
 # ------------------------------------------------- clearance, where selected
 # OEHHA 2024 PHG Table 4.9.3, the options OEHHA ADOPTED. Both were chosen
