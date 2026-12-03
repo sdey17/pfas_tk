@@ -526,14 +526,53 @@ print("without the transporter changing at all.")'''
 
 
 EXCL_CODE = '''# ---- what is excluded, and why -------------------------------------------
-print("PFDoDA (C12) -- outside the C4-C10 cutoff, and no usable CLEARANCE")
+# THE STATED SCOPE IS TWELVE COMPOUNDS, NOT SEVEN. Straight-chain PFCA and
+# PFSA with 4 to 10 perfluorinated carbons means seven carboxylates (PFBA,
+# PFPeA, PFHxA, PFHpA, PFOA, PFNA, PFDA) and five sulfonates (PFBS, PFPeS,
+# PFHxS, PFHpS, PFOS). Five are excluded, every one of them for want of a
+# HALF-LIFE -- Fischer 2024 supplies a binding constant for all twelve, and
+# a class-default volume is available for all twelve, so neither of those is
+# ever the blocker.
+#
+# FOLLOW-UP CRITERION. Xu 2020 followed 17 employees for 152 d. A study can
+# only resolve a half-life it observes a few of; below about one half-life
+# of follow-up the fitted terminal slope is biased short by any fast initial
+# phase. This is the same criterion that rejected rescaling Xu's series.
+FOLLOWUP_XU = 152.0
+EXCLUDED = [
+    ("PFPeA", 5, "PFCA", None,
+     "Abraham only (1 d). No non-Abraham half-life exists."),
+    ("PFHxA", 6, "PFCA", None,
+     "Abraham 1 d, Russell 2013 32 d, Xu 2020 595 d -- 595-fold apart."),
+    ("PFDA", 10, "PFCA", None,
+     "Abraham only (862 d). Drew 2022 is CATTLE; Olsen 2012 is a trends "
+     "paper in which PFDA ROSE, so it yields no halving time."),
+    ("PFPeS", 5, "PFSA", 230.0,
+     "Xu 2020 only."),
+    ("PFHpS", 7, "PFSA", 533.0,
+     "Xu 2020 1.46 y against Nilsson 2022a 7.4 y -- 5.1-fold apart."),
+]
+print("SCOPE: C4-C10 straight-chain PFCA/PFSA is TWELVE compounds.")
+print("Modelled: %d.  Excluded: %d, all for want of a half-life."
+      % (len(CS), len(EXCLUDED)))
+print()
+for c, n, k, t, why in EXCLUDED:
+    print("  %-6s C%-2d %s" % (c, n, k))
+    if t is not None:
+        _hl = FOLLOWUP_XU / t
+        print("     Xu's 152 d covers %.2f half-lives -> %.0f per cent decline"
+              " -- NOT RESOLVABLE" % (_hl, 100 * (1 - 0.5 ** _hl)))
+    print("     %s" % why)
+print()
+print("PFHpS is the one near-miss: Nilsson 2022a is independent of Xu and")
+print("has adequate follow-up, and adding PFHpS on it scores 2.6x for itself")
+print("with the set at 1.3x/3.6x. It is still left out, because a target")
+print("uncertain by 5.1x cannot test a model aiming at 2x. Revisit if a")
+print("third PFHpS half-life appears.")
+print()
+print("PFDoDA (C12) -- outside the cutoff anyway, and no usable CLEARANCE:")
 print("  Abraham Table 4 reports it n.d. (not detected) in urine. Its")
 print("  binding is fine: Fischer's logK reaches 5.05, highest in its set.")
-print()
-print("PFDA (C10) -- in scope by chain length, but no usable HALF-LIFE")
-print("  Every half-life for it in db/human_halflife_extended.csv comes")
-print("  from Abraham, which this analysis does not use. No population")
-print("  serum-decay study in the compilation reports PFDA.")
 print()
 print("PFBA, PFBS, PFHpA, PFNA rest on ONE or TWO studies each (n = 9 to")
 print("68). Only PFOA, PFOS and PFHxS have a well-determined target:")

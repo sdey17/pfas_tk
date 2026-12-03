@@ -2,7 +2,7 @@
 
 **One chain of equations, four rungs, one change per step.** Scope: straight-chain
 perfluoroalkyl carboxylic and sulfonic acids with **4 to 10 perfluorinated
-carbons** — **seven** compounds, scored against observed population
+carbons** — twelve in principle, **seven** with a usable half-life, scored against observed population
 half-lives selected under the OEHHA PHG's own criteria.
 
 | | M1 | M2a | M2b | M4 |
@@ -460,18 +460,38 @@ PFBA, PFBS or PFHpA — the same three with no measured volume.
 
 ## What is excluded, and why
 
-**PFDoDA (C12)** — outside the cutoff, and no usable clearance: Abraham's
-Table 4 reports it **n.d. in urine**. Its binding is sound (Fischer's logK
-reaches 5.05, the highest in its set).
+**The stated scope is twelve compounds, not seven.** Straight-chain PFCA and
+PFSA with 4–10 perfluorinated carbons means seven carboxylates (PFBA, PFPeA,
+PFHxA, PFHpA, PFOA, PFNA, PFDA) and five sulfonates (PFBS, PFPeS, PFHxS,
+PFHpS, PFOS). Five are excluded, **every one of them for want of a
+half-life**. Fischer 2024 supplies a binding constant for all twelve and a
+class-default volume exists for all twelve, so neither is ever the blocker.
 
-**PFDA (C10)** — in scope by chain length, but **no usable half-life**. Every
-value for it in the compilation comes from Abraham; no population serum-decay
-study reports it.
+| PFAS | nC | class | why excluded |
+|---|---|---|---|
+| PFPeA | 5 | PFCA | Abraham only (1 d). No non-Abraham half-life exists. |
+| PFHxA | 6 | PFCA | Abraham 1 d, Russell 2013 32 d, Xu 2020 595 d — **595-fold apart**. |
+| PFDA | 10 | PFCA | Abraham only (862 d). Drew 2022 is **cattle**; Olsen 2012 is a trends paper in which PFDA *rose*, yielding no halving time. |
+| PFPeS | 5 | PFSA | Xu 2020 only, and Xu's 152 d covers **0.66 half-lives** — 37% decline. Not resolvable. |
+| PFHpS | 7 | PFSA | Xu 2020 1.46 y against Nilsson 2022a 7.4 y — **5.1-fold apart**; Xu's 152 d covers 0.29 half-lives. |
 
-Of the seven that remain, only **PFOA (N=455), PFOS (N=106) and PFHxS
-(N=5757)** have a well-determined target. PFBA, PFBS, PFHpA and PFNA rest on
-one or two studies each, N = 9 to 68. Conclusions about those four are
-correspondingly weak.
+The follow-up criterion applied to PFPeS and PFHpS is the same one that
+rejected rescaling Xu's series: below about one half-life of observation, the
+fitted terminal slope is biased short by any fast initial phase.
+
+**PFHpS is the one near-miss.** Nilsson 2022a is independent of Xu and has
+adequate follow-up; adding PFHpS on it scores 2.6× for itself, with the set
+at 1.3× / 3.6×. It is still left out, because a target uncertain by 5.1×
+cannot test a model aiming at 2×. Worth revisiting if a third PFHpS half-life
+appears.
+
+**PFDoDA (C12)** — outside the cutoff anyway, and no usable clearance:
+Abraham's Table 4 reports it n.d. (not detected) in urine. Its binding is
+fine; Fischer's $\log K$ reaches 5.05, the highest in its set.
+
+Among the seven that remain, only PFOA, PFOS and PFHxS have a
+well-determined target. PFBA ($N=9$), PFBS ($N=17$), PFHpA ($N=17$) and
+PFNA ($N=68$) each rest on one or two studies.
 
 ## Three corrections since the previous version
 
