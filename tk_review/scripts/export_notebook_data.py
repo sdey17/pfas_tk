@@ -271,9 +271,38 @@ VD_SOURCES = [
     ("PFHxS", 287,"ATSDR 2021",       "ASSUMED from male monkey non-compartmental Vd"),
     ("PFNA", 200, "ATSDR 2021",       "ASSUMED equal to PFOA"),
 ]
+VD_SOURCES += [
+    ("PFBA", 485, "EPA IRIS 2022",  "monkey Vd (Chang 2008) ADOPTED for humans; IRIS Table 3-2 lists the human value as NV"),
+    ("PFBS", 250, "EPA 2021",       "cynomolgus macaque Vd 0.25 L/kg (Olsen 2009); no human value in the EPA table"),
+    ("PFHpA", 170, "Zhang 2013 / Thompson 2010", "blanket default: 0.17 L/kg for every PFCA, 0.23 for every PFSA"),
+]
 write("human_vd_sources.csv",
       ["chemical", "vd_mL_kg", "study", "basis"],
       [list(r) for r in VD_SOURCES])
+
+# ------------------------------------------------------ the Vd actually used
+# Chiu 2022's Bayesian hierarchical fit where it reaches, and the best
+# available literature value elsewhere.
+#
+# THERE IS NO MEASURED HUMAN Vd FOR PFBA, PFBS OR PFHpA. EPA's IRIS review of
+# PFBA states the human value outright as "NV -- not available" and adopts the
+# monkey Vd instead; EPA's PFBS assessment tabulates rats and macaques with no
+# human row; PFHpA has no dedicated human PK study at all. Abraham 2024 is the
+# only human-derived number for these three, and it rests on one volunteer.
+# The values below are therefore 4 fitted human + 2 agency-adopted primate +
+# 1 blanket class default, and each row says which it is.
+VD_ADOPTED = [
+    ("PFBA",  485, "EPA IRIS 2022",  "primate surrogate, agency-adopted"),
+    ("PFBS",  250, "EPA 2021",       "primate surrogate"),
+    ("PFHxS", 290, "Chiu 2022",      "fitted, human population"),
+    ("PFHpA", 170, "Zhang 2013",     "class default for PFCAs"),
+    ("PFOA",  430, "Chiu 2022",      "fitted, human population"),
+    ("PFOS",  320, "Chiu 2022",      "fitted, human population"),
+    ("PFNA",  190, "Chiu 2022",      "fitted, human population"),
+]
+write("human_vd_adopted.csv",
+      ["chemical", "vd_mL_kg", "study", "provenance"],
+      [list(r) for r in VD_ADOPTED])
 
 print()
 print("Data/ is self-contained: the notebooks read nothing else.")

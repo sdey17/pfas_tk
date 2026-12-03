@@ -98,8 +98,7 @@ HUM_ALL = pd.read_csv(DATA / "human_tk.csv").set_index("chemical")
 # Abraham 2024 is NOT used for the half-life. His t_half is a fitted one- or
 # two-compartment terminal slope, t = ln2/k_el, and his clearance comes from
 # the same fit (CL = k_el*Vd) -- so neither is an independent observation of
-# elimination. V_d is still his, because no other source covers these
-# compounds; that is stated as a limitation rather than hidden.
+# elimination. His V_d is not used either; see the V_d block below.
 PHG = pd.read_csv(DATA / "human_halflife_phg.csv").set_index("chemical")
 HUM = HUM_ALL[(HUM_ALL["n_carbons"] <= N_CARBON_MAX)
               & HUM_ALL.index.isin(PHG.index)]
@@ -112,21 +111,20 @@ def t_half(chem):
     return PHG.loc[chem, "t_half_d"]
 
 
-# VOLUME OF DISTRIBUTION. A single literature value, applied to every
-# compound: 170 mL/kg, US EPA's figure and the one OEHHA cites.
+# VOLUME OF DISTRIBUTION: Chiu 2022's Bayesian hierarchical fit where it
+# reaches, the best available literature value elsewhere. Abraham is not used.
 #
-# Why flat, rather than Abraham's per-compound values. Vd appears in BOTH the
-# prediction and T-hat, so any constant factor cancels exactly -- only the
-# compound-to-compound PATTERN can affect the result. Abraham's pattern spans
-# just 1.3-fold across C4-C9 (121 to 152 mL/kg), so it carries almost no
-# information, and a flat value scores as well (the sensitivity cell below
-# shows 1.4x against his 1.6x). Using one literature constant removes the
-# last fitted quantity from a single volunteer out of the chain.
-VD_FLAT = 170.0        # mL/kg
+# THERE IS NO MEASURED HUMAN Vd FOR PFBA, PFBS OR PFHpA. EPA's IRIS review of
+# PFBA states the human value as "NV -- not available" and adopts the monkey
+# Vd; EPA's PFBS assessment tabulates rats and macaques with no human row;
+# PFHpA has no dedicated human PK study. So the set below is 4 fitted human +
+# 2 agency-adopted primate + 1 class default, and the file says which is which.
+VD = pd.read_csv(DATA / "human_vd_adopted.csv").set_index("chemical")
+VD_FLAT = 170.0        # kept for the sensitivity cell
 
 
 def vd(chem):
-    return VD_FLAT
+    return VD.loc[chem, "vd_mL_kg"]
 print("GFR  = %.0f mL/day/kg  (%.1f mL/min at %.0f kg)"
       % (GFR_HUMAN, 113.7, BODY_KG))
 print("%d compounds (nC <= %d): %s" % (len(CS), N_CARBON_MAX, ", ".join(CS)))
@@ -494,6 +492,11 @@ for st, g in _vs.groupby("study"):
     got = {r.chemical: r.vd_mL_kg for r in g.itertuples()}
     print("  %-18s %s" % (st, "  ".join("%s %d" % (k, v)
                                         for k, v in sorted(got.items()))))
+print()
+print("ADOPTED HERE: " + "  ".join("%s %.0f" % (c, vd(c)) for c in CS))
+print("  provenance: " + ", ".join(
+    "%s = %s" % (c, VD.loc[c, "provenance"]) for c in CS))
+print()
 print("  %-18s %s" % ("Abraham 2024 (n=1)",
                       "  ".join("%s %.0f" % (c, HUM.loc[c, "vd_mL_kg"])
                                 for c in CS)))
@@ -519,7 +522,9 @@ ABR = {c: HUM.loc[c, "vd_mL_kg"] for c in FIT}
 CHIU = {"PFOA": 430.0, "PFOS": 320.0, "PFHxS": 290.0, "PFNA": 190.0}
 GAS = {"PFOA": 67.0, "PFOS": 190.0, "PFHxS": 179.0}
 print("  %-42s %8s %8s %9s" % ("Vd used", "median", "worst", "T-hat"))
-rescore({c: VD_FLAT for c in FIT}, "FLAT 170 mL/kg (used here)")
+rescore({c: VD.loc[c, "vd_mL_kg"] for c in FIT},
+        "Chiu(4) + literature(3)  -- used here")
+rescore({c: VD_FLAT for c in FIT}, "FLAT 170 mL/kg")
 rescore({c: 400.0 for c in FIT},   "FLAT 400 mL/kg")
 rescore(ABR,                        "Abraham 2024, per compound (n=1)")
 rescore({c: 3 * ABR[c] for c in FIT}, "Abraham x 3 -- a pure rescale")
@@ -527,11 +532,16 @@ rescore({c: CHIU.get(c, ABR[c]) for c in FIT}, "Chiu 2022 (4) + Abraham (3)")
 rescore({c: GAS.get(c, ABR[c]) for c in FIT},  "Gasiorowski (3) + Abraham (4)")
 print()
 print("FLAT 170 and FLAT 400 give the SAME answer: a constant factor cancels")
-print("between the prediction and T-hat. Only the pattern across compounds")
+print("between the prediction and T-hat. Only the PATTERN across compounds")
 print("can matter, and Abraham's spans 1.3-fold, so it carries almost none.")
-print("Chiu's values vary more and improve the worst case -- but they sit on")
-print("a different scale from Abraham's, so that mix has the same scale-step")
-print("problem that disqualified the Chen graft. Not adopted.")'''
+print()
+print("The adopted set spans 2.9-fold and cuts the worst case from 6.6x to")
+print("4.1x at an unchanged median. Mixing Chiu with Abraham scores slightly")
+print("better still (3.7x), but that mix steps between two scales -- a ~125")
+print("mL/kg group and a ~300 mL/kg group -- the failure mode that")
+print("disqualified the Chen graft. The adopted set has no such step: the")
+print("primate-surrogate values (485, 250) and the class default (170) sit")
+print("in the same range as Chiu's own fitted values (190 to 430).")'''
 
 CMP = '''# ---- the ladder ------------------------------------------------------------
 null = {c: gmean(t_half(x) for x in FIT if x != c) for c in FIT}
@@ -592,6 +602,12 @@ ax.grid(True, color="#e4e4e4", lw=0.6)
 ax.set_axisbelow(True)
 ax.legend(loc="upper left", fontsize=9)
 plt.tight_layout()
+
+# The report embeds this file, so write it from here -- never by hand, or the
+# figure and the numbers above it drift apart.
+OUT = pathlib.Path("../figures"); OUT.mkdir(exist_ok=True)
+fig.savefig(OUT / "two_models_scatter.png", dpi=200, bbox_inches="tight")
+print("wrote", (OUT / "two_models_scatter.png").resolve())
 plt.show()'''
 
 
@@ -613,15 +629,16 @@ only where $f_u$ comes from. **M2b → M4** stops lumping two mechanisms into
 one constant. Each step therefore attributes its gain to one thing.
 
 **Scope.** Straight-chain PFCA/PFSA, **4 to 10 perfluorinated carbons** —
-**eight** compounds, all fitted. The binding $f_u$ is Fischer 2024 throughout
+**seven** compounds, all fitted. The binding $f_u$ is Fischer 2024 throughout
 except PFBA, which Fischer does not report and which comes from Allendorf
 2019 rescaled onto Fischer's scale. PFDoDA (C12) is outside the cutoff and
-documented. Reads five files from `../../Data`.
+PFDA (C10) has no non-Abraham half-life; both are documented below. Reads
+seven files from `../../Data`.
 
-**Three corrections from the previous version**, all in the cells below:
-the volunteer's own GFR instead of a textbook one; the urinary clearance
-labelled as the upper bound it is; and the binding constants taken from one
-study instead of averaged across sixteen."""),
+**Targets are observed population half-lives**, selected under the criteria
+OEHHA applies in its 2024 PFOA/PFOS Public Health Goal. Abraham 2024 supplies
+only the GFR and the urinary/faecal route split; his half-life and his $V_d$
+are not used."""),
         co(SETUP),
         md(r"""## The chain
 

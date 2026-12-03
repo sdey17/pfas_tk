@@ -1,0 +1,8 @@
+chemical,vd_mL_kg,study,provenance
+PFBA,485,EPA IRIS 2022,"primate surrogate, agency-adopted"
+PFBS,250,EPA 2021,primate surrogate
+PFHxS,290,Chiu 2022,"fitted, human population"
+PFHpA,170,Zhang 2013,class default for PFCAs
+PFOA,430,Chiu 2022,"fitted, human population"
+PFOS,320,Chiu 2022,"fitted, human population"
+PFNA,190,Chiu 2022,"fitted, human population"
