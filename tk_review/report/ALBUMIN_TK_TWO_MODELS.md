@@ -664,6 +664,83 @@ instance of. Its behaviour under OEHHA's 693 mL/kg was about that one number,
 not about sulfonate chemistry — which removes the last argument for adopting
 it.
 
+## The two remaining misses: PFHpA and PFNA
+
+Both were put through the lever analysis that moved PFBA. **Neither moved**,
+and the reasons differ.
+
+### PFHpA — a near-miss that would have been a mistake
+
+Five published half-lives, spanning 5.9×:
+
+| study | $n$ | $t_{1/2}$ | its $T_i$ | kind |
+|---|---|---|---|---|
+| **Xu 2020** | 17 | **62 d** | 0.460 | observed decay — used |
+| Russell 2013 | 5 | 70 d | 0.407 | observed decay |
+| Abraham 2024 | 1 | 152 d | 0.188 | observed decay |
+| Zhang 2013 | 86 | 300 d | 0.095 | **derived** from urine + assumed $V_d$ |
+| Zhang 2013 | 86 | 365 d | 0.078 | **derived** from urine + assumed $V_d$ |
+
+We use the shortest, which looks indefensible — and a graft test on Xu's own
+series appears to confirm it. Against the studies we use elsewhere, Xu runs
+**1.53× short** with only 0.21 log of spread: by the criterion that accepted
+the Allendorf $f_u$ graft, a correctable constant. Rescaling PFHpA to 95 d
+cuts the worst case from 4.3× to **2.8×**.
+
+**That correction is wrong, and the reason is follow-up duration.** Xu
+followed 17 employees *monthly for 5 months* — 152 days:
+
+| PFAS | $t_{1/2}$ | half-lives observed | can Xu resolve it? |
+|---|---|---|---|
+| PFBS | 44 d | 3.47 | yes |
+| PFHpA | 62 d | 2.45 | yes |
+| PFOA | 986 d | 0.15 | **no** — under 10% decline |
+| PFOS | 1242 d | 0.12 | **no** — under 8% decline |
+| PFHxS | 1969 d | 0.08 | **no** — under 5% decline |
+
+The 1.53× offset is measured **entirely on the three compounds Xu could not
+resolve**. A short follow-up with any fast initial phase biases the fitted
+terminal slope short, which is the direction observed. It says nothing about
+PFBS and PFHpA — Xu's best-determined values, and the reason the paper is
+cited for short-chain half-lives at all.
+
+So the graft test was measuring a chain-length-dependent bias, not a study
+offset, and the rescale was rejected. Russell 2013 independently gives PFHpA
+70 d, 1.1× from Xu's 62 d: two observed-decay studies with adequate follow-up
+agree.
+
+*A tell worth noting:* the correction improved PFHpA (4.3× → 2.8×) but made
+PFBS **worse** (4.3× → 4.6×). A genuine constant offset should have helped
+both. Correcting only PFHpA would have been fitting, not correcting.
+
+### PFNA — every input corroborated, and it still misses
+
+| input | value used | independent check | model wants |
+|---|---|---|---|
+| $t_{1/2}$ | 1286 d (Yu 2021, $N=68$) | **1305 d** (Abraham) — 1.01× | 448 d |
+| $V_d$ | 190 (Chiu) | **200** (ATSDR) — 1.05× | 545 |
+| $f_u$ | 0.00084 (Fischer) | 0.00187 (Ryu, measured) | 0.00029 |
+
+Two independent half-lives agreeing to **1%**, a corroborated volume, and an
+$f_u$ whose measured counterpart moves in the *wrong* direction. Nothing the
+model wants is supported by any source.
+
+Its route split makes PFNA more extreme but does not cause the problem — at
+$s = 1$ its $T_i$ is 0.061, still below the 0.115–0.181 band. And because
+leave-one-out removes a compound's own $T_i$ from its prediction, $s$ cannot
+affect PFNA's own fold error at all; it only moves the other six (at $s=1$ the
+set scores 1.2× / 3.7× instead of 1.3× / 4.3×).
+
+### Verdict
+
+**PFBA was a data problem and was fixed. These two are not.** PFNA's miss
+belongs to the model: it is the longest chain, the most reabsorbed, and a
+single $\hat T$ cannot reach it. PFHpA's $T_i$ stays anomalous at any
+defensible half-life; its $f_u$ would have to be 3× Fischer's, and Ryu's
+measured value is 2.15×, so part of that gap may be binding — but not all.
+
+Neither is fixed by choosing a different study, and both were left alone.
+
 ## M4 — split the lumped $T$
 
 $$CL_R=\mathrm{GFR}\,f_u(1-FR)+S

@@ -696,6 +696,67 @@ print("effect for PFOS to be an instance of. Its behaviour under OEHHA's")
 print("693 mL/kg was about that one number, not about sulfonate chemistry."
       )'''
 
+RESID = '''# ---- the two remaining misses: PFHpA and PFNA -----------------------------
+# Both were run through the same lever analysis that moved PFBA. Neither
+# moved. The negative result is the useful part, so it is kept.
+FOLLOWUP_D = 152.0      # Xu 2020 followed 17 employees MONTHLY FOR 5 MONTHS
+
+print("PFHpA -- five published half-lives, spanning 5.9x")
+for lab, v, kind in [("Xu 2020, n=17", 62, "observed decay  <- used"),
+                     ("Russell 2013, n=5", 70, "observed decay"),
+                     ("Abraham 2024, n=1", 152, "observed decay"),
+                     ("Zhang 2013, n=86", 300, "DERIVED from urine + assumed Vd"),
+                     ("Zhang 2013, n=86", 365, "DERIVED from urine + assumed Vd")]:
+    _T = LN2 * vd("PFHpA") / v * URINARY_SHARE.get("PFHpA", 1.0) / (
+        fu_binding("PFHpA") * GFR_HUMAN)
+    print("   %-20s %4d d   T_i %.4f   %s" % (lab, v, _T, kind))
+print()
+print("A graft test on Xu's own series looks damning at first: against the")
+print("studies we use elsewhere it runs 1.53x SHORT, with only 0.21 log of")
+print("spread -- by the criterion that accepted the Allendorf f_u graft, a")
+print("correctable constant. Rescaling PFHpA to 95 d cuts the worst case")
+print("from 4.3x to 2.8x.")
+print()
+print("IT IS STILL WRONG, and the reason is follow-up duration:")
+print("   %-7s %12s %12s %s" % ("PFAS", "t_half", "half-lives", "can Xu resolve it?"))
+for c in ("PFBS", "PFHpA", "PFOA", "PFOS", "PFHxS"):
+    _n = FOLLOWUP_D / t_half(c)
+    print("   %-7s %10.0f d %12.2f   %s"
+          % (c, t_half(c), _n,
+             "yes" if _n >= 2 else "NO -- under %.0f%% decline" % (100*(1-0.5**_n))))
+print()
+print("The 1.53x offset is measured ENTIRELY on the three compounds Xu could")
+print("not resolve -- 0.08 to 0.15 half-lives, under 11 per cent decline. A")
+print("short follow-up with any fast initial phase biases the fitted terminal")
+print("slope short, which is the direction observed. It says nothing about")
+print("PFBS and PFHpA, Xu's best-determined values and the reason the paper")
+print("is cited for short-chain half-lives at all. So: no rescale. The graft")
+print("test was measuring a chain-length-dependent bias, not a study offset.")
+print()
+print("Corroboration: Russell 2013 independently gives PFHpA 70 d, 1.1x from")
+print("Xu's 62 d. Two observed-decay studies with adequate follow-up agree.")
+print()
+print("PFNA -- every input corroborated, and it still misses by 2.9x")
+print("   t_half   Yu 2021 n=68  1286 d  vs  Abraham n=1  1305 d   1.01x apart")
+print("   Vd       Chiu 190      vs  ATSDR 200                     1.05x apart")
+print("   f_u      Fischer 0.00084  vs  Ryu measured 0.00187")
+print("   the model wants t_half 448 d, Vd 545, or f_u 0.00029 --")
+print("   none of which any source supports, and f_u in the wrong direction.")
+print()
+print("   its route split makes it more extreme but does not cause it:")
+for _s, _lab in ((URINARY_SHARE.get("PFNA", 1.0), "as used, Abraham n=1"),
+                 (0.833, "if it behaved like PFOA"), (1.0, "if purely renal")):
+    _T = LN2 * vd("PFNA") / t_half("PFNA") * _s / (fu_binding("PFNA") * GFR_HUMAN)
+    print("     s = %.3f  %-24s T_i = %.4f" % (_s, _lab, _T))
+print()
+print("VERDICT. PFBA was a data problem and was fixed. These two are not.")
+print("PFNA's miss is the model's: it is the longest chain, the most")
+print("reabsorbed, and a single T-hat cannot reach it. PFHpA's T_i stays")
+print("anomalous at any defensible half-life, and its f_u would have to be")
+print("3x Fischer's -- Ryu's measured value is 2.15x, so part of the gap may")
+print("be binding, but not all. Neither is fixed by choosing another study."
+      )'''
+
 CMP = '''# ---- the ladder ------------------------------------------------------------
 null = {c: gmean(t_half(x) for x in FIT if x != c) for c in FIT}
 fn = {c: fold(null[c], t_half(c)) for c in FIT}
@@ -872,6 +933,8 @@ factor cancels; only the pattern across compounds can do anything."""),
         co(VD_CODE),
         md(r"""## Do sulfonates need their own $\hat T$?"""),
         co(SPLIT),
+        md(r"""## The two remaining misses"""),
+        co(RESID),
         md("## The ladder"),
         co(CMP),
         co(FIG),
