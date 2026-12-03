@@ -161,12 +161,38 @@ Running the model on each:
 Flat 170 and flat 400 give the *same* answer, and Abraham × 3 reproduces
 Abraham exactly — the cancellation, demonstrated.
 
-**Chiu 2022 improves the worst case to 3.7×, and I did not adopt it.** Its
-values sit on a different scale from Abraham's (roughly 2–3× higher), so
-filling the three compounds it lacks from Abraham introduces a step between
-the two groups — the same scale-mismatch that disqualified the Chen PFBA
-graft. If Chiu's method were extended to PFBA, PFBS and PFHpA it would be the
-better source; mixing it is not.
+**Chiu 2022 appears to improve the worst case to 3.7×. It does not.** Its
+values sit 1.5–3.6× above Abraham's, so filling the three compounds it lacks
+from Abraham introduces a step between the two groups. Applying the test that
+settled the Chen PFBA graft — rescale the donor onto the host and see whether
+the gain survives:
+
+| $V_d$ used | median | worst |
+|---|---|---|
+| Chiu(4) + Abraham(3), **raw** — scale step present | 1.6× | **3.7×** |
+| Chiu(4) + Abraham(3), rescaled onto Chiu | 1.5× | 6.5× |
+| Chiu(4) rescaled onto Abraham + Abraham(3) | 1.5× | 6.5× |
+
+**The gain vanishes.** 3.7× was the discontinuity between the two groups, not
+Chiu's pattern across compounds — the same failure mode as the Chen graft,
+caught by the same test.
+
+**And extending Chiu's fit to the missing three is not possible anyway.** His
+method fits multi-year serum decline in drinking-water cohorts sampled roughly
+annually. Over one year the short-chain compounds are simply gone:
+
+| PFAS | $t_{1/2}$ | decline in 1 year |
+|---|---|---|
+| PFBA | 3 d | 100.0% |
+| PFBS | 44 d | 99.7% |
+| PFHpA | 62 d | 98.3% |
+| PFOA | 986 d | 22.6% |
+| PFOS | 1242 d | 18.4% |
+
+There is no decline curve left to fit. The only cohorts reporting these three
+at all are occupational studies with ~5-month follow-up (Xu 2020), a different
+design. **$V_d$ is therefore not a route to improving this model**, and the
+flat literature value stands.
 
 ## The modified equation (9)
 
@@ -415,13 +441,13 @@ series without anyone needing to know the answer first.
 
 ## Next
 
-1. **Extend Chiu 2022's Bayesian $V_d$ fit to PFBA, PFBS and PFHpA.** It is
-   the only multi-study fitted source, it varies enough across compounds to
-   matter, and on the four it covers it cuts the worst case to 3.7×. It
-   cannot be used until it covers the set, because mixing scales is what the
-   Chen graft showed to be unsafe.
-2. **Strengthen the four thin targets.** PFBA, PFBS, PFHpA and PFNA rest on
-   one or two studies each; PFHpA is already the model's worst case.
+1. **A second PFHpA half-life.** It is the model's worst case at 6.6×, and
+   its target is one 17-person cohort (Xu 2020) that disagrees with Abraham
+   by 2.4×. This is the single most load-bearing weak input.
+2. **Strengthen the other thin targets** — PFBA (N=9), PFBS (N=17) and PFNA
+   (N=68) each rest on one or two studies.
+3. **A non-Abraham half-life for PFDA**, which would bring it back into
+   scope.
 3. **Apply the species finding across the review.** Bovine series have been
    excluded project-wide on an assumption that fails a direct paired test.
 3. **Leave the $FR$/$S$ split parked** until a compound with measured urinary
