@@ -302,7 +302,12 @@ VD_ADOPTED = [
     # Zhang 2013 carried it over to the other PFCAs. Nobody measured PFHpA.
     ("PFHpA", 170, "Thompson 2010",  "calibrated for PFOA, applied to PFHpA by convention"),
     ("PFOA",  430, "Chiu 2022",      "fitted, human population"),
-    ("PFOS",  320, "Chiu 2022",      "fitted, human population"),
+    # 693, not Chiu's 320. If we take OEHHA's CL (0.39) and OEHHA's selected
+    # half-life (3.4 y), then Vd = CL*t/ln2 = 699 is FORCED -- you do not get
+    # to choose it -- and OEHHA's own section 4.8 independently derives 693
+    # from the Ronneby steady state. Their triple closes to 1.01x. Pairing
+    # Chiu's 320 with OEHHA's CL contradicts the observed half-life by 2.18x.
+    ("PFOS",  693, "OEHHA 2024 4.8", "steady state, Ronneby; coheres with CL and t_half"),
     ("PFNA",  190, "Chiu 2022",      "fitted, human population"),
 ]
 # ------------------------------------------------- clearance, where selected

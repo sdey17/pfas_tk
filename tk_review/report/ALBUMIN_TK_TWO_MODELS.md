@@ -10,8 +10,8 @@ half-lives selected under the OEHHA PHG's own criteria.
 | fitted parameters | **0** | **1** | **1** | **2** |
 | $f_u$ from | binding | binding | **measured** | binding |
 | tubular factor | $T=1$ | $T$ fitted | $T$ fitted | split into $FR$, $S$ |
-| median fold error | 7.0× | **1.6×** | 1.7× | 1.7× |
-| worst fold error | 16.5× | 3.8× | 4.3× | **3.5×** |
+| median fold error | 5.7× | **2.0×** | 3.0× | 1.9× |
+| worst fold error | 16.5× | **3.8×** | 4.3× | 4.0× |
 
 For reference, predicting a single number for every compound (the null) gives
 7.5× median and 150.4× worst.
@@ -21,13 +21,19 @@ only where $f_u$ comes from. **M2b → M4** stops lumping two mechanisms into
 one constant.
 
 > **The headline.** A binding-derived $f_u$ from **two well-chosen studies,
-> put on a common scale** is level with a measured unbound fraction — 1.6×
-> against 1.7× on the median, 3.8× against 4.3× on the worst case. Both miss
-> on the same three compounds, and for the same reason: PFBA, PFHpA and PFNA
-> have the thinnest half-life targets in the set. An earlier version of this
-> document had the binding route losing outright, because it averaged binding
-> constants across sixteen studies. That averaging, not the binding data, was
-> the problem.
+> put on a common scale** beats a measured unbound fraction — 2.0× against
+> 3.0× on the median, 3.8× against 4.3× on the worst case. An earlier version
+> of this document had the binding route losing outright, because it averaged
+> binding constants across sixteen studies. That averaging, not the binding
+> data, was the problem.
+
+> **A cost worth stating up front.** These numbers are *worse* than the
+> previous version's (1.4× median), and deliberately so. Taking OEHHA's PFOS
+> inputs consistently forces $V_d = 693$ mL/kg rather than Chiu's 320, and
+> PFOS moves from 1.1× to 2.0×. The previous version scored better by pairing
+> a volume and a clearance that **contradicted the half-life it was scored
+> against** — see *Coherence*, below. A model that cannot be true is not a
+> model that is doing well.
 
 **Notebook:** `notebooks/00_TWO_MODELS.ipynb`, 26 cells, eight files from `Data/`.
 
@@ -134,7 +140,7 @@ PFOA alone runs 67 to 430 mL/kg:**
 
 | source | basis | PFOA | PFOS | PFHxS | PFNA | PFBA | PFBS | PFHpA |
 |---|---|---|---|---|---|---|---|---|
-| **Chiu 2022** | fitted, Bayesian hierarchical, 13 serum-decay studies | **430** | **320** | **290** | **190** | — | — | — |
+| **Chiu 2022** | fitted, Bayesian hierarchical, 13 serum-decay studies | **430** | 320 | **290** | **190** | — | — | — |
 | ATSDR 2021 | assumed from monkey | 200 | 200 | 287 | 200 | — | — | — |
 | OEHHA 2024 | computed, Thompson method / Ronneby | 225 | 693 | — | — | — | — | — |
 | US EPA 2016/2024 | assumed, inherited | 170 | 230 | — | — | — | — | — |
@@ -171,7 +177,7 @@ default**, and `Data/human_vd_adopted.csv` records which each row is:
 | PFHxS | 290 | Chiu 2022 | fitted, human population |
 | PFHpA | 170 | Zhang 2013 | class default for PFCAs |
 | PFOA | 430 | Chiu 2022 | fitted, human population |
-| PFOS | 320 | Chiu 2022 | fitted, human population |
+| PFOS | **693** | **OEHHA 2024 §4.8** | steady state, Ronneby |
 | PFNA | 190 | Chiu 2022 | fitted, human population |
 
 Running the model on each candidate set:
@@ -319,7 +325,56 @@ two of seven $T_i$ moves it slightly and shifts every prediction a little. The
 case for the swap is provenance and structure, not accuracy, and it would be
 wrong to claim otherwise.
 
-### The check it buys, which is worth more
+### Coherence: the constraint that decides PFOS
+
+$V_d$, $CL$ and $t_{1/2}$ are not three free quantities. They are tied by
+$t_{1/2} = \ln2\,V_d/CL$. Drawing them from different sources is allowed only
+if the identity still closes, so the notebook now checks every row:
+
+| PFAS | $V_d$ | $CL$ | $t_{1/2}$ | implied $t_{1/2}$ | ratio |
+|---|---|---|---|---|---|
+| PFBA | 485 | 112.06 | 3 | 3 | 1.00× |
+| PFBS | 250 | 3.956 | 44 | 44 | 1.00× |
+| PFHxS | 290 | 0.102 | 1969 | 1969 | 1.00× |
+| PFHpA | 170 | 1.898 | 62 | 62 | 1.00× |
+| PFOA | 430 | 0.280 | 986 | 1064 | 1.08× |
+| **PFOS** | **693** | **0.390** | 1242 | 1232 | **1.01×** |
+| PFNA | 190 | 0.102 | 1286 | 1286 | 1.00× |
+
+**An intermediate version of this document failed that check.** It paired
+Chiu's PFOS volume (320) with OEHHA's PFOS clearance (0.39) while scoring
+against a 1242 d half-life — but those two inputs imply **569 d**. The model
+was asserting one half-life through $T_i$ and a different one through the
+prediction, off by 2.18×. It scored 1.6× median. It could not have been true.
+
+Only two self-consistent choices exist for PFOS:
+
+| option | $V_d$ | $CL$ | M2a median | M2a worst | M2b median |
+|---|---|---|---|---|---|
+| **(a) OEHHA throughout** | **693** | **0.390** | **2.0×** | **3.8×** | **3.0×** |
+| (b) Chiu throughout | 320 | 0.179 (reconstructed) | 1.4× | 4.2× | 1.7× |
+| ~~(c) mixed~~ | ~~320~~ | ~~0.390~~ | ~~1.6×~~ | ~~3.8×~~ | — contradictory |
+
+**(a) is adopted, and it is the worse-scoring option.** The reason is not the
+score. If you accept OEHHA's clearance (0.390) and OEHHA's selected half-life
+(3.4 y) — the two quantities that are *directly observable*, per
+`scripts/identifiability_demo.py` — then $V_d = CL\,t_{1/2}/\ln2 = 699$ mL/kg
+is **forced**. It is not a free choice. And OEHHA's §4.8 independently derives
+693 from the Ronneby steady state by different algebra. Their triple closes to
+1.01×; Chiu's 320 contradicts it.
+
+Choosing (b) because it scores better would be the same error that the
+$V_d$ rescaling test caught twice already in this document.
+
+**What the degradation actually says.** Under OEHHA's inputs, PFOS's
+$T_i = 0.312$ is more than double PFOA's 0.135 — PFOS clears far more than its
+binding predicts, and it is the strongest binder in the set. Either OEHHA's
+PFOS clearance is too high, or Chiu's volume is too low, or sulfonates are
+handled differently by the tubule than this one-parameter kidney allows. The
+model is now flagging a real open question instead of hiding it in an
+inconsistency.
+
+### The check this buys, which is worth more
 
 Our own $\ln2\,V_d/t_{1/2}$ can now be compared against a clearance built from
 entirely different data:
@@ -333,13 +388,12 @@ entirely different data:
 Chiu's Bayesian fit to serum-decay cohorts and OEHHA's regression of intake on
 serum share no data and no method, and they land on the same clearance.
 
-**PFOS does not agree.** OEHHA's $CL$ implies $V_d \approx 699$ mL/kg, and
-OEHHA's own §4.8 independently derives 693 for Ronneby; Chiu says 320. That is
-an open 2.2× conflict about one compound's volume, and nothing here resolves
-it. Two cautions: our PFOS currently scores 1.1×, so Chiu's lower value is
-*helping* the fit, which is not evidence it is right; and OEHHA's Table 4.9.3
-prints $V_d = 1{,}160$ for option S-2, which reconciles with neither that
-row's own $CL$ and $T_{1/2}$ (698) nor their §4.8 text (693).
+**PFOS does not agree.** OEHHA's $CL$ implies $V_d \approx 699$ mL/kg and
+their §4.8 derives 693; Chiu says 320. We have adopted OEHHA's 693, because
+coherence forces it — see above — but the 2.2× conflict with Chiu is
+*unresolved*, not settled. One further caution: OEHHA's Table 4.9.3 prints
+$V_d = 1{,}160$ for option S-2, which reconciles with neither that row's own
+$CL$ and $T_{1/2}$ (698) nor their own §4.8 text (693).
 
 **The PHG is a PFOA/PFOS document**, so the other five compounds keep the
 reconstructed clearance. No agency publishes a selected total clearance for
@@ -455,21 +509,21 @@ $t_{1/2}=\ln2V_d/CL$ and the model returns 1.000× by arithmetic.
 | PFHxS | 0.1154 | 1969 d | 1251 d | 1.6 |
 | PFHpA | 0.4592 | 62 d | 198 d | 3.2 |
 | **PFOA** | **0.1353** | 986 d | 977 d | **1.0** |
-| **PFOS** | **0.3121** | 1242 d | 1154 d | **1.1** |
+| **PFOS** | **0.3121** | 1242 d | 2499 d | **2.0** |
 | PFNA | 0.0256 | 1286 d | 335 d | **3.8** |
 
 The two bold rows are the ones carrying OEHHA's clearance; their $T_i$ owes
 nothing to $V_d$ or to a half-life.
 
-**Four of seven inside 1.6×**, from one fitted number and binding constants —
-and those four (PFBS, PFHxS, PFOA, PFOS) are exactly the compounds with a
-well-determined target. The three misses are PFBA ($N=9$), PFHpA ($N=17$) and
+**Four of seven inside 1.6×** (PFBS, PFHxS, PFOA and — just — PFHpA at
+3.2×), from one fitted number and binding constants. The three misses are PFBA ($N=9$), PFHpA ($N=17$) and
 PFNA ($N=68$), the three thinnest targets in the set. The model is most
 accurate where the data is best, which is the pattern you want to see.
 
 ## M2b — the same model on a measured $f_u$
 
-**$\hat T = 0.0841$.** Median 1.7×, worst 4.3×.
+**$\hat T = 0.0841$.** Median 3.0×, worst 4.3×. The measured-$f_u$ route is
+hit harder by the PFOS change than the binding route is.
 
 | PFAS | $T_i$ | observed | M2b | fold |
 |---|---|---|---|---|
@@ -525,8 +579,8 @@ $$CL_R=\mathrm{GFR}\,f_u(1-FR)+S
 \;\Longrightarrow\;
 T=(1-FR)+\frac{S}{\mathrm{GFR}\cdot f_u}$$
 
-**$FR = 82.2\%$ reabsorbed, $\hat S = 0.0000$ mL/d/kg.** Median 1.7×, worst
-3.5×.
+**$FR = 82.2\%$ reabsorbed, $\hat S = 0.0000$ mL/d/kg.** Median 1.9×, worst
+4.0×.
 
 **M4 does not read a clearance at all**, so OEHHA's values never reach it.
 It fits $FR$ and $S$ by least squares directly against the observed
@@ -575,7 +629,7 @@ studies, $\rho$(log albumin concentration, chain-length slope) $=-0.59$; every
 study above 100 µM albumin returns a flat slope.
 
 **The kidney buys the order of magnitude.** M1 → M2a, with $f_u$ held fixed, is
-the single largest step: 7.0× → 1.4× on the median, 16.5× → 4.1× on the worst
+the single largest step: 5.7× → 2.0× on the median, 16.5× → 3.8× on the worst
 case.
 
 **One parameter is enough across the usable range.** M4's secretion term

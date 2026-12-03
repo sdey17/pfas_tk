@@ -209,7 +209,34 @@ print("CL implies a PFOS volume near 700 mL/kg against Chiu's 320, and")
 print("OEHHA's own section 4.8 derives 693 for Ronneby. Unresolved.")
 print()
 print("'no route data' means faecal loss was never measured, so renal")
-print("clearance is set equal to total. Also an upper bound.")'''
+print("clearance is set equal to total. Also an upper bound.")
+print()
+
+# ---- COHERENCE GUARD ------------------------------------------------------
+# Vd, CL and t_half are tied by t_half = ln2*Vd/CL. We draw them from
+# different sources, so the identity has to be checked, not assumed. An
+# earlier version paired Chiu's PFOS volume (320) with OEHHA's PFOS clearance
+# (0.39) and silently asserted a half-life of 569 d while scoring against
+# 1242 d. This cell exists so that cannot happen again.
+print("COHERENCE  t_half = ln2*Vd/CL, across sources")
+print("%-8s %8s %9s %9s %10s %7s  %s"
+      % ("PFAS", "Vd", "CL", "t_half", "implied", "ratio", ""))
+_bad = []
+for c in CS:
+    _imp = LN2 * vd(c) / cl_total(c)
+    _r = max(_imp / t_half(c), t_half(c) / _imp)
+    if _r > 1.15:
+        _bad.append(c)
+    print("%-8s %8.0f %9.3f %9.0f %10.0f %6.2fx  %s"
+          % (c, vd(c), cl_total(c), t_half(c), _imp, _r,
+             "CONTRADICTION" if _r > 1.15 else ""))
+print()
+if _bad:
+    print("FAILED for: %s -- the model is asserting two different" % ", ".join(_bad))
+    print("half-lives for the same compound. Fix the inputs, not this cell.")
+else:
+    print("All %d rows close. PFOA at 1.08x is the genuine Chiu/OEHHA" % len(CS))
+    print("agreement, not a rounding artefact.")'''
 
 FU = r'''# ---- the binding-derived f_u ----------------------------------------------
 # A protein-water partition coefficient needs no site model:
