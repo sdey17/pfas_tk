@@ -1,5 +1,5 @@
 chemical,vd_mL_kg,study,provenance
-PFBA,485,EPA IRIS 2022,"primate surrogate, agency-adopted"
+PFBA,170,Thompson 2010,PFCA class default (C8-calibrated)
 PFBS,250,EPA 2021,primate surrogate
 PFHxS,290,Chiu 2022,"fitted, human population"
 PFHpA,170,Thompson 2010,"calibrated for PFOA, applied to PFHpA by convention"

@@ -292,7 +292,18 @@ write("human_vd_sources.csv",
 # The values below are therefore 4 fitted human + 2 agency-adopted primate +
 # 1 blanket class default, and each row says which it is.
 VD_ADOPTED = [
-    ("PFBA",  485, "EPA IRIS 2022",  "primate surrogate, agency-adopted"),
+    # 170, the Thompson PFCA class default, NOT EPA's monkey 485. The reason
+    # is internal consistency, not the score: PFBA and PFHpA are both PFCAs
+    # with no human Vd, and applying the class default to one while taking a
+    # monkey value for the other cannot be defended. Abraham's human 132
+    # scores better still, but his Vd series fails this document's graft test
+    # (0.37 log spread against Chiu) and rests on one subject.
+    #
+    # CAVEAT, stated because it is real: Thompson calibrated 170 for PFOA, a
+    # C8. Carrying it to PFHpA (C7) is a short step; carrying it to PFBA (C4)
+    # is a long one. It is defensible only as a class default, and the C4 end
+    # of this model is weak for that reason among others.
+    ("PFBA",  170, "Thompson 2010",  "PFCA class default (C8-calibrated)"),
     ("PFBS",  250, "EPA 2021",       "primate surrogate"),
     ("PFHxS", 290, "Chiu 2022",      "fitted, human population"),
     # NOT a measurement and NOT a PFHpA value. Thompson 2010 CALIBRATED 170

@@ -123,8 +123,12 @@ def t_half(chem):
 # THERE IS NO MEASURED HUMAN Vd FOR PFBA, PFBS OR PFHpA. EPA's IRIS review of
 # PFBA states the human value as "NV -- not available" and adopts the monkey
 # Vd; EPA's PFBS assessment tabulates rats and macaques with no human row;
-# PFHpA has no dedicated human PK study. So the set below is 4 fitted human +
-# 2 agency-adopted primate + 1 class default, and the file says which is which.
+# PFHpA has no dedicated human PK study. The set below is therefore 4 fitted
+# human + 1 primate surrogate + 2 class defaults, and the file says which.
+#
+# Both PFCAs without a human Vd (PFBA, PFHpA) take the Thompson class default,
+# for consistency. PFBS keeps the macaque value because no PFSA class default
+# applies to a C4 sulfonate that we would trust more.
 VD = pd.read_csv(DATA / "human_vd_adopted.csv").set_index("chemical")
 VD_FLAT = 170.0        # kept for the sensitivity cell
 

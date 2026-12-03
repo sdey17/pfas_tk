@@ -10,8 +10,8 @@ half-lives selected under the OEHHA PHG's own criteria.
 | fitted parameters | **0** | **1** | **1** | **2** |
 | $f_u$ from | binding | binding | **measured** | binding |
 | tubular factor | $T=1$ | $T$ fitted | $T$ fitted | split into $FR$, $S$ |
-| median fold error | 7.0× | **1.4×** | 1.7× | 1.7× |
-| worst fold error | 16.5× | 4.1× | 3.9× | **3.5×** |
+| median fold error | 7.0× | **1.3×** | 1.4× | 1.2× |
+| worst fold error | 16.5× | 4.3× | 4.0× | **3.6×** |
 
 For reference, predicting a single number for every compound (the null) gives
 7.5× median and 150.4× worst.
@@ -21,8 +21,8 @@ only where $f_u$ comes from. **M2b → M4** stops lumping two mechanisms into
 one constant.
 
 > **The headline.** A binding-derived $f_u$ from **two well-chosen studies,
-> put on a common scale** beats a measured unbound fraction — 1.4× against
-> 1.7× on the median. An earlier version of this document had the binding
+> put on a common scale** beats a measured unbound fraction — 1.3× against
+> 1.4× on the median. An earlier version of this document had the binding
 > route losing outright, because it averaged binding constants across sixteen
 > studies. That averaging, not the binding data, was the problem.
 
@@ -158,15 +158,18 @@ PFHpA has no dedicated human pharmacokinetic study at all, so the only
 available number is the blanket class default — 0.17 L/kg for every PFCA —
 which Zhang 2013 and Thompson 2010 both apply.
 
-So the adopted set is **4 fitted human + 2 agency-adopted primate + 1 class
-default**, and `Data/human_vd_adopted.csv` records which each row is:
+So the adopted set is **4 fitted human + 1 primate surrogate + 2 class
+defaults**, and `Data/human_vd_adopted.csv` records which each row is. Both
+PFCAs lacking a human volume take the same class default, which is the point:
+applying it to PFHpA while taking a monkey value for PFBA could not be
+defended.
 
 | PFAS | $V_d$ | source | provenance |
 |---|---|---|---|
-| PFBA | 485 | EPA IRIS 2022 | primate surrogate, agency-adopted |
+| PFBA | 170 | Thompson 2010 | PFCA class default (C8-calibrated) |
 | PFBS | 250 | EPA 2021 | primate surrogate |
 | PFHxS | 290 | Chiu 2022 | fitted, human population |
-| PFHpA | 170 | Zhang 2013 | class default for PFCAs |
+| PFHpA | 170 | Thompson 2010 | PFCA class default (C8-calibrated) |
 | PFOA | 430 | Chiu 2022 | fitted, human population |
 | PFOS | 320 | Chiu 2022 | fitted, human population |
 | PFNA | 190 | Chiu 2022 | fitted, human population |
@@ -208,8 +211,8 @@ disappears:
 
 3.7× was the discontinuity between the two groups, not Chiu's pattern across
 compounds. **The adopted set has no such step**: the primate-surrogate values
-(485, 250) and the class default (170) sit in the same range as Chiu's own
-fitted values (190 to 430), so its 4.1× is not a rescaling artefact. It is
+(250) and the class default (170) sit in the same range as Chiu's own
+fitted values (190 to 430), so the score is not a rescaling artefact. It is
 also the only set in which every row comes from a population or whole-animal
 pharmacokinetic study rather than one person.
 
@@ -239,22 +242,67 @@ $T_i$ — only their predictions. That is the direction of travel OEHHA's §4.9
 recommends, and it could be extended to any compound for which a selected
 clearance is published. None is, for the other five.
 
-**The three misses do not share a cause.** $V_d$ enters each prediction
-linearly, so the value that would make each exact is just
-$V_d \times (\text{observed}/\text{predicted})$:
+**Why PFBA moved off the monkey value.** $V_d$ enters each prediction
+linearly, so the value that would make each compound exact is just
+$V_d \times (\text{observed}/\text{predicted})$. On the monkey's 485 mL/kg,
+PFBA needed 118 — a four-fold gap, and the largest in the set. Four candidates
+were tested:
 
-| PFAS | observed | predicted | $V_d$ used | $V_d$ needed | verdict |
+| PFBA $V_d$ | source | its $T_i$ | PFBA fold | median | worst |
 |---|---|---|---|---|---|
-| PFBA | 3 d | 12 d | 485 | **121** | plausible — and Abraham measured 132 |
-| PFHpA | 62 d | 222 d | 170 | **47** | below every value ever reported |
-| PFNA | 1286 d | 377 d | 190 | **648** | high, but inside the reported range |
+| 485 | EPA IRIS, monkey (Chang 2008) | 0.516 | **4.1×** | 1.4× | 4.1× |
+| **170** | **Thompson PFCA class default** | **0.181** | **1.4×** | **1.3×** | **4.3×** |
+| 132 | Abraham 2024, human, $n=1$ | 0.140 | 1.1× | 1.1× | 4.4× |
+| 278 | Abraham rescaled onto Chiu | 0.296 | 2.3× | 1.3× | 3.9× |
 
-So **PFBA looks like a $V_d$ problem** — EPA's monkey surrogate is about four
-times what the model needs, and the only human measurement is within 10% of
-it. EPA substituted the monkey in 2022 *because no human value existed*;
-Abraham published one in 2024. **PFHpA is not a $V_d$ problem** at any
-defensible value; its 62 d target rests on 17 people, and Abraham's 152 d
-would nearly close it. PFNA is ambiguous.
+**170 is adopted, and 132 is not, although 132 scores better.** Abraham's
+$V_d$ series fails this document's graft test — spread 0.37 log against Chiu
+(PFOA −0.55, PFNA −0.19), a slope difference, not a correctable offset. Having
+rejected OEHHA's volumes at 0.62 log one section above, accepting Abraham's at
+0.37 would be arbitrary. It is also $n=1$.
+
+The case for 170 is **consistency, not fit**: PFBA and PFHpA are both PFCAs
+with no human $V_d$, and taking the class default for one while taking a
+monkey value for the other cannot be defended.
+
+*Caveat, because it is real:* Thompson calibrated 170 for PFOA, a C8. Carrying
+it to PFHpA (C7) is a short step. Carrying it to PFBA (C4) is a long one, and
+the C4 end of this model is weak for that reason among others.
+
+**Two arguments that cut against lowering PFBA**, recorded because they are
+genuine:
+
+1. *The interspecies direction is wrong.* Where both a monkey and a human
+   volume exist, human runs **higher**: PFOA 430 against ~190 (2.3×), PFOS 320
+   against ~238 (1.3×). Scaling the monkey's PFBA 485 by that pattern gives
+   630–1120 mL/kg, further from what the model wants, not closer.
+2. *The model wanting a number is not evidence for it.* 118 is what makes PFBA
+   fit; it is not a measurement and is not used.
+
+### What actually limits this model
+
+The deeper diagnosis is not any single input. Sort the compounds by $T_i$:
+
+| PFAS | $T_i$ | fold |
+|---|---|---|
+| PFHpA | 0.4592 | **4.3×** |
+| PFBA | 0.1808 | 1.4× |
+| PFOA | 0.1460 | 1.3× |
+| PFOS | 0.1429 | 1.1× |
+| PFBS | 0.1401 | 1.1× |
+| PFHxS | 0.1154 | 1.2× |
+| PFNA | 0.0256 | **2.9×** |
+
+**Five compounds sit in a 1.6-fold band of $T_i$, and those five are exactly
+the five the model gets inside 1.4×.** The two misses are the two outside the
+band — PFHpA 3.5× above it, PFNA 4.5× below. $\hat T$ is a single number; it
+cannot cover an 18-fold range of $T_i$, and the compounds it fails are the
+ones furthest from its centre, by construction.
+
+That is a statement about the one-parameter kidney, not about PFHpA's or
+PFNA's data quality — though both also have thin targets ($N = 17$ and $N =
+68$). Splitting $\hat T$ by head group does not help: see *Do sulfonates need
+their own $\hat T$?* below.
 
 ## Equation (9), and where the clearance comes from
 
@@ -324,7 +372,7 @@ if the identity still closes, so the notebook now checks every row:
 
 | PFAS | $V_d$ | $CL$ | $t_{1/2}$ | implied $t_{1/2}$ | ratio |
 |---|---|---|---|---|---|
-| PFBA | 485 | 112.06 | 3 | 3 | 1.00× |
+| PFBA | 170 | 39.28 | 3 | 3 | 1.00× |
 | PFBS | 250 | 3.956 | 44 | 44 | 1.00× |
 | PFHxS | 290 | 0.102 | 1969 | 1969 | 1.00× |
 | PFHpA | 170 | 1.898 | 62 | 62 | 1.00× |
@@ -511,41 +559,39 @@ Geometric mean of the per-compound $T_i$, scored **leave-one-out** — which is
 not hygiene here: using a compound's own $T_i$ makes (9) cancel into
 $t_{1/2}=\ln2V_d/CL$ and the model returns 1.000× by arithmetic.
 
-**$\hat T = 0.1539$** — about 85% of what is filtered comes back.
+**$\hat T = 0.1325$** — about 87% of what is filtered comes back.
 
 | PFAS | $T_i$ | observed | M2a | fold |
 |---|---|---|---|---|
-| PFBA | 0.5157 | 3 d | 12 d | **4.1** |
-| PFBS | 0.1401 | 44 d | 39 d | 1.1 |
-| PFHxS | 0.1154 | 1969 d | 1407 d | 1.4 |
-| PFHpA | 0.4592 | 62 d | 222 d | 3.6 |
-| PFOA | 0.1460 | 986 d | 1113 d | 1.1 |
-| PFOS | 0.1429 | 1242 d | 1139 d | 1.1 |
-| PFNA | 0.0256 | 1286 d | 377 d | 3.4 |
+| PFBA | 0.1808 | 3 d | 4 d | 1.4 |
+| PFBS | 0.1401 | 44 d | 47 d | 1.1 |
+| PFHxS | 0.1154 | 1969 d | 1676 d | 1.2 |
+| PFHpA | 0.4592 | 62 d | 265 d | **4.3** |
+| PFOA | 0.1460 | 986 d | 1326 d | 1.3 |
+| PFOS | 0.1429 | 1242 d | 1357 d | 1.1 |
+| PFNA | 0.0256 | 1286 d | 448 d | 2.9 |
 
-**Four of seven inside 1.4×** — PFBS, PFHxS, PFOA and PFOS, which are
-exactly the four compounds with a well-determined target. The three misses
-are PFBA ($N=9$), PFHpA ($N=17$) and PFNA ($N=68$), the three thinnest. The
-model is most accurate where the data is best. The three misses are PFBA ($N=9$), PFHpA ($N=17$) and
+**Five of seven inside 1.4×.** Only PFHpA (4.3×) and PFNA (2.9×) remain
+outside, and the reason is visible in the $T_i$ column — see below. The three misses are PFBA ($N=9$), PFHpA ($N=17$) and
 PFNA ($N=68$), the three thinnest targets in the set. The model is most
 accurate where the data is best, which is the pattern you want to see.
 
 ## M2b — the same model on a measured $f_u$
 
-**$\hat T = 0.0761$.** Median 1.7×, worst 3.9×.
+**$\hat T = 0.0655$.** Median 1.4×, worst 4.0×.
 
 | PFAS | $T_i$ | observed | M2b | fold |
 |---|---|---|---|---|
-| PFBA | 0.2451 | 3 d | 12 d | **3.9** |
-| PFBS | 0.0543 | 44 d | 30 d | 1.5 |
-| PFHxS | 0.0736 | 1969 d | 1893 d | 1.0 |
-| PFHpA | 0.2136 | 62 d | 207 d | 3.3 |
-| PFOA | 0.0515 | 986 d | 750 d | 1.3 |
-| PFOS | 0.1188 | 1242 d | 2088 d | 1.7 |
-| PFNA | 0.0116 | 1286 d | 339 d | 3.8 |
+| PFBA | 0.0859 | 3 d | 4 d | 1.4 |
+| PFBS | 0.0543 | 44 d | 35 d | 1.2 |
+| PFHxS | 0.0736 | 1969 d | 2254 d | 1.1 |
+| PFHpA | 0.2136 | 62 d | 247 d | **4.0** |
+| PFOA | 0.0515 | 986 d | 893 d | 1.1 |
+| PFOS | 0.1188 | 1242 d | 2487 d | 2.0 |
+| PFNA | 0.0116 | 1286 d | 403 d | 3.2 |
 
-Same three compounds miss, by almost the same amounts. Neither $f_u$ route is
-the limiting factor on PFBA, PFHpA or PFNA — the half-life target is.
+The same two compounds miss under both $f_u$ routes, by almost the same
+amounts. Neither route is the limiting factor on PFHpA or PFNA.
 
 Same three compounds miss, by almost the same amounts. Neither $f_u$ route is
 the limiting factor on PFBA, PFHpA or PFNA — the half-life target is.
@@ -624,8 +670,8 @@ $$CL_R=\mathrm{GFR}\,f_u(1-FR)+S
 \;\Longrightarrow\;
 T=(1-FR)+\frac{S}{\mathrm{GFR}\cdot f_u}$$
 
-**$FR = 82.2\%$ reabsorbed, $\hat S = 0.0000$ mL/d/kg.** Median 1.7×, worst
-3.5×.
+**$FR = 84.5\%$ reabsorbed, $\hat S = 0.0000$ mL/d/kg.** Median 1.2×, worst
+3.6×.
 
 **M4 does not read a clearance at all**, so OEHHA's values never reach it.
 It fits $FR$ and $S$ by least squares directly against the observed
@@ -674,7 +720,7 @@ studies, $\rho$(log albumin concentration, chain-length slope) $=-0.59$; every
 study above 100 µM albumin returns a flat slope.
 
 **The kidney buys the order of magnitude.** M1 → M2a, with $f_u$ held fixed, is
-the single largest step: 7.0× → 1.4× on the median, 16.5× → 4.1× on the worst
+the single largest step: 7.0× → 1.3× on the median, 16.5× → 4.3× on the worst
 case.
 
 **One parameter is enough across the usable range.** M4's secretion term
@@ -729,9 +775,8 @@ series without anyone needing to know the answer first.
 | selected $CL$, PFOA and PFOS | **OEHHA.** *Public Health Goals for PFOA and PFOS in Drinking Water*, 2024, §4.9 and Table 4.9.3 — options A-3 (0.28 mL/kg·d) and S-2 (0.39 mL/kg·d), both constructed to need no $V_d$ and no $t_{1/2}$ |
 | observed $t_{1/2}$ | **OEHHA.** *Public Health Goals for PFOA and PFOS in Drinking Water*, 2024, §4.7 and Tables 4.7.1–4.7.2 — selection criteria, and OEHHA's own choices for PFOA (2.7 y) and PFOS (3.4 y). Underlying studies: Chang 2008 (PFBA), Xu 2020 (PFBS, PFHpA), Batzella 2024 (PFHxS), Li 2017e/2018c (PFOA, PFOS), Yu 2021 (PFNA) |
 | $V_d$, PFHxS / PFNA / PFOA / PFOS | **Chiu WA, Lynch MT, Lay CR, Antezana A, Malek P, Sokolinski S, Rogers RD.** *Environ Health Perspect* 2022;130(12):127001. doi:10.1289/EHP10103 — Bayesian hierarchical fit to 13 serum-decay studies |
-| $V_d$, PFBA | **US EPA.** *IRIS Toxicological Review of Perfluorobutanoic Acid*, EPA/635/R-22/277F, Table 3-2 — human value *NV*; monkey 0.485 L/kg (Chang 2008) adopted |
+| $V_d$, PFBA and PFHpA | **Thompson J, Lorber M, Toms LL, Kato K, Calafat AM, Mueller JF.** *Environ Int* 2010;36(4):390–7. doi:10.1016/j.envint.2010.02.008 — 0.17 L/kg, **calibrated for PFOA** against assumed drinking-water intake, carried to other PFCAs by Zhang 2013. Not used: **US EPA** *IRIS Review of PFBA*, EPA/635/R-22/277F, Table 3-2 (human *NV*, monkey 0.485 L/kg adopted) |
 | $V_d$, PFBS | **US EPA.** *Human Health Toxicity Values for Perfluorobutane Sulfonic Acid*, EPA/600/R-20/345F — cynomolgus macaque 0.25 L/kg (Olsen 2009); no human row |
-| $V_d$, PFHpA | **Zhang Y** et al. 2013 / **Thompson J** et al. 2010 — class default, 0.17 L/kg for every PFCA |
 | measured $f_u$ | **Ryu S, Burchett W, Zhang S, Modaresi SMS, Agudelo Areiza J, Kaye E, Fischer FC, Slitt AL.** *Toxics* 2024;12(4):253. doi:10.3390/toxics12040253 — Table 1, human plasma |
 | binding-derived $f_u$ | **Fischer FC** et al. 2024, albumin log D by C18 solid-phase microextraction, human |
 | cross-study comparison | curated albumin table, 288 rows / 20 studies (`db/albumin_logK_Kd.xlsx`) |
