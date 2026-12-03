@@ -343,6 +343,57 @@ VD_ADOPTED = [
     # sulfonate counterpart of the 0.17 L/kg used for PFBA and PFHpA.
     ("PFHpS", 230, "Thompson 2010",  "PFSA class default"),
 ]
+# --------------------------------------------- biliary / faecal elimination
+# HUMAN bile measurements, as compiled in the OEHHA PHG 2024 section 4.9.
+# These are the only human biliary data for PFAS.
+#
+#   Harada 2007b   bile sampled from 4 elderly patients. Bile:serum 0.21
+#                  (PFOA) and 0.60 (PFOS). Reported biliary clearances of
+#                  1.06 and 2.98 mL/kg-day, which the authors themselves note
+#                  exceed total plasma clearance -- hence their conclusion
+#                  that 0.89 (PFOA) and 0.97 (PFOS) of what enters bile is
+#                  reabsorbed.
+#   Fujii 2015     N=5, bile:serum 0.25 for PFOA, biliary clearance
+#                  0.044 +/- 0.01 mL/kg-day.
+#
+# The two biliary CLEARANCES differ 24-fold while the two bile:serum RATIOS
+# agree (0.21 vs 0.25), so the ratio is the transferable quantity and the
+# clearance is not. OEHHA builds faecal clearance from the ratio:
+#
+#   CL_faecal = (1 - f_b) * (C_bile / C_serum) * bile_flux
+#
+# with bile flux 5 mL/kg-day (Davies and Morris 1993) and f_b >= 0.9, the
+# biliary reabsorbed fraction, taken equal to oral absorption efficiency.
+#
+# NOTE ON A TYPO IN THE SOURCE. PHG p.~2214 reads "Harada et al. (2007)
+# estimated the bile to serum ratio for PFOA was 0.60 (N=4)" immediately
+# after giving Harada's PFOA ratio as 0.21. Section 4.9 uses 0.6 for PFOS,
+# so 0.60 is the PFOS value and the sentence is a slip. We use 0.60 for PFOS.
+BILE_FLUX_ML_KG_D = 5.0
+F_BILIARY_REABSORBED = 0.90
+BILIARY = [
+    ("PFOA", 0.21, "Harada 2007b", 4, "bile from elderly patients"),
+    ("PFOA", 0.25, "Fujii 2015", 5, "bile:serum ratio"),
+    ("PFOS", 0.60, "Harada 2007b", 4, "bile from elderly patients"),
+]
+write("human_biliary.csv",
+      ["chemical", "bile_serum_ratio", "study", "n", "basis"],
+      [list(r) for r in BILIARY])
+
+# Human RENAL clearance, PHG section 4.5: geometric mean over six human
+# studies. Measured from paired urine and serum, so it needs no dose, no
+# volume and no half-life -- the most directly observed quantity in the chain.
+RENAL_CL = [
+    ("PFOA", 0.060, "OEHHA PHG 4.5", "geometric mean of 6 human studies"),
+    ("PFOS", 0.016, "OEHHA PHG 4.5", "geometric mean of 6 human studies"),
+    ("PFHxS", 0.041, "US EPA IRIS 2025", "adopted; Zhang 2013b, Fu 2016, Li 2018/2022b"),
+    ("PFNA", 0.0883, "NHDES 2019", "renal clearance only"),
+]
+write("human_renal_cl.csv",
+      ["chemical", "cl_renal_mL_kg_day", "study", "basis"],
+      [list(r) for r in RENAL_CL])
+
+
 # ------------------------------------------------- clearance, where selected
 # OEHHA 2024 PHG Table 4.9.3, the options OEHHA ADOPTED. Both were chosen
 # precisely BECAUSE they need no Vd and no half-life:

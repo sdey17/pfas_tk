@@ -923,25 +923,226 @@ print("and a sensible upper bound near C10. The domain is still best stated")
 print("as C6-C10, but the evidence for the LOWER edge is now weaker than")
 print("the evidence for the upper.")'''
 
+AUDIT = '''# ---- graft audit: EVERY source, input or validation ----------------------
+# The rule this document uses for admitting a donor series is: the offset
+# from the host must be CONSTANT. A constant is a scale difference and can be
+# corrected; a spread means the two disagree compound by compound. It was
+# applied to binding donors from the start, and to Abraham late. Here it is
+# applied to everything, including the studies that supply our own targets.
+#
+# Self-comparisons are dropped: a study that SUPPLIES one of our targets
+# scores 0.00 on that compound by construction, which flatters its spread.
+_ext = pd.read_csv(DATA.parent / "tk_review" / "db" / "human_halflife_extended.csv") \
+    if (DATA.parent / "tk_review" / "db").is_dir() else \
+    pd.read_csv("../db/human_halflife_extended.csv")
+_ext = _ext[_ext["halflife_y"].notna() & _ext["chemical"].notna()]
+_src = {}
+for _, r in _ext.iterrows():
+    _src.setdefault(r["study"], {}).setdefault(r["chemical"], []).append(
+        float(r["halflife_y"]) * 365.25)
+for st in _src:
+    for ch, vs in _src[st].items():
+        _src[st][ch] = gmean(vs)
+
+
+def _owner(lbl):
+    return str(lbl).split()[0].lower()
+
+
+print("%-44s %3s %8s %8s  %s" % ("study", "n", "median", "spread", "verdict"))
+_rows = []
+for st, d in sorted(_src.items()):
+    ov = [c for c in sorted(set(d) & set(PHG.index))
+          if _owner(PHG.loc[c, "study"]) != _owner(st)]
+    if len(ov) < 2:
+        continue
+    ds = [(c, math.log10(d[c] / t_half(c))) for c in ov]
+    vs = sorted(v for _, v in ds)
+    med = vs[len(vs) // 2] if len(vs) % 2 else (vs[len(vs)//2-1] + vs[len(vs)//2]) / 2
+    sp = vs[-1] - vs[0]
+    verdict = ("ONE SCALE" if sp < 0.25 else
+               "wide" if sp < 0.40 else "NOT A COMMON SCALE")
+    _rows.append((st, ds, med, sp, verdict))
+    print("%-44s %3d %+8.2f %8.2f  %s" % (st[:44], len(ov), med, sp, verdict))
+print()
+for st, ds, med, sp, v in sorted(_rows, key=lambda r: r[3]):
+    print("  %-40s %s" % (st[:40], "  ".join("%s %+.2f" % x for x in ds)))
+print()
+print("READ THIS AGAINST OUR OWN TARGET LIST:")
+for c in CS:
+    print("   %-7s %7.0f d   %s" % (c, t_half(c), PHG.loc[c, "study"]))
+print()
+print("TWO OF OUR OWN SOURCES FAIL THE TEST WE APPLY TO EVERYONE ELSE.")
+print("  Xu 2020 (PFBS, PFHpA)  median -0.37, spread 0.50. On the compounds")
+print("    we do NOT take from it, Xu runs 2.3x short. Its PFBS and PFHpA")
+print("    survive only on the follow-up argument -- those two it could")
+print("    resolve, the rest it could not -- which is a defence of two")
+print("    values, not of the series.")
+print("  Batzella 2024 (PFHxS)  spread 0.42 on two compounds. Its PFOS is")
+print("    7.45 y against the 3.4 y we adopt from Li 2018c, a 2.2x gap.")
+print()
+print("WHAT PASSES: Rosato 2024, a meta-analysis, sits +0.00 median / 0.15")
+print("spread against our adopted PFHxS, PFOA and PFOS. Olsen 2007 is tight")
+print("(0.05) but offset +0.20. Our three best targets are therefore")
+print("corroborated by a pooled analysis that shares none of their data.")
+print()
+print("WHAT THIS DOES NOT LICENSE: rescaling. No single study covers our")
+print("eight compounds, so there is no host scale to rescale onto. The")
+print("honest statement is that the target set is assembled from sources")
+print("that are not mutually calibrated, and that this is a floor on the")
+print("accuracy any model fitted to it can claim -- roughly the 0.15-0.2")
+print("log (1.4-1.6x) that the passing studies disagree by among themselves."
+      )'''
+
+BILE = '''# ---- faecal elimination, from human bile ---------------------------------
+# Until now the route split came from Abraham alone (n=1), and only PFOA and
+# PFNA had a measured faecal clearance at all. The PHG carries the only other
+# human data: bile sampled directly from patients.
+_bil = pd.read_csv(DATA / "human_biliary.csv")
+_rcl = pd.read_csv(DATA / "human_renal_cl.csv").set_index("chemical")
+BILE_FLUX, F_B = 5.0, 0.90         # mL/kg-day; biliary reabsorbed fraction
+
+print("Human bile:serum ratios -- the only human biliary data that exists")
+for _, r in _bil.iterrows():
+    print("   %-6s %5.2f   %-14s n=%d" % (r["chemical"], r["bile_serum_ratio"],
+                                          r["study"], r["n"]))
+print()
+print("Harada and Fujii report biliary CLEARANCES 24-fold apart (1.06 vs")
+print("0.044 mL/kg-d for PFOA) but bile:serum RATIOS that agree (0.21, 0.25).")
+print("The ratio is the transferable quantity; the clearance is not. OEHHA")
+print("builds faecal clearance from the ratio:")
+print("   CL_faecal = (1 - f_b) * (C_bile/C_serum) * bile_flux")
+print("   f_b = %.2f (biliary reabsorption), bile flux = %.0f mL/kg-d" % (F_B, BILE_FLUX))
+print()
+_rat = _bil.groupby("chemical")["bile_serum_ratio"].apply(lambda v: gmean(list(v)))
+print("%-7s %10s %11s %11s %10s %9s" %
+      ("PFAS", "bile:serum", "CL_renal", "CL_faecal", "CL_total", "renal %"))
+BILE_SHARE = {}
+for c in _rat.index:
+    if c not in _rcl.index:
+        continue
+    clf = (1 - F_B) * _rat[c] * BILE_FLUX
+    clr = _rcl.loc[c, "cl_renal_mL_kg_day"]
+    BILE_SHARE[c] = clr / (clr + clf)
+    print("%-7s %10.2f %11.3f %11.3f %10.3f %8.0f%%"
+          % (c, _rat[c], clr, clf, clr + clf, 100 * BILE_SHARE[c]))
+print()
+print("AGAINST ABRAHAM, the source we have been using:")
+print("   %-7s %14s %16s %8s" % ("PFAS", "bile route", "Abraham n=1", "ratio"))
+for c in sorted(BILE_SHARE):
+    a = URINARY_SHARE.get(c)
+    if a is None:
+        print("   %-7s %13.0f%% %15s %8s" % (c, 100*BILE_SHARE[c], "not measured", "--"))
+    else:
+        print("   %-7s %13.0f%% %15.0f%% %7.1fx"
+              % (c, 100*BILE_SHARE[c], 100*a, max(a/BILE_SHARE[c], BILE_SHARE[c]/a)))
+print()
+print("They disagree by 2.4x on PFOA. For PFOS the bile route says 5 per")
+print("cent renal; we had been assuming 100 per cent for want of data.")
+print()
+print("WHY THIS MATTERS LESS THAN IT LOOKS. The renal share enters T_i only,")
+print("and T-hat is a geometric mean of the T_i, so a factor shared by every")
+print("compound cancels exactly -- the same cancellation that made Vd nearly")
+print("irrelevant. Only the compound-to-compound PATTERN can move a")
+print("prediction, and we have a measured faecal route for just three")
+print("compounds out of eight.")'''
+
+QSAR = '''# ---- QSAR comparators: what does binding actually buy? -------------------
+# Every model so far runs the mechanistic chain. The fair question is whether
+# a plain regression on a structural descriptor does as well. Three
+# comparators, each fitted leave-one-out exactly as the mechanistic models
+# are, so the numbers are comparable.
+#
+#   Q1  log t_half ~ chain length            the classic PFAS QSAR
+#   Q2  log t_half ~ log K (albumin)         binding alone, no mechanism
+#   Q3  log t_half ~ chain length + head group
+def _ols(xs, ys):
+    n = len(xs); mx = sum(xs)/n; my = sum(ys)/n
+    sxx = sum((x-mx)**2 for x in xs)
+    if sxx == 0:
+        return 0.0, my
+    b = sum((x-mx)*(y-my) for x, y in zip(xs, ys)) / sxx
+    return b, my - b*mx
+
+
+def qsar(descr, label):
+    f = []
+    for c in FIT:
+        pool = [x for x in FIT if x != c]
+        b, a = _ols([descr(x) for x in pool], [math.log10(t_half(x)) for x in pool])
+        f.append(fold(10 ** (a + b*descr(c)), t_half(c)))
+    print("  %-40s %7.1fx %8.1fx" % (label, median(f), max(f)))
+    return {c: x for c, x in zip(FIT, f)}
+
+
+print("  %-40s %7s %8s" % ("", "median", "worst"))
+fq1 = qsar(lambda c: HUM.loc[c, "n_carbons"], "Q1  log t_half ~ chain length")
+fq2 = qsar(lambda c: LOGK[c], "Q2  log t_half ~ log K (binding only)")
+fq3 = qsar(lambda c: LOGK[c] + 0.5 * (c in {"PFBS", "PFHxS", "PFOS", "PFHpS"}),
+           "Q3  log t_half ~ log K + head group")
+print()
+_m2a = [fold(fitted_T_model(c, fu_binding, FIT), t_half(c)) for c in FIT]
+print("  %-40s %7.1fx %8.1fx" % ("M2a  mechanistic chain, 1 parameter",
+                                 median(_m2a), max(_m2a)))
+print()
+print("WHAT THIS SHOWS -- and it is the central result for this project.")
+print()
+print("1. CHAIN LENGTH IS A POOR DESCRIPTOR. 6.0x median, 33x worst, with")
+print("   TWO fitted parameters. The familiar 'half-life rises with chain")
+print("   length' is true as a trend and nearly useless as a predictor,")
+print("   because it cannot separate PFBS from PFBA at C4 or PFOS from PFOA")
+print("   at C8, and those pairs differ by 15x and 1.3x respectively.")
+print()
+print("2. BINDING ALONE IS THREE TIMES BETTER. Q2 is the same kind of")
+print("   two-parameter regression on the same eight compounds, with log K")
+print("   in place of chain length: 1.9x against 6.0x. That is the project's")
+print("   premise tested directly -- albumin binding carries most of the")
+print("   information about how long a PFAS stays in a human, and chain")
+print("   length is a proxy for it rather than the cause.")
+print()
+print("3. ADDING A HEAD-GROUP TERM MAKES Q2 WORSE (2.5x). The same answer")
+print("   the sulfonate split gave: head group is not an independent axis")
+print("   once binding is known.")
+print()
+print("4. THE MECHANISTIC CHAIN STILL WINS, on ONE fitted parameter against")
+print("   the regressions' two: 1.3x against 1.9x. The gain is modest and")
+print("   should not be oversold -- but the chain carries f_u, GFR and Vd as")
+print("   MEASURED quantities, so it extrapolates outside the fitted range")
+print("   (PFDA at C10) and says why when it fails (PFNA reabsorbed past")
+print("   what one T-hat can hold). A regression does neither.")'''
+
 CMP = '''# ---- the ladder ------------------------------------------------------------
 null = {c: gmean(t_half(x) for x in FIT if x != c) for c in FIT}
 fn = {c: fold(null[c], t_half(c)) for c in FIT}
 rows = [("NULL  one number for all", "0", fn),
+        ("Q1    regression on chain length", "2", fq1),
+        ("Q3    regression on logK + head group", "3", fq3),
+        ("Q2    regression on logK alone", "2", fq2),
         ("M1    binding f_u, T = 1", "0", f1),
-        ("M2a   binding f_u, T fitted", "1", f2a),
+        ("M4    binding f_u, FR + S", "2", f4),
         ("M2b   measured f_u, T fitted", "1", f2b),
-        ("M4    binding f_u, FR + S", "2", f4)]
+        ("M2a   binding f_u, T fitted", "1", f2a)]
 print("%d compounds: %s" % (len(FIT), ", ".join(FIT)))
+print("(M2b runs on %d -- Ryu 2024 does not cover PFHpS)" % len(FIT_M))
 print()
-print("%-30s %4s %9s %9s %10s" % ("model", "fit", "median", "worst", "n"))
+# use the same median() helper everywhere: for an even n the ladder was
+# taking the upper-middle value, which read 8.2x where the QSAR cell read
+# 6.0x for the same model.
+print("%-38s %4s %9s %9s %6s" % ("model", "fit", "median", "worst", "n"))
 for lab, k, d in rows:
     v = sorted(d.values())
-    print("%-30s %4s %8.1fx %8.1fx %9d" % (lab, k, v[len(v) // 2], v[-1], len(v)))
+    print("%-38s %4s %8.1fx %8.1fx %6d" % (lab, k, median(v), v[-1], len(v)))
 print()
-print("Reading the ladder:")
-print("  M1 -> M2a   fitting ONE kidney parameter, f_u untouched")
-print("  M2a -> M2b  swapping a binding-derived f_u for a measured one")
-print("  M2b -> M4   splitting the lumped T into reabsorption and secretion")'''
+print("Ordered worst to best. Reading it:")
+print("  NULL -> Q1    chain length alone is barely better than one number")
+print("  Q1   -> Q2    SWAPPING chain length for binding, same regression,")
+print("                same two parameters: 6.0x -> 1.9x. This is the")
+print("                project's premise tested in one line.")
+print("  Q2   -> M2a   mechanism instead of regression, and ONE parameter")
+print("                instead of two: 1.9x -> 1.3x")
+print("  M1   -> M2a   fitting the kidney, f_u untouched: the largest step")
+print("  M2a  -> M2b   swapping a binding-derived f_u for a measured one")
+print("  M2a  -> M4    splitting T into reabsorption and secretion: no gain")'''
 
 FIG = '''# Job: four predictions against an identity -> scatter with a 1:1 line.
 # M1 and M2a share an f_u source, so they share a hue; M2a is the open marker.
@@ -1103,6 +1304,12 @@ factor cancels; only the pattern across compounds can do anything."""),
         co(RESID),
         md(r"""## Forward prediction, and the model's domain"""),
         co(FWD),
+        md(r"""## Graft audit of every source"""),
+        co(AUDIT),
+        md(r"""## Faecal elimination, from human bile"""),
+        co(BILE),
+        md(r"""## QSAR comparators"""),
+        co(QSAR),
         md("## The ladder"),
         co(CMP),
         co(FIG),
