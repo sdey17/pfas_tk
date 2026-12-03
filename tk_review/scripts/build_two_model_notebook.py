@@ -78,6 +78,12 @@ def gmean(v):
     return 10 ** (sum(math.log10(x) for x in v) / len(v))
 
 
+def median(v):
+    v = sorted(v)
+    n = len(v)
+    return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2.0
+
+
 def fold(pred, obs):
     """Fold error, always >= 1. Direction discarded."""
     return max(pred / obs, obs / pred)
@@ -171,9 +177,15 @@ CL_OE = pd.read_csv(DATA / "human_clearance_oehha.csv").set_index("chemical")
 
 
 def cl_total(chem):
-    """Total clearance, mL/d/kg. OEHHA's where selected, else ln2*Vd/t_half."""
-    if chem in CL_OE.index:
-        return CL_OE.loc[chem, "cl_mL_kg_day"]
+    """Total clearance, mL/d/kg, reconstructed as ln2*Vd/t_half for EVERY
+    compound, so one method runs throughout and the triple closes by
+    construction.
+
+    OEHHA's selected clearances are deliberately NOT used as inputs. They
+    are kept as an external CHECK below, which is the stronger use of them:
+    an input can only be right or wrong, a check can corroborate. OEHHA's
+    PFOA value corroborates at 1.08x; its PFOS value disagrees at 2.18x and
+    that disagreement is reported rather than absorbed."""
     return LN2 * vd(chem) / t_half(chem)
 
 
@@ -187,26 +199,40 @@ print("%-8s %10s %10s %10s  %-14s %s"
 for c in CS:
     basis = "total - faecal" if c in URINARY_SHARE else "no route data"
     ours = LN2 * vd(c) / t_half(c)
-    src = ("OEHHA %s" % CL_OE.loc[c, "phg_option"]) if c in CL_OE.index \
-        else "ln2*Vd/t_half"
+    src = "ln2*Vd/t_half"
     print("%-8s %10.4f %10.4f %10.4f  %-14s %s"
           % (c, cl_total(c), cl_renal(c), ours, src, basis))
 print()
-print("The 'ours' column is ln2*Vd/t_half for every compound, so the two")
-print("rows OEHHA covers can be checked against it:")
+print("EXTERNAL CHECK. OEHHA's selected clearances are not inputs here, so")
+print("they can be used as an independent test of our Vd and half-life:")
+print("   %-6s %9s %9s %7s   %s" % ("PFAS", "OEHHA", "ours", "fold", "implied Vd"))
 for c in CL_OE.index:
     if c not in CS:
         continue
-    ours = LN2 * vd(c) / t_half(c)
-    f = max(ours / cl_total(c), cl_total(c) / ours)
-    print("   %-6s OEHHA %.3f against our %.3f  -> %.2fx%s"
-          % (c, cl_total(c), ours, f,
-             "   AGREES" if f < 1.3 else "   REAL DISAGREEMENT"))
+    oe = CL_OE.loc[c, "cl_mL_kg_day"]
+    ours = cl_total(c)
+    f = max(ours / oe, oe / ours)
+    print("   %-6s %9.3f %9.3f %6.2fx   %4.0f mL/kg vs our %.0f%s"
+          % (c, oe, ours, f, oe * t_half(c) / LN2, vd(c),
+             "   AGREES" if f < 1.3 else "   DISAGREES"))
 print()
-print("PFOA agreeing to 1.08x is a genuine external check: Chiu's volume")
-print("and OEHHA's regression share no data. PFOS at 2.18x is not -- OEHHA's")
-print("CL implies a PFOS volume near 700 mL/kg against Chiu's 320, and")
-print("OEHHA's own section 4.8 derives 693 for Ronneby. Unresolved.")
+print("PFOA at 1.08x is a genuine corroboration: Chiu's hierarchical fit")
+print("and OEHHA's intake-vs-serum regression share no data and no method,")
+print("and land on the same clearance. That is evidence Chiu's METHOD works.")
+print()
+print("PFOS at 2.18x is an open disagreement, and we have sided with Chiu.")
+print("Why, in three lines:")
+print("  1. GRAFT TEST. OEHHA minus Chiu is -0.28 log on PFOA and +0.34 on")
+print("     PFOS: 0.62 log of spread, a SLOPE difference. That is the test")
+print("     that rejected Chen 2025 (0.61 log), applied to the same question.")
+print("  2. OUTLIER. Every other PFOS Vd is 190 to 320 (Gasiorowski, ATSDR,")
+print("     EPA, Chiu). OEHHA's 693 is alone, and the clearance behind it")
+print("     (0.39) is 3x every other agency's, which span 0.016 to 0.13.")
+print("  3. OEHHA ADOPTED A CLEARANCE, NOT A VOLUME. The adopted PFOA row of")
+print("     their Table 4.9.3 has a dash in the Vd column. 693 is a")
+print("     by-product of their PFOS calculation, not a reviewed selection.")
+print()
+print("None of that makes 693 wrong. It is recorded as unresolved.")
 print()
 print("'no route data' means faecal loss was never measured, so renal")
 print("clearance is set equal to total. Also an upper bound.")
@@ -235,8 +261,10 @@ if _bad:
     print("FAILED for: %s -- the model is asserting two different" % ", ".join(_bad))
     print("half-lives for the same compound. Fix the inputs, not this cell.")
 else:
-    print("All %d rows close. PFOA at 1.08x is the genuine Chiu/OEHHA" % len(CS))
-    print("agreement, not a rounding artefact.")'''
+    print("All %d rows close, by construction: CL is reconstructed from the" % len(CS))
+    print("same Vd and half-life the prediction uses. The guard earns its")
+    print("keep whenever a CL is taken from an outside source -- which is")
+    print("exactly when an earlier version of this notebook failed it.")'''
 
 FU = r'''# ---- the binding-derived f_u ----------------------------------------------
 # A protein-water partition coefficient needs no site model:
@@ -612,6 +640,58 @@ print("disqualified the Chen graft. The adopted set has no such step: the")
 print("primate-surrogate values (485, 250) and the class default (170) sit")
 print("in the same range as Chiu's own fitted values (190 to 430).")'''
 
+SPLIT = '''# ---- do sulfonates need their own T-hat? ----------------------------------
+# PFOS binds hardest of the seven, and under one lumped T it was the compound
+# that moved most when the Vd source changed. That raises a real mechanistic
+# question: are sulfonates reabsorbed differently from carboxylates? With
+# three of each in scope it is directly testable -- fit T-hat within class
+# instead of across all seven, still leave-one-out.
+#
+# The cost is a second fitted parameter, so it has to EARN its place.
+SULF = {"PFBS", "PFHxS", "PFOS"}
+CARB = {"PFBA", "PFHpA", "PFOA", "PFNA"}
+
+
+def klass(c):
+    return "PFSA" if c in SULF else "PFCA"
+
+
+def split_score(fuf, split):
+    f = []
+    for c in FIT:
+        pool = [x for x in FIT if x != c and (not split or klass(x) == klass(c))]
+        That = gmean(tubular(x, fuf) for x in pool)
+        f.append(fold(LN2 * vd(c) / (fuf(c) * GFR_HUMAN * That), t_half(c)))
+    return median(f), max(f)
+
+
+_ts = gmean(tubular(c, fu_binding) for c in SULF)
+_tc = gmean(tubular(c, fu_binding) for c in CARB)
+print("T-hat by class, binding f_u")
+print("  PFSA (n=3)  %.4f" % _ts)
+print("  PFCA (n=4)  %.4f" % _tc)
+print("  ratio       %.2fx" % max(_ts / _tc, _tc / _ts))
+print()
+print("%-16s %10s %9s   %10s %9s" % ("f_u source", "1 par med", "worst",
+                                     "2 par med", "worst"))
+for fuf, nm in ((fu_binding, "binding"), (fu_measured, "measured")):
+    m1, w1 = split_score(fuf, False)
+    m2, w2 = split_score(fuf, True)
+    print("%-16s %9.1fx %8.1fx   %9.1fx %8.1fx" % (nm, m1, w1, m2, w2))
+print()
+print("VERDICT: the split does NOT earn its parameter. The class difference")
+print("is 1.3x, well inside the spread of the T_i themselves, and splitting")
+print("makes the WORST case clearly worse (4.1x -> 5.4x) because each class")
+print("pool shrinks to two or three compounds. PFNA is the casualty: with")
+print("the split it is estimated from three carboxylates instead of six")
+print("compounds, and goes from 3.4x to 5.4x.")
+print()
+print("This also settles what PFOS's sensitivity to the Vd source was NOT.")
+print("PFBS and PFHxS sit with the carboxylates, so there is no sulfonate")
+print("effect for PFOS to be an instance of. Its behaviour under OEHHA's")
+print("693 mL/kg was about that one number, not about sulfonate chemistry."
+      )'''
+
 CMP = '''# ---- the ladder ------------------------------------------------------------
 null = {c: gmean(t_half(x) for x in FIT if x != c) for c in FIT}
 fn = {c: fold(null[c], t_half(c)) for c in FIT}
@@ -786,6 +866,8 @@ Barely — and the reason is the same one that runs through this whole
 analysis. $V_d$ appears in both the prediction and $\hat T$, so a constant
 factor cancels; only the pattern across compounds can do anything."""),
         co(VD_CODE),
+        md(r"""## Do sulfonates need their own $\hat T$?"""),
+        co(SPLIT),
         md("## The ladder"),
         co(CMP),
         co(FIG),
