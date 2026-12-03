@@ -274,7 +274,7 @@ VD_SOURCES = [
 VD_SOURCES += [
     ("PFBA", 485, "EPA IRIS 2022",  "monkey Vd (Chang 2008) ADOPTED for humans; IRIS Table 3-2 lists the human value as NV"),
     ("PFBS", 250, "EPA 2021",       "cynomolgus macaque Vd 0.25 L/kg (Olsen 2009); no human value in the EPA table"),
-    ("PFHpA", 170, "Zhang 2013 / Thompson 2010", "blanket default: 0.17 L/kg for every PFCA, 0.23 for every PFSA"),
+    ("PFHpA", 170, "Thompson 2010 via Zhang 2013", "CALIBRATED for PFOA against assumed drinking-water intake; carried to other PFCAs"),
 ]
 write("human_vd_sources.csv",
       ["chemical", "vd_mL_kg", "study", "basis"],
@@ -295,7 +295,12 @@ VD_ADOPTED = [
     ("PFBA",  485, "EPA IRIS 2022",  "primate surrogate, agency-adopted"),
     ("PFBS",  250, "EPA 2021",       "primate surrogate"),
     ("PFHxS", 290, "Chiu 2022",      "fitted, human population"),
-    ("PFHpA", 170, "Zhang 2013",     "class default for PFCAs"),
+    # NOT a measurement and NOT a PFHpA value. Thompson 2010 CALIBRATED 170
+    # mL/kg for PFOA -- the value that makes a one-compartment model reproduce
+    # observed serum in two US drinking-water communities given an ASSUMED
+    # intake -- and set PFOS's 230 "based on adjustment of the PFOA value".
+    # Zhang 2013 carried it over to the other PFCAs. Nobody measured PFHpA.
+    ("PFHpA", 170, "Thompson 2010",  "calibrated for PFOA, applied to PFHpA by convention"),
     ("PFOA",  430, "Chiu 2022",      "fitted, human population"),
     ("PFOS",  320, "Chiu 2022",      "fitted, human population"),
     ("PFNA",  190, "Chiu 2022",      "fitted, human population"),

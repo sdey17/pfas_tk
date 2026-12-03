@@ -16,4 +16,4 @@ PFHxS,287,ATSDR 2021,ASSUMED from male monkey non-compartmental Vd
 PFNA,200,ATSDR 2021,ASSUMED equal to PFOA
 PFBA,485,EPA IRIS 2022,monkey Vd (Chang 2008) ADOPTED for humans; IRIS Table 3-2 lists the human value as NV
 PFBS,250,EPA 2021,cynomolgus macaque Vd 0.25 L/kg (Olsen 2009); no human value in the EPA table
-PFHpA,170,Zhang 2013 / Thompson 2010,"blanket default: 0.17 L/kg for every PFCA, 0.23 for every PFSA"
+PFHpA,170,Thompson 2010 via Zhang 2013,CALIBRATED for PFOA against assumed drinking-water intake; carried to other PFCAs
