@@ -157,16 +157,56 @@ URINARY_SHARE = dict(zip(_rt["chemical"],
 MEASURED_IN_URINE = set()        # deliberately empty: see the note above
 
 
+# TOTAL CLEARANCE. OEHHA's selected values where the PHG reaches, our own
+# reconstruction from Vd and the half-life elsewhere.
+#
+# Note what OEHHA's two numbers ARE. Both were chosen because they need no
+# volume and no half-life: PFOA from the slope of intake against steady-state
+# serum over eight exposure studies, PFOS from intake over serum at Ronneby.
+# In OEHHA's Table 4.9.3 the adopted PFOA row has a DASH in both the T1/2 and
+# the Vd column. That is the point of them -- "use of human data allows direct
+# calculation of clearance, bypassing the separate steps of Vd and T1/2
+# determination" (PHG section 4.9).
+CL_OE = pd.read_csv(DATA / "human_clearance_oehha.csv").set_index("chemical")
+
+
+def cl_total(chem):
+    """Total clearance, mL/d/kg. OEHHA's where selected, else ln2*Vd/t_half."""
+    if chem in CL_OE.index:
+        return CL_OE.loc[chem, "cl_mL_kg_day"]
+    return LN2 * vd(chem) / t_half(chem)
+
+
 def cl_renal(chem):
     """Upper bound on renal clearance, mL/d/kg."""
-    return HUM.loc[chem, "cl_mL_d_kg"] * URINARY_SHARE.get(chem, 1.0)
+    return cl_total(chem) * URINARY_SHARE.get(chem, 1.0)
 
 
-print("%-8s %10s %10s %12s" % ("PFAS", "CL total", "CL renal", "basis"))
+print("%-8s %10s %10s %10s  %-14s %s"
+      % ("PFAS", "CL total", "CL renal", "ours", "CL source", "route basis"))
 for c in CS:
     basis = "total - faecal" if c in URINARY_SHARE else "no route data"
-    print("%-8s %10.4f %10.4f %12s"
-          % (c, HUM.loc[c, "cl_mL_d_kg"], cl_renal(c), basis))
+    ours = LN2 * vd(c) / t_half(c)
+    src = ("OEHHA %s" % CL_OE.loc[c, "phg_option"]) if c in CL_OE.index \
+        else "ln2*Vd/t_half"
+    print("%-8s %10.4f %10.4f %10.4f  %-14s %s"
+          % (c, cl_total(c), cl_renal(c), ours, src, basis))
+print()
+print("The 'ours' column is ln2*Vd/t_half for every compound, so the two")
+print("rows OEHHA covers can be checked against it:")
+for c in CL_OE.index:
+    if c not in CS:
+        continue
+    ours = LN2 * vd(c) / t_half(c)
+    f = max(ours / cl_total(c), cl_total(c) / ours)
+    print("   %-6s OEHHA %.3f against our %.3f  -> %.2fx%s"
+          % (c, cl_total(c), ours, f,
+             "   AGREES" if f < 1.3 else "   REAL DISAGREEMENT"))
+print()
+print("PFOA agreeing to 1.08x is a genuine external check: Chiu's volume")
+print("and OEHHA's regression share no data. PFOS at 2.18x is not -- OEHHA's")
+print("CL implies a PFOS volume near 700 mL/kg against Chiu's 320, and")
+print("OEHHA's own section 4.8 derives 693 for Ronneby. Unresolved.")
 print()
 print("'no route data' means faecal loss was never measured, so renal")
 print("clearance is set equal to total. Also an upper bound.")'''
@@ -275,17 +315,19 @@ M2A = '''# ---- Model 2a: same f_u, but T is fitted ----------------------------
 # is not hygiene here: using a compound's own T_i makes equation (9) cancel
 # into t = ln2*Vd/CL, and the "model" becomes arithmetic that returns 1.000x.
 def tubular(chem, fu):
-    """Equation (9), revised. Clearance is no longer taken from Abraham --
-    it is reconstructed from the OBSERVED half-life and the volume:
+    """Equation (9). T is clearance that got past the tubule, per unit of
+    what was filtered:
 
-        CL = ln2 * Vd / t_half                        (3) rearranged
-        T  = CL * s / (f_u * GFR)                     (2) rearranged
-           = ln2 * Vd * s / (t_half * f_u * GFR)
+        T = CL_renal / (f_u * GFR)                    (2) rearranged
 
-    with s the urinary share. Still an UPPER BOUND on T, because s is a
-    residual for the long-chain compounds."""
-    return (LN2 * vd(chem) * URINARY_SHARE.get(chem, 1.0)
-            / (t_half(chem) * fu(chem) * GFR_HUMAN))
+    Clearance comes from cl_total() -- OEHHA's selected value where the PHG
+    reaches, otherwise reconstructed as ln2*Vd/t_half. Note that where OEHHA
+    supplies CL, neither Vd nor the half-life enters T at all; the two cancel
+    out of this half of the model exactly as OEHHA intended.
+
+    Still an UPPER BOUND on T, because the urinary share is a residual for
+    the long-chain compounds."""
+    return cl_renal(chem) / (fu(chem) * GFR_HUMAN)
 
 
 def fitted_T_model(chem, fu, pool):

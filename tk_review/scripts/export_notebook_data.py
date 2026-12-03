@@ -305,6 +305,28 @@ VD_ADOPTED = [
     ("PFOS",  320, "Chiu 2022",      "fitted, human population"),
     ("PFNA",  190, "Chiu 2022",      "fitted, human population"),
 ]
+# ------------------------------------------------- clearance, where selected
+# OEHHA 2024 PHG Table 4.9.3, the options OEHHA ADOPTED. Both were chosen
+# precisely BECAUSE they need no Vd and no half-life:
+#   PFOA, option A-3: the slope of a regression of intake on steady-state
+#       serum across eight exposure studies. The T1/2 and Vd cells of that
+#       row are blank dashes in OEHHA's own table.
+#   PFOS, option S-2: intake over steady-state serum at Ronneby, Sweden.
+#       "The method was the same as described in Section 4.8, except CL and
+#        not Vd was estimated, OBVIATING THE NEED FOR A T1/2 ESTIMATE."
+# OEHHA's stated reason for working this way: "use of human data allows
+# direct calculation of clearance, bypassing the separate steps of Vd and
+# T1/2 determination."
+#
+# The PHG is a PFOA/PFOS document, so it covers only these two.
+CL_OEHHA = [
+    ("PFOA", 0.28, "A-3", "regression of intake on serum, 8 exposure studies"),
+    ("PFOS", 0.39, "S-2", "intake over steady-state serum, Ronneby Sweden"),
+]
+write("human_clearance_oehha.csv",
+      ["chemical", "cl_mL_kg_day", "phg_option", "basis"],
+      [list(r) for r in CL_OEHHA])
+
 write("human_vd_adopted.csv",
       ["chemical", "vd_mL_kg", "study", "provenance"],
       [list(r) for r in VD_ADOPTED])
