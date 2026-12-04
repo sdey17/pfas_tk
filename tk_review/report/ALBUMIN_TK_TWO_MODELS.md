@@ -12,29 +12,49 @@ $t_{1/2}$ are human experimental values throughout.
 Every model on the same eight compounds, every parameter fitted
 leave-one-out, ordered worst to best.
 
-| model | needs | fitted | median | worst | n |
-|---|---|---|---|---|---|
-| NULL — one number for all | — | 0 | 7.3× | 194× | 8 |
-| M1 — binding $f_u$, $T=1$ | $\log K$ | 0 | 6.4× | 16.5× | 8 |
-| **Q1 — chain length** | structure | 2 | **6.0×** | 33.3× | 8 |
-| **Q7 — chain length + head group** | structure | 3 | **2.4×** | 10.8× | 8 |
-| **Q2 — $\log K$ alone** | $\log K$ | 2 | **1.9×** | 4.8× | 8 |
-| M4 — binding $f_u$, $FR$ + $S$ split | $\log K$, $V_d$ | 2 | 1.4× | 3.7× | 8 |
-| M2b — measured $f_u$, $T$ fitted | measured $f_u$, $V_d$ | 1 | 1.4× | 4.0× | 7 |
-| **M2a — binding $f_u$, $T$ fitted** | $\log K$, $V_d$ | **1** | **1.3×** | **3.6×** | 8 |
+| | model | needs | fitted | median | worst | n |
+|---|---|---|---|---|---|---|
+| | NULL — one number for all | — | 0 | 7.3× | 194× | 8 |
+| | **M0** — $f_u\cdot$GFR, no reabsorption | $\log K$, $V_d$ | **0** | 6.4× | 16.5× | 8 |
+| ↑ | **M1** — binding $f_u$, $\hat T$ fitted | $\log K$, $V_d$ | 1 | **1.3×** | **3.6×** | 8 |
+| ↑ | **M2** — measured $f_u$, $\hat T$ fitted | measured $f_u$, $V_d$ | 1 | 1.4× | 4.0× | 7 |
+| ↑ | **S1** — chain length | structure | 2 | 6.0× | 33.3× | 8 |
+| ↑ | **B1** — $\log K$ | $\log K$ | 2 | **1.9×** | 4.8× | 8 |
+| ↑ | **M3** — binding $f_u$, $FR$ + $S$ split | $\log K$, $V_d$ | 2 | 1.4× | 3.7× | 8 |
+| ↑ | **S2** — chain length + head group | structure | 3 | **2.4×** | 10.8× | 8 |
+| ↑ | **S3** — chain → $\log K$ → $t_{1/2}$ | structure | 3 | 6.0× | 45.6× | 8 |
+| ↑ | **B2** — $\log K$ + head group | $\log K$ | 3 | 2.1× | 5.6× | 8 |
+| ↑ | **B3** — $\log K$ + chain length | $\log K$ | 3 | 2.3× | 5.4× | 8 |
+| ↑ | **S4** — chain + head → $\log K$ → $t_{1/2}$ | structure | 4 | 2.9× | 8.6× | 8 |
+| ↑ | **B4** — $\log K$ + chain + head group | $\log K$ | 4 | 2.8× | 6.8× | 8 |
 
-The **needs** column is the one that matters in practice: Q1 and Q7 work on a
-compound nobody has measured; everything below them requires a binding
-constant, and the two $M$ models also require a volume.
+Ordered by **fitted parameters**, fewest first; the arrow marks increasing
+complexity. Three families: **S** needs only structure, **B** needs a measured
+binding constant, **M** is the mechanistic chain and also needs a volume.
 
-> **The premise, tested in one line.** Q1 and Q2 are the *same* regression
+**The ordering makes the point on its own.** The best model in the table has
+*one* fitted parameter. Nothing with three or four beats it, and the two
+four-parameter models are beaten by two-parameter ones. At $n=8$ extra
+parameters cost more than they return.
+
+**M0 is the only model with no fitted parameter at all** — the chain as pure
+physics, $T=1$, no reabsorption. Its 6.4× is the price of that assumption,
+and the pattern of its error is the reabsorption signal the fitted models
+absorb into one number.
+
+**The *needs* column matters more in practice than the ranking.** S1 and S2
+work on a compound nobody has measured; every B and M model requires a
+binding constant, and the M models require a volume as well.
+
+
+> **The premise, tested in one line.** S1 and B1 are the *same* regression
 > on the *same* eight compounds with the *same* two parameters. Only the
 > descriptor differs: chain length **6.0×**, albumin binding **1.9×**.
 > Binding carries roughly three times more information than chain length
 > does.
 >
 > **But chain length is not the right thing to beat.** Add head group and a
-> structure-only model reaches **2.4×** (Q7). Measured binding still wins,
+> structure-only model reaches **2.4×** (S2). Measured binding still wins,
 > and the mechanistic chain wins again at 1.3× on one parameter — but the
 > honest gap between "structure you can look up" and "a binding constant you
 > must measure" is **2.4× against 1.3× on the median, and 10.8× against
@@ -53,6 +73,19 @@ fitted to this target set can honestly claim better than that, which makes
 
 **Notebook:** `notebooks/00_TWO_MODELS.ipynb`, 38 cells, ten files from
 `Data/`.
+
+## Model naming
+
+| family | needs | models |
+|---|---|---|
+| **S** | structure only — chain length, head group | S1, S2, S3, S4 |
+| **B** | a measured albumin $\log K$ | B1, B2, B3, B4 |
+| **M** | $\log K$ or measured $f_u$, **and** a volume | M0, M1, M2, M3 |
+
+Numbered by increasing complexity within each family. An earlier draft used
+M1 / M2a / M2b / M4 and Q1–Q8, which were neither ordered nor grouped. The
+mapping is M1→M0, M2a→M1, M2b→M2, M4→M3, Q1→S1, Q7→S2, Q4→S3, Q5→S4,
+Q2→B1, Q3→B2, Q6→B3, Q8→B4.
 
 ## How a number gets into this document
 
@@ -74,6 +107,46 @@ makes the rest auditable:
    and cannot be reconciled. This rejected Chen 2025 (0.61 log), OEHHA's
    $V_d$ (0.62), Abraham's $V_d$ (0.37) and Abraham's half-lives (0.47) —
    and it applies to anything we *validate against*, not only what we fit to.
+
+## The chain
+
+With amount $A = V_d C$ cleared in proportion to concentration,
+$dA/dt = -CL\cdot C$ gives $C=C_0e^{-kt}$ with $k=CL/V_d$, so
+
+$$t_{1/2} = \frac{\ln 2 \cdot V_d}{CL}\tag{1}$$
+
+Only unbound ligand crosses the glomerulus, so the filtered load is
+$\mathrm{GFR}\cdot f_u C$. Letting $T$ be the share that actually leaves in
+urine, and dividing out $C$:
+
+$$CL_R = f_u \cdot \mathrm{GFR} \cdot T\tag{2}$$
+
+$T<1$ is net reabsorption, $T>1$ net secretion. **$T$ is a residual.**
+
+## The two unbound fractions
+
+$$f_u = \frac{1}{1 + K_D\,[\mathrm{Alb}]}\tag{3}$$
+
+| PFAS | $f_u$ binding | $f_u$ measured | fold | source |
+|---|---|---|---|---|
+| PFBA | 0.108833 | 0.229000 | 2.1 | **Allendorf** |
+| PFBS | 0.014145 | 0.036500 | 2.6 | Fischer |
+| PFHxS | 0.000443 | 0.000695 | 1.6 | Fischer |
+| PFHpA | 0.002070 | 0.004450 | 2.2 | Fischer |
+| PFOA | 0.000864 | 0.002450 | 2.8 | Fischer |
+| PFOS | 0.000626 | 0.000753 | 1.2 | Fischer |
+| PFNA | 0.000844 | 0.001870 | 2.2 | Fischer |
+| PFDA | 0.000486 | 0.000618 | 1.3 | Fischer |
+
+Binding-derived spread 246-fold, measured spread 371-fold, maximum
+disagreement 2.8×. **Two *measured* human series disagree by up to 4×** (Fischer's own
+whole-serum values against Ryu's plasma values on PFOA), so neither is ground
+truth.
+
+**Equation (1) itself was never at fault.** In the three studies reporting a
+constant, an unbound fraction *and* an albumin concentration together, it
+closes to **1.17×** (Alesio 2022), **1.45×** (Allendorf 2019) and **1.22×**
+(Bischel 2011). Every failure was in how constants were aggregated.
 
 ## Where the binding data comes from
 
@@ -354,16 +427,16 @@ Splitting $\hat T$ by head group does not help: see *Do sulfonates need their
 own $\hat T$?* below. Nor does the $FR$/$S$ split, which on eight compounds
 scores worse than the single parameter it replaces.
 
-## Equation (9), and where the clearance comes from
+## Equation (4), and where the clearance comes from
 
 $T$ is clearance that got past the tubule, per unit of what was filtered —
 equation (2) rearranged:
 
 $$\boxed{\;T_i = \frac{CL_{\mathrm{renal},i}}{f_{u,i}\;\mathrm{GFR}}
-= \frac{CL_{\mathrm{total},i}\;s_i}{f_{u,i}\;\mathrm{GFR}}\;}\tag{9}$$
+= \frac{CL_{\mathrm{total},i}\;s_i}{f_{u,i}\;\mathrm{GFR}}\;}\tag{4}$$
 
 with $s_i$ the urinary share. Still an upper bound on $T$, because $s$ is a
-residual for the long-chain compounds. The prediction form (8) is unchanged.
+residual for the long-chain compounds. The prediction form (5) is unchanged.
 
 **Abraham's clearance is not used.** His $CL$ is $k_{el}V_d$ from the same fit
 that produced his half-life, so it is not an independent observation. Only his
@@ -540,8 +613,8 @@ its 152 d covers only 0.29 of a PFHpS half-life — an 18% decline.
 1. Its two available half-lives are **5.1× apart**. Its own fold error (2.6×)
    therefore carries almost no information — on Xu's value instead it would
    score 13.4×.
-2. It has **no Ryu measured $f_u$**, so it is absent from M2b and from the
-   cross-study comparison. Those run on seven compounds while M2a and M4 run
+2. It has **no Ryu measured $f_u$**, so it is absent from M2 and from the
+   cross-study comparison. Those run on seven compounds while M1 and M3 run
    on eight, and the ladder reports $n$ per row for that reason.
 3. It has no Abraham $V_d$ either, so it drops out of the rows of the $V_d$
    sensitivity table built on Abraham's series.
@@ -567,7 +640,7 @@ for every kinetic calculation. We had been using 2570 mL/d/kg — the textbook
 
 **2. The urinary share is an upper bound, and is labelled as one.** Abraham's
 Table 4 prints "n.d." for PFOA, PFNA, PFDA, PFHxS and PFOS, so the renal
-fraction used in (9) is *total minus measured faecal* — a residual meaning
+fraction used in (4) is *total minus measured faecal* — a residual meaning
 "everything not accounted for by faeces". Every $T$ derived from it is an
 upper bound.
 
@@ -579,49 +652,9 @@ Fischer's $f_u$ gives $T=0.71$ — ordinary reabsorption.
 
 ---
 
-## The chain
+## M0 — binding only, nothing fitted
 
-With amount $A = V_d C$ cleared in proportion to concentration,
-$dA/dt = -CL\cdot C$ gives $C=C_0e^{-kt}$ with $k=CL/V_d$, so
-
-$$t_{1/2} = \frac{\ln 2 \cdot V_d}{CL}\tag{3}$$
-
-Only unbound ligand crosses the glomerulus, so the filtered load is
-$\mathrm{GFR}\cdot f_u C$. Letting $T$ be the share that actually leaves in
-urine, and dividing out $C$:
-
-$$CL_R = f_u \cdot \mathrm{GFR} \cdot T\tag{2}$$
-
-$T<1$ is net reabsorption, $T>1$ net secretion. **$T$ is a residual.**
-
-## The two unbound fractions
-
-$$f_u = \frac{1}{1 + K_D\,[\mathrm{Alb}]}$$
-
-| PFAS | $f_u$ binding | $f_u$ measured | fold | source |
-|---|---|---|---|---|
-| PFBA | 0.108833 | 0.229000 | 2.1 | **Allendorf** |
-| PFBS | 0.014145 | 0.036500 | 2.6 | Fischer |
-| PFHxS | 0.000443 | 0.000695 | 1.6 | Fischer |
-| PFHpA | 0.002070 | 0.004450 | 2.2 | Fischer |
-| PFOA | 0.000864 | 0.002450 | 2.8 | Fischer |
-| PFOS | 0.000626 | 0.000753 | 1.2 | Fischer |
-| PFNA | 0.000844 | 0.001870 | 2.2 | Fischer |
-| PFDA | 0.000486 | 0.000618 | 1.3 | Fischer |
-
-Binding-derived spread 246-fold, measured spread 371-fold, maximum
-disagreement 2.8×. **Two *measured* human series disagree by up to 4×** (Fischer's own
-whole-serum values against Ryu's plasma values on PFOA), so neither is ground
-truth.
-
-**Equation (1) itself was never at fault.** In the three studies reporting a
-constant, an unbound fraction *and* an albumin concentration together, it
-closes to **1.17×** (Alesio 2022), **1.45×** (Allendorf 2019) and **1.22×**
-(Bischel 2011). Every failure was in how constants were aggregated.
-
-## M1 — binding only, nothing fitted
-
-| PFAS | nC | observed | M1 | fold |
+| PFAS | nC | observed | M0 | fold |
 |---|---|---|---|---|
 | PFBA | 4 | 3 d | 1.6 d | 2 |
 | PFBS | 4 | 44 d | 6.1 d | 7 |
@@ -632,21 +665,20 @@ closes to **1.17×** (Alesio 2022), **1.45×** (Allendorf 2019) and **1.22×**
 | PFNA | 9 | 1286 d | 78.1 d | **16** |
 
 Median 7×, worst 16×. Geometric mean 39 d predicted against 220 d observed.
-Unlike the fitted models, M1 has no $\hat T$ for $V_d$ to cancel against, so
+Unlike the fitted models, M0 has no $\hat T$ for $V_d$ to cancel against, so
 this is the one rung where the choice of $V_d$ moves the score directly.
 
-## M2a — fit the kidney, keep the binding $f_u$
+## M1 — fit the kidney, keep the binding $f_u$
 
-$$t_{1/2}=\frac{\ln2\cdot V_d}{f_u\cdot\mathrm{GFR}\cdot\hat T},
-\qquad T_i=\frac{CL_{\mathrm{renal},i}}{f_{u,i}\cdot\mathrm{GFR}}\tag{8, 9}$$
+$$t_{1/2}=\frac{\ln2\cdot V_d}{f_u\cdot\mathrm{GFR}\cdot\hat T}\tag{5}$$
 
 Geometric mean of the per-compound $T_i$, scored **leave-one-out** — which is
-not hygiene here: using a compound's own $T_i$ makes (9) cancel into
+not hygiene here: using a compound's own $T_i$ makes (4) cancel into
 $t_{1/2}=\ln2V_d/CL$ and the model returns 1.000× by arithmetic.
 
 **$\hat T = 0.1496$** — about 85% of what is filtered comes back.
 
-| PFAS | $T_i$ | observed | M2a | fold |
+| PFAS | $T_i$ | observed | M1 | fold |
 |---|---|---|---|---|
 | PFBA | 0.1808 | 3 d | 4 d | 1.2 |
 | PFBS | 0.1401 | 44 d | 41 d | 1.1 |
@@ -666,13 +698,13 @@ on a target too uncertain to read. The three misses are PFBA ($N=9$), PFHpA ($N=
 PFNA ($N=68$), the three thinnest targets in the set. The model is most
 accurate where the data is best, which is the pattern you want to see.
 
-## M2b — the same model on a measured $f_u$
+## M2 — the same model on a measured $f_u$
 
 **$\hat T = 0.0655$.** Median 1.4×, worst 4.0×, on **seven** compounds —
-Ryu 2024 does not cover PFHpS. Scored on the same seven, M2a gives 1.2× /
+Ryu 2024 does not cover PFHpS. Scored on the same seven, M1 gives 1.2× /
 3.6×, so the binding route still leads on a like-for-like comparison.
 
-| PFAS | $T_i$ | observed | M2b | fold |
+| PFAS | $T_i$ | observed | M2 | fold |
 |---|---|---|---|---|
 | PFBA | 0.0859 | 3 d | 4 d | 1.4 |
 | PFBS | 0.0543 | 44 d | 35 d | 1.2 |
@@ -833,7 +865,7 @@ measured value is 2.15×, so part of that gap may be binding — but not all.
 
 Neither is fixed by choosing a different study, and both were left alone.
 
-## M4 — split the lumped $T$
+## M3 — split the lumped $T$
 
 $$CL_R=\mathrm{GFR}\,f_u(1-FR)+S
 \;\Longrightarrow\;
@@ -843,24 +875,24 @@ T=(1-FR)+\frac{S}{\mathrm{GFR}\cdot f_u}$$
 3.7×.
 
 **The secretion term has come back from zero, and PFHpS is why.** On seven
-compounds $\hat S$ fitted to exactly 0.0000 and M4 collapsed into M2a. Adding
+compounds $\hat S$ fitted to exactly 0.0000 and M3 collapsed into M1. Adding
 one compound with a 5.1×-uncertain target revived it at 0.0219 mL/d/kg — and
 the fitted secretion contributes 6–15% for every compound *except* PFHpS,
 where it contributes 0%. That is the signature of a free parameter absorbing
 one awkward point, not of a transporter. It is the same diagnosis this
 document already made when $\hat S$ was absorbing PFDoDA, and the right
-reading is still that **one parameter is enough**: M4's score got *worse*
+reading is still that **one parameter is enough**: M3's score got *worse*
 (1.2× → 1.6× median) for the extra freedom.
 
-**M4 does not read a clearance at all**, so OEHHA's values never reach it.
+**M3 does not read a clearance at all**, so OEHHA's values never reach it.
 It fits $FR$ and $S$ by least squares directly against the observed
-half-life, which is why its score is unchanged by the switch. M2a and M4 are
-two different estimators of the same kidney: M2a builds $T$ from an observed
-clearance, M4 tunes the kidney until the half-life comes out right.
+half-life, which is why its score is unchanged by the switch. M1 and M3 are
+two different estimators of the same kidney: M1 builds $T$ from an observed
+clearance, M3 tunes the kidney until the half-life comes out right.
 
 **The secretion parameter has gone to exactly zero.** Not small — zero. With
 PFDoDA out of scope and a good $f_u$ in place, nothing in the data asks for a
-secretion term, and M4 collapses into M2a with its single parameter fitted by
+secretion term, and M3 collapses into M1 with its single parameter fitted by
 least squares instead of as a geometric mean. (That is the whole difference
 between $\hat T = 0.1539$ and $1-FR = 0.1778$, and between their scores.)
 
@@ -877,10 +909,10 @@ evidence of secretion is in scope.
 
 ![](../figures/two_models_scatter.png)
 
-*Each point is one compound; the diagonal is exact agreement. M1 (filled
+*Each point is one compound; the diagonal is exact agreement. M0 (filled
 orange) sits below the line throughout, by a third of a decade on PFBA and a
-full 1.2 decades on PFNA. M2a (open orange — same $f_u$, kidney fitted) pulls
-onto the line. M2b (blue) and M4 (aqua) land on top of it. The three points
+full 1.2 decades on PFNA. M1 (open orange — same $f_u$, kidney fitted) pulls
+onto the line. M2 (blue) and M3 (aqua) land on top of it. The three points
 still off the line at the right and middle are PFNA, PFHpA and PFBA — the
 three thinnest half-life targets, and they miss under every $f_u$ route.*
 
@@ -1052,7 +1084,7 @@ made the Allendorf $f_u$ graft legitimate is absent here. The honest
 statement is that **the target set is assembled from sources that are not
 mutually calibrated**, and that the residual disagreement among the studies
 that *do* agree (0.15–0.20 log, 1.4–1.6×) is a floor on what any model
-fitted to it can claim. M2a's 1.3× sits at that floor, not above it.
+fitted to it can claim. M1's 1.3× sits at that floor, not above it.
 
 ## Faecal elimination, from human bile
 
@@ -1070,7 +1102,7 @@ The two reported biliary *clearances* differ **24-fold** (1.06 against 0.044
 mL/kg·d for PFOA) while the two *ratios* agree. The ratio is the transferable
 quantity; the clearance is not. OEHHA builds faecal clearance from the ratio:
 
-$$CL_{\mathrm{faecal}} = (1-f_b)\,\frac{C_{\mathrm{bile}}}{C_{\mathrm{serum}}}\,\Phi_{\mathrm{bile}}$$
+$$CL_{\mathrm{faecal}} = (1-f_b)\,\frac{C_{\mathrm{bile}}}{C_{\mathrm{serum}}}\,\Phi_{\mathrm{bile}}\tag{6}$$
 
 with bile flux $\Phi = 5$ mL/kg·d (Davies & Morris 1993) and $f_b \ge 0.9$,
 the biliary reabsorbed fraction, taken equal to oral absorption efficiency.
@@ -1111,26 +1143,26 @@ gone.
 
 ### First, a terminology correction
 
-An earlier draft called Q1, Q2 and Q3 "QSAR comparators". **That was wrong
-for Q2, and the distinction matters.**
+An earlier draft called S1, B1 and B2 "QSAR comparators". **That was wrong
+for B1, and the distinction matters.**
 
-- **Q1** is a genuine QSAR: a *structural* descriptor (count the carbons) in,
+- **S1** is a genuine QSAR: a *structural* descriptor (count the carbons) in,
   a property out.
-- **Q2** takes a **measured property**, $\log K$, and predicts another
+- **B1** takes a **measured property**, $\log K$, and predicts another
   property. That is a property–property relationship, not a QSAR. You cannot
   apply it to a compound nobody has measured.
 
 So the fair question is: **what happens to a real QSAR routed through
-binding?** Call it Q4 — predict $\log K$ from structure, then half-life from
+binding?** Call it S3 — predict $\log K$ from structure, then half-life from
 the predicted $\log K$:
 
 | | fitted | median | worst |
 |---|---|---|---|
-| Q1 — chain length → $t_{1/2}$ | 2 | 6.0× | 33.3× |
-| Q2 — **measured** $\log K$ → $t_{1/2}$ | 2 | **1.9×** | 4.8× |
-| Q4 — chain length → $\log K$ → $t_{1/2}$ | 3 | **6.0×** | 45.6× |
+| S1 — chain length → $t_{1/2}$ | 2 | 6.0× | 33.3× |
+| B1 — **measured** $\log K$ → $t_{1/2}$ | 2 | **1.9×** | 4.8× |
+| S3 — chain length → $\log K$ → $t_{1/2}$ | 3 | **6.0×** | 45.6× |
 
-**Q4 lands exactly back on Q1.** Routing through a *predicted* binding
+**S3 lands exactly back on S1.** Routing through a *predicted* binding
 constant recovers nothing, because the structure → $\log K$ step is where the
 information is lost:
 
@@ -1148,7 +1180,7 @@ Chain length assigns one $\log K$ per carbon count, so it cannot see that
 an order of magnitude harder than PFHpA at C7. $r = 0.72$ between chain
 length and $\log K$ sounds respectable and is not nearly enough.
 
-> **The practical conclusion, and it is actionable.** Q2's entire advantage
+> **The practical conclusion, and it is actionable.** B1's entire advantage
 > comes from $\log K$ being **measured**. For a novel PFAS with no binding
 > measurement you are back at 6×, and binding theory offers nothing. For one
 > *with* a measurement you get 1.9×, or 1.3× through the mechanistic chain.
@@ -1166,16 +1198,16 @@ leave-one-out, $n=8$.
 | | par | median | worst |
 |---|---|---|---|
 | **structure only — usable on an unmeasured compound** | | | |
-| Q1 — chain length | 2 | 6.0× | 33.3× |
-| **Q7 — chain length + head group** | 3 | **2.4×** | 10.8× |
-| Q4 — chain length → $\log K$ → $t_{1/2}$ | 3 | 6.0× | 45.6× |
-| Q5 — chain + head group → $\log K$ → $t_{1/2}$ | 4 | 2.9× | **8.6×** |
+| S1 — chain length | 2 | 6.0× | 33.3× |
+| **S2 — chain length + head group** | 3 | **2.4×** | 10.8× |
+| S3 — chain length → $\log K$ → $t_{1/2}$ | 3 | 6.0× | 45.6× |
+| S4 — chain + head group → $\log K$ → $t_{1/2}$ | 4 | 2.9× | **8.6×** |
 | **needs a measured binding constant** | | | |
-| **Q2 — measured $\log K$** | 2 | **1.9×** | 4.8× |
-| Q3 — measured $\log K$ + head group | 3 | 2.1× | 5.6× |
-| Q6 — measured $\log K$ + chain length | 3 | 2.3× | 5.4× |
-| Q8 — measured $\log K$ + chain + head group | 4 | 2.8× | 6.8× |
-| **M2a — mechanistic chain** | **1** | **1.3×** | **3.6×** |
+| **B1 — measured $\log K$** | 2 | **1.9×** | 4.8× |
+| B2 — measured $\log K$ + head group | 3 | 2.1× | 5.6× |
+| B3 — measured $\log K$ + chain length | 3 | 2.3× | 5.4× |
+| B4 — measured $\log K$ + chain + head group | 4 | 2.8× | 6.8× |
+| **M1 — mechanistic chain** | **1** | **1.3×** | **3.6×** |
 
 ### 1. Head group is the descriptor that matters
 
@@ -1192,7 +1224,7 @@ which cannot tell PFBA from PFBS at C4.
 
 ### 2. But routing through $\log K$ still buys nothing
 
-Q5 (2.9×) is no better than Q7 (2.4×) on the same descriptors used directly.
+S4 (2.9×) is no better than S2 (2.4×) on the same descriptors used directly.
 **If you must predict binding, predict the half-life instead** — you lose a
 step and a parameter and gain nothing.
 
@@ -1233,7 +1265,7 @@ disagree with the fit in an informative direction.
 
 ### 1. Reabsorption computed directly — nothing fitted
 
-$$FR = 1 - \frac{CL_{\mathrm{renal}}(\text{measured})}{f_u \cdot \mathrm{GFR}}$$
+$$FR = 1 - \frac{CL_{\mathrm{renal}}(\text{measured})}{f_u \cdot \mathrm{GFR}}\tag{7}$$
 
 | PFAS | $f_u$ | filtered load | $CL_{renal}$ measured | **$FR$** |
 |---|---|---|---|---|
@@ -1394,7 +1426,7 @@ The ladder reports medians. Here is the same information **per compound**, so
 you can see where each model wins and loses rather than only how often.
 Every number is leave-one-out.
 
-| PFAS | nC | obs (d) | NULL | Q1 | Q2 | M1 | **M2a** | M2b | M4 |
+| PFAS | nC | obs (d) | NULL | S1 | B1 | M0 | **M1** | M2 | M3 |
 |---|---|---|---|---|---|---|---|---|---|
 | PFBA | 4 | 3 | 194× | 33.3× | 1.8× | 5.5× | **1.2×** | 1.4× | 1.3× |
 | PFBS | 4 | 44 | 9.1× | 2.9× | 1.4× | 7.1× | **1.1×** | 1.2× | 1.1× |
@@ -1415,12 +1447,12 @@ fitted model.
 
 **Where they disagree, the compound is telling you its inputs are uncertain,
 not that one model is right.** PFNA is the clearest case: all three
-mechanistic models miss it by about 3×, and the pure binding regression Q2
+mechanistic models miss it by about 3×, and the pure binding regression B1
 does *better* at 2.4×. That says the **kidney term** fails for PFNA, not the
 binding — consistent with its $T_i$ resting on Abraham's $n=1$ route split,
 which measured renal clearance disagrees with.
 
-**M1 is the one column that tests the chain as pure physics** — $T = 1$, no
+**M0 is the one column that tests the chain as pure physics** — $T = 1$, no
 reabsorption, nothing fitted. It is wrong by 2–17×, and the *pattern* of that
 error (worst at PFNA, best at PFHpA) is the reabsorption signal that the
 fitted models then compress into a single number.
@@ -1559,10 +1591,10 @@ length 6.0×, $\log K$ 1.9×. Add head group to the structural model and it
 reaches 2.4×, so the real gap between look-up and measurement is 2.4× against
 1.3×, widening to 10.8× against 3.6× in the tail.
 
-**The kidney buys the rest.** M1 → M2a, with $f_u$ held fixed, is the single
+**The kidney buys the rest.** M0 → M1, with $f_u$ held fixed, is the single
 largest mechanistic step: 6.4× → 1.3× on the median.
 
-**One parameter is enough across the usable range.** M4's secretion term
+**One parameter is enough across the usable range.** M3's secretion term
 collapses to near zero once PFDoDA is out — it had been absorbing $f_u$ error
 and one unsupported compound, not describing a transporter.
 
@@ -1644,7 +1676,7 @@ This is recorded because an **earlier version of this analysis used his
 half-life as the target**, and that version had a defect worth naming. When
 the target is $\ln2\,V_d/CL$ from the same source that supplies $V_d$, and
 the prediction is $\ln2\,V_d/(f_u\,\mathrm{GFR}\,\hat T)$, then $V_d$
-cancels from the fold error entirely — M1, M2a and M2b were clearance models
+cancels from the fold error entirely — M0, M1 and M2 were clearance models
 scored on clearance, wearing a half-life label. Taking the target from
 observed population decay instead breaks that cancellation, so $V_d$ now
 carries real weight in the score. That is why the $V_d$ sensitivity table

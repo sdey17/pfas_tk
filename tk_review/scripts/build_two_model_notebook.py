@@ -7,12 +7,12 @@ Writes notebooks/00_TWO_MODELS.ipynb.
 
 THE LADDER. Four rungs on one chain of equations, one change per step:
 
-    M1   f_u from binding, T = 1           0 fitted
-    M2a  f_u from binding, T fitted        1 fitted
-    M2b  f_u MEASURED,     T fitted        1 fitted
-    M4   T split into (1-FR) and S         2 fitted
+    M0   f_u from binding, T = 1           0 fitted
+    M1  f_u from binding, T fitted        1 fitted
+    M2  f_u MEASURED,     T fitted        1 fitted
+    M3   T split into (1-FR) and S         2 fitted
 
-M1 -> M2a changes only whether T may differ from 1. M2a -> M2b changes only
+M0 -> M1 changes only whether T may differ from 1. M1 -> M2 changes only
 where f_u comes from. So each comparison attributes its gain to one thing.
 
 WHICH BINDING SOURCE, AND WHY IT IS ONE STUDY. An earlier version of this
@@ -352,7 +352,7 @@ if WEAK:
           % ", ".join(sorted(WEAK)))
     print("fold error of a weak-target compound is not evidence about the model.")
 if set(FIT) - set(FIT_M):
-    print("no measured f_u for: %s -- excluded from M2b and the cross-study table"
+    print("no measured f_u for: %s -- excluded from M2 and the cross-study table"
           % ", ".join(sorted(set(FIT) - set(FIT_M))))
 print()
 print("%-8s %12s %12s %8s %10s"
@@ -370,7 +370,7 @@ print("They disagree by up to %.1fx -- but two MEASURED human series"
 print("(Fischer's whole-serum values and Ryu's plasma values) disagree by up")
 print("to 4x on PFOA, so neither is ground truth.")'''
 
-M1 = '''# ---- Model 1: binding only, nothing fitted --------------------------------
+M0 = '''# ---- Model 1: binding only, nothing fitted --------------------------------
 def model1(chem):
     """t_half with T = 1: every filtered molecule is assumed to leave."""
     return LN2 * vd(chem) / (fu_binding(chem) * GFR_HUMAN)
@@ -444,14 +444,14 @@ for c in sorted(set(FIT) - set(FIT_M)):
     print("%-8s %10s %10.0f %10s %8s   no measured f_u"
           % (c, "--", t_half(c), "--", "--"))
 ma, mb = sorted(f2a.values()), sorted(f2b.values())
-# compare M2a on the SAME compounds M2b can reach, else the two columns are
+# compare M1 on the SAME compounds M2 can reach, else the two columns are
 # scored on different sets and the comparison is not a comparison.
 ma_m = sorted(f2a[c] for c in FIT_M)
 print()
 print("%-30s %9s %9s %5s" % ("", "median", "worst", "n"))
-print("%-30s %8.1fx %8.1fx %5d" % ("M2a  binding f_u", ma[len(ma) // 2], ma[-1], len(ma)))
-print("%-30s %8.1fx %8.1fx %5d" % ("M2b  measured f_u", mb[len(mb) // 2], mb[-1], len(mb)))
-print("%-30s %8.1fx %8.1fx %5d" % ("M2a, same compounds as M2b",
+print("%-30s %8.1fx %8.1fx %5d" % ("M1  binding f_u", ma[len(ma) // 2], ma[-1], len(ma)))
+print("%-30s %8.1fx %8.1fx %5d" % ("M2  measured f_u", mb[len(mb) // 2], mb[-1], len(mb)))
+print("%-30s %8.1fx %8.1fx %5d" % ("M1, same compounds as M2",
                                    ma_m[len(ma_m) // 2], ma_m[-1], len(ma_m)))'''
 
 CROSS = '''# ---- was one study the right call? every candidate, same model ------------
@@ -501,7 +501,7 @@ print("its PFDoDA logK (2.98, equal to its own PFBS and below its PFOS) is an")
 print("artefact that happened to cancel the PFDoDA problem; with PFDoDA out")
 print("of scope that advantage disappears.")'''
 
-M4 = '''# ---- Model 4: stop lumping. Split T into its two mechanisms ---------------
+M3 = '''# ---- Model 4: stop lumping. Split T into its two mechanisms ---------------
 #   CL_R = GFR*f_u*(1-FR) + S      so      T = (1-FR) + S/(GFR*f_u)
 # The first term is bounded [0,1] and carries no f_u. The second is unbounded
 # and scales as 1/f_u, so it CANNOT be shared as part of a lumped T. Fitting
@@ -1043,9 +1043,9 @@ QSAR = '''# ---- QSAR comparators: what does binding actually buy? -------------
 # comparators, each fitted leave-one-out exactly as the mechanistic models
 # are, so the numbers are comparable.
 #
-#   Q1  log t_half ~ chain length            the classic PFAS QSAR
-#   Q2  log t_half ~ log K (albumin)         binding alone, no mechanism
-#   Q3  log t_half ~ chain length + head group
+#   S1  log t_half ~ chain length            the classic PFAS QSAR
+#   B1  log t_half ~ log K (albumin)         binding alone, no mechanism
+#   B2  log t_half ~ chain length + head group
 def _ols(xs, ys):
     n = len(xs); mx = sum(xs)/n; my = sum(ys)/n
     sxx = sum((x-mx)**2 for x in xs)
@@ -1066,8 +1066,8 @@ def qsar(descr, label):
 
 
 print("  %-40s %7s %8s" % ("", "median", "worst"))
-fq1 = qsar(lambda c: HUM.loc[c, "n_carbons"], "Q1  log t_half ~ chain length")
-fq2 = qsar(lambda c: LOGK[c], "Q2  log t_half ~ log K (binding only)")
+fq1 = qsar(lambda c: HUM.loc[c, "n_carbons"], "S1  log t_half ~ chain length")
+fq2 = qsar(lambda c: LOGK[c], "B1  log t_half ~ log K (binding only)")
 # NOTE: a head-group term is NOT fitted here -- adding one properly needs
 # multiple regression, which the "Structure, binding, or both?" cell does.
 # An earlier version approximated it by adding a fixed 0.5 to the sulfonate
@@ -1076,7 +1076,7 @@ fq2 = qsar(lambda c: LOGK[c], "Q2  log t_half ~ log K (binding only)")
 fq3 = None
 print()
 _m2a = [fold(fitted_T_model(c, fu_binding, FIT), t_half(c)) for c in FIT]
-print("  %-40s %7.1fx %8.1fx" % ("M2a  mechanistic chain, 1 parameter",
+print("  %-40s %7.1fx %8.1fx" % ("M1  mechanistic chain, 1 parameter",
                                  median(_m2a), max(_m2a)))
 print()
 print("WHAT THIS SHOWS -- and it is the central result for this project.")
@@ -1087,14 +1087,14 @@ print("   length' is true as a trend and nearly useless as a predictor,")
 print("   because it cannot separate PFBS from PFBA at C4 or PFOS from PFOA")
 print("   at C8, and those pairs differ by 15x and 1.3x respectively.")
 print()
-print("2. BINDING ALONE IS THREE TIMES BETTER. Q2 is the same kind of")
+print("2. BINDING ALONE IS THREE TIMES BETTER. B1 is the same kind of")
 print("   two-parameter regression on the same eight compounds, with log K")
 print("   in place of chain length: 1.9x against 6.0x. That is the project's")
 print("   premise tested directly -- albumin binding carries most of the")
 print("   information about how long a PFAS stays in a human, and chain")
 print("   length is a proxy for it rather than the cause.")
 print()
-print("3. ADDING A HEAD-GROUP TERM MAKES Q2 WORSE (2.1x, fitted properly in")
+print("3. ADDING A HEAD-GROUP TERM MAKES B1 WORSE (2.1x, fitted properly in")
 print("   the next cell). The same answer the sulfonate split gave: head")
 print("   group is not an independent axis once binding is known.")
 print()
@@ -1367,18 +1367,18 @@ def _q(descr, c):
     return 10 ** (a + b * descr(c))
 
 
-_cols = ["NULL", "Q1", "Q2", "M1", "M2a", "M2b", "M4"]
+_cols = ["NULL", "S1", "B1", "M0", "M1", "M2", "M3"]
 _M = {}
 for c in FIT:
     r = {"NULL": fold(gmean(t_half(x) for x in FIT if x != c), t_half(c)),
-         "Q1": fold(_q(lambda x: HUM.loc[x, "n_carbons"], c), t_half(c)),
-         "Q2": fold(_q(lambda x: LOGK[x], c), t_half(c)),
-         "M1": fold(model1(c), t_half(c)),
-         "M2a": fold(fitted_T_model(c, fu_binding, FIT), t_half(c)),
-         "M2b": fold(fitted_T_model(c, fu_measured, FIT_M), t_half(c))
+         "S1": fold(_q(lambda x: HUM.loc[x, "n_carbons"], c), t_half(c)),
+         "B1": fold(_q(lambda x: LOGK[x], c), t_half(c)),
+         "M0": fold(model1(c), t_half(c)),
+         "M1": fold(fitted_T_model(c, fu_binding, FIT), t_half(c)),
+         "M2": fold(fitted_T_model(c, fu_measured, FIT_M), t_half(c))
                 if c in FIT_M else None}
     _a, _S = fit_FR_S([x for x in FIT if x != c], fu_binding)
-    r["M4"] = fold(LN2 * vd(c) / (fu_binding(c) * GFR_HUMAN * _a + _S), t_half(c))
+    r["M3"] = fold(LN2 * vd(c) / (fu_binding(c) * GFR_HUMAN * _a + _S), t_half(c))
     _M[c] = r
 
 print("%-8s %4s %8s" % ("PFAS", "nC", "obs d") + "".join("%8s" % x for x in _cols))
@@ -1404,13 +1404,13 @@ print()
 print("WHAT THE SPREAD ACROSS A ROW MEANS. Where every model agrees (PFOA,")
 print("PFOS: all the fitted models inside 1.2x) the compound is well")
 print("determined and the answer is robust to how you model it. Where they")
-print("disagree (PFHpA: M1 2.2x against M2a 3.6x; PFNA: Q2 2.4x against M1")
+print("disagree (PFHpA: M0 2.2x against M1 3.6x; PFNA: B1 2.4x against M0")
 print("16.5x) the compound is telling you its INPUTS are uncertain, not that")
 print("one model is right. PFNA is the clearest case: the mechanistic models")
 print("all miss it by about 3x and the pure binding regression does better,")
 print("which says the kidney term is what fails there, not the binding.")
 print()
-print("NOTE ON M1. It has NO fitted parameter -- T = 1, no reabsorption at")
+print("NOTE ON M0. It has NO fitted parameter -- T = 1, no reabsorption at")
 print("all -- so it is the only column that tests the chain as pure physics.")
 print("It is wrong by 2 to 17x, and the pattern of that error (worst for")
 print("PFNA, best for PFHpA) is the reabsorption signal the fitted models")
@@ -1521,19 +1521,19 @@ def _loo(ds, label, npar, two_step=False):
 
 print("  %-44s %3s %7s %8s" % ("", "par", "median", "worst"))
 print("  STRUCTURE ONLY -- usable on a compound nobody has measured")
-_loo([_nC], "Q1  chain length", 2)
-_loo([_nC, _SG], "Q7  chain length + head group", 3)
-_loo([_nC], "Q4  chain length -> logK -> t_half", 3, True)
-_loo([_nC, _SG], "Q5  chain + head group -> logK -> t_half", 4, True)
+_loo([_nC], "S1  chain length", 2)
+_loo([_nC, _SG], "S2  chain length + head group", 3)
+_loo([_nC], "S3  chain length -> logK -> t_half", 3, True)
+_loo([_nC, _SG], "S4  chain + head group -> logK -> t_half", 4, True)
 print()
 print("  NEEDS A MEASURED BINDING CONSTANT")
-_loo([_lk], "Q2  measured logK", 2)
-_loo([_lk, _SG], "Q3  measured logK + head group", 3)
-_loo([_lk, _nC], "Q6  measured logK + chain length", 3)
-_loo([_lk, _nC, _SG], "Q8  measured logK + chain + head group", 4)
+_loo([_lk], "B1  measured logK", 2)
+_loo([_lk, _SG], "B2  measured logK + head group", 3)
+_loo([_lk, _nC], "B3  measured logK + chain length", 3)
+_loo([_lk, _nC, _SG], "B4  measured logK + chain + head group", 4)
 print()
 _m = [fold(fitted_T_model(c, fu_binding, FIT), t_half(c)) for c in FIT]
-print("  %-44s %3d %7.1fx %8.1fx" % ("M2a  mechanistic chain", 1, median(_m), max(_m)))
+print("  %-44s %3d %7.1fx %8.1fx" % ("M1  mechanistic chain", 1, median(_m), max(_m)))
 print()
 print("HOW WELL CAN STRUCTURE PREDICT logK? leave-one-out absolute error")
 for nm, ds in (("chain length", [_nC]), ("chain length + head group", [_nC, _SG])):
@@ -1553,8 +1553,8 @@ print("   the error in predicting logK from structure (0.95 -> 0.51 log).")
 print("   An earlier cell said a QSAR routed through binding 'recovers")
 print("   nothing'. That was an artefact of using chain length by itself.")
 print()
-print("2. BUT ROUTING THROUGH logK STILL BUYS NOTHING. Q5 (2.9x) is no")
-print("   better than Q7 (2.4x) using the same descriptors directly. If you")
+print("2. BUT ROUTING THROUGH logK STILL BUYS NOTHING. S4 (2.9x) is no")
+print("   better than S2 (2.4x) using the same descriptors directly. If you")
 print("   must predict binding, predict the half-life instead.")
 print()
 print("3. ADDING STRUCTURE TO A MEASURED logK MAKES IT WORSE, every time:")
@@ -1571,40 +1571,54 @@ print("2.4x -> 1.3x on the median and 10.8x -> 3.6x on the worst case.")
 print("Still worth doing, and worth most where it matters -- the tail --")
 print("but not 3x on the median.")'''
 
-CMP = '''# ---- the ladder ------------------------------------------------------------
+CMP = '''# ---- the ladder, ordered by increasing complexity --------------------------
+# Complexity = number of FITTED parameters, fewest first. Families:
+#   M  mechanistic chain  (needs logK or measured f_u, AND a volume)
+#   S  structure only     (chain length, head group)
+#   B  measured logK regression
 null = {c: gmean(t_half(x) for x in FIT if x != c) for c in FIT}
 fn = {c: fold(null[c], t_half(c)) for c in FIT}
-rows = [("NULL  one number for all", "0", fn),
-        ("Q1    regression on chain length", "2", fq1),
-        ("Q2    regression on logK alone", "2", fq2),
-        ("M1    binding f_u, T = 1", "0", f1),
-        ("M4    binding f_u, FR + S", "2", f4),
-        ("M2b   measured f_u, T fitted", "1", f2b),
-        ("M2a   binding f_u, T fitted", "1", f2a)]
+rows = [("NULL", "one number for all",            "0", fn),
+        ("M0",   "binding f_u, T = 1",            "0", f1),
+        ("M1",   "binding f_u, T fitted",         "1", f2a),
+        ("M2",   "measured f_u, T fitted",        "1", f2b),
+        ("S1",   "regression on chain length",    "2", fq1),
+        ("B1",   "regression on logK alone",      "2", fq2),
+        ("M3",   "binding f_u, FR + S split",     "2", f4)]
 print("%d compounds: %s" % (len(FIT), ", ".join(FIT)))
-print("(M2b runs on %d -- Ryu 2024 does not cover PFHpS)" % len(FIT_M))
+print("(M2 runs on %d -- Ryu 2024 does not cover PFHpS)" % len(FIT_M))
 print()
 # use the same median() helper everywhere: for an even n the ladder was
 # taking the upper-middle value, which read 8.2x where the QSAR cell read
 # 6.0x for the same model.
-print("%-38s %4s %9s %9s %6s" % ("model", "fit", "median", "worst", "n"))
-for lab, k, d in rows:
+print("%-5s %-28s %4s %9s %9s %6s" % ("model", "what it is", "fit",
+                                      "median", "worst", "n"))
+print("-" * 66)
+for tag, lab, k, d in rows:
     v = sorted(d.values())
-    print("%-38s %4s %8.1fx %8.1fx %6d" % (lab, k, median(v), v[-1], len(v)))
+    print("%-5s %-28s %4s %8.1fx %8.1fx %6d"
+          % (tag, lab, k, median(v), v[-1], len(v)))
 print()
-print("Ordered worst to best. Reading it:")
-print("  NULL -> Q1    chain length alone is barely better than one number")
-print("  Q1   -> Q2    SWAPPING chain length for binding, same regression,")
+print("THE ORDERING IS THE ARGUMENT. The best model in the table fits ONE")
+print("parameter. Nothing with two beats it. At n = 8, parameters cost more")
+print("than they return -- which is why the full QSAR cell, with three and")
+print("four of them, does no better.")
+print()
+print("Reading the steps:")
+print("  NULL -> M0    binding alone, nothing fitted, already 7.3x -> 6.4x")
+print("  M0   -> M1    fitting the kidney, f_u untouched: the largest step,")
+print("                6.4x -> 1.3x on one parameter")
+print("  M1   -> M2    swapping a binding-derived f_u for a measured one:")
+print("                1.3x -> 1.4x, i.e. no gain for the harder input")
+print("  S1   -> B1    SWAPPING chain length for binding, same regression,")
 print("                same two parameters: 6.0x -> 1.9x. This is the")
 print("                project's premise tested in one line.")
-print("  Q2   -> M2a   mechanism instead of regression, and ONE parameter")
+print("  B1   -> M1    mechanism instead of regression, and ONE parameter")
 print("                instead of two: 1.9x -> 1.3x")
-print("  M1   -> M2a   fitting the kidney, f_u untouched: the largest step")
-print("  M2a  -> M2b   swapping a binding-derived f_u for a measured one")
-print("  M2a  -> M4    splitting T into reabsorption and secretion: no gain")'''
+print("  M1   -> M3    splitting T into reabsorption and secretion: no gain")'''
 
 FIG = '''# Job: four predictions against an identity -> scatter with a 1:1 line.
-# M1 and M2a share an f_u source, so they share a hue; M2a is the open marker.
+# M0 and M1 share an f_u source, so they share a hue; M1 is the open marker.
 # Three validated hues, never a fourth.
 fig, ax = plt.subplots(figsize=(5.9, 5.5))
 lo, hi = 0.5, 1e5
@@ -1614,24 +1628,24 @@ ax.annotate("exact agreement", (1.3, 1.3), xytext=(-2, 7),
 
 obs = [t_half(c) for c in FIT]
 ax.scatter(obs, [model1(c) for c in FIT], s=42, color=ORANGE,
-           edgecolor="white", linewidth=0.8, zorder=3, label="M1  T = 1")
+           edgecolor="white", linewidth=0.8, zorder=3, label="M0  T = 1")
 ax.scatter(obs, [fitted_T_model(c, fu_binding, FIT) for c in FIT], s=46,
            facecolors="none", edgecolors=ORANGE, linewidth=1.5, zorder=3,
-           label="M2a  T fitted")
+           label="M1  T fitted")
 ax.scatter(obs, [fitted_T_model(c, fu_measured, FIT_M) for c in FIT], s=42,
            color=BLUE, edgecolor="white", linewidth=0.8, zorder=3,
-           label="M2b  measured $f_u$")
+           label="M2  measured $f_u$")
 m4p = []
 for c in FIT:
     a, S = fit_FR_S([x for x in FIT if x != c], fu_binding)
     m4p.append(LN2 * vd(c) / (fu_binding(c) * GFR_HUMAN * a + S))
 ax.scatter(obs, m4p, s=42, color=AQUA, edgecolor="white", linewidth=0.8,
-           zorder=3, label="M4  FR + S")
+           zorder=3, label="M3  FR + S")
 
-# anchor on M1's LOWEST prediction: the panel below it is empty, and the
+# anchor on M0's LOWEST prediction: the panel below it is empty, and the
 # first point now sits on the diagonal label.
 _lo = min(FIT, key=model1)
-ax.annotate("M1\\nbinding only", (t_half(_lo), model1(_lo)),
+ax.annotate("M0\\nbinding only", (t_half(_lo), model1(_lo)),
             xytext=(14, -4), textcoords="offset points", color=ORANGE,
             fontsize=9)
 ax.set(xscale="log", yscale="log", xlim=(lo, hi), ylim=(lo, hi),
@@ -1658,14 +1672,14 @@ def main():
 
 **One chain of equations, four rungs, one change per step.**
 
-| | M1 | M2a | M2b | M4 |
+| | M0 | M1 | M2 | M3 |
 |---|---|---|---|---|
 | fitted parameters | **0** | **1** | **1** | **2** |
 | $f_u$ from | binding | binding | **measured** | binding |
 | tubular factor | $T=1$ | $T$ fitted | $T$ fitted | split into $FR$, $S$ |
 
-**M1 → M2a** fits the kidney and changes nothing else. **M2a → M2b** changes
-only where $f_u$ comes from. **M2b → M4** stops lumping two mechanisms into
+**M0 → M1** fits the kidney and changes nothing else. **M1 → M2** changes
+only where $f_u$ comes from. **M2 → M3** stops lumping two mechanisms into
 one constant. Each step therefore attributes its gain to one thing.
 
 **Scope.** Straight-chain PFCA/PFSA, **4 to 10 perfluorinated carbons** —
@@ -1717,9 +1731,9 @@ Both cover PFBA at low albumin concentration. The test that separates them is
 whether the graft survives being **rescaled** onto Fischer's scale: a graft
 that only works raw is working by accident."""),
         co(GRAFT_CODE),
-        md("## M1 — binding only, nothing fitted"),
-        co(M1),
-        md(r"""## M2a — fit the kidney, keep the binding $f_u$
+        md("## M0 — binding only, nothing fitted"),
+        co(M0),
+        md(r"""## M1 — fit the kidney, keep the binding $f_u$
 
 $$t_{1/2}=\frac{\ln2\cdot V_d}{f_u\cdot\mathrm{GFR}\cdot\hat T},\qquad
 T_i=\frac{CL_{\mathrm{renal},i}}{f_{u,i}\cdot\mathrm{GFR}}\tag{8, 9}$$
@@ -1727,16 +1741,16 @@ T_i=\frac{CL_{\mathrm{renal},i}}{f_{u,i}\cdot\mathrm{GFR}}\tag{8, 9}$$
 $\hat T$ is the geometric mean of the per-compound $T_i$ — geometric because
 $T$ multiplies and the score is a fold. Scored leave-one-out."""),
         co(M2A),
-        md(r"""## M2b — the same model on a measured $f_u$
+        md(r"""## M2 — the same model on a measured $f_u$
 
-The only change from M2a is the source of $f_u$."""),
+The only change from M1 is the source of $f_u$."""),
         co(M2B),
         md(r"""## Was one study the right call?
 
 Every human albumin series covering at least eight of the nine, run through
 the identical model."""),
         co(CROSS),
-        md(r"""## M4 — split the lumped $T$
+        md(r"""## M3 — split the lumped $T$
 
 $$CL_R=\mathrm{GFR}\,f_u(1-FR)+S
 \;\Longrightarrow\;
@@ -1745,7 +1759,7 @@ T=(1-FR)+\frac{S}{\mathrm{GFR}\cdot f_u}$$
 Two terms with different shapes: $(1-FR)$ is bounded and carries no $f_u$;
 $S/(\mathrm{GFR}f_u)$ is unbounded and scales as $1/f_u$. A single shared $T$
 can represent the first and not the second."""),
-        co(M4),
+        co(M3),
         md(r"""## What is excluded, and why
 
 Two compounds drop out, for different reasons: PFDoDA for want of usable
