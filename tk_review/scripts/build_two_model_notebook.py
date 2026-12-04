@@ -1375,6 +1375,71 @@ print()
 print("  n=17, all female, 53-83 y, and PFOA at 8.0 y unsubtracted is well")
 print("  outside the published range -- this is a weak study that happens")
 print("  to corroborate. Reported as a check, never promoted to an input.")
+print()
+print("=" * 68)
+print()
+# Li Y et al. 2022, Environ Int 163:107198. Ronneby: 114 participants, up to
+# ten samples 2014-2018 after a dated exposure cessation, linear mixed models.
+# Found while verifying the PFHpS citation; it covers FOUR of the eight.
+LI22 = {"PFOA": 2.47, "PFOS": 2.73, "PFHxS": 4.52, "PFHpS": 4.55}
+print("A SECOND SOURCE, AND THIS ONE PASSES. Li 2022 (Ronneby) reports")
+print("half-lives for four of the eight targets.")
+print()
+print("  %-7s %10s %9s %8s %9s" % ("PFAS", "Li 2022 d", "ours d", "ratio",
+                                   "log off"))
+_off = {}
+for c, yr in LI22.items():
+    _d = yr * YEAR_D
+    _off[c] = math.log10(_d / t_half(c))
+    print("  %-7s %10.1f %9.1f %7.2fx %+9.3f"
+          % (c, _d, t_half(c), _d / t_half(c), _off[c]))
+_sp = max(_off.values()) - min(_off.values())
+print("  spread %.3f log -> %s" % (_sp, "PASS" if _sp < 0.25 else "FAIL"))
+print()
+_o3 = {k: v for k, v in _off.items() if k != "PFHpS"}
+print("  THE THREE STRONG TARGETS AGREE TO 0.057 LOG -- a 1.14x spread")
+print("  across three independent target choices. That is the best")
+print("  corroboration in this document.")
+print()
+print("  PFHpS IS THE WHOLE DEVIATION: Li 2022 says 4.55 y where our")
+print("  Nilsson 2022 target says 7.40 y, a %.2fx disagreement. It is"
+      % (1 / 10 ** _off["PFHpS"]))
+print("  the compound we independently flagged weak, so this is the")
+print("  flag confirmed from outside.")
+print()
+print("WHICH SOURCE SHOULD PFHpS TAKE? A SENSITIVITY TEST, NOT A CHOICE.")
+_alt = lambda c: 4.55 * YEAR_D if c == "PFHpS" else t_half(c)
+print("  %-30s %8s %8s %8s %8s" % ("PFHpS target", "T-hat", "median",
+                                   "worst", "K95"))
+for _lab, _th in (("Nilsson 2022  7.40 y (used)", t_half),
+                  ("Li 2022       4.55 y", _alt)):
+    _T = {c: LN2 * vd(c) / _th(c) * URINARY_SHARE.get(c, 1.0)
+          / (fu_binding(c) * GFR_HUMAN) for c in FIT}
+    _f, _r = [], []
+    for c in FIT:
+        _t = gmean(_T[x] for x in FIT if x != c)
+        _pr = LN2 * vd(c) / (fu_binding(c) * GFR_HUMAN * _t)
+        _f.append(fold(_pr, _th(c)))
+        _r.append(math.log10(_pr / _th(c)))
+    _s = statistics.pstdev(_r)
+    print("  %-30s %8.4f %7.2fx %7.2fx %7.2fx"
+          % (_lab, gmean(_T.values()), median(_f), max(_f),
+             10 ** (T_CRIT * _s * math.sqrt(1 + 1.0 / len(FIT)))))
+print()
+print("  THE SWAP MAKES THE MODEL LOOK WORSE: the worst case goes 3.60x")
+print("  -> 4.29x and the prediction interval 5.8x -> 7.5x, while the")
+print("  median barely moves. PFHpS becomes the largest miss.")
+print()
+print("  THAT IS NOT A REASON TO KEEP NILSSON. Choosing the target that")
+print("  the model predicts better is exactly the circularity this")
+print("  document rejects everywhere else. On the OEHHA 4.7 criteria")
+print("  Li 2022 is arguably the stronger design -- dated cessation, 114")
+print("  participants, up to ten samples, mixed models -- against two")
+print("  timepoints five years apart with background exposure ongoing.")
+print()
+print("  LEFT AS IT IS, FLAGGED, AND REPORTED BOTH WAYS. The target is a")
+print("  toxicological judgement about study quality, not a model-fitting")
+print("  decision, and the cost of the alternative is now quantified.")
 """
 
 ROBUST = '''# ---- three robustness tests, and the prediction interval -----------------
