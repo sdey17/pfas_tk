@@ -1378,6 +1378,118 @@ half-life with a stated interval and a stated domain. That is the deliverable
 - **Any animal value** — except where an agency adopted one for humans and
   said so (PFBS, macaque), which is flagged in the $V_d$ table.
 
+## A correction: Q2 is not a QSAR
+
+I called Q1, Q2 and Q3 "QSAR comparators" throughout. **That was wrong for
+Q2, and the distinction matters.**
+
+- **Q1** is a genuine QSAR: a *structural* descriptor (count the carbons) in,
+  a property out.
+- **Q2** takes a **measured property**, $\log K$, and predicts another
+  property. That is a property–property relationship, not a QSAR. You cannot
+  apply it to a compound nobody has measured.
+
+So the fair question is: **what happens to a real QSAR routed through
+binding?** Call it Q4 — predict $\log K$ from structure, then half-life from
+the predicted $\log K$:
+
+| | fitted | median | worst |
+|---|---|---|---|
+| Q1 — chain length → $t_{1/2}$ | 2 | 6.0× | 33.3× |
+| Q2 — **measured** $\log K$ → $t_{1/2}$ | 2 | **1.9×** | 4.8× |
+| Q4 — chain length → $\log K$ → $t_{1/2}$ | 3 | **6.0×** | 45.6× |
+
+**Q4 lands exactly back on Q1.** Routing through a *predicted* binding
+constant recovers nothing, because the structure → $\log K$ step is where the
+information is lost:
+
+| PFAS | nC | $\log K$ observed | predicted from nC | error |
+|---|---|---|---|---|
+| PFBA | 4 | 2.33 | 3.19 | +0.86 |
+| PFBS | 4 | 3.26 | 3.19 | −0.07 |
+| PFHxS | 6 | 4.77 | 3.95 | −0.82 |
+| PFHpS | 7 | 5.49 | 4.34 | **−1.15** |
+| PFOA | 8 | 4.48 | 4.72 | +0.24 |
+| PFOS | 8 | 4.62 | 4.72 | +0.10 |
+
+Chain length assigns one $\log K$ per carbon count, so it cannot see that
+**PFBA and PFBS differ 8.5-fold in $K$ at the same C4**, or that PFHpS binds
+an order of magnitude harder than PFHpA at C7. $r = 0.72$ between chain
+length and $\log K$ sounds respectable and is not nearly enough.
+
+> **The practical conclusion, and it is actionable.** Q2's entire advantage
+> comes from $\log K$ being **measured**. For a novel PFAS with no binding
+> measurement you are back at 6×, and binding theory offers nothing. For one
+> *with* a measurement you get 1.9×, or 1.3× through the mechanistic chain.
+>
+> **One cheap in-vitro albumin-binding assay buys a threefold improvement in
+> half-life prediction** — against the alternative of waiting years for a
+> human serum-decay cohort. That is the recommendation this work supports.
+
+## Species: binding is conserved, half-lives are not
+
+If albumin binding governed PFAS persistence, species that bind similarly
+should clear similarly. They do not.
+
+| PFAS | human $t_{1/2}$ | rat $t_{1/2}$ | ratio | $V_d$ factor | **binding factor** | GFR | **tubule** |
+|---|---|---|---|---|---|---|---|
+| PFBS | 44 d | 0.157 d | 279× | 0.73 | **1.49** | 5.60 | **46.0** |
+| PFHxS | 1969 d | 32.8 d | 60× | 0.56 | **1.09** | 5.60 | **17.5** |
+| PFHpA | 62 d | 0.085 d | 731× | 0.65 | **1.02** | 5.60 | **195.9** |
+| PFOA | 986 d | 1.64 d | 602× | 1.08 | **1.22** | 5.60 | **81.8** |
+| PFOS | 1242 d | 28.7 d | 43× | 0.40 | **1.45** | 5.60 | **13.4** |
+
+**The binding factor spans 1.02–1.48×. The half-life ratio spans 43–731×.**
+Binding explains essentially none of it; the tubular/enterohepatic residual
+carries 13–196×.
+
+And this is not an artefact of how rat $f_u$ was obtained. Fischer 2024
+measured **bovine and human** albumin side by side, same laboratory, same
+method: over **27 paired compounds the median difference is +0.020 log** —
+binding is conserved between mammals as a direct measurement.
+
+> **The dissociation.** Albumin binding determines **which** PFAS persist.
+> It does **not** determine **why humans** retain them. Those are different
+> questions with different answers, and conflating them is common in this
+> literature.
+
+Within a species, $f_u$ spans 246-fold across compounds while $T$ spans
+20-fold, so binding dominates the ranking. Between species, $f_u$ is
+conserved, so the entire difference must sit in $T$ — consistent with the
+direct finding that reabsorption is 95–99% and, for long chains, largely
+enterohepatic rather than tubular.
+
+*Caveats:* five compounds; rat $f_u$ values are derived from rat PK studies
+(Huang 2019, Ohmori 2003, Kim 2016, Chengelis 2009) rather than measured
+binding; rat half-lives are sex- and strain-dependent in ways this table does
+not resolve. The bovine–human comparison is the stronger leg of the argument.
+
+## Assay conditions in the binding literature
+
+![](../figures/assay_conditions.png)
+
+*Each point is one compound in one study, 150 in all. The ceiling is where
+the free fraction falls below 1% and can no longer be resolved; it falls as
+albumin rises.*
+
+Reported binding constants come from assays run at albumin concentrations
+spanning **600-fold**, from 1 µM (Chen 2025) to 600 µM (Li 2021). Since
+$f_u = 1/(1+KA)$, the albumin concentration sets a hard ceiling on the
+constant an assay can resolve.
+
+**An honest downgrade.** Earlier versions of this document claimed censoring
+at high albumin explains why pooled binding constants fail, citing
+$\rho = -0.59$ between albumin concentration and chain-length slope. Recomputed
+on the studies that actually report an albumin concentration and cover four
+or more compounds, that is **$\rho = -0.48$ over six studies** — not
+significant at $n=6$. And only **5 of 150** reported values formally exceed
+their own assay's ceiling.
+
+So censoring is real but it is **not** the main story. The main story is the
+figure itself: these assays are not measuring on one scale, which is
+sufficient to explain why constants cannot be pooled across studies — and is
+why this work uses one study at a time.
+
 ## What this establishes
 
 **How you aggregate binding data matters more than whether you measured
