@@ -1667,6 +1667,10 @@ def _mlr(X, y):
     return [M[i][k + 1] / M[i][i] for i in range(k + 1)]
 
 
+SCORES, NPAR = {}, {}       # filled here and in the ladder cell; the paper
+                            # figures read these, so no number is retyped.
+
+
 def _loo(ds, label, npar, two_step=False):
     f = []
     for c in FIT:
@@ -1680,7 +1684,10 @@ def _loo(ds, label, npar, two_step=False):
             b = _mlr([[d(x) for d in ds] for x in pool], [_lt(x) for x in pool])
             pr = b[0] + sum(bi * d(c) for bi, d in zip(b[1:], ds))
         f.append(fold(10 ** pr, t_half(c)))
+    SCORES[label.split()[0]] = f
+    NPAR[label.split()[0]] = npar
     print("  %-44s %3d %7.1fx %8.1fx" % (label, npar, median(f), max(f)))
+    return f
 
 
 print("  %-44s %3s %7s %8s" % ("", "par", "median", "worst"))
@@ -1751,6 +1758,9 @@ rows = [("NULL", "one number for all",            "0", fn),
         ("QS1",   "regression on chain length",    "2", fq1),
         ("QK1",   "regression on logK alone",      "2", fq2),
         ("M3",   "binding f_u, FR + S split",     "2", f4)]
+for _t, _d, _k in (("NULL", fn, 0), ("M0", f1, 0), ("M1", f2a, 1),
+                   ("M2", f2b, 1), ("M3", f4, 2)):
+    SCORES[_t], NPAR[_t] = list(_d.values()), _k
 print("%d compounds: %s" % (len(FIT), ", ".join(FIT)))
 print("(M2 runs on %d -- Ryu 2024 does not cover PFHpS)" % len(FIT_M))
 print()
@@ -1835,6 +1845,302 @@ OUT = pathlib.Path("../figures"); OUT.mkdir(exist_ok=True)
 fig.savefig(OUT / "two_models_scatter.png", dpi=200, bbox_inches="tight")
 print("wrote", (OUT / "two_models_scatter.png").resolve())
 plt.show()'''
+
+
+# =========================================================================
+PFIG1 = r"""# ---- PAPER FIG 1: accuracy against complexity ---------------------------
+# Job: one magnitude (fold error) compared across model IDENTITIES, ordered
+# by complexity. A dot plot, not bars: the quantity is a ratio with a
+# meaningful 1.0, so a bar's area would mean nothing.
+FAM_COL = {"QS": ORANGE, "QK": BLUE, "M": AQUA, "NULL": GREY}
+
+
+def fam_of(tag):
+    if tag == "NULL":
+        return "NULL"
+    return "QS" if tag.startswith("QS") else ("QK" if tag.startswith("QK")
+                                              else "M")
+
+
+_rows = sorted(SCORES, key=lambda t: (NPAR[t], median(sorted(SCORES[t]))))
+fig, ax = plt.subplots(figsize=(6.8, 5.6))
+_y = {}
+for _i, _t in enumerate(_rows):
+    _v = sorted(SCORES[_t])
+    _y[_t] = len(_rows) - 1 - _i
+    _c = FAM_COL[fam_of(_t)]
+    # median -> worst as a thin whisker; the dot is the headline number
+    ax.plot([median(_v), _v[-1]], [_y[_t]] * 2, color=_c, lw=2, alpha=0.45,
+            solid_capstyle="round", zorder=2)
+    ax.scatter([_v[-1]], [_y[_t]], s=30, facecolors="none", edgecolors=_c,
+               linewidth=1.4, zorder=3)
+    ax.scatter([median(_v)], [_y[_t]], s=72, color=_c, edgecolor="white",
+               linewidth=0.9, zorder=4)
+# selective direct labels only -- the family best, plus the null
+# beside the dot, never above it: NULL and M0 sit one row apart at nearly
+# the same x, and a label above either one reads as belonging to the other.
+for _t in ("NULL", "M1", "QK1", "QS2"):
+    ax.annotate("%.1fx" % median(sorted(SCORES[_t])),
+                (median(sorted(SCORES[_t])), _y[_t]), xytext=(9, 0),
+                textcoords="offset points", ha="left", va="center",
+                fontsize=8.5, color="#333333", fontweight="bold",
+                bbox=dict(facecolor="white", edgecolor="none", pad=1.2,
+                          alpha=0.88))
+ax.axvline(1.0, color=GREY, lw=1.0, ls=(0, (4, 3)), zorder=1)
+ax.annotate("exact", (1.0, len(_rows) - 0.45), xytext=(3, 0),
+            textcoords="offset points", color=GREY, fontsize=8)
+ax.set_yticks([_y[t] for t in _rows])
+ax.set_yticklabels(["%s  (%d)" % (t, NPAR[t]) for t in _rows], fontsize=9)
+ax.set_ylim(-0.8, len(_rows) - 0.2)
+ax.set_xscale("log")
+ax.set_xlim(0.9, 400)
+ax.set_xticks([1, 2, 5, 10, 30, 100, 300])
+ax.set_xticklabels(["1x", "2x", "5x", "10x", "30x", "100x", "300x"])
+ax.set_xlabel("fold error, leave-one-out  (dot = median, open tick = worst)")
+ax.set_title("Accuracy against complexity\n"
+             "model (fitted parameters), fewest first; the best model fits ONE",
+             fontsize=10.5, loc="left")
+_h = [plt.Line2D([], [], marker="o", ls="", color=FAM_COL[k], ms=7,
+                 markeredgecolor="white", label=v)
+      for k, v in (("NULL", "no model"), ("QS", "QS - structure only"),
+                   ("QK", "QK - measured log K"), ("M", "M - mechanistic"))]
+ax.legend(handles=_h, loc="lower right", fontsize=8.5, framealpha=0.95)
+ax.grid(True, axis="x", color="#e4e4e4", lw=0.6)
+ax.set_axisbelow(True)
+plt.tight_layout()
+fig.savefig(OUT / "paper_albumin_fig1_ladder.png", dpi=300,
+            bbox_inches="tight")
+print("wrote", (OUT / "paper_albumin_fig1_ladder.png").name)
+plt.show()"""
+
+# =========================================================================
+PFIG2 = r"""# ---- PAPER FIG 2: the same regression, two inputs -----------------------
+# Job: predicted against observed, twice, on shared axes. Two panels rather
+# than two series in one -- same measure, same scale, but the comparison is
+# between MODELS, and overplotting them hides which compound moved.
+def qs1_pred(c):
+    _p = [x for x in FIT if x != c]
+    _b = _mlr([[_nC(x)] for x in _p], [_lt(x) for x in _p])
+    return 10 ** (_b[0] + _b[1] * _nC(c))
+
+
+fig, axes = plt.subplots(1, 2, figsize=(9.6, 4.8), sharex=True, sharey=True)
+_lo, _hi = 1.0, 2.0e4
+_panels = [(axes[0], "M1", lambda c: fitted_T_model(c, fu_binding, FIT), AQUA,
+            "M1  -  mechanistic chain on measured log K\n1 fitted parameter"),
+           (axes[1], "QS1", qs1_pred, ORANGE,
+            "QS1  -  regression on chain length\n2 fitted parameters")]
+for _ax, _tag, _f, _col, _ttl in _panels:
+    _ax.plot([_lo, _hi], [_lo, _hi], color=GREY, lw=1.1, zorder=2)
+    if _tag != "M1":        # the panels share axes, so label the line once,
+        _ax.annotate("1:1", (4.5e3, 4.5e3), xytext=(3, 4),   # in the panel
+                     textcoords="offset points", color=GREY,  # with room
+                     fontsize=8, rotation=45)
+    if _tag == "M1":                       # its interval is derived in UNCERT
+        _ax.fill_between([_lo, _hi], [_lo / K95, _hi / K95],
+                         [_lo * K95, _hi * K95], color=_col, alpha=0.10,
+                         lw=0, zorder=1)
+        _ax.annotate("95%% interval, x/div %.1f" % K95, (2.4, 2.4 * K95),
+                     xytext=(2, 4), textcoords="offset points",
+                     fontsize=8, color=_col)
+    _ax.scatter([t_half(c) for c in FIT], [_f(c) for c in FIT], s=62,
+                color=_col, edgecolor="white", linewidth=0.9, zorder=4)
+    # PFOA and PFOS land on top of each other on both axes; split them
+    # PFOA/PFOS sit on each other, and PFOS then runs into PFHxS on its
+    # right, so PFOS is the one that goes left.
+    _off = {"PFOA": (6, -11), "PFOS": (-6, 6)}
+    _ha = {"PFOS": "right"}
+    for c in FIT:                          # 8 points: label them all
+        _ax.annotate(c, (t_half(c), _f(c)), xytext=_off.get(c, (6, -3)),
+                     textcoords="offset points", fontsize=7.5,
+                     ha=_ha.get(c, "left"), color="#333333")
+    _v = sorted(SCORES[_tag])
+    _ax.set_title(_ttl + "   |   median %.1fx, worst %.1fx"
+                  % (median(_v), _v[-1]), fontsize=9.5, loc="left")
+    _ax.set_xscale("log")
+    _ax.set_yscale("log")
+    _ax.set_xlim(_lo, _hi)
+    _ax.set_ylim(_lo, _hi)
+    _ax.set_xlabel("observed half-life (d)")
+    _ax.grid(True, color="#e4e4e4", lw=0.6)
+    _ax.set_axisbelow(True)
+axes[0].set_ylabel("predicted half-life (d)")
+fig.suptitle("Swapping chain length for a measured binding constant",
+             fontsize=11, x=0.01, ha="left")
+plt.tight_layout(rect=(0, 0, 1, 0.94))
+fig.savefig(OUT / "paper_albumin_fig2_scatter.png", dpi=300,
+            bbox_inches="tight")
+print("wrote", (OUT / "paper_albumin_fig2_scatter.png").name)
+plt.show()"""
+
+# =========================================================================
+PFIG3 = r"""# ---- PAPER FIG 3: why binding, and not structure ------------------------
+# (a) what chain length cannot see; (b) what a measured logK already contains.
+fig, (axA, axB) = plt.subplots(1, 2, figsize=(9.6, 4.5))
+
+# -- (a) logK against chain length, two head groups -----------------------
+_PFCA = [c for c in FIT if c not in SULF_SET]
+_PFSA = [c for c in FIT if c in SULF_SET]
+for _set, _col, _lab, _mk in ((_PFCA, ORANGE, "carboxylate (PFCA)", "o"),
+                              (_PFSA, BLUE, "sulfonate (PFSA)", "s")):
+    axA.scatter([_nC(c) for c in _set], [LOGK[c] for c in _set], s=66,
+                color=_col, marker=_mk, edgecolor="white", linewidth=0.9,
+                zorder=4, label=_lab)
+for c in FIT:
+    axA.annotate(c, (_nC(c), LOGK[c]), xytext=(7, -3),
+                 textcoords="offset points", fontsize=7.5, color="#333333")
+# Every same-carbon pair in the set, not only the flattering ones. C8 shows
+# a 1.4-fold gap where C7 shows 25-fold, and that is the honest point: the
+# within-carbon spread is real but NOT predictable from structure.
+for _a, _b in (("PFBA", "PFBS"), ("PFHpA", "PFHpS"), ("PFOA", "PFOS")):
+    axA.plot([_nC(_a)] * 2, [LOGK[_a], LOGK[_b]], color=GREY, lw=2,
+             alpha=0.55, zorder=3, solid_capstyle="round")
+    axA.annotate("%.0fx" % (10 ** abs(LOGK[_b] - LOGK[_a]))
+                 if 10 ** abs(LOGK[_b] - LOGK[_a]) >= 2
+                 else "%.1fx" % (10 ** abs(LOGK[_b] - LOGK[_a])),
+                 (_nC(_a), max(LOGK[_a], LOGK[_b])), xytext=(0, 9),
+                 textcoords="offset points", ha="center", fontsize=8.5,
+                 color="#333333", fontweight="bold")
+axA.set_xlim(3.4, 9.8)
+axA.set_ylim(2.05, 6.05)
+axA.set_xlabel("perfluorinated chain length (carbons)")
+axA.set_ylabel("measured albumin $\\log K$")
+axA.set_title("(a) Chain length cannot see the head group\n"
+              "grey bars join same-carbon pairs; the gap is not a function of nC",
+              fontsize=9.5, loc="left")
+axA.legend(loc="lower right", fontsize=8.5)
+axA.grid(True, color="#e4e4e4", lw=0.6)
+axA.set_axisbelow(True)
+
+# -- (b) adding structure to a MEASURED logK makes it worse ---------------
+_seq = [("QK1", "log K\nalone"), ("QK2", "+ head\ngroup"),
+        ("QK3", "+ chain\nlength"), ("QK4", "+ chain\n+ head")]
+_x = range(len(_seq))
+_med = [median(sorted(SCORES[t])) for t, _ in _seq]
+axB.plot(list(_x), _med, color=BLUE, lw=2, zorder=3, solid_capstyle="round")
+axB.scatter(list(_x), _med, s=72, color=BLUE, edgecolor="white",
+            linewidth=0.9, zorder=4)
+for _i, _m in zip(_x, _med):
+    axB.annotate("%.1fx" % _m, (_i, _m), xytext=(0, 10),
+                 textcoords="offset points", ha="center", fontsize=9,
+                 color="#333333", fontweight="bold")
+axB.axhline(median(sorted(SCORES["M1"])), color=AQUA, lw=1.6,
+            ls=(0, (5, 3)), zorder=2)
+axB.annotate("M1, the mechanistic chain (%.1fx)"
+             % median(sorted(SCORES["M1"])),
+             (len(_seq) - 1, median(sorted(SCORES["M1"]))), xytext=(-4, 7),
+             textcoords="offset points", ha="right", fontsize=8.5,
+             color=AQUA)
+axB.set_xticks(list(_x))
+axB.set_xticklabels([l for _, l in _seq], fontsize=8.5)
+axB.set_ylim(0.9, 3.4)
+axB.set_ylabel("median fold error, leave-one-out")
+axB.set_title("(b) Structure added to a measured $\\log K$ only hurts\n"
+              "log K already carries the structural information",
+              fontsize=9.5, loc="left")
+axB.grid(True, axis="y", color="#e4e4e4", lw=0.6)
+axB.set_axisbelow(True)
+plt.tight_layout()
+fig.savefig(OUT / "paper_albumin_fig3_descriptors.png", dpi=300,
+            bbox_inches="tight")
+print("wrote", (OUT / "paper_albumin_fig3_descriptors.png").name)
+plt.show()"""
+
+# =========================================================================
+PFIG4 = r"""# ---- PAPER FIG 4: the predictions, with honest intervals ----------------
+# Job: an estimate and its uncertainty per compound -> a forest plot. The
+# interval is the deliverable, so it gets the ink and the point gets a dot.
+_pred = {}
+for c, (k, n) in CLASSES.items():
+    _f = 1.0 / (1.0 + 10 ** LOGK_ALL[c] * C_ALB_KG_L)
+    _v = VD_PFCA if k == "PFCA" else VD_PFSA
+    _pred[c] = LN2 * _v / (_f * GFR_HUMAN * T_FWD)
+_ord = sorted(_pred, key=lambda c: _pred[c])
+fig, ax = plt.subplots(figsize=(7.4, 5.2))
+for _i, c in enumerate(_ord):
+    _inside = c in IN_DOMAIN
+    _col = AQUA if _inside else ORANGE
+    ax.plot([_pred[c] / K95, _pred[c] * K95], [_i] * 2, color=_col, lw=2,
+            alpha=0.45, solid_capstyle="round", zorder=2)
+    ax.scatter([_pred[c]], [_i], s=72, color=_col, edgecolor="white",
+               linewidth=0.9, zorder=4)
+    if c in OBS:
+        ax.scatter([OBS[c][1]], [_i], s=58, marker="D", facecolors="none",
+                   edgecolors="#333333", linewidth=1.3, zorder=5)
+ax.set_yticks(range(len(_ord)))
+ax.set_yticklabels(["%s  (C%d)" % (c, CLASSES[c][1]) for c in _ord],
+                   fontsize=9)
+ax.set_ylim(-0.8, len(_ord) - 0.2)
+ax.set_xscale("log")
+ax.set_xlabel("predicted terminal half-life (d), 95%% interval x/divide %.1f"
+              % K95)
+ax.set_title("Forward predictions for compounds with binding but no half-life\n"
+             "none of these entered the fit", fontsize=10.5, loc="left")
+_h = [plt.Line2D([], [], marker="o", ls="", color=AQUA, ms=7,
+                 markeredgecolor="white", label="inside validated domain (C6-C10)"),
+      plt.Line2D([], [], marker="o", ls="", color=ORANGE, ms=7,
+                 markeredgecolor="white", label="extrapolation, treat as upper bound"),
+      plt.Line2D([], [], marker="D", ls="", markerfacecolor="none",
+                 markeredgecolor="#333333", ms=7,
+                 label="published human value, where one exists")]
+ax.legend(handles=_h, loc="upper left", fontsize=8.5, framealpha=0.95)
+ax.grid(True, axis="x", color="#e4e4e4", lw=0.6)
+ax.set_axisbelow(True)
+plt.tight_layout()
+fig.savefig(OUT / "paper_albumin_fig4_forest.png", dpi=300,
+            bbox_inches="tight")
+print("wrote", (OUT / "paper_albumin_fig4_forest.png").name)
+plt.show()"""
+
+# =========================================================================
+PFIGSI = r"""# ---- PAPER FIG S2: where the model's error actually lives ---------------
+# Job: per-compound deviation from one fitted constant, against the constant's
+# own confidence band. This is the figure that says what would narrow the
+# prediction interval.
+_T = {c: tubular(c, fu_binding) for c in FIT}
+_That = gmean(_T.values())
+_sig = statistics.pstdev([math.log10(fitted_T_model(c, fu_binding, FIT)
+                                     / t_half(c)) for c in FIT])
+_ci = 10 ** (T_CRIT * _sig / math.sqrt(len(FIT)))
+_o = sorted(FIT, key=lambda c: _T[c])
+fig, ax = plt.subplots(figsize=(7.0, 4.4))
+ax.axvspan(1 / _ci, _ci, color=AQUA, alpha=0.13, lw=0, zorder=1)
+ax.axvline(1.0, color=AQUA, lw=1.6, zorder=2)
+for _i, c in enumerate(_o):
+    _r = _T[c] / _That
+    ax.plot([1.0, _r], [_i] * 2, color=GREY, lw=1.4, alpha=0.4, zorder=3)
+    ax.scatter([_r], [_i], s=72, color=BLUE, edgecolor="white",
+               linewidth=0.9, zorder=4)
+    ax.annotate("%.2fx" % _r, (_r, _i), xytext=(9 if _r >= 1 else -9, -3),
+                textcoords="offset points", fontsize=8,
+                ha="left" if _r >= 1 else "right", color="#333333")
+ax.set_yticks(range(len(_o)))
+ax.set_yticklabels(_o, fontsize=9)
+ax.set_ylim(-0.7, len(_o) - 0.3)
+ax.set_xscale("log")
+ax.set_xlim(0.1, 6)
+ax.set_xticks([0.2, 0.5, 1, 2, 5])
+ax.set_xticklabels(["0.2x", "0.5x", "1x", "2x", "5x"])
+# under two decades matplotlib adds MINOR tick labels (3x10^-1, ...) that
+# print straight through the custom major labels. Kill them.
+ax.minorticks_off()
+ax.set_xlabel("compound-specific $T_i$ relative to the fitted $\\hat T$")
+ax.annotate("95%% CI on $\\hat T$  (x/div %.2f)" % _ci, (_ci, -0.45),
+            xytext=(6, 0), textcoords="offset points", fontsize=8,
+            color=AQUA, va="center")
+ax.set_title("The %.0f-fold span in tubular handling is the error floor\n"
+             "it is %.0f%% of the prediction variance; more compounds will not shrink it"
+             % (_T[_o[-1]] / _T[_o[0]],
+                100 * _sig ** 2 / (_sig ** 2 * (1 + 1.0 / len(FIT)))),
+             fontsize=10, loc="left")
+ax.grid(True, axis="x", color="#e4e4e4", lw=0.6)
+ax.set_axisbelow(True)
+plt.tight_layout()
+fig.savefig(OUT / "paper_albumin_figS2_tspread.png", dpi=300,
+            bbox_inches="tight")
+print("wrote", (OUT / "paper_albumin_figS2_tspread.png").name)
+plt.show()"""
+
 
 
 def main():
@@ -1972,6 +2278,16 @@ factor cancels; only the pattern across compounds can do anything."""),
         md("## The ladder"),
         co(CMP),
         co(FIG),
+        md(r"""## Paper figures
+
+The five figures the manuscript uses. Every number in them is read from the
+cells above -- `SCORES`, `NPAR`, `K95`, `T_FWD` -- so a figure cannot drift
+away from the text."""),
+        co(PFIG1),
+        co(PFIG2),
+        co(PFIG3),
+        co(PFIG4),
+        co(PFIGSI),
         md(r"""## What this establishes
 
 **How you aggregate binding data matters more than whether you measured

@@ -75,6 +75,12 @@ fitted to this target set can honestly claim better than that, which makes
 **Notebook:** `notebooks/00_TWO_MODELS.ipynb`, 38 cells, ten files from
 `Data/`.
 
+![](../figures/paper_albumin_fig1_ladder.png)
+
+*The same table as a figure. Ordered by fitted parameters, fewest at the top;
+the dot is the median leave-one-out fold error and the open tick the worst
+case. The best model in the set fits one parameter.*
+
 ## Model naming
 
 Two letters carry the information a reader needs before looking at any score:
@@ -721,6 +727,12 @@ on a target too uncertain to read. The three misses are PFBA ($N=9$), PFHpA ($N=
 PFNA ($N=68$), the three thinnest targets in the set. The model is most
 accurate where the data is best, which is the pattern you want to see.
 
+![](../figures/paper_albumin_fig2_scatter.png)
+
+*The project's premise in one figure: the same eight compounds, the same
+axes, chain length swapped for a measured binding constant. The shaded band
+is the 95% prediction interval derived below.*
+
 ## M2 — the same model on a measured $f_u$
 
 **$\hat T = 0.0655$.** Median 1.4×, worst 4.0×, on **seven** compounds —
@@ -1005,6 +1017,12 @@ supplies:
 > 3.9× and 5.7× — because binding keeps rising while the observed half-life
 > turns over. Treat group B as upper bounds.
 
+![](../figures/paper_albumin_fig4_forest.png)
+
+*Forward predictions with 95% intervals. Open diamonds are published human
+values where any exist; none of them entered the fit. Quote the interval,
+not the point.*
+
 ### Is Abraham a valid yardstick?
 
 Abraham is **not a target anywhere in the fitted set** — that decision
@@ -1215,6 +1233,13 @@ length and $\log K$ sounds respectable and is not nearly enough.
 > half-life prediction** — against the alternative of waiting years for a
 > human serum-decay cohort. That is the recommendation this work supports.
 
+
+![](../figures/paper_albumin_fig3_descriptors.png)
+
+*(a) Grey bars join same-carbon pairs. The within-carbon gap is 9×, 25× and
+1.4× at C4, C7 and C8 — real, large, and not a function of chain length, so
+no structure-only model can represent it. (b) Adding structural descriptors
+to a measured $\log K$ degrades it monotonically.*
 
 ### The full grid
 
@@ -1458,6 +1483,12 @@ points, so the quantile is $t_7$, not $z$:
 
 **The factor of 4.0 quoted in earlier versions was too narrow by 47%.** Every
 forward interval in this document and the notebook now uses 5.8.
+
+![](../figures/paper_albumin_figS2_tspread.png)
+
+*Where the model's error actually lives. The band is the 95% CI on $\hat T$;
+the dots are the compound-specific $T_i$. The 18-fold span between PFNA and
+PFHpA is the error floor.*
 
 ### What sets the width — and so what would fix it
 
