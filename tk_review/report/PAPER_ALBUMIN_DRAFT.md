@@ -672,32 +672,52 @@ paper leads with.
 
 ## Discussion
 
-### What the comparison establishes
+### What this establishes
 
-The controlled substitution QS1 → QK1 — same regression, same compounds, same
-parameter count, chain length swapped for measured log *K* — gives 4.2× →
-2.3×. Everything else in this paper elaborates that result, which does not
-depend on the mechanistic chain being correct, on the volumes being right, or
-on any assumption about the tubule. It is a statement about which predictor
-carries information.
+**The load-bearing result is the mechanistic one.** The chain
+$t_{1/2} = \ln 2\,V_d/(f_u\,\mathrm{GFR}\,\hat T)$, fitting a single
+parameter, predicts human half-life to a median 1.3× and a worst case 4.3×
+across eight compounds spanning a 650-fold range of half-life. Nothing else
+tested matches it, including regressions with four fitted parameters, and it
+is stable under every perturbation we applied: deleting any compound
+(1.22–1.57×), substituting a measured unbound fraction for a binding-derived
+one (1.4×), and changing the most contested half-life target in the set (1.3×
+either way).
 
-The mechanistic chain then adds two things a regression cannot. It reaches
-1.3× on one parameter rather than two, and it localises its own error: because
-the fold error is exactly $T_i/(s_i\hat T)$, every miss is attributable to a
-specific physiological quantity rather than to residual variance. That is why
-we can say the error floor is a 22-fold spread in tubular handling and point
-at the two compounds responsible.
+That stability is the reason we lead with it. It does not depend on the
+binding-versus-structure comparison being large, and it survives the analysis
+choices a reviewer is most likely to dispute.
+
+**The regression comparison is a second, weaker result.** The controlled
+substitution QS1 → QK1 — same regression, same compounds, same parameter
+count, chain length swapped for measured log *K* — gives 4.2× → 2.3× in the
+median and 31× → 6.5× in the tail. It is a clean statement about which
+predictor carries information, and it does not require the mechanistic chain
+to be correct. But its *magnitude* moves with the PFHpS target, from 1.8-fold
+to 3.2-fold, and we therefore report it as a range rather than a headline.
+
+The mechanistic chain adds something a regression structurally cannot: **it
+localises its own error.** Because the fold error is exactly
+$T_i/(s_i\hat T)$, every miss is attributable to a named physiological
+quantity rather than to residual variance. That is why we can say the error
+floor is a 22-fold spread in tubular handling and point at the two compounds
+responsible, instead of reporting an unexplained scatter.
 
 ### Binding as the channel, not a covariate
 
-The monotone degradation of QK1 → QK4 is the result we would least have
-predicted and find most interesting. Conventional QSAR practice treats
-available descriptors as complementary and adds them. Here, a measured log *K*
-is not improved by chain length, by head group, or by both; each addition
-makes leave-one-out prediction worse. The natural reading is that log *K* is
-downstream of structure and upstream of half-life, so that conditioning on it
-renders the structural descriptors redundant — and at *n* = 8, redundant
-parameters are costly.
+Conventional QSAR practice treats available descriptors as complementary and
+adds them. That is not what happens here. **Every variant that adds structure
+to a measured log *K* scores worse than log *K* alone** — chain length,
+head group, or both, at 2.4×, 2.6× and 3.5× against 2.3×. Under the
+previously adopted PFHpS target the degradation was also strictly monotone;
+it is no longer, and we report the ranking rather than the tidier pattern.
+
+The natural reading is that log *K* sits downstream of structure and upstream
+of half-life, so conditioning on it renders the structural descriptors largely
+redundant — and at *n* = 8, redundant parameters are costly. Figure 3a shows
+the information that structure cannot reach: same-carbon pairs differ by 9×,
+25× and 1.4× in binding at C4, C7 and C8, a spread that is real, large and not
+a function of chain length.
 
 This reframes what an in-vitro binding assay buys. Against chain length alone
 it is a 1.8-fold improvement in median error and a fivefold improvement in the
@@ -707,24 +727,67 @@ case. **Roughly twofold on both comparisons** is the honest claim, and the
 gain is concentrated in the tail — which is where a risk assessment is
 exposed.
 
-This number is the one most sensitive to the PFHpS target. Under the
-previously adopted target the same comparison gave 6.0× → 1.9×, a threefold
-advantage, with a sevenfold tail improvement; **the mechanistic result did not
-move at all**. The defensible form of the claim is therefore: binding beats
-structure by about twofold, by up to threefold depending on one contested
-half-life, and the direction is not in doubt under any target choice tested.
+### Using a predicted half-life in a derivation
+
+Because this is offered as a tool for derivation rather than as a modelling
+exercise, it is worth being explicit about how the output should enter one,
+and where it should not be used at all.
+
+**The output is an interval, and the interval is the output.** At steady state
+the serum concentration per unit daily intake is $t_{1/2}/(\ln 2\,V_d)$, so a
+multiplicative uncertainty on the half-life propagates one-for-one onto the
+dose–serum conversion. A 95% interval of ×/÷ 7.5 on $t_{1/2}$ is a ×/÷ 7.5
+interval on that conversion. **Quoting the point estimate and then applying a
+generic uncertainty factor would double-count in one direction and
+under-protect in the other.**
+
+**Direction matters, and it is not symmetric.** A longer half-life produces a
+higher serum concentration for the same intake, so the health-protective
+choice is the **upper** bound of the interval, not the central estimate. For
+PFDA, that is 5713 d rather than 764 d. That is a demanding number, and it
+should be. The alternative is not a tighter number; it is an untested one.
+
+**The honest comparison is a quantified 7.5× against an unquantified
+larger one.** Chain-length read-across — the current default where no human
+half-life exists — misses by 4.2× in the median and 31× in the worst case on
+these same eight compounds, and arrives without any interval at all. A
+practitioner choosing between the two is choosing between a stated uncertainty
+and an unstated one, not between precision and imprecision.
+
+**Where this should not be used.** The validated domain is C6–C10
+straight-chain PFCAs and PFSAs. Outside it the model runs high — by 3.7× for
+PFUnDA and 5.4× for PFDoDA — because binding keeps rising with chain length
+while the observed half-life turns over; those predictions are upper bounds
+and should be read as such. For fluorotelomers, sulfonamides and ether acids
+no class volume applies and no half-life is offered at all. The predictions
+describe a terminal half-life in healthy adults and carry no information about
+susceptible subpopulations, pregnancy, or renal impairment — all of which act
+on precisely the tubular term this model lumps into one constant.
+
+**What is usable even where a half-life is not.** For the eleven compounds
+with binding data and no applicable volume, the unbound fraction (Table S2) is
+still a directly usable PBPK input. $f_u$ is the quantity that governs the
+filtered load, and it is available for every compound with a binding constant
+regardless of whether a volume exists.
 
 ### What would actually improve prediction
 
 The variance decomposition is prescriptive. Eighty-nine per cent of the
 prediction variance is between-compound scatter in $T$, and that scatter is
-not noise: PFNA and PFHpA differ 22-fold in apparent tubular handling with
+not noise: PFNA and PFHpS differ 22-fold in apparent tubular handling with
 binding already accounted for. Candidate explanations are transporter-specific
-— OAT1/OAT3/OATP1A2 affinity, URAT1 handling, NaPi-IIa/OAT4 reabsorption —
-and a covariate that explained even half of that span would do more for
-prediction than tripling the training set.
+— OAT1/OAT3 affinity, URAT1 handling, OAT4 reabsorption — and a covariate that
+explained even half of that span would do more for prediction than tripling
+the training set.
 
-This is a specific, testable follow-up and it does not require a new human
+**This also means a risk assessor should not wait.** Because only 11% of the
+variance is uncertainty in the fitted parameter, accumulating more human
+half-lives will barely narrow the interval — *n* = 8 to *n* = 20 moves it from
+7.5× to about 5.6×, and most of that is the *t* quantile relaxing. The
+interval available today is close to the interval that will be available after
+another decade of cohorts, unless the tubular term itself is explained.
+
+This is a specific, testable follow-up, and it does not require a new human
 cohort.
 
 ### Why binding predicts within a species and fails between them
