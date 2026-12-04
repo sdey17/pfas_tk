@@ -648,7 +648,7 @@ Among the seven that remain, only PFOA, PFOS and PFHxS have a
 well-determined target. PFBA ($N=9$), PFBS ($N=17$), PFHpA ($N=17$) and
 PFNA ($N=68$) each rest on one or two studies.
 
-## Three corrections since the previous version
+## Five corrections since the previous version
 
 **1. The volunteer's own GFR.** Abraham measured his subject's creatinine
 clearance twice (114.8 and 112.5 mL/min) and used the mean, **113.7 mL/min**,
@@ -666,6 +666,12 @@ upper bound.
 **4. The PFDoDA secretion claim is withdrawn.** It rested on $T=1.22>1$, which
 appears only with one $f_u$ source and on that unmeasured urinary clearance.
 Fischer's $f_u$ gives $T=0.71$ — ordinary reabsorption.
+
+**5. The prediction interval was too narrow, and is now 5.8× not 4.0×.** The
+earlier figure was $1.96\sigma$, which omits the $(1+1/n)$ term for $\hat T$
+being estimated rather than known, and uses a normal quantile where $\sigma$
+itself comes from eight points and requires $t_7$. Every forward interval in
+this document has been rebuilt. See *How well is $\hat T$ pinned down?*
 
 ---
 
@@ -955,21 +961,21 @@ the other twenty are predicted below.
 
 | PFAS | nC | $\log K$ | $f_u$ | **predicted** | 95% interval | check |
 |---|---|---|---|---|---|---|
-| PFHxA | 6 | 3.20 | 0.0162 | **24 d** | 6 – 96 | Russell 2013, 32 d — 1.3× |
-| PFNS | 9 | 4.99 | 0.000267 | **1999 d** | 505 – 7916 | *no human value* |
-| PFDA | 10 | 4.73 | 0.000486 | **812 d** | 205 – 3216 | Abraham, 862 d — 1.1× |
-| PFDS | 10 | 5.05 | 0.000233 | **2295 d** | 579 – 9089 | *no human value* |
+| PFHxA | 6 | 3.20 | 0.0162 | **24 d** | 4 – 142 | Russell 2013, 32 d — 1.3× |
+| PFNS | 9 | 4.99 | 0.000267 | **1999 d** | 343 – 11632 | *no human value* |
+| PFDA | 10 | 4.73 | 0.000486 | **812 d** | 140 – 4726 | Abraham, 862 d — 1.1× |
+| PFDS | 10 | 5.05 | 0.000233 | **2295 d** | 394 – 13355 | *no human value* |
 
 #### B. Outside the domain, same two classes — extrapolation
 
 | PFAS | nC | $\log K$ | $f_u$ | predicted | 95% interval | check |
 |---|---|---|---|---|---|---|
-| PFPeA | 5 | 2.16 | 0.153 | 3 d | 1 – 10 | Abraham, 0.5 d — 5.2× |
-| PFPeS | 5 | 3.98 | 0.00273 | 196 d | 49 – 776 | Xu 2020, 230 d — 1.2× |
-| PFUnDA | 11 | 5.18 | 0.000172 | 2288 d | 578 – 9061 | Abraham, 584 d — **3.9×** |
-| PFDoDA | 12 | 5.05 | 0.000233 | 1696 d | 428 – 6718 | Abraham, 295 d — **5.7×** |
-| PFTriDA | 13 | 4.54 | 0.000752 | 524 d | 132 – 2077 | *no human value* |
-| PFTeDA | 14 | 3.87 | 0.00351 | 112 d | 28 – 445 | *no human value* |
+| PFPeA | 5 | 2.16 | 0.153 | 3 d | 0.5 – 15 | Abraham, 0.5 d — 5.2× |
+| PFPeS | 5 | 3.98 | 0.00273 | 196 d | 34 – 1140 | Xu 2020, 230 d — 1.2× |
+| PFUnDA | 11 | 5.18 | 0.000172 | 2288 d | 393 – 13315 | Abraham, 584 d — **3.9×** |
+| PFDoDA | 12 | 5.05 | 0.000233 | 1696 d | 291 – 9871 | Abraham, 295 d — **5.7×** |
+| PFTriDA | 13 | 4.54 | 0.000752 | 524 d | 90 – 3052 | *no human value* |
+| PFTeDA | 14 | 3.87 | 0.00351 | 112 d | 19 – 654 | *no human value* |
 
 *(PFHxA also has Abraham 1.5 d — 16.2× — and a suspect Xu value of 595 d;
 its three sources span 400-fold. See* Is Abraham a valid yardstick? *below.)*
@@ -990,9 +996,11 @@ supplies:
 | FOSAA | 4.31 | 0.00128 | 5:3 FTCA | 3.48 | 0.00857 |
 | | | | 6:2 FtS | 3.35 | 0.0115 |
 
-> **How to read these.** The interval is a factor of four either way, from the
-> leave-one-out residuals of the fitted eight. **Quote the interval, not the
-> point.** Group A is inside the range tested out-of-sample. Group B
+> **How to read these.** The interval is **a factor of 5.8 either way**, from
+> the leave-one-out residuals of the fitted eight. **Quote the interval, not
+> the point.** (An earlier version of this document said a factor of four. That
+> omitted the parameter-uncertainty term and used a normal quantile where $n=8$
+> requires $t_7$; see *How well is $\hat T$ pinned down?*) Group A is inside the range tested out-of-sample. Group B
 > extrapolates, and the two C11–C12 checks show it running **high** there —
 > 3.9× and 5.7× — because binding keeps rising while the observed half-life
 > turns over. Treat group B as upper bounds.
@@ -1362,6 +1370,159 @@ binding assay.
 > prediction: the correction is shared across compounds and cancels into
 > $\hat T$, exactly as $V_d$ and the route split did before it.
 
+## How well is $\hat T$ pinned down?
+
+The whole model is one fitted number. This section asks what its uncertainty
+is, whether the headline survives deleting any compound, and what interval the
+eight compounds actually support. **It corrects the prediction interval quoted
+in earlier versions.**
+
+### The $T_i$ *are* the residuals
+
+For M1 the fold error is exactly $T_i/(s_i\hat T)$ — the volume, $f_u$ and GFR
+all cancel. So the scatter in $T$ is not *related to* the model's error, it
+**is** the model's error:
+
+| PFAS | $s_i$ | $T_i$ | $T_i/\hat T$ | residual (log₁₀) |
+|---|---|---|---|---|
+| PFNA | 0.421 | 0.0256 | 0.17× | −0.501 |
+| PFHxS | 1.000 | 0.1154 | 0.77× | −0.129 |
+| PFBS | 1.000 | 0.1401 | 0.94× | −0.033 |
+| PFOS | 1.000 | 0.1429 | 0.96× | −0.023 |
+| PFOA | 0.833 | 0.1460 | 0.98× | +0.067 |
+| PFBA | 1.000 | 0.1808 | 1.21× | +0.094 |
+| PFHpS | 1.000 | 0.3497 | 2.34× | +0.422 |
+| PFHpA | 1.000 | 0.4592 | 3.07× | +0.557 |
+
+### The SD, and why `pstdev` is right
+
+The sample SD of the eight leave-one-out residuals is 0.326. The figure used
+throughout this document is 0.305, computed with a *population* SD. That looks
+like an off-by-one error and is not:
+
+$$\operatorname{Var}(r_i) = \sigma^2\left(1 + \tfrac{1}{n-1}\right)
+ = \sigma^2\tfrac{n}{n-1}$$
+
+because $r_i$ compares $T_i$ against a mean of the *other* seven. So the
+unbiased estimate is $\hat\sigma = \mathrm{sd}(r)\sqrt{(n-1)/n}$, which for
+$n=8$ is exactly $\mathrm{pstdev}(r) = 0.305$. **$\sigma = 0.305$ is the
+between-compound SD of $\log_{10} T$.**
+
+### The confidence interval on $\hat T$
+
+$\mathrm{SE}(\log_{10}\hat T) = \sigma/\sqrt{8} = 0.1078$, so
+
+> $\hat T = 0.1496$, **95% CI 0.083 – 0.269** (×/÷ 1.80)
+
+A 20,000-draw bootstrap over compounds gives 0.084 – 0.248, which agrees. So
+$\hat T$ is known to within a factor of 1.8 — and the four-digit `0.1496`
+quoted elsewhere in this document should be read as **0.15**.
+
+### Drop-one: the headline survives every deletion
+
+Refit $\hat T$ on seven compounds, rescore those seven:
+
+| dropped | $\hat T$ | median | worst |
+|---|---|---|---|
+| *none* | 0.1496 | 1.29× | 3.60× |
+| PFHxS | 0.1552 | 1.19× | 3.54× |
+| PFBA | 0.1456 | 1.31× | 3.82× |
+| **PFHpS** | 0.1325 | **1.34×** | 4.26× |
+| PFOA | 0.1501 | 1.36× | 3.69× |
+| PFOS | 0.1505 | 1.36× | 3.67× |
+| PFBS | 0.1510 | 1.37× | 3.66× |
+| PFHpA | 0.1274 | 1.41× | 3.25× |
+| PFNA | 0.1925 | 1.45× | 2.76× |
+
+Median 1.19–1.45×, worst 2.76–4.26×. Two things this settles:
+
+- **PFHpS is not carrying the result.** It is the one target flagged weak, and
+  the obvious reviewer question is whether the model leans on it. Delete it and
+  the median is 1.34× — slightly *worse*, not better.
+- **PFNA moves $\hat T$ most**, by +29%. It is the one compound that has both a
+  route split ($s_i = 0.42$) and the lowest $T_i$, so it pulls the geometric
+  mean down. That is the same unresolved PFNA discussed above, now quantified.
+
+### The prediction interval, corrected
+
+For a compound not in the fit, the error is
+$(\log T_{\text{new}} - \mu) - (\log\hat T - \mu)$, two independent terms, so
+the variance is $\sigma^2(1 + 1/n)$, and $\sigma$ is estimated from eight
+points, so the quantile is $t_7$, not $z$:
+
+| | half-width (log₁₀) | interval |
+|---|---|---|
+| $1.96\sigma$ — **the figure used earlier** | 0.598 | ×/÷ 3.96 |
+| $+\,(1+1/n)$ for not knowing $\hat T$ | 0.634 | ×/÷ 4.30 |
+| $+\;t_7$ instead of $z$ — **honest** | 0.765 | **×/÷ 5.82** |
+
+**The factor of 4.0 quoted in earlier versions was too narrow by 47%.** Every
+forward interval in this document and the notebook now uses 5.8.
+
+### What sets the width — and so what would fix it
+
+| source | SD (log₁₀) | share of variance |
+|---|---|---|
+| between-compound scatter in $T$ | 0.3050 | **89%** |
+| not knowing $\hat T$ (the $1/n$ term) | 0.1078 | 11% |
+
+> **More compounds will not narrow this interval.** Going from $n=8$ to $n=20$
+> moves it only 5.8× → 4.5×, and most of that is the $t$ quantile relaxing, not
+> the $1/n$ term shrinking. The floor is the scatter in $T$ itself: PFNA sits at
+> 0.17× of $\hat T$ and PFHpA at 3.07×, an **18-fold span in how leaky the
+> tubule is**.
+>
+> **Narrowing the interval means explaining that span — a transporter
+> covariate — not collecting more half-lives.** That is the single most useful
+> thing this analysis says about what to do next.
+
+## External check, and the search for a held-out compound
+
+Everything above is leave-one-out on the same eight compounds. A genuinely
+held-out compound would be worth more than any resampling, so I searched for
+one.
+
+### The sweep came up empty, and that is itself a finding
+
+**No human half-life has been published since these targets were set for any
+compound that has albumin binding data and is not already in the fitted
+eight.** PubMed and Europe PMC to December 2026, checked for PFHxA, PFDA, PFNS,
+PFDS, PFPeS, PFUnDA, the fluorotelomer sulfonates, FOSA, ADONA and F-53B. The
+one 2026 F-53B toxicokinetic paper is a mouse PBPK with a human-equivalent
+dose, not a human half-life. Rosato 2024, the half-life meta-analysis, covers
+only PFOA, PFOS and PFHxS and is already a graft donor here.
+
+> That absence is the argument for this work, stated as a fact about the
+> literature rather than as a motivation. **Human half-lives are not being
+> produced for new compounds. Binding constants are.**
+
+### An independent cohort for three of the eight targets
+
+One new source did turn up: Lyu et al. 2026 (*Environ Health Prev Med* 31:3),
+the Tama region of western Tokyo — $n = 17$ women, 53–83 y, paired 2020 and
+2023 draws after the drinking-water source was changed in 2019. It was
+published after our targets were chosen, so it had no way to inform them.
+Graft-tested exactly as every other source is:
+
+| | PFOS | PFHxS | PFOA | spread | verdict |
+|---|---|---|---|---|---|
+| as reported | 1.15× | 1.06× | 2.96× | 0.447 | **FAIL** |
+| background-subtracted | 0.79× | 1.04× | 1.89× | 0.376 | **FAIL** |
+
+**Not a rescaling source** — it fails on both variants, so it cannot move any
+target. PFOA is the entire disagreement.
+
+**But a real corroboration of two targets.** PFHxS agrees at **1.04×** and
+PFOS at 1.26× background-subtracted. PFHxS is the one that matters: our target
+for it is Batzella, the source that *failed* the graft test as a donor and was
+kept only because it is the target rather than a donor. An independent Japanese
+cohort lands 4% away from it.
+
+Caveats stated plainly: $n = 17$, all female, narrow age band, and PFOA at
+8.0 y unsubtracted sits well outside the published range. This is a weak study
+that happens to corroborate. It is reported as a check and never promoted to
+an input.
+
 ## Robustness, and the prediction interval
 
 Three tests that were expected to improve the model. **Two did not**, and the
@@ -1430,12 +1591,18 @@ used only where the database records it or the paper states it (Xu 2020's
 
 ### Test 3 — the prediction interval. This is the usable output.
 
-The leave-one-out residuals have SD **0.305 in log₁₀**, so a 95% interval is
-**a factor of 4.0 either way**. Pooled targets give 0.303, essentially the
+The leave-one-out residuals give $\sigma = $ **0.305 in log₁₀** — the
+between-compound SD of $\log T$. Pooled targets give 0.303, essentially the
 same.
 
+A 95% interval is **not** $1.96\sigma$. For a *new* compound it is
+$t_{7}\,\sigma\sqrt{1+1/n}$ — the extra term because $\hat T$ is itself
+estimated, and $t$ rather than $z$ because $\sigma$ comes from eight points.
+That is **a factor of 5.8 either way**, not 4.0. The derivation and the
+decomposition are in *How well is $\hat T$ pinned down?* above.
+
 That factor is what this model supports. **Quote the interval, not the
-point.** For PFDA, 207–3189 d comfortably contains Abraham's 862 d — which is
+point.** For PFDA, 140–4726 d comfortably contains Abraham's 862 d — which is
 the correct way to report that agreement, rather than "1.1×".
 
 ## Per-compound performance of every model
@@ -1512,7 +1679,7 @@ half-life with a stated interval and a stated domain. That is the deliverable
 | selected $CL$, PFOA/PFOS | 0.28 / 0.39 mL/kg·d | OEHHA Table 4.9.3 | used as an external **check**, not an input |
 | milk volume | 0.8 L/d at 70 kg | exclusive breastfeeding | only for the lactation-clearance estimate |
 | scope | C4–C10 | decision | straight-chain PFCA and PFSA; 14 compounds, 8 with a half-life |
-| residual SD | 0.305 log₁₀ | leave-one-out | gives the 95% interval, a factor of 4.0 |
+| between-compound SD of $\log T$ | 0.305 log₁₀ | leave-one-out | with $t_7$ and $(1+1/n)$ gives the 95% interval, a factor of 5.8 |
 
 ### Three things that are deliberately *not* inputs
 

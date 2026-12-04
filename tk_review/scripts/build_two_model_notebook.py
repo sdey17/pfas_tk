@@ -845,8 +845,16 @@ FWD = '''# ---- forward prediction: every compound with binding but no target --
 #
 # NOTHING BELOW ENTERED THE FIT. T-hat comes from the eight fitted compounds.
 T_FWD = gmean(tubular(c, fu_binding) for c in FIT)
-SD_LOG = 0.305                      # leave-one-out residual SD, see ROBUST cell
-K95 = 10 ** (1.96 * SD_LOG)
+# PREDICTION INTERVAL. SD_LOG is the between-compound SD of log10 T, which
+# the UNCERT cell derives from the leave-one-out residuals. The 95% interval
+# for a NEW compound is NOT 1.96*SD_LOG: it needs the (1 + 1/n) inflation for
+# not knowing T-hat exactly, and t with n-1 df rather than a normal quantile,
+# because sigma itself is estimated from eight points. An earlier version used
+# 1.96*SD_LOG and quoted a factor of 4.0; the honest figure is 5.8.
+SD_LOG = 0.305                      # between-compound SD of log10 T (UNCERT)
+T_CRIT = {7: 2.3646, 6: 2.4469}[len(FIT) - 1]       # t(0.975, n-1)
+SD_PRED = SD_LOG * math.sqrt(1.0 + 1.0 / len(FIT))  # adds parameter uncertainty
+K95 = 10 ** (T_CRIT * SD_PRED)
 
 _fis = pd.read_csv(DATA / "binding_logd_human.csv")
 _fis = _fis[(_fis["study"].str.startswith("Fischer")) & (_fis["protein"] == "albumin")]
@@ -1218,6 +1226,157 @@ print("not change is any prediction: the correction is shared across")
 print("compounds and cancels into T-hat, exactly as Vd and the route split")
 print("did before it.")'''
 
+UNCERT = """# ---- how well is T-hat pinned down? ---------------------------------------
+# The whole model is ONE fitted number. This cell asks what its uncertainty
+# is, whether the headline 1.3x survives deleting any compound, and what the
+# honest prediction interval is.
+import random
+import statistics
+
+T = {c: tubular(c, fu_binding) for c in FIT}
+nF = len(FIT)
+That = gmean(T.values())
+resid = {c: math.log10(fitted_T_model(c, fu_binding, FIT) / t_half(c))
+         for c in FIT}
+
+print("1. THE T_i ARE THE RESIDUALS. For M1 the fold error is exactly")
+print("   T_i / (s_i * T-hat), so the scatter in T IS the model's error.")
+print()
+print("   %-8s %7s %9s %9s %10s" % ("PFAS", "s_i", "T_i", "T_i/That", "resid log"))
+for c in sorted(FIT, key=lambda x: T[x]):
+    print("   %-8s %7.3f %9.5f %8.2fx %+10.3f"
+          % (c, URINARY_SHARE.get(c, 1.0), T[c], T[c] / That, resid[c]))
+print()
+
+# Var(LOO resid) = sigma^2 * (1 + 1/(n-1)) = sigma^2 * n/(n-1), so the
+# unbiased sigma is stdev(resid)*sqrt((n-1)/n) -- which IS pstdev(resid).
+# That is why the ROBUST cell's pstdev is right and not an off-by-one.
+sig = statistics.pstdev(resid.values())
+sd_samp = statistics.stdev(resid.values())
+print("2. THE SD. sample SD of the LOO residuals = %.4f" % sd_samp)
+print("   but Var(LOO resid) = sigma^2 * n/(n-1), so")
+print("   sigma = stdev * sqrt((n-1)/n) = pstdev = %.4f  <- use this" % sig)
+print()
+
+se = sig / math.sqrt(nF)
+print("3. CI ON T-HAT.  SE(log10 T-hat) = sigma/sqrt(n) = %.4f" % se)
+print("   T-hat = %.4f, 95%% CI %.4f - %.4f   (x/divide %.2f)"
+      % (That, That * 10 ** (-T_CRIT * se), That * 10 ** (T_CRIT * se),
+         10 ** (T_CRIT * se)))
+random.seed(20261204)
+_bs = sorted(gmean(T[random.choice(FIT)] for _ in range(nF))
+             for _ in range(20000))
+print("   bootstrap (B=20000)  %.4f - %.4f   -- agrees"
+      % (_bs[500], _bs[19499]))
+print()
+
+print("4. DROP-ONE. Refit T-hat on seven, rescore those seven.")
+print("   %-8s %9s %9s %9s" % ("dropped", "T-hat", "median", "worst"))
+_b = sorted(fold(fitted_T_model(c, fu_binding, FIT), t_half(c)) for c in FIT)
+print("   %-8s %9.4f %8.2fx %8.2fx" % ("none", That, median(_b), _b[-1]))
+_rows = []
+for drop in FIT:
+    _p = [c for c in FIT if c != drop]
+    _f = sorted(fold(fitted_T_model(c, fu_binding, _p), t_half(c)) for c in _p)
+    _rows.append((median(_f), drop, gmean(T[c] for c in _p), _f[-1]))
+for _m, _d, _t, _w in sorted(_rows):
+    print("   %-8s %9.4f %8.2fx %8.2fx" % (_d, _t, _m, _w))
+print()
+print("   THE HEADLINE SURVIVES EVERY DELETION: median %.2fx-%.2fx, worst"
+      % (min(r[0] for r in _rows), max(r[0] for r in _rows)))
+print("   %.2fx-%.2fx. PFHpS, the weak target, is NOT carrying the result"
+      % (min(r[3] for r in _rows), max(r[3] for r in _rows)))
+print("   (drop it and the median is %.2fx). PFNA moves T-hat most, +%.0f%%,"
+      % ([r[0] for r in _rows if r[1] == "PFHpS"][0],
+         100 * (gmean(T[c] for c in FIT if c != "PFNA") / That - 1)))
+print("   because it is the one compound with a route split AND the lowest T.")
+print()
+
+sd_pred = sig * math.sqrt(1.0 + 1.0 / nF)
+print("5. THE PREDICTION INTERVAL, built up term by term.")
+for _lab, _hw in (("sigma alone, z=1.96   <- the OLD figure", 1.96 * sig),
+                  ("+ (1+1/n), not knowing T-hat", 1.96 * sd_pred),
+                  ("+ t(%d) instead of z   <- HONEST" % (nF - 1),
+                   T_CRIT * sd_pred)):
+    print("   %-40s %.4f log   x/div %.2f" % (_lab, _hw, 10 ** _hw))
+print()
+print("   The old 4.0 was too narrow by %.0f%%. Every forward interval in"
+      % (100 * (10 ** (T_CRIT * sd_pred) / 10 ** (1.96 * sig) - 1)))
+print("   this notebook now uses K95 = %.2f." % K95)
+print()
+
+print("6. WHERE THE WIDTH COMES FROM, which decides what would fix it.")
+print("   between-compound scatter in T   %.4f   %2.0f%% of the variance"
+      % (sig, 100 * sig ** 2 / sd_pred ** 2))
+print("   not knowing T-hat (1/n term)    %.4f   %2.0f%% of the variance"
+      % (se, 100 * se ** 2 / sd_pred ** 2))
+print()
+print("   SO MORE COMPOUNDS WILL NOT NARROW THIS. Going to n=20 moves the")
+print("   interval only %.2fx -> %.2fx, and most of that is the t quantile,"
+      % (K95, 10 ** (2.093 * sig * math.sqrt(1 + 1 / 20.0))))
+print("   not the 1/n term. The floor is the scatter in T itself: PFNA sits")
+print("   at %.2fx of T-hat and PFHpA at %.2fx -- a span of %.0f-fold in how"
+      % (T["PFNA"] / That, T["PFHpA"] / That, T["PFHpA"] / T["PFNA"]))
+print("   leaky the tubule is. NARROWING THE INTERVAL MEANS EXPLAINING THAT")
+print("   SPAN -- a transporter covariate, not more compounds.")
+"""
+
+EXTVAL = """# ---- external check: is there anything held out left to test on? ----------
+# Everything above is leave-one-out on the same eight. A genuinely held-out
+# compound would be worth more. This cell records what a 2025-2026 literature
+# sweep found, and graft-tests the one new source it produced.
+#
+# SWEEP RESULT: no human half-life has been published since these targets were
+# set for ANY compound that has albumin binding data and is not already in the
+# fitted eight. Checked: PubMed and Europe PMC to 2026-12, for PFHxA, PFDA,
+# PFNS, PFDS, PFPeS, PFUnDA, the fluorotelomers, FOSA, ADONA and F-53B.
+# The one 2026 F-53B toxicokinetic paper (Chen, J Hazard Mater 503:141219) is
+# a MOUSE PBPK with a human-equivalent dose, not a human half-life.
+# Rosato 2024, the half-life meta-analysis, covers only PFOA/PFOS/PFHxS and is
+# already a graft donor here.
+#
+# THAT ABSENCE IS ITSELF THE ARGUMENT FOR THIS WORK. Human half-lives are not
+# being produced for new compounds; binding constants are.
+YEAR_D = 365.25
+# Lyu et al. 2026, Environ Health Prev Med 31:3 (doi 10.1265/ehpm.25-00330).
+# Tama region, western Tokyo: n=17 women, 53-83 y, paired 2020 and 2023 draws
+# after the drinking-water source was changed in 2019. First-order kinetics.
+TOKYO = {"as reported":           {"PFOS": 3.9, "PFHxS": 5.7, "PFOA": 8.0},
+         "background-subtracted": {"PFOS": 2.7, "PFHxS": 5.6, "PFOA": 5.1}}
+print("AN INDEPENDENT COHORT FOR THREE OF THE EIGHT TARGETS.")
+print("Published after our targets were chosen, so it had no way to inform")
+print("them. Graft-tested exactly as every other source is.")
+print()
+for lab, D in TOKYO.items():
+    off = {}
+    print("  %s" % lab.upper())
+    print("    %-7s %9s %9s %8s %9s" % ("PFAS", "Tokyo d", "ours d", "ratio",
+                                        "log off"))
+    for c, yr in D.items():
+        d = yr * YEAR_D
+        off[c] = math.log10(d / t_half(c))
+        print("    %-7s %9.1f %9.1f %7.2fx %+9.3f"
+              % (c, d, t_half(c), d / t_half(c), off[c]))
+    sp = max(off.values()) - min(off.values())
+    print("    spread %.3f log -> %s (graft criterion < 0.25)"
+          % (sp, "PASS" if sp < 0.25 else "FAIL"))
+    print()
+print("WHAT THIS IS AND IS NOT WORTH.")
+print("  NOT a rescaling source: it fails the graft test on both variants,")
+print("  so it cannot be used to move any target. PFOA is the entire")
+print("  disagreement -- 1.9x to 3.0x depending on background handling.")
+print()
+print("  BUT a real corroboration of two targets. PFHxS agrees at 1.04x")
+print("  and PFOS at 1.26x (background-subtracted). PFHxS matters most:")
+print("  our target for it is Batzella, the source that FAILED the graft")
+print("  test as a donor and was kept only because it is the target. An")
+print("  independent Japanese cohort lands 4% away from it.")
+print()
+print("  n=17, all female, 53-83 y, and PFOA at 8.0 y unsubtracted is well")
+print("  outside the published range -- this is a weak study that happens")
+print("  to corroborate. Reported as a check, never promoted to an input.")
+"""
+
 ROBUST = '''# ---- three robustness tests, and the prediction interval -----------------
 import statistics
 _all = pd.read_csv(DATA.parent / "tk_review" / "db" / "human_halflife_extended.csv") \
@@ -1337,8 +1496,12 @@ print("TEST 3 -- the prediction interval, which is the usable output")
 print()
 for _sd, _lab in ((_sd_cur, "single-study"), (_sd_pool, "pooled")):
     print("  %-14s residual SD %.3f log10  ->  95%% interval x/divide %.1f"
-          % (_lab, _sd, 10 ** (1.96 * _sd)))
-_k = 10 ** (1.96 * _sd_cur)
+          % (_lab, _sd, 10 ** (T_CRIT * _sd * math.sqrt(1.0 + 1.0/len(FIT)))))
+print()
+print("  These use t(%d) and the (1+1/n) inflation -- see the UNCERT cell"
+      % (len(FIT) - 1))
+print("  for why 1.96*SD alone, which gave 4.0, understates it.")
+_k = 10 ** (T_CRIT * _sd_cur * math.sqrt(1.0 + 1.0/len(FIT)))
 print()
 print("  Forward predictions with honest intervals:")
 print("  %-8s %10s %26s" % ("PFAS", "point", "95% interval"))
@@ -1458,7 +1621,8 @@ _rows = [
  ("chain-length cutoff", "C4 to C10", "scope decision",
   "straight-chain PFCA and PFSA; 14 compounds, 8 with a half-life"),
  ("residual SD", "%.3f log10" % SD_LOG, "leave-one-out, this model",
-  "gives the 95%% prediction interval, a factor of %.1f" % (10 ** (1.96 * SD_LOG))),
+  "with t(%d) and (1+1/n) gives the 95%% interval, a factor of %.1f"
+  % (len(FIT) - 1, K95)),
 ]
 for q, v, src, why in _rows:
     print("%-26s %-13s %-30s %s" % (q, v, src, why))
@@ -1795,6 +1959,10 @@ factor cancels; only the pattern across compounds can do anything."""),
         co(QFULL),
         md(r"""## Reabsorption, milk and cord blood"""),
         co(MATFET),
+        md(r"""## How well is $\hat T$ pinned down?"""),
+        co(UNCERT),
+        md(r"""## External check, and the search for a held-out compound"""),
+        co(EXTVAL),
         md(r"""## Robustness, and the prediction interval"""),
         co(ROBUST),
         md(r"""## Per-compound performance of every model"""),
