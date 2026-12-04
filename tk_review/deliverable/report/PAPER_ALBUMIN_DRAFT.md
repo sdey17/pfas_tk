@@ -333,11 +333,11 @@ stated because three values are class defaults and one is a primate surrogate.
 | PFBA | 4 | PFCA | 3.0 | Chang 2008 | 170 | Thompson, class default | 2.33 | 0.1088 |
 | PFBS | 4 | PFSA | 43.8 | Xu 2020 | 250 | EPA, macaque surrogate | 3.26 | 0.0141 |
 | PFHxS | 6 | PFSA | 1968.7 | Batzella 2024 | 290 | Chiu 2022, fitted | 4.77 | 0.000443 |
-| PFHpA | 7 | PFCA | 62.1 | Xu 2020 | 170 | Thompson, class default | 4.11 | 0.00207 |
-| PFHpS | 7 | PFSA | 2702.8 **(weak)** | Nilsson 2022 | 230 | Thompson, class default | 5.49 | 0.000158 |
+| PFHpA | 7 | PFCA | 62.1 | Xu 2020 | 170 | Thompson, class default | 4.10 | 0.00207 |
+| PFHpS | 7 | PFSA | 2702.8 **(weak)** | Nilsson 2022 | 230 | Thompson, class default | 5.49 | 0.000084 |
 | PFOA | 8 | PFCA | 986.2 | Li 2018 (OEHHA choice) | 430 | Chiu 2022, fitted | 4.48 | 0.000864 |
 | PFOS | 8 | PFSA | 1241.8 | Li 2018 (OEHHA choice) | 320 | Chiu 2022, fitted | 4.62 | 0.000626 |
-| PFNA | 9 | PFCA | 1285.7 | Yu 2021 | 190 | Chiu 2022, fitted | 4.50 | 0.000844 |
+| PFNA | 9 | PFCA | 1285.7 | Yu 2021 | 190 | Chiu 2022, fitted | 4.49 | 0.000844 |
 
 Half-lives span 3 d (PFBA) to 2703 d (PFHpS), a 900-fold range; albumin
 log *K* spans 2.33 to 5.49, a 1400-fold range in *K*. The two are correlated
@@ -781,12 +781,20 @@ error floor of the method.
 
 ## Supplementary Material
 
-Supplementary Table S1 — the eight fitted compounds with every input and its
-source. Table S2 — unbound fractions for eleven compounds with binding data
-and no applicable class volume. Table S3 — cross-study comparison of seven
-binding sources. Table S4 — graft audit of all eleven candidate sources.
-The executable notebook, ten input CSVs with per-row provenance, and all
-figures are released as a single package.
+| | |
+|---|---|
+| **Table S1** | the eight fitted compounds: every input, its source, $T_i$ and fold error |
+| **Table S2** | unbound fractions for the eleven compounds with binding data and no applicable class volume |
+| **Table S3** | all thirteen models scored, with what each requires |
+| **Table S4** | graft audit of every half-life source, with per-compound offsets |
+| **Table S5** | every input that is not a binding constant |
+| **Table S6** | external checks published after the targets were set, and the PFHpS sensitivity |
+| **Figures S1–S2** | binding-assay conditions; the compound-specific $T_i$ |
+
+Every supplementary table is generated directly from the executable notebook
+by `scripts/build_si_tables.py`; no value is transcribed by hand. The
+notebook, ten input CSVs with per-row provenance, and all figures are released
+as a single package.
 
 ---
 

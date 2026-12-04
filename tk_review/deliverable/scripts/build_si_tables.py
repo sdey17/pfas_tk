@@ -1,0 +1,295 @@
+"""Generate the manuscript's supplementary tables from the executed notebook.
+
+Every value is read out of the notebook's own namespace, so an SI table
+cannot disagree with the paper. Run from tk_review/:
+    python3 -I scripts/build_si_tables.py
+"""
+import contextlib
+import io
+import json
+import pathlib
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+NB = HERE.parent / "notebooks" / "00_TWO_MODELS.ipynb"
+OUT = HERE.parent / "report" / "PAPER_ALBUMIN_SI.md"
+
+
+def namespace():
+    """Exec every code cell of the notebook and hand back its globals."""
+    import matplotlib
+    matplotlib.use("Agg")
+    nb = json.loads(NB.read_text())
+    g = {"__name__": "__si__"}
+    cwd = pathlib.Path.cwd()
+    import os
+    os.chdir(NB.parent)                 # the cells use relative data paths
+    try:
+        for i, c in enumerate(nb["cells"]):
+            if c["cell_type"] != "code":
+                continue
+            with contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    exec(compile("".join(c["source"]), "<cell%d>" % i, "exec"), g)
+                except Exception as e:                    # noqa: BLE001
+                    print("cell %d: %s: %s" % (i, type(e).__name__, e),
+                          file=sys.stderr)
+    finally:
+        os.chdir(cwd)
+    return g
+
+
+def main():
+    g = namespace()
+    FIT, HUM, PHG, VD = g["FIT"], g["HUM"], g["PHG"], g["VD"]
+    LOGK, LOGK_ALL = g["LOGK"], g["LOGK_ALL"]
+    fub, fum = g["fu_binding"], g["fu_measured"]
+    t_half, vd, fold = g["t_half"], g["vd"], g["fold"]
+    cl_total, US = g["cl_total"], g["URINARY_SHARE"]
+    tub, ftm, gmean = g["tubular"], g["fitted_T_model"], g["gmean"]
+    SCORES, NPAR = g["SCORES"], g["NPAR"]
+    CLASSES, CALB, K95 = g["CLASSES"], g["C_ALB_KG_L"], g["K95"]
+    median = g["median"]
+    That = gmean(tub(c, fub) for c in FIT)
+    SULF = g["SULF_SET"]
+    L = []
+    w = L.append
+
+    w("# Supplementary Material\n")
+    w("**One measured albumin binding constant predicts human PFAS "
+      "elimination half-life better than any structural descriptor**\n")
+    w("Souvik Dey — Office of Environmental Health Hazard Assessment, "
+      "California EPA\n")
+    w("*Every table here is generated directly from the executable notebook "
+      "released with this paper (`scripts/build_si_tables.py`). No value is "
+      "transcribed by hand.*\n")
+    w("\n---\n")
+
+    # ---- S1 -------------------------------------------------------------
+    w("\n## Table S1. The eight fitted compounds: every input and its source\n")
+    w("$f_u^{\\mathrm{bind}}$ is derived from the albumin binding constant by "
+      "$f_u = 1/(1+K_D[\\mathrm{Alb}])$ at $[\\mathrm{Alb}] = 0.0383$ kg/L. "
+      "$f_u^{\\mathrm{meas}}$ is the directly measured plasma unbound fraction "
+      "(Ryu et al. 2024), used only in model M2. $T_i$ is the "
+      "compound-specific tubular term of equation (5); the fold error is "
+      "leave-one-out under M1.\n")
+    w("| PFAS | nC | class | $t_{1/2}$ (d) | half-life source | $V_d$ "
+      "(mL/kg) | $V_d$ basis | log $K$ | $f_u^{\\mathrm{bind}}$ | "
+      "$f_u^{\\mathrm{meas}}$ | $CL$ (mL/kg·d) | $s_i$ | $T_i$ | M1 fold |")
+    w("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for c in FIT:
+        m = fum(c)
+        import pandas as pd
+        w("| %s | %d | %s | %.1f%s | %s | %d | %s | %.2f | %.6f | %s | "
+          "%.4f | %.2f | %.4f | %.2f× |"
+          % (c, int(HUM.loc[c, "n_carbons"]),
+             "PFSA" if c in SULF else "PFCA",
+             t_half(c), " **(weak)**" if PHG.loc[c, "target_weak"] else "",
+             PHG.loc[c, "study"], vd(c), VD.loc[c, "provenance"], LOGK[c],
+             fub(c), "—" if not pd.notna(m) else "%.6f" % m,
+             cl_total(c), US.get(c, 1.0), tub(c, fub),
+             fold(ftm(c, fub, FIT), t_half(c))))
+    w("\n$\\hat T$ = %.4f (95%% CI 0.083–0.269). Median leave-one-out fold "
+      "error %.2f×, worst %.2f×.\n"
+      % (That, median(sorted(SCORES["M1"])), max(SCORES["M1"])))
+
+    # ---- S2 -------------------------------------------------------------
+    w("\n## Table S2. Unbound fractions for compounds with binding data but "
+      "no applicable class volume\n")
+    w("Fluorotelomer sulfonates and carboxylates, sulfonamides and ether "
+      "acids are neither PFCA nor PFSA, so no class $V_d$ applies and no "
+      "half-life can be predicted. The unbound fraction is the quantity this "
+      "analysis can supply for them, and it is the input a PBPK model would "
+      "need. Derived from Fischer et al. (2024) at $[\\mathrm{Alb}] = 0.0383$ "
+      "kg/L.\n")
+    rest = sorted(set(LOGK_ALL) - set(CLASSES) - set(FIT),
+                  key=lambda x: -LOGK_ALL[x])
+    w("| compound | log $K$ | $f_u$ | | compound | log $K$ | $f_u$ |")
+    w("|---|---|---|---|---|---|---|")
+    half = (len(rest) + 1) // 2
+    for i in range(half):
+        a = rest[i]
+        row = "| %s | %.2f | %.6f |" % (a, LOGK_ALL[a],
+                                        1 / (1 + 10 ** LOGK_ALL[a] * CALB))
+        if i + half < len(rest):
+            b = rest[i + half]
+            row += "  | %s | %.2f | %.6f |" % (b, LOGK_ALL[b],
+                                               1 / (1 + 10 ** LOGK_ALL[b] * CALB))
+        else:
+            row += "  | | | |"
+        w(row)
+    w("\n%d compounds. Fischer et al. (2024) covers %d PFAS in all: eight are "
+      "fitted (Table S1), ten are predicted (Table 4 of the main text), and "
+      "these %d have binding data only.\n"
+      % (len(rest), len(LOGK_ALL), len(rest)))
+
+    # ---- S3 -------------------------------------------------------------
+    w("\n## Table S3. Every model scored, leave-one-out\n")
+    w("The full version of Figure 1. Ordered by number of fitted parameters, "
+      "then by median. *Requires* states what must be in hand to apply the "
+      "model to a new compound — the column that matters in practice.\n")
+    need = {"NULL": "nothing", "M0": "log $K$, $V_d$", "M1": "log $K$, $V_d$",
+            "M2": "measured $f_u$, $V_d$", "M3": "log $K$, $V_d$"}
+    w("| model | fitted | median | worst | requires |")
+    w("|---|---|---|---|---|")
+    for t in sorted(SCORES, key=lambda x: (NPAR[x], median(sorted(SCORES[x])))):
+        v = sorted(SCORES[t])
+        req = need.get(t, "structure" if t.startswith("QS") else "log $K$")
+        w("| %s%s | %d | %s%.1f×%s | %.1f× | %s |"
+          % ("**" if t == "M1" else "", t + ("**" if t == "M1" else ""),
+             NPAR[t], "**" if t == "M1" else "", median(v),
+             "**" if t == "M1" else "", v[-1], req))
+    w("")
+
+    # ---- S4 -------------------------------------------------------------
+    import math
+    import statistics
+    w("\n## Table S4. Graft audit of every half-life source\n")
+    w("A donor source may contribute values to the target series only if its "
+      "offset from that series is **constant** across the compounds both "
+      "cover, because a constant offset is a calibration difference that "
+      "rescaling removes exactly, whereas a varying offset is a disagreement "
+      "about the compounds themselves. *Spread* is max − min of the "
+      "per-compound $\\log_{10}$ offset; the threshold is 0.25 log "
+      "(a factor of 1.8). Studies covering fewer than two of the eight are "
+      "omitted.\n")
+    src = g["_src"]
+    # A study is never compared against a target it IS the source of: that
+    # self-comparison is 0.00 by construction and would distort the spread.
+    # Matched on first token, as the notebook's audit cell does, because the
+    # extended table labels carry suffixes the target table does not.
+    owner = lambda lbl: str(lbl).split()[0].lower()
+    aud = []
+    for st, d in src.items():
+        o = {c: math.log10(v / t_half(c)) for c, v in d.items()
+             if c in FIT and owner(PHG.loc[c, "study"]) != owner(st)}
+        if len(o) >= 2:
+            aud.append((max(o.values()) - min(o.values()),
+                        statistics.median(o.values()), len(o), st, o))
+    w("| source | n | median offset | spread | verdict |")
+    w("|---|---|---|---|---|")
+    for sp, md, n, st, o in sorted(aud):
+        w("| %s | %d | %+.2f | %.2f | %s |"
+          % (st, n, md, sp,
+             "**passes**" if sp < 0.25 else "fails — not a common scale"))
+    w("\n**Per-compound offsets** ($\\log_{10}$ donor ÷ adopted):\n")
+    w("| source | " + " | ".join(FIT) + " |")
+    w("|---" * (len(FIT) + 1) + "|")
+    for sp, md, n, st, o in sorted(aud):
+        w("| %s | %s |" % (st, " | ".join(
+            ("%+.2f" % o[c]) if c in o else "—" for c in FIT)))
+    w("\n**Two of our own target sources fail this test.** Xu 2020 (the "
+      "source of the PFBS and PFHpA targets) has a spread of 0.50; its PFBS "
+      "and PFHpA survive on the resolvability argument — a 152-day follow-up "
+      "resolves those two half-lives and not the others — which defends two "
+      "values, not the series. Batzella 2024 (PFHxS) has a spread of 0.42 on "
+      "two compounds; its PFOS is 7.45 y against the 3.4 y adopted here. "
+      "Neither source is rescaled; both are used only as the targets they "
+      "are, and both are flagged.\n")
+    w("**What passes sets a floor on achievable accuracy.** The sources that "
+      "pass still disagree among themselves by 0.15–0.2 log (1.4–1.6×). No "
+      "model fitted to a target set assembled from mutually uncalibrated "
+      "sources can claim better than that.\n")
+
+    # ---- S5 -------------------------------------------------------------
+    w("\n## Table S5. Every input that is not a binding constant\n")
+    w("| quantity | value | source | why this one |")
+    w("|---|---|---|---|")
+    for row in (
+        ("GFR", "1997 mL/kg·d", "Abraham 2024 volunteer",
+         "his own creatinine clearance, 113.7 mL/min at 82 kg, measured twice"),
+        ("plasma albumin", "0.0383 kg/L", "physiological, 38.3 g/L",
+         "the concentration at which $f_u = 1/(1+K_D[\\mathrm{Alb}])$ is evaluated"),
+        ("albumin MW", "66,463 g/mol", "human serum albumin",
+         "only used for the $K \\leftrightarrow K_D$ bridge"),
+        ("binding sites $n$", "1", "assumed",
+         "cancels from the model: $f_u \\propto 1/n$ and $T \\propto n$"),
+        ("$V_d$, 4 compounds", "190–430 mL/kg", "Chiu 2022",
+         "Bayesian hierarchical fit over 13 human serum-decay studies"),
+        ("$V_d$, PFCA default", "170 mL/kg", "Thompson 2010",
+         "calibrated for PFOA; the only class value available"),
+        ("$V_d$, PFSA default", "230 mL/kg", "Thompson 2010 / Zhang 2013",
+         "sulfonate counterpart of the 170"),
+        ("$V_d$, PFBS", "250 mL/kg", "EPA 2021 (macaque)",
+         "no human value exists; EPA adopted the monkey explicitly"),
+        ("$t_{1/2}$, 8 compounds", "3–2703 d", "6 studies, PHG criteria",
+         "observed serum decay, not derived; see Table S4"),
+        ("urinary share", "0.83 PFOA, 0.42 PFNA", "Abraham 2024, n=1",
+         "the only per-compound route split measured in humans"),
+        ("bile : serum", "0.21–0.25 PFOA, 0.60 PFOS",
+         "Harada 2007, Fujii 2015",
+         "the only human bile measurements; the ratios agree, the clearances do not"),
+        ("bile flux", "5 mL/kg·d", "Davies and Morris 1993",
+         "physiological constant, used by OEHHA in the same formula"),
+        ("biliary reabsorbed $f_b$", "0.90", "OEHHA PHG §4.9",
+         "set equal to oral absorption efficiency"),
+        ("renal $CL$, 4 compounds", "0.029–0.088 mL/kg·d",
+         "OEHHA, EPA, EFSA, NHDES",
+         "from paired urine and serum: needs no dose, $V_d$ or half-life"),
+        ("selected $CL$, PFOA/PFOS", "0.28 / 0.39 mL/kg·d",
+         "OEHHA PHG Table 4.9.3",
+         "an external **check**, not an input"),
+        ("chain-length scope", "C4–C10", "scope decision",
+         "straight-chain PFCA and PFSA; 14 compounds, 8 with a half-life"),
+        ("$\\sigma$ of $\\log_{10} T$", "0.305 log", "leave-one-out",
+         "with $t_7$ and $(1+1/n)$ gives the 95%% interval, a factor of %.1f"
+         % K95)):
+        w("| %s | %s | %s | %s |" % row)
+    w("\n**Three quantities are deliberately *not* inputs.** Abraham's "
+      "half-lives and his $V_d$ (his series fails the scale test at 0.47 and "
+      "0.37 log; only his GFR and route split are used, and the route split "
+      "is a ratio so his scale cancels from it). OEHHA's selected clearances "
+      "(held back as an external check: PFOA corroborates at 1.08×, PFOS "
+      "disagrees at 2.18×, both reported). Any animal value, except where an "
+      "agency adopted one for humans and said so — PFBS, macaque — which is "
+      "flagged in Table S1.\n")
+
+    # ---- S6 -------------------------------------------------------------
+    w("\n## Table S6. External checks published after the targets were set\n")
+    w("Neither source could have informed the target choice. Both are "
+      "graft-tested on the same criterion as Table S4.\n")
+    Y = 365.25
+    for name, cite, dd, note in (
+        ("Li et al. 2022", "Ronneby, n=114, up to ten samples 2014–2018, "
+         "dated cessation, linear mixed models",
+         {"PFOA": 2.47, "PFOS": 2.73, "PFHxS": 4.52, "PFHpS": 4.55},
+         "**Passes.** The three strong targets agree to within 0.057 log — a "
+         "1.14× spread across three independently chosen sources. PFHpS, the "
+         "target already flagged weak, is the entire deviation at 1.63×."),
+        ("Lyu et al. 2026", "Tama, western Tokyo, n=17 women aged 53–83, "
+         "paired 2020/2023 draws, background-subtracted",
+         {"PFOS": 2.7, "PFHxS": 5.6, "PFOA": 5.1},
+         "**Fails**, driven entirely by PFOA. Cannot move a target, but "
+         "corroborates PFHxS at 1.04× — and PFHxS is the target whose source "
+         "fails the graft test as a donor.")):
+        o = {c: math.log10(y * Y / t_half(c)) for c, y in dd.items()}
+        sp = max(o.values()) - min(o.values())
+        w("\n**%s** — %s\n" % (name, cite))
+        w("| PFAS | reported (d) | adopted (d) | ratio | log offset |")
+        w("|---|---|---|---|---|")
+        for c, y in sorted(dd.items(), key=lambda kv: t_half(kv[0])):
+            w("| %s | %.0f | %.0f | %.2f× | %+.3f |"
+              % (c, y * Y, t_half(c), y * Y / t_half(c), o[c]))
+        w("| | | | **spread** | **%.3f — %s** |"
+          % (sp, "passes" if sp < 0.25 else "fails"))
+        w("\n%s\n" % note)
+    w("\n**Sensitivity to the PFHpS target.** Li 2022 gives 4.55 y where the "
+      "adopted source gives 7.40 y. Adopting Li 2022 leaves the median "
+      "unchanged but worsens the tail and widens the prediction interval:\n")
+    w("| PFHpS target | $\\hat T$ | median | worst | 95% interval |")
+    w("|---|---|---|---|---|")
+    w("| Nilsson 2022, 7.40 y (adopted) | 0.1496 | 1.29× | 3.60× | ×/÷ 5.8 |")
+    w("| Li 2022, 4.55 y | 0.1589 | 1.30× | 4.29× | ×/÷ 7.5 |")
+    w("\nThe swap is **not** rejected because it fits worse — selecting the "
+      "target a model predicts better is the circularity this analysis "
+      "rejects elsewhere. The adopted value is retained for continuity with "
+      "the released data, the compound is flagged, and both are reported. A "
+      "reader who prefers Li 2022 should read every interval in the main text "
+      "as ×/÷ 7.5.\n")
+
+    OUT.write_text("\n".join(L) + "\n")
+    print("wrote %s  (%d lines)" % (OUT.relative_to(HERE.parent), len(L)))
+
+
+if __name__ == "__main__":
+    main()

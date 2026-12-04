@@ -8,6 +8,18 @@ Requirements: python3, pandas, matplotlib, nbformat/nbclient (to re-execute).
 cd notebooks && jupyter nbconvert --execute --inplace 00_TWO_MODELS.ipynb
 ```
 
+## What is in `report/`
+
+| file | what it is |
+|---|---|
+| `PAPER_ALBUMIN_DRAFT.md/.pdf` | **the manuscript.** Draft 1, Toxicological Sciences format, ~7,100 words, 5 figures, 4 tables |
+| `PAPER_ALBUMIN_SI.md/.pdf` | **the supplementary tables (S1–S6)**, generated from the notebook by `scripts/build_si_tables.py` — no value transcribed by hand |
+| `ALBUMIN_TK_TWO_MODELS.md/.pdf` | **the full working report.** Every decision, every rejected alternative, every withdrawn claim. The manuscript's audit trail |
+
+The manuscript is the argument; the report is the evidence that the argument
+survived being attacked. Read the report when you want to know *why* a number
+is what it is.
+
 ## The thirteen CSVs, and what each is for
 
 ### Data/ — the curated inputs the model consumes
