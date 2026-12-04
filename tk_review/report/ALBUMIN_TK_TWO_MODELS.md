@@ -1291,6 +1291,93 @@ That factor is what this model supports. **Quote the interval, not the
 point.** For PFDA, 207–3189 d comfortably contains Abraham's 862 d — which is
 the correct way to report that agreement, rather than "1.1×".
 
+## Per-compound performance of every model
+
+The ladder reports medians. Here is the same information **per compound**, so
+you can see where each model wins and loses rather than only how often.
+Every number is leave-one-out.
+
+| PFAS | nC | obs (d) | NULL | Q1 | Q2 | M1 | **M2a** | M2b | M4 |
+|---|---|---|---|---|---|---|---|---|---|
+| PFBA | 4 | 3 | 194× | 33.3× | 1.8× | 5.5× | **1.2×** | 1.4× | 1.3× |
+| PFBS | 4 | 44 | 9.1× | 2.9× | 1.4× | 7.1× | **1.1×** | 1.2× | 1.1× |
+| PFHxS | 6 | 1969 | 8.5× | 18.1× | 1.9× | 8.7× | **1.3×** | 1.1× | 1.6× |
+| PFHpA | 7 | 62 | 6.1× | 9.4× | 4.8× | **2.2×** | 3.6× | 4.0× | 3.7× |
+| PFHpS | 7 | 2703 | 12.3× | 8.2× | 4.0× | 2.9× | 2.6× | — | **2.3×** |
+| PFOA | 8 | 986 | 3.9× | 1.2× | 1.8× | 5.7× | 1.2× | 1.1× | **1.1×** |
+| PFOS | 8 | 1242 | 5.0× | 1.1× | 1.6× | 7.0× | **1.1×** | 2.0× | 1.2× |
+| PFNA | 9 | 1286 | 5.2× | 3.9× | **2.4×** | 16.5× | 3.2× | 3.2× | 3.1× |
+| **median** | | | 7.3× | 6.0× | 1.9× | 6.4× | **1.3×** | 1.4× | 1.4× |
+| **worst** | | | 194× | 33.3× | 4.8× | 16.5× | **3.6×** | 4.0× | 3.7× |
+
+### How to read a row, which matters more than the column totals
+
+**Where every model agrees, the compound is well determined** and the answer
+is robust to how you model it — PFOA and PFOS land inside 1.2× under every
+fitted model.
+
+**Where they disagree, the compound is telling you its inputs are uncertain,
+not that one model is right.** PFNA is the clearest case: all three
+mechanistic models miss it by about 3×, and the pure binding regression Q2
+does *better* at 2.4×. That says the **kidney term** fails for PFNA, not the
+binding — consistent with its $T_i$ resting on Abraham's $n=1$ route split,
+which measured renal clearance disagrees with.
+
+**M1 is the one column that tests the chain as pure physics** — $T = 1$, no
+reabsorption, nothing fitted. It is wrong by 2–17×, and the *pattern* of that
+error (worst at PFNA, best at PFHpA) is the reabsorption signal that the
+fitted models then compress into a single number.
+
+### What this says about trusting the model on a novel PFAS
+
+Agreement with observation is not the test; **the chain being made of
+measurable quantities is.** On that basis:
+
+- $f_u$ comes from a measured binding constant — available for 28 compounds.
+- GFR is a measured physiological rate.
+- $V_d$ is a fitted population value or a stated class default.
+- $\hat T$ is the one fitted number, and it is **empirically bounded**: the
+  per-compound $T_i$ span 0.026–0.52, so a prediction can be wrong by that
+  much and no more, which is where the ±4× interval comes from.
+
+A novel PFAS with a measured albumin $\log K$ and a defensible $V_d$ gets a
+half-life with a stated interval and a stated domain. That is the deliverable
+— not the 1.3×.
+
+## Every input that is not a binding conversion
+
+| quantity | value | source | why this one |
+|---|---|---|---|
+| GFR | 1997 mL/kg·d | Abraham 2024 volunteer | his own creatinine clearance, 113.7 mL/min at 82 kg, measured twice |
+| plasma albumin | 0.0383 kg/L | physiological, 38.3 g/L | the concentration $f_u = 1/(1+KA)$ is evaluated at |
+| albumin MW | 66,463 g/mol | human serum albumin | only for the $K \leftrightarrow K_D$ bridge, 4.1774 |
+| binding sites $n$ | 1 | assumed | **cancels** from the model: $f_u \propto 1/n$, $T \propto n$ |
+| $V_d$, 4 compounds | 190–430 mL/kg | Chiu 2022 | Bayesian hierarchical fit, 13 human serum-decay studies |
+| $V_d$, PFCA default | 170 mL/kg | Thompson 2010 | calibrated for PFOA; the only class value available |
+| $V_d$, PFSA default | 230 mL/kg | Thompson / Zhang | sulfonate counterpart of the 170 |
+| $V_d$, PFBS | 250 mL/kg | EPA 2021 (macaque) | no human value exists; EPA adopted the monkey explicitly |
+| $t_{1/2}$, 8 compounds | 3–2703 d | 6 studies, PHG criteria | observed serum decay, not derived |
+| urinary share | 0.83 PFOA, 0.42 PFNA | Abraham 2024, $n=1$ | the only per-compound route split measured in humans |
+| bile : serum | 0.21–0.25 PFOA, 0.60 PFOS | Harada 2007b, Fujii 2015 | the only human bile measurements |
+| bile flux | 5 mL/kg·d | Davies & Morris 1993 | the constant OEHHA uses in the same formula |
+| biliary reabsorbed $f_b$ | 0.90 | OEHHA PHG §4.9 | set equal to oral absorption efficiency |
+| renal $CL$, 4 compounds | 0.029–0.088 mL/kg·d | OEHHA, EPA, EFSA, NHDES | paired urine and serum: needs no dose, $V_d$ or half-life |
+| selected $CL$, PFOA/PFOS | 0.28 / 0.39 mL/kg·d | OEHHA Table 4.9.3 | used as an external **check**, not an input |
+| milk volume | 0.8 L/d at 70 kg | exclusive breastfeeding | only for the lactation-clearance estimate |
+| scope | C4–C10 | decision | straight-chain PFCA and PFSA; 14 compounds, 8 with a half-life |
+| residual SD | 0.305 log₁₀ | leave-one-out | gives the 95% interval, a factor of 4.0 |
+
+### Three things that are deliberately *not* inputs
+
+- **Abraham's half-lives and his $V_d$** — excluded; his series fails the
+  scale test at 0.47 and 0.37 log. Only his GFR and route split are used, and
+  the route split is a *ratio*, so his scale cancels out of it.
+- **OEHHA's selected clearances** — held back as an external check, which is
+  the stronger use: PFOA corroborates at 1.08×, PFOS disagrees at 2.18×, and
+  both are reported.
+- **Any animal value** — except where an agency adopted one for humans and
+  said so (PFBS, macaque), which is flagged in the $V_d$ table.
+
 ## What this establishes
 
 **How you aggregate binding data matters more than whether you measured

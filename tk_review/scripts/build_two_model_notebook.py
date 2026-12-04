@@ -1347,6 +1347,128 @@ print("  it is the number to quote -- not the point estimate alone. For PFDA")
 print("  the interval 207-3189 d comfortably contains Abraham's 862 d, which")
 print("  is the correct way to report that agreement.")'''
 
+MATRIX = '''# ---- per-compound performance of every model -----------------------------
+# The ladder reports medians. This is the same information per compound, so a
+# reader can see WHERE each model wins and loses rather than only how often.
+def _ols(xs, ys):
+    n = len(xs); mx = sum(xs) / n; my = sum(ys) / n
+    sxx = sum((x - mx) ** 2 for x in xs)
+    b = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
+    return b, my - b * mx
+
+
+def _q(descr, c):
+    pool = [x for x in FIT if x != c]
+    b, a = _ols([descr(x) for x in pool], [math.log10(t_half(x)) for x in pool])
+    return 10 ** (a + b * descr(c))
+
+
+_cols = ["NULL", "Q1", "Q2", "M1", "M2a", "M2b", "M4"]
+_M = {}
+for c in FIT:
+    r = {"NULL": fold(gmean(t_half(x) for x in FIT if x != c), t_half(c)),
+         "Q1": fold(_q(lambda x: HUM.loc[x, "n_carbons"], c), t_half(c)),
+         "Q2": fold(_q(lambda x: LOGK[x], c), t_half(c)),
+         "M1": fold(model1(c), t_half(c)),
+         "M2a": fold(fitted_T_model(c, fu_binding, FIT), t_half(c)),
+         "M2b": fold(fitted_T_model(c, fu_measured, FIT_M), t_half(c))
+                if c in FIT_M else None}
+    _a, _S = fit_FR_S([x for x in FIT if x != c], fu_binding)
+    r["M4"] = fold(LN2 * vd(c) / (fu_binding(c) * GFR_HUMAN * _a + _S), t_half(c))
+    _M[c] = r
+
+print("%-8s %4s %8s" % ("PFAS", "nC", "obs d") + "".join("%8s" % x for x in _cols))
+for c in sorted(FIT, key=lambda x: (HUM.loc[x, "n_carbons"], x)):
+    line = "%-8s %4d %8.0f" % (c, HUM.loc[c, "n_carbons"], t_half(c))
+    for k in _cols:
+        v = _M[c][k]
+        line += "%8s" % ("--" if v is None else "%.1fx" % v)
+    print(line)
+print("-" * 84)
+for nm, fn in (("median", median), ("worst", max)):
+    line = "%-8s %4s %8s" % (nm, "", "")
+    for k in _cols:
+        vs = [_M[c][k] for c in FIT if _M[c][k] is not None]
+        line += "%8s" % ("%.1fx" % fn(vs))
+    print(line)
+print()
+print("READING IT BY COMPOUND, not by model:")
+for c in sorted(FIT, key=lambda x: HUM.loc[x, "n_carbons"]):
+    b = min((k for k in _cols if _M[c][k] is not None), key=lambda k: _M[c][k])
+    print("   %-8s best: %-5s %.1fx" % (c, b, _M[c][b]))
+print()
+print("WHAT THE SPREAD ACROSS A ROW MEANS. Where every model agrees (PFOA,")
+print("PFOS: all the fitted models inside 1.2x) the compound is well")
+print("determined and the answer is robust to how you model it. Where they")
+print("disagree (PFHpA: M1 2.2x against M2a 3.6x; PFNA: Q2 2.4x against M1")
+print("16.5x) the compound is telling you its INPUTS are uncertain, not that")
+print("one model is right. PFNA is the clearest case: the mechanistic models")
+print("all miss it by about 3x and the pure binding regression does better,")
+print("which says the kidney term is what fails there, not the binding.")
+print()
+print("NOTE ON M1. It has NO fitted parameter -- T = 1, no reabsorption at")
+print("all -- so it is the only column that tests the chain as pure physics.")
+print("It is wrong by 2 to 17x, and the pattern of that error (worst for")
+print("PFNA, best for PFHpA) is the reabsorption signal the fitted models")
+print("then absorb into one number.")'''
+
+INPUTS = '''# ---- every value used that is NOT a binding conversion -------------------
+# The K / Kd / f_u chain is documented above. This cell lists everything
+# ELSE the model consumes, so a reader can audit the inputs without reading
+# the code.
+print("%-26s %-13s %-30s %s" % ("quantity", "value", "source", "why this one"))
+print("-" * 104)
+_rows = [
+ ("GFR", "%.0f mL/kg/d" % GFR_HUMAN, "Abraham 2024 volunteer",
+  "his own creatinine clearance, 113.7 mL/min at 82 kg, measured twice"),
+ ("plasma albumin", "%.4f kg/L" % C_ALB_KG_L, "physiological, 38.3 g/L",
+  "the concentration f_u = 1/(1+K*A) is evaluated at"),
+ ("albumin MW", "66,463 g/mol", "human serum albumin",
+  "only used for the K <-> Kd bridge, 4.1774"),
+ ("binding sites n", "1", "assumed",
+  "cancels from the model: f_u ~ 1/n and T ~ n (equation 10)"),
+ ("Vd, 4 compounds", "190-430 mL/kg", "Chiu 2022",
+  "Bayesian hierarchical fit over 13 human serum-decay studies"),
+ ("Vd, PFCA default", "170 mL/kg", "Thompson 2010",
+  "calibrated for PFOA; the only class value available"),
+ ("Vd, PFSA default", "230 mL/kg", "Thompson 2010 / Zhang 2013",
+  "sulfonate counterpart of the 170"),
+ ("Vd, PFBS", "250 mL/kg", "EPA 2021 (macaque)",
+  "no human value exists; EPA adopted the monkey explicitly"),
+ ("t_half, 8 compounds", "3-2703 d", "6 studies, PHG criteria",
+  "observed serum decay, not derived; see the graft audit"),
+ ("urinary share", "0.83 PFOA, 0.42 PFNA", "Abraham 2024, n=1",
+  "the ONLY per-compound route split measured in humans"),
+ ("bile : serum", "0.21-0.25 PFOA, 0.60 PFOS", "Harada 2007b, Fujii 2015",
+  "the only human bile measurements; ratios agree, clearances do not"),
+ ("bile flux", "5 mL/kg/d", "Davies and Morris 1993",
+  "physiological constant used by OEHHA in the same formula"),
+ ("biliary reabsorbed f_b", "0.90", "OEHHA PHG 4.9",
+  "set equal to oral absorption efficiency"),
+ ("renal CL, 4 compounds", "0.029-0.088 mL/kg/d", "OEHHA, EPA, EFSA, NHDES",
+  "measured from paired urine and serum: needs no dose, Vd or half-life"),
+ ("selected CL, PFOA/PFOS", "0.28 / 0.39 mL/kg/d", "OEHHA PHG Table 4.9.3",
+  "used as an external CHECK, not an input; see that section"),
+ ("milk volume", "0.8 L/d at 70 kg", "exclusive breastfeeding",
+  "only for the lactation-clearance estimate"),
+ ("chain-length cutoff", "C4 to C10", "scope decision",
+  "straight-chain PFCA and PFSA; 14 compounds, 8 with a half-life"),
+ ("residual SD", "%.3f log10" % SD_LOG, "leave-one-out, this model",
+  "gives the 95%% prediction interval, a factor of %.1f" % (10 ** (1.96 * SD_LOG))),
+]
+for q, v, src, why in _rows:
+    print("%-26s %-13s %-30s %s" % (q, v, src, why))
+print()
+print("THREE THINGS THAT ARE NOT INPUTS, and are worth saying so:")
+print("  Abraham's half-lives and his Vd -- excluded; his series fails the")
+print("    scale test at 0.47 and 0.37 log. Only his GFR and route split are")
+print("    used, and the route split is a ratio so his scale cancels from it.")
+print("  OEHHA's selected clearances -- held back as an external check, which")
+print("    is the stronger use: PFOA corroborates at 1.08x, PFOS disagrees")
+print("    at 2.18x, and both are reported.")
+print("  Any animal value -- except where an agency adopted one for humans")
+print("    and said so (PFBS, macaque), which is flagged in the Vd table.")'''
+
 CMP = '''# ---- the ladder ------------------------------------------------------------
 null = {c: gmean(t_half(x) for x in FIT if x != c) for c in FIT}
 fn = {c: fold(null[c], t_half(c)) for c in FIT}
@@ -1550,6 +1672,10 @@ factor cancels; only the pattern across compounds can do anything."""),
         co(MATFET),
         md(r"""## Robustness, and the prediction interval"""),
         co(ROBUST),
+        md(r"""## Per-compound performance of every model"""),
+        co(MATRIX),
+        md(r"""## Every input that is not a binding conversion"""),
+        co(INPUTS),
         md("## The ladder"),
         co(CMP),
         co(FIG),

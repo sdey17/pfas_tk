@@ -1,0 +1,140 @@
+chemical,protein,study,year,logD
+10:2 FTCA,albumin,Muensterman et al.,2026,4.400
+10:2 FTOH,albumin,Muensterman et al.,2026,4.000
+10:2 FtS,albumin,Fischer et al.,2024,4.680
+10:2 FtS,albumin,Muensterman et al.,2026,4.200
+10:2 FtS,gamma-globulin,Fischer et al.,2024,4.560
+11Cl-PF3OUdS,albumin,Muensterman et al.,2026,4.300
+3:3 FTCA,albumin,Muensterman et al.,2026,4.000
+4:2 FTS,albumin,Muensterman et al.,2026,4.400
+5:1:2 FTB,albumin,Muensterman et al.,2026,0.500
+5:2 sFTOH,albumin,Muensterman et al.,2026,3.400
+5:3 FTB,albumin,Muensterman et al.,2026,0.450
+5:3 FTCA,albumin,Fischer et al.,2024,3.480
+5:3 FTCA,albumin,Muensterman et al.,2026,4.600
+5:3 FTCA,gamma-globulin,Fischer et al.,2024,2.300
+6:2 FTCA,albumin,Muensterman et al.,2026,4.600
+6:2 FTOH,albumin,Muensterman et al.,2026,3.800
+6:2 FtS,albumin,Fischer et al.,2024,3.350
+6:2 FtS,albumin,Muensterman et al.,2026,4.300
+6:2 FtS,gamma-globulin,Fischer et al.,2024,2.430
+6:2 FtSaB,albumin,Muensterman et al.,2026,2.700
+6:2 UFTCA,albumin,Muensterman et al.,2026,4.600
+6:2 diPAP,albumin,Muensterman et al.,2026,4.500
+7:2 sFTOH,albumin,Muensterman et al.,2026,3.900
+7:3 FTCA,albumin,Fischer et al.,2024,3.590
+7:3 FTCA,albumin,Muensterman et al.,2026,4.400
+7:3 FTCA,gamma-globulin,Fischer et al.,2024,2.490
+8:2 FTCA,albumin,Muensterman et al.,2026,4.500
+8:2 FTOH,albumin,Muensterman et al.,2026,4.000
+8:2 FtS,albumin,Fischer et al.,2024,4.390
+8:2 FtS,albumin,Muensterman et al.,2026,4.200
+8:2 FtS,gamma-globulin,Fischer et al.,2024,3.520
+8:2 UFTCA,albumin,Muensterman et al.,2026,4.400
+8:2 diPAP,albumin,Muensterman et al.,2026,3.900
+9Cl-PF3ONS,albumin,Muensterman et al.,2026,4.500
+ADONA,albumin,Fischer et al.,2024,3.980
+ADONA,albumin,Muensterman et al.,2026,4.400
+ADONA,gamma-globulin,Fischer et al.,2024,2.340
+Cl-PFOS,albumin,Muensterman et al.,2026,4.600
+Decanoic Acid,albumin,Muensterman et al.,2026,6.800
+EtFBSA,albumin,Muensterman et al.,2026,3.800
+EtFOSA,albumin,Muensterman et al.,2026,4.100
+EtFOSAA,albumin,Muensterman et al.,2026,4.100
+EtFOSE,albumin,Muensterman et al.,2026,3.900
+FBSA,albumin,Muensterman et al.,2026,3.900
+FDSA,albumin,Fischer et al.,2024,4.640
+FDSA,albumin,Muensterman et al.,2026,4.200
+FDSA,gamma-globulin,Fischer et al.,2024,4.950
+FHpSA,albumin,Muensterman et al.,2026,4.700
+FHxSA,albumin,Muensterman et al.,2026,4.800
+FHxSA,gamma-globulin,Fischer et al.,2024,2.210
+FOSA,albumin,Fischer et al.,2024,4.340
+FOSA,albumin,Muensterman et al.,2026,4.400
+FOSA,gamma-globulin,Fischer et al.,2024,3.030
+FOSAA,albumin,Fischer et al.,2024,4.310
+FOSAA,albumin,Muensterman et al.,2026,4.600
+FOSAA,gamma-globulin,Fischer et al.,2024,2.960
+FPeSA,albumin,Muensterman et al.,2026,4.300
+HFPO-DA (GenX),albumin,Muensterman et al.,2026,4.200
+M3-Cl-PFECA,albumin,Muensterman et al.,2026,4.200
+M4-Cl-PFECA,albumin,Muensterman et al.,2026,4.100
+MeFBSA,albumin,Muensterman et al.,2026,3.800
+MeFOSA,albumin,Muensterman et al.,2026,4.200
+MeFOSAA,albumin,Muensterman et al.,2026,4.200
+MeFOSE,albumin,Muensterman et al.,2026,3.900
+N-EtFBSE,albumin,Muensterman et al.,2026,3.300
+N-EtFOSAA,albumin,Fischer et al.,2024,4.230
+N-EtFOSAA,gamma-globulin,Fischer et al.,2024,3.760
+N-MeFBSE,albumin,Muensterman et al.,2026,3.400
+N-MeFOSAA,albumin,Fischer et al.,2024,4.270
+N-MeFOSAA,gamma-globulin,Fischer et al.,2024,3.450
+N2-Cl-PFECA,albumin,Muensterman et al.,2026,4.300
+N3-Cl-PFECA,albumin,Muensterman et al.,2026,4.200
+N4-Cl-PFECA,albumin,Muensterman et al.,2026,4.000
+N5-Cl-PFECA,albumin,Muensterman et al.,2026,4.000
+NFDHA,albumin,Muensterman et al.,2026,4.400
+Octanoic Acid,albumin,Muensterman et al.,2026,4.700
+PFBA,albumin,Muensterman et al.,2026,3.300
+PFBS,albumin,Fischer et al.,2024,3.260
+PFBS,albumin,Muensterman et al.,2026,4.200
+PFBS,gamma-globulin,Fischer et al.,2024,2.030
+PFDA,albumin,Fischer et al.,2024,4.730
+PFDA,albumin,Muensterman et al.,2026,4.600
+PFDA,gamma-globulin,Fischer et al.,2024,3.670
+PFDS,albumin,Fischer et al.,2024,5.050
+PFDS,albumin,Muensterman et al.,2026,4.300
+PFDS,gamma-globulin,Fischer et al.,2024,4.960
+PFDoDA,albumin,Fischer et al.,2024,5.050
+PFDoDA,albumin,Muensterman et al.,2026,4.300
+PFDoDA,gamma-globulin,Fischer et al.,2024,4.810
+PFDoS,albumin,Muensterman et al.,2026,4.300
+PFEESA,albumin,Muensterman et al.,2026,4.300
+PFEtCHxS,albumin,Muensterman et al.,2026,4.900
+PFHpA,albumin,Fischer et al.,2024,4.100
+PFHpA,albumin,Muensterman et al.,2026,4.600
+PFHpA,gamma-globulin,Fischer et al.,2024,1.810
+PFHpS,albumin,Fischer et al.,2024,5.490
+PFHpS,albumin,Muensterman et al.,2026,4.900
+PFHpS,gamma-globulin,Fischer et al.,2024,2.470
+PFHxA,albumin,Fischer et al.,2024,3.200
+PFHxA,albumin,Muensterman et al.,2026,4.300
+PFHxA,gamma-globulin,Fischer et al.,2024,1.730
+PFHxDA,albumin,Muensterman et al.,2026,4.300
+PFHxS,albumin,Fischer et al.,2024,4.770
+PFHxS,albumin,Muensterman et al.,2026,5.100
+PFHxS,gamma-globulin,Fischer et al.,2024,1.950
+PFHxSaAm,albumin,Muensterman et al.,2026,3.800
+PFMBA,albumin,Muensterman et al.,2026,4.100
+PFMPA,albumin,Muensterman et al.,2026,4.100
+PFNA,albumin,Bischel et al.,2010,4.795
+PFNA,albumin,Fischer et al.,2024,4.490
+PFNA,albumin,Muensterman et al.,2026,4.600
+PFNA,gamma-globulin,Fischer et al.,2024,2.810
+PFNS,albumin,Fischer et al.,2024,4.990
+PFNS,albumin,Muensterman et al.,2026,4.400
+PFNS,gamma-globulin,Fischer et al.,2024,4.490
+PFOA,albumin,Fischer et al.,2024,4.480
+PFOA,albumin,Muensterman et al.,2026,4.700
+PFOA,gamma-globulin,Fischer et al.,2024,2.160
+PFODA,albumin,Muensterman et al.,2026,4.200
+PFOS,albumin,Fischer et al.,2024,4.620
+PFOS,albumin,Muensterman et al.,2026,4.600
+PFOS,gamma-globulin,Fischer et al.,2024,3.330
+PFPeA,albumin,Fischer et al.,2024,2.160
+PFPeA,albumin,Muensterman et al.,2026,4.100
+PFPeS,albumin,Fischer et al.,2024,3.980
+PFPeS,albumin,Muensterman et al.,2026,4.500
+PFPeS,gamma-globulin,Fischer et al.,2024,1.850
+PFPrS,albumin,Muensterman et al.,2026,4.000
+PFTeDA,albumin,Fischer et al.,2024,3.870
+PFTeDA,albumin,Muensterman et al.,2026,4.300
+PFTeDA,gamma-globulin,Fischer et al.,2024,4.000
+PFTrDA,albumin,Muensterman et al.,2026,4.300
+PFTrDS,albumin,Muensterman et al.,2026,4.300
+PFTriDA,albumin,Fischer et al.,2024,4.540
+PFTriDA,gamma-globulin,Fischer et al.,2024,4.330
+PFUnDA,albumin,Fischer et al.,2024,5.180
+PFUnDA,albumin,Muensterman et al.,2026,4.500
+PFUnDA,gamma-globulin,Fischer et al.,2024,4.640
+diSAmPAP,albumin,Muensterman et al.,2026,3.900

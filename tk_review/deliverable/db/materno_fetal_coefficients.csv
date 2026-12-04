@@ -1,0 +1,32 @@
+coefficient,chemical,n_total_carbons,head_group,value,statistic,species,n_pairs,source,doi,note
+R_BM,PFBA,4,carboxylate,3.31,median,human,551,Xu 2024 (Shanghai),10.1016/j.eehl.2024.04.007,EXCEEDS its own R_CM; the only compound that does
+R_BM,PFBS,4,sulfonate,0.86,median,human,60,Zheng 2022,10.1016/j.scitotenv.2021.152446,high by BOTH routes: R_CM 0.89 and R_BM 0.86
+R_BM,PFDA,10,carboxylate,0.17,observed M/P,mouse,,Fujii 2020 (mouse),10.3390/toxics8020023,"C10, minimum"
+R_BM,PFDoDA,12,carboxylate,0.32,observed M/P,mouse,,Fujii 2020 (mouse),10.3390/toxics8020023,C12
+R_BM,PFHxS,6,sulfonate,0.26,median,human,551,Xu 2024 (Shanghai),10.1016/j.eehl.2024.04.007,
+R_BM,PFNA,9,carboxylate,0.3,observed M/P,mouse,,Fujii 2020 (mouse),10.3390/toxics8020023,C9
+R_BM,PFOA,8,carboxylate,0.03,PBPK parameter,human,,EFSA 2020 CONTAM,10.2903/j.efsa.2020.6223,model input for PFOA and PFNA
+R_BM,PFOA,8,carboxylate,0.32,observed M/P,mouse,,Fujii 2020 (mouse),10.3390/toxics8020023,C8
+R_BM,PFOS,8,sulfonate,0.01,mean,human,12,Karrman 2007 (Sweden),10.1289/ehp.9491,milk ~1% of serum; strong serum-milk correlation r2=0.7
+R_BM,PFOS,8,sulfonate,0.015,PBPK parameter,human,,EFSA 2020 CONTAM,10.2903/j.efsa.2020.6223,model input for PFHxS and PFOS; derived from median of literature
+R_BM,PFOS,8,sulfonate,0.07,median,human,551,Xu 2024 (Shanghai),10.1016/j.eehl.2024.04.007,
+R_BM,PFOS,8,sulfonate,0.0703,mean,human,46,Eick 2025 (Thailand),10.1016/j.ijheh.2024.114492,7.03% at 9.5 months; 5.83% at 11.5 months
+R_BM,PFTriDA,13,carboxylate,0.49,observed M/P,mouse,,Fujii 2020 (mouse),10.3390/toxics8020023,"C13, maximum"
+R_BM,PFUnDA,11,carboxylate,0.21,observed M/P,mouse,,Fujii 2020 (mouse),10.3390/toxics8020023,C11
+R_BM,range of 31 PFAS,0,mixed,0.002,"median, lower bound",human,76,Zhang 2024,10.1021/acs.est.3c09538,TE 0.20% at 0.5 months
+R_BM,range of 31 PFAS,0,mixed,0.169,"median, upper bound",human,76,Zhang 2024,10.1021/acs.est.3c09538,TE 16.9% at 0.5 months
+R_BM,range of 7 PFAS,0,mixed,0.009,"median, lower bound",human,126,Blomberg 2023 (Ronneby),10.1289/EHP11000,TE 0.9%; higher for carboxylic acids than sulfonates
+R_BM,range of 7 PFAS,0,mixed,0.043,"median, upper bound",human,126,Blomberg 2023 (Ronneby),10.1289/EHP11000,TE 4.3%; same cohort as Noren 2025's R_CM values
+R_CM,PFBA,4,carboxylate,1.0,"median (approx, text)",human,988,Xu 2024 (Shanghai),10.1016/j.eehl.2024.04.007,reported as 'close to 1.00'
+R_CM,PFBA,4,carboxylate,1.46,mean,human,132,Gao 2019 (Beijing),10.1021/acs.est.9b00715,PTE 146%
+R_CM,PFBS,4,sulfonate,0.97,mean,human,132,Gao 2019 (Beijing),10.1021/acs.est.9b00715,PTE 97%
+R_CM,PFDA,10,carboxylate,0.25,median,human,157,Yang 2016 (Beijing),10.1038/srep21699,lowest of the set
+R_CM,PFHxA,6,carboxylate,1.1,mean,human,132,Gao 2019 (Beijing),10.1021/acs.est.9b00715,PTE 110%
+R_CM,PFHxS,6,sulfonate,0.36,mean,human,62,Kang 2021 (Korea),10.3390/toxics9070168,
+R_CM,PFHxS,6,sulfonate,0.68,median,human,200,Noren 2025 (Ronneby),10.1038/s41370-025-00758-2,highest TTE in that cohort; contaminated drinking water
+R_CM,PFOA,8,carboxylate,0.32,mean,human,62,Kang 2021 (Korea),10.3390/toxics9070168,
+R_CM,PFOA,8,carboxylate,0.65,median,human,157,Yang 2016 (Beijing),10.1038/srep21699,highest of the set
+R_CM,PFOA,8,carboxylate,0.75,median,human,988,Xu 2024 (Shanghai),10.1016/j.eehl.2024.04.007,C:T3; third-trimester denominator
+R_CM,PFOS,8,sulfonate,0.12,mean,human,62,Kang 2021 (Korea),10.3390/toxics9070168,
+R_CM,PFOS,8,sulfonate,0.33,median,human,200,Noren 2025 (Ronneby),10.1038/s41370-025-00758-2,n-PFOS (linear) isomer; lowest in that cohort
+R_CM,PFPeA,5,carboxylate,1.18,mean,human,132,Gao 2019 (Beijing),10.1021/acs.est.9b00715,PTE 118%

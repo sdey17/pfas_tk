@@ -1,0 +1,5 @@
+chemical,cl_renal_mL_kg_day,study,basis
+PFOA,0.06,OEHHA PHG 4.5,geometric mean of 6 human studies
+PFOS,0.016,OEHHA PHG 4.5,geometric mean of 6 human studies
+PFHxS,0.041,US EPA IRIS 2025,"adopted; Zhang 2013b, Fu 2016, Li 2018/2022b"
+PFNA,0.0883,NHDES 2019,renal clearance only
