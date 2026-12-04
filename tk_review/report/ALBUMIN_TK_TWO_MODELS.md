@@ -18,19 +18,20 @@ leave-one-out, ordered worst to best.
 | | **M0** — $f_u\cdot$GFR, no reabsorption | $\log K$, $V_d$ | **0** | 6.4× | 16.5× | 8 |
 | ↑ | **M1** — binding $f_u$, $\hat T$ fitted | $\log K$, $V_d$ | 1 | **1.3×** | **3.6×** | 8 |
 | ↑ | **M2** — measured $f_u$, $\hat T$ fitted | measured $f_u$, $V_d$ | 1 | 1.4× | 4.0× | 7 |
-| ↑ | **S1** — chain length | structure | 2 | 6.0× | 33.3× | 8 |
-| ↑ | **B1** — $\log K$ | $\log K$ | 2 | **1.9×** | 4.8× | 8 |
+| ↑ | **QS1** — chain length | structure | 2 | 6.0× | 33.3× | 8 |
+| ↑ | **QK1** — $\log K$ | $\log K$ | 2 | **1.9×** | 4.8× | 8 |
 | ↑ | **M3** — binding $f_u$, $FR$ + $S$ split | $\log K$, $V_d$ | 2 | 1.4× | 3.7× | 8 |
-| ↑ | **S2** — chain length + head group | structure | 3 | **2.4×** | 10.8× | 8 |
-| ↑ | **S3** — chain → $\log K$ → $t_{1/2}$ | structure | 3 | 6.0× | 45.6× | 8 |
-| ↑ | **B2** — $\log K$ + head group | $\log K$ | 3 | 2.1× | 5.6× | 8 |
-| ↑ | **B3** — $\log K$ + chain length | $\log K$ | 3 | 2.3× | 5.4× | 8 |
-| ↑ | **S4** — chain + head → $\log K$ → $t_{1/2}$ | structure | 4 | 2.9× | 8.6× | 8 |
-| ↑ | **B4** — $\log K$ + chain + head group | $\log K$ | 4 | 2.8× | 6.8× | 8 |
+| ↑ | **QS2** — chain length + head group | structure | 3 | **2.4×** | 10.8× | 8 |
+| ↑ | **QS3** — chain → $\log K$ → $t_{1/2}$ | structure | 3 | 6.0× | 45.6× | 8 |
+| ↑ | **QK2** — $\log K$ + head group | $\log K$ | 3 | 2.1× | 5.6× | 8 |
+| ↑ | **QK3** — $\log K$ + chain length | $\log K$ | 3 | 2.3× | 5.4× | 8 |
+| ↑ | **QS4** — chain + head → $\log K$ → $t_{1/2}$ | structure | 4 | 2.9× | 8.6× | 8 |
+| ↑ | **QK4** — $\log K$ + chain + head group | $\log K$ | 4 | 2.8× | 6.8× | 8 |
 
 Ordered by **fitted parameters**, fewest first; the arrow marks increasing
-complexity. Three families: **S** needs only structure, **B** needs a measured
-binding constant, **M** is the mechanistic chain and also needs a volume.
+complexity. Three families: **QS** needs only structure, **QK** needs a
+measured binding constant, **M** is the mechanistic chain and also needs a
+volume.
 
 **The ordering makes the point on its own.** The best model in the table has
 *one* fitted parameter. Nothing with three or four beats it, and the two
@@ -42,19 +43,19 @@ physics, $T=1$, no reabsorption. Its 6.4× is the price of that assumption,
 and the pattern of its error is the reabsorption signal the fitted models
 absorb into one number.
 
-**The *needs* column matters more in practice than the ranking.** S1 and S2
-work on a compound nobody has measured; every B and M model requires a
-binding constant, and the M models require a volume as well.
+**The *needs* column matters more in practice than the ranking.** QS1 and QS2
+work on a compound nobody has measured; every **QK** and **M** model requires
+a binding constant, and the **M** models require a volume as well.
 
 
-> **The premise, tested in one line.** S1 and B1 are the *same* regression
+> **The premise, tested in one line.** QS1 and QK1 are the *same* regression
 > on the *same* eight compounds with the *same* two parameters. Only the
 > descriptor differs: chain length **6.0×**, albumin binding **1.9×**.
 > Binding carries roughly three times more information than chain length
 > does.
 >
 > **But chain length is not the right thing to beat.** Add head group and a
-> structure-only model reaches **2.4×** (S2). Measured binding still wins,
+> structure-only model reaches **2.4×** (QS2). Measured binding still wins,
 > and the mechanistic chain wins again at 1.3× on one parameter — but the
 > honest gap between "structure you can look up" and "a binding constant you
 > must measure" is **2.4× against 1.3× on the median, and 10.8× against
@@ -76,16 +77,32 @@ fitted to this target set can honestly claim better than that, which makes
 
 ## Model naming
 
-| family | needs | models |
-|---|---|---|
-| **S** | structure only — chain length, head group | S1, S2, S3, S4 |
-| **B** | a measured albumin $\log K$ | B1, B2, B3, B4 |
-| **M** | $\log K$ or measured $f_u$, **and** a volume | M0, M1, M2, M3 |
+Two letters carry the information a reader needs before looking at any score:
+**what the model is fitted on**, and **what you must have in hand to apply
+it.**
 
-Numbered by increasing complexity within each family. An earlier draft used
-M1 / M2a / M2b / M4 and Q1–Q8, which were neither ordered nor grouped. The
-mapping is M1→M0, M2a→M1, M2b→M2, M4→M3, Q1→S1, Q7→S2, Q4→S3, Q5→S4,
-Q2→B1, Q3→B2, Q6→B3, Q8→B4.
+| family | prefix means | what you must have | models |
+|---|---|---|---|
+| **QS** | **Q**uantitative regression, **S**tructure input | a structure — nothing measured | QS1, QS2, QS3, QS4 |
+| **QK** | **Q**uantitative regression, **K** = $\log K$ input | a measured albumin $\log K$ | QK1, QK2, QK3, QK4 |
+| **M** | **M**echanistic chain | $\log K$ or measured $f_u$, **and** a volume | M0, M1, M2, M3 |
+
+Numbered by increasing complexity within each family.
+
+**A caveat on the letter Q, which the terminology section below develops.**
+Only the **QS** models are QSARs in the strict sense — a *structural*
+descriptor in, a property out. The **QK** models take a *measured property*
+($\log K$) and predict another property, which is a property–property
+relationship, not a QSAR; you cannot apply one to a compound nobody has
+measured. The shared **Q** marks them as the same *kind of object* — a
+least-squares fit on $\log_{10} t_{1/2}$ with no mechanism in it — and the
+second letter is precisely what separates them. The distinction is not
+cosmetic: it is the difference between a model that can screen a novel PFAS
+and one that cannot.
+
+An earlier draft used M1 / M2a / M2b / M4 and Q1–Q8, which were neither
+ordered nor grouped. The mapping is M1→M0, M2a→M1, M2b→M2, M4→M3, Q1→QS1,
+Q7→QS2, Q4→QS3, Q5→QS4, Q2→QK1, Q3→QK2, Q6→QK3, Q8→QK4.
 
 ## How a number gets into this document
 
@@ -1143,26 +1160,27 @@ gone.
 
 ### First, a terminology correction
 
-An earlier draft called S1, B1 and B2 "QSAR comparators". **That was wrong
-for B1, and the distinction matters.**
+An earlier draft called QS1, QK1 and QK2 "QSAR comparators". **That was wrong
+for QK1, and the distinction matters — it is why the model names separate
+them on the second letter.**
 
-- **S1** is a genuine QSAR: a *structural* descriptor (count the carbons) in,
+- **QS1** is a genuine QSAR: a *structural* descriptor (count the carbons) in,
   a property out.
-- **B1** takes a **measured property**, $\log K$, and predicts another
+- **QK1** takes a **measured property**, $\log K$, and predicts another
   property. That is a property–property relationship, not a QSAR. You cannot
   apply it to a compound nobody has measured.
 
 So the fair question is: **what happens to a real QSAR routed through
-binding?** Call it S3 — predict $\log K$ from structure, then half-life from
+binding?** Call it QS3 — predict $\log K$ from structure, then half-life from
 the predicted $\log K$:
 
 | | fitted | median | worst |
 |---|---|---|---|
-| S1 — chain length → $t_{1/2}$ | 2 | 6.0× | 33.3× |
-| B1 — **measured** $\log K$ → $t_{1/2}$ | 2 | **1.9×** | 4.8× |
-| S3 — chain length → $\log K$ → $t_{1/2}$ | 3 | **6.0×** | 45.6× |
+| QS1 — chain length → $t_{1/2}$ | 2 | 6.0× | 33.3× |
+| QK1 — **measured** $\log K$ → $t_{1/2}$ | 2 | **1.9×** | 4.8× |
+| QS3 — chain length → $\log K$ → $t_{1/2}$ | 3 | **6.0×** | 45.6× |
 
-**S3 lands exactly back on S1.** Routing through a *predicted* binding
+**QS3 lands exactly back on QS1.** Routing through a *predicted* binding
 constant recovers nothing, because the structure → $\log K$ step is where the
 information is lost:
 
@@ -1180,7 +1198,7 @@ Chain length assigns one $\log K$ per carbon count, so it cannot see that
 an order of magnitude harder than PFHpA at C7. $r = 0.72$ between chain
 length and $\log K$ sounds respectable and is not nearly enough.
 
-> **The practical conclusion, and it is actionable.** B1's entire advantage
+> **The practical conclusion, and it is actionable.** QK1's entire advantage
 > comes from $\log K$ being **measured**. For a novel PFAS with no binding
 > measurement you are back at 6×, and binding theory offers nothing. For one
 > *with* a measurement you get 1.9×, or 1.3× through the mechanistic chain.
@@ -1198,15 +1216,15 @@ leave-one-out, $n=8$.
 | | par | median | worst |
 |---|---|---|---|
 | **structure only — usable on an unmeasured compound** | | | |
-| S1 — chain length | 2 | 6.0× | 33.3× |
-| **S2 — chain length + head group** | 3 | **2.4×** | 10.8× |
-| S3 — chain length → $\log K$ → $t_{1/2}$ | 3 | 6.0× | 45.6× |
-| S4 — chain + head group → $\log K$ → $t_{1/2}$ | 4 | 2.9× | **8.6×** |
+| QS1 — chain length | 2 | 6.0× | 33.3× |
+| **QS2 — chain length + head group** | 3 | **2.4×** | 10.8× |
+| QS3 — chain length → $\log K$ → $t_{1/2}$ | 3 | 6.0× | 45.6× |
+| QS4 — chain + head group → $\log K$ → $t_{1/2}$ | 4 | 2.9× | **8.6×** |
 | **needs a measured binding constant** | | | |
-| **B1 — measured $\log K$** | 2 | **1.9×** | 4.8× |
-| B2 — measured $\log K$ + head group | 3 | 2.1× | 5.6× |
-| B3 — measured $\log K$ + chain length | 3 | 2.3× | 5.4× |
-| B4 — measured $\log K$ + chain + head group | 4 | 2.8× | 6.8× |
+| **QK1 — measured $\log K$** | 2 | **1.9×** | 4.8× |
+| QK2 — measured $\log K$ + head group | 3 | 2.1× | 5.6× |
+| QK3 — measured $\log K$ + chain length | 3 | 2.3× | 5.4× |
+| QK4 — measured $\log K$ + chain + head group | 4 | 2.8× | 6.8× |
 | **M1 — mechanistic chain** | **1** | **1.3×** | **3.6×** |
 
 ### 1. Head group is the descriptor that matters
@@ -1224,7 +1242,7 @@ which cannot tell PFBA from PFBS at C4.
 
 ### 2. But routing through $\log K$ still buys nothing
 
-S4 (2.9×) is no better than S2 (2.4×) on the same descriptors used directly.
+QS4 (2.9×) is no better than QS2 (2.4×) on the same descriptors used directly.
 **If you must predict binding, predict the half-life instead** — you lose a
 step and a parameter and gain nothing.
 
@@ -1426,7 +1444,7 @@ The ladder reports medians. Here is the same information **per compound**, so
 you can see where each model wins and loses rather than only how often.
 Every number is leave-one-out.
 
-| PFAS | nC | obs (d) | NULL | S1 | B1 | M0 | **M1** | M2 | M3 |
+| PFAS | nC | obs (d) | NULL | QS1 | QK1 | M0 | **M1** | M2 | M3 |
 |---|---|---|---|---|---|---|---|---|---|
 | PFBA | 4 | 3 | 194× | 33.3× | 1.8× | 5.5× | **1.2×** | 1.4× | 1.3× |
 | PFBS | 4 | 44 | 9.1× | 2.9× | 1.4× | 7.1× | **1.1×** | 1.2× | 1.1× |
@@ -1447,7 +1465,7 @@ fitted model.
 
 **Where they disagree, the compound is telling you its inputs are uncertain,
 not that one model is right.** PFNA is the clearest case: all three
-mechanistic models miss it by about 3×, and the pure binding regression B1
+mechanistic models miss it by about 3×, and the pure binding regression QK1
 does *better* at 2.4×. That says the **kidney term** fails for PFNA, not the
 binding — consistent with its $T_i$ resting on Abraham's $n=1$ route split,
 which measured renal clearance disagrees with.
