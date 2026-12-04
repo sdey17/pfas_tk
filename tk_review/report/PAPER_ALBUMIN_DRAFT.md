@@ -55,64 +55,107 @@ unbound fraction, tubular reabsorption, read-across
 
 ## Introduction
 
-Risk assessment for per- and polyfluoroalkyl substances (PFAS) rests on an
-unusually thin kinetic base. The elimination half-life sets the relationship
-between an external dose and the internal concentration that toxicity is
-anchored to, and for PFAS that half-life is measured in months to years. Only
-a handful of compounds have one. Each was obtained from a cohort whose
-exposure ceased at a known time and whose serum was followed for long enough
-to resolve a decay slope — occupational retirees, a contaminated
-drinking-water community, a blood-donor series. Such cohorts are rare,
-expensive, slow, and cannot be created on demand for the thousands of PFAS in
-commerce.
+Every health-protective value derived for a per- and polyfluoroalkyl substance
+(PFAS) passes through one kinetic step. Toxicity is anchored to an internal
+serum concentration; exposure is regulated as an external dose; and the two
+are connected by clearance, which for a first-order system is
+$\ln 2\,V_d/t_{1/2}$. At steady state the serum concentration per unit of
+daily intake is simply the reciprocal of that clearance, so **the half-life
+and the volume of distribution together set the dose–serum conversion on which
+the entire derivation rests.** California's 2024 Public Health Goals for PFOA
+and PFOS turn on exactly this quantity, as do the US EPA IRIS assessments for
+PFBA, PFHxA, PFHxS, PFNA and PFDA.
 
-The standard substitute is structural read-across: assign an untested compound
-the half-life of a tested one with similar chain length and head group, or
-regress half-life on chain length. This is defensible as a stopgap and weak as
-science. Chain length is not a mechanism; it is a proxy for one. The mechanism
-it stands proxy for is well understood in outline. PFAS are extensively bound
-to serum albumin; only the unbound fraction is presented to the glomerulus;
-what is filtered is substantially reabsorbed in the proximal tubule by
-transporters that also handle endogenous organic anions. Each of those three
-steps is measurable, and the first — binding — is measurable in a plate assay
-in a day.
+For PFAS that conversion is unusually hard to obtain and unusually
+consequential. The half-lives are measured in years, so resolving one requires
+a cohort whose exposure ceased at a known date and whose serum was then
+followed for a comparable period — occupational retirees, a contaminated
+drinking-water community, a firefighting cohort after foam replacement. Such
+cohorts are rare, slow, and cannot be commissioned. **We identified eight PFAS
+with a human half-life meeting the selection criteria of a current regulatory
+derivation.** There are thousands in commerce, and the list of those detected
+in human serum grows faster than the list of those with kinetics.
 
-That juxtaposition frames the question this paper asks. **If binding is the
-channel through which structure acts on half-life, then a measured binding
-constant should beat a structural descriptor, and should beat it at equal
-model complexity.** If instead binding is one covariate among several, adding
-structure to it should help. The two possibilities make opposite predictions
-and can be separated with the data that already exist.
+A literature sweep conducted for this work (to December 2026) found **no human
+half-life published for any compound outside those eight that also has an
+albumin binding constant**. That is not a gap that is closing. It is the
+practical problem this paper addresses.
+
+### What is currently done, and why it is unsatisfying
+
+In the absence of a measured half-life, the usual substitute is structural
+read-across: assign the untested compound the kinetics of a tested one of
+similar chain length and head group, or regress half-life on carbon number.
+This is a reasonable stopgap and a poor mechanism. Chain length does not
+clear anything; it is a proxy for processes that do.
+
+Those processes are known in outline and, importantly, are *measurable*. PFAS
+are extensively bound to serum albumin, and only the unbound fraction is
+presented to the glomerulus. What is filtered is then substantially reabsorbed
+in the proximal tubule by transporters that also handle endogenous organic
+anions. The first step — binding — can be measured in vitro in a day, on a
+compound that has never been given to a person.
+
+**The question this paper asks is therefore a practical one: can a one-day
+in-vitro measurement stand in for a multi-year cohort, and with what honest
+uncertainty?**
+
+### Approach
 
 We assembled the eight PFAS for which a human half-life, a defensible human
-volume of distribution, and an albumin binding constant all exist, and
-evaluated thirteen models on them under a common cross-validation. The models
-span the range of what a practitioner might actually use: a null model, four
-regressions on structure alone, four regressions on measured binding, and four
-variants of the mechanistic chain. We report where each lands, which inputs
-each requires, and — because the sample is eight — how much of the apparent
-ordering survives deleting any one compound.
+volume of distribution and an albumin binding constant all exist, and
+evaluated thirteen models on them under a single leave-one-out
+cross-validation. The models span what a practitioner might actually reach
+for: a null model, four regressions on structure alone, four regressions on a
+measured binding constant, and four variants of the mechanistic chain
+$t_{1/2} = \ln 2\,V_d/(f_u\,\mathrm{GFR}\,T)$, in which $T$ is the fraction
+of the filtered load surviving the tubule.
 
-Two features of the analysis deserve flagging at the outset because they
-shaped every number in it.
+The mechanistic chain fits **one** parameter and reaches a median
+leave-one-out error of 1.3×. That result is the paper's load-bearing finding,
+and we emphasise at the outset that it is **invariant to the analysis choices
+we found most contestable** — including the one half-life target where two
+defensible sources disagree by 1.6×, and including whether the unbound
+fraction is derived from binding or measured directly. The comparison between
+regressions on binding and regressions on structure, which an earlier version
+of this work led with, turns out to be *less* stable than the mechanistic
+result, and we report it with that sensitivity attached rather than as a
+headline.
 
-First, **we admitted literature sources by a test rather than by judgement.**
-PFAS kinetic parameters from different laboratories disagree, often by more
-than the effect being studied. A source was allowed to contribute values to a
-series it did not fully cover only if its offset from the host series was
-*constant* across the compounds both covered — because a constant offset is a
-calibration difference that rescaling removes, whereas a varying offset is a
-disagreement about the compounds themselves, which rescaling silently
-launders. Seven of eleven candidate sources failed this test, including two we
-had previously used.
+We then run the chain forward, and the output is the deliverable a risk
+assessor needs: **predicted half-lives with 95% intervals for ten further
+PFAS**, unbound fractions for eleven more that have binding data but no
+applicable volume, and an explicit statement of what the interval is made of
+and what would narrow it.
 
-Second, **the model's single fitted parameter is a lumped residual, and we
-treat it as one.** *T* absorbs tubular reabsorption, active secretion, the
-non-renal route, and every systematic error in the volume of distribution. It
-is not a transporter rate constant and we do not interpret it as one. What it
-does provide is an explicit place where the chain's unknown is quantified,
-bounded, and compared against an independent measurement — which we do, and
-which reveals a discrepancy we report rather than absorb.
+### Three commitments that shaped every number
+
+**Sources were admitted by a test, not by judgement.** PFAS kinetic parameters
+from different laboratories disagree, often by more than the effect under
+study. A source was allowed to contribute values to a series it did not fully
+cover only if its offset from that series was *constant* across the compounds
+both covered — a constant offset is a calibration difference that rescaling
+removes exactly, whereas a varying offset is a disagreement about the
+compounds themselves, which rescaling launders without resolving. Thirteen
+candidate sources were tested this way across binding constants, volumes and
+half-lives, and **eight failed** — five of the nine half-life sources
+(Table S4), both candidate volume donors, and one of the two binding donors.
+Two of our own target sources are among the failures; they are retained
+because they are targets rather than donors, flagged as such, and never
+rescaled.
+
+**The single fitted parameter is a lumped residual and is treated as one.**
+$T$ absorbs tubular reabsorption, active secretion, the non-renal route and
+every systematic error in $V_d$. It is not a transporter rate constant. What
+it provides is one explicit place where the chain's ignorance is quantified,
+bounded by a confidence interval, and checked against an independent
+measurement — which we do, and which exposes a discrepancy we report rather
+than absorb.
+
+**Inputs were chosen before scores were examined.** Where a target choice was
+contestable we fixed it on provenance and then reported what it cost. In the
+one case where this mattered, the adopted choice is the one that makes the
+model look worse.
 
 ---
 
