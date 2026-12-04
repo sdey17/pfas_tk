@@ -1068,8 +1068,12 @@ def qsar(descr, label):
 print("  %-40s %7s %8s" % ("", "median", "worst"))
 fq1 = qsar(lambda c: HUM.loc[c, "n_carbons"], "Q1  log t_half ~ chain length")
 fq2 = qsar(lambda c: LOGK[c], "Q2  log t_half ~ log K (binding only)")
-fq3 = qsar(lambda c: LOGK[c] + 0.5 * (c in {"PFBS", "PFHxS", "PFOS", "PFHpS"}),
-           "Q3  log t_half ~ log K + head group")
+# NOTE: a head-group term is NOT fitted here -- adding one properly needs
+# multiple regression, which the "Structure, binding, or both?" cell does.
+# An earlier version approximated it by adding a fixed 0.5 to the sulfonate
+# logK, which scored 2.5x against the proper fit's 2.1x. Removed, because two
+# numbers for one model in one document is worse than one fewer model.
+fq3 = None
 print()
 _m2a = [fold(fitted_T_model(c, fu_binding, FIT), t_half(c)) for c in FIT]
 print("  %-40s %7.1fx %8.1fx" % ("M2a  mechanistic chain, 1 parameter",
@@ -1090,9 +1094,9 @@ print("   premise tested directly -- albumin binding carries most of the")
 print("   information about how long a PFAS stays in a human, and chain")
 print("   length is a proxy for it rather than the cause.")
 print()
-print("3. ADDING A HEAD-GROUP TERM MAKES Q2 WORSE (2.5x). The same answer")
-print("   the sulfonate split gave: head group is not an independent axis")
-print("   once binding is known.")
+print("3. ADDING A HEAD-GROUP TERM MAKES Q2 WORSE (2.1x, fitted properly in")
+print("   the next cell). The same answer the sulfonate split gave: head")
+print("   group is not an independent axis once binding is known.")
 print()
 print("4. THE MECHANISTIC CHAIN STILL WINS, on ONE fitted parameter against")
 print("   the regressions' two: 1.3x against 1.9x. The gain is modest and")
@@ -1572,7 +1576,6 @@ null = {c: gmean(t_half(x) for x in FIT if x != c) for c in FIT}
 fn = {c: fold(null[c], t_half(c)) for c in FIT}
 rows = [("NULL  one number for all", "0", fn),
         ("Q1    regression on chain length", "2", fq1),
-        ("Q3    regression on logK + head group", "3", fq3),
         ("Q2    regression on logK alone", "2", fq2),
         ("M1    binding f_u, T = 1", "0", f1),
         ("M4    binding f_u, FR + S", "2", f4),

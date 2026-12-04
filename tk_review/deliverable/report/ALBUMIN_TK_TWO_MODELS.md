@@ -12,31 +12,37 @@ $t_{1/2}$ are human experimental values throughout.
 Every model on the same eight compounds, every parameter fitted
 leave-one-out, ordered worst to best.
 
-| model | fitted | median | worst | n |
-|---|---|---|---|---|
-| NULL — one number for all | 0 | 7.3× | 194× | 8 |
-| **Q1 — regression on chain length** | 2 | **6.0×** | 33.3× | 8 |
-| M1 — binding $f_u$, $T=1$ | 0 | 6.4× | 16.5× | 8 |
-| Q3 — regression on $\log K$ + head group | 3 | 2.5× | 5.2× | 8 |
-| **Q2 — regression on $\log K$ alone** | 2 | **1.9×** | 4.8× | 8 |
-| M4 — binding $f_u$, $FR$ + $S$ split | 2 | 1.4× | 3.7× | 8 |
-| M2b — measured $f_u$, $T$ fitted | 1 | 1.4× | 4.0× | 7 |
-| **M2a — binding $f_u$, $T$ fitted** | **1** | **1.3×** | **3.6×** | 8 |
+| model | needs | fitted | median | worst | n |
+|---|---|---|---|---|---|
+| NULL — one number for all | — | 0 | 7.3× | 194× | 8 |
+| M1 — binding $f_u$, $T=1$ | $\log K$ | 0 | 6.4× | 16.5× | 8 |
+| **Q1 — chain length** | structure | 2 | **6.0×** | 33.3× | 8 |
+| **Q7 — chain length + head group** | structure | 3 | **2.4×** | 10.8× | 8 |
+| **Q2 — $\log K$ alone** | $\log K$ | 2 | **1.9×** | 4.8× | 8 |
+| M4 — binding $f_u$, $FR$ + $S$ split | $\log K$, $V_d$ | 2 | 1.4× | 3.7× | 8 |
+| M2b — measured $f_u$, $T$ fitted | measured $f_u$, $V_d$ | 1 | 1.4× | 4.0× | 7 |
+| **M2a — binding $f_u$, $T$ fitted** | $\log K$, $V_d$ | **1** | **1.3×** | **3.6×** | 8 |
 
-> **The premise, tested in one line.** Q1 and Q2 are the *same* regression on
-> the *same* eight compounds with the *same* two parameters. The only
-> difference is the descriptor: chain length gives **6.0×**, albumin binding
-> gives **1.9×**. Binding carries roughly three times more information about
-> a PFAS half-life than chain length does — chain length is a proxy for
-> binding, not the cause.
+The **needs** column is the one that matters in practice: Q1 and Q7 work on a
+compound nobody has measured; everything below them requires a binding
+constant, and the two $M$ models also require a volume.
+
+> **The premise, tested in one line.** Q1 and Q2 are the *same* regression
+> on the *same* eight compounds with the *same* two parameters. Only the
+> descriptor differs: chain length **6.0×**, albumin binding **1.9×**.
+> Binding carries roughly three times more information than chain length
+> does.
 >
-> **Mechanism then beats regression**, 1.3× against 1.9×, on *one* fitted
-> parameter rather than two. That margin is modest and should not be
-> oversold. What the chain buys beyond it is that $f_u$, GFR and $V_d$ are
-> measured quantities, so it predicts compounds outside the fitted range
-> (PFDA at C10, to within its yardstick's resolution) and explains its own
-> failures (PFNA is reabsorbed past what one $\hat T$ can hold). A regression
-> does neither.
+> **But chain length is not the right thing to beat.** Add head group and a
+> structure-only model reaches **2.4×** (Q7). Measured binding still wins,
+> and the mechanistic chain wins again at 1.3× on one parameter — but the
+> honest gap between "structure you can look up" and "a binding constant you
+> must measure" is **2.4× against 1.3× on the median, and 10.8× against
+> 3.6× in the tail.** The tail is where the measurement earns its place.
+>
+> The deeper result is in *Structure, binding, or both?*: adding any
+> structural descriptor to a **measured** $\log K$ makes the fit worse, every
+> time. $\log K$ already carries the structural information that matters.
 
 **A floor on all of these numbers.** The eight targets come from six studies
 that are not mutually calibrated. Among the studies that *do* agree with each
@@ -1096,37 +1102,128 @@ minor route, and most of what leaves does so through bile and is then
 reabsorbed at 97%". The parameter is doing the same arithmetic; its
 mechanistic label was wrong.
 
-## QSAR comparators — what does binding actually buy?
+## Descriptors: what actually predicts a PFAS half-life
 
-Three regressions, each fitted leave-one-out exactly as the mechanistic
-models are, so the numbers are directly comparable.
+Everything on descriptors is in this one section. An earlier draft split it
+across three, with a crude head-group approximation in one of them that
+scored 2.5× where the proper two-descriptor fit gives 2.1×; that version is
+gone.
+
+### First, a terminology correction
+
+An earlier draft called Q1, Q2 and Q3 "QSAR comparators". **That was wrong
+for Q2, and the distinction matters.**
+
+- **Q1** is a genuine QSAR: a *structural* descriptor (count the carbons) in,
+  a property out.
+- **Q2** takes a **measured property**, $\log K$, and predicts another
+  property. That is a property–property relationship, not a QSAR. You cannot
+  apply it to a compound nobody has measured.
+
+So the fair question is: **what happens to a real QSAR routed through
+binding?** Call it Q4 — predict $\log K$ from structure, then half-life from
+the predicted $\log K$:
 
 | | fitted | median | worst |
 |---|---|---|---|
-| Q1 — $\log t_{1/2} \sim$ chain length | 2 | **6.0×** | 33.3× |
-| Q3 — $\log t_{1/2} \sim \log K$ + head group | 3 | 2.5× | 5.2× |
-| Q2 — $\log t_{1/2} \sim \log K$ | 2 | **1.9×** | 4.8× |
-| M2a — mechanistic chain | **1** | **1.3×** | 3.6× |
+| Q1 — chain length → $t_{1/2}$ | 2 | 6.0× | 33.3× |
+| Q2 — **measured** $\log K$ → $t_{1/2}$ | 2 | **1.9×** | 4.8× |
+| Q4 — chain length → $\log K$ → $t_{1/2}$ | 3 | **6.0×** | 45.6× |
 
-**1. Chain length is a poor descriptor** — 6.0× median, 33× worst, on two
-fitted parameters. The familiar "half-life rises with chain length" is true
-as a trend and nearly useless as a predictor: it cannot separate PFBA from
-PFBS at C4, which differ 15-fold, nor PFOA from PFOS at C8.
+**Q4 lands exactly back on Q1.** Routing through a *predicted* binding
+constant recovers nothing, because the structure → $\log K$ step is where the
+information is lost:
 
-**2. Binding alone is three times better.** Q2 is the same regression, same
-compounds, same two parameters, with $\log K$ substituted for chain length:
-**1.9× against 6.0×**. This is the project's premise tested in one line —
-albumin binding carries most of the information, and chain length is a proxy
-for it rather than the cause.
+| PFAS | nC | $\log K$ observed | predicted from nC | error |
+|---|---|---|---|---|
+| PFBA | 4 | 2.33 | 3.19 | +0.86 |
+| PFBS | 4 | 3.26 | 3.19 | −0.07 |
+| PFHxS | 6 | 4.77 | 3.95 | −0.82 |
+| PFHpS | 7 | 5.49 | 4.34 | **−1.15** |
+| PFOA | 8 | 4.48 | 4.72 | +0.24 |
+| PFOS | 8 | 4.62 | 4.72 | +0.10 |
 
-**3. A head-group term makes it worse** (2.5×), the same answer the sulfonate
-$\hat T$ split gave: head group is not an independent axis once binding is
-known.
+Chain length assigns one $\log K$ per carbon count, so it cannot see that
+**PFBA and PFBS differ 8.5-fold in $K$ at the same C4**, or that PFHpS binds
+an order of magnitude harder than PFHpA at C7. $r = 0.72$ between chain
+length and $\log K$ sounds respectable and is not nearly enough.
 
-**4. Mechanism still wins** on half the parameters, 1.3× against 1.9×. The
-margin is modest. What it buys beyond the number is that $f_u$, GFR and $V_d$
-are measured, so the chain reaches compounds outside the fitted range and
-explains its own failures.
+> **The practical conclusion, and it is actionable.** Q2's entire advantage
+> comes from $\log K$ being **measured**. For a novel PFAS with no binding
+> measurement you are back at 6×, and binding theory offers nothing. For one
+> *with* a measurement you get 1.9×, or 1.3× through the mechanistic chain.
+>
+> **One cheap in-vitro albumin-binding assay buys a threefold improvement in
+> half-life prediction** — against the alternative of waiting years for a
+> human serum-decay cohort. That is the recommendation this work supports.
+
+
+### The full grid
+
+Two questions, with the full grid rather than one comparison. All
+leave-one-out, $n=8$.
+
+| | par | median | worst |
+|---|---|---|---|
+| **structure only — usable on an unmeasured compound** | | | |
+| Q1 — chain length | 2 | 6.0× | 33.3× |
+| **Q7 — chain length + head group** | 3 | **2.4×** | 10.8× |
+| Q4 — chain length → $\log K$ → $t_{1/2}$ | 3 | 6.0× | 45.6× |
+| Q5 — chain + head group → $\log K$ → $t_{1/2}$ | 4 | 2.9× | **8.6×** |
+| **needs a measured binding constant** | | | |
+| **Q2 — measured $\log K$** | 2 | **1.9×** | 4.8× |
+| Q3 — measured $\log K$ + head group | 3 | 2.1× | 5.6× |
+| Q6 — measured $\log K$ + chain length | 3 | 2.3× | 5.4× |
+| Q8 — measured $\log K$ + chain + head group | 4 | 2.8× | 6.8× |
+| **M2a — mechanistic chain** | **1** | **1.3×** | **3.6×** |
+
+### 1. Head group is the descriptor that matters
+
+| predicting $\log K$ from structure | median \|error\| | worst |
+|---|---|---|
+| chain length | 0.95 log | 1.47 log |
+| **chain length + head group** | **0.51 log** | 1.13 log |
+
+Adding head group takes a structure-only QSAR from **6.0× to 2.4×** and
+halves the error in predicting $\log K$. **This corrects an earlier section
+of this document**, which concluded that a QSAR routed through binding
+"recovers nothing" — that was an artefact of using chain length by itself,
+which cannot tell PFBA from PFBS at C4.
+
+### 2. But routing through $\log K$ still buys nothing
+
+Q5 (2.9×) is no better than Q7 (2.4×) on the same descriptors used directly.
+**If you must predict binding, predict the half-life instead** — you lose a
+step and a parameter and gain nothing.
+
+### 3. Adding structure to a *measured* $\log K$ makes it worse — every time
+
+$$1.9\times \;\rightarrow\; 2.1\times \;\rightarrow\; 2.3\times \;\rightarrow\; 2.8\times$$
+
+as head group, then chain length, then both are added. At $n=8$ that is
+partly overfitting, but the direction is consistent across every
+combination, and it is the mechanistically interesting result:
+
+> **$\log K$ already contains the structural information that matters.
+> Binding is not one descriptor among several — it is the channel through
+> which structure acts on the half-life.**
+
+That is a stronger claim than "binding predicts well", and it is the one the
+paper should make. It also explains why the mechanistic chain, which uses
+$f_u$ and nothing structural, beats every regression here.
+
+### What this does to the recommendation
+
+An earlier section claimed the binding assay buys a **threefold**
+improvement. **Against chain length alone it does. Against the best
+structure-only model it does not**: 2.4× → 1.3× on the median, and
+10.8× → 3.6× on the worst case.
+
+Still worth running — and worth most where it matters, in the tail, where a
+structural QSAR is wrong by an order of magnitude and the measurement keeps
+it inside 4×. But the honest figure is **under twofold on the median**, not
+threefold.
+
 
 ## Reabsorption, from measured clearance and maternal transfer
 
@@ -1378,120 +1475,6 @@ half-life with a stated interval and a stated domain. That is the deliverable
 - **Any animal value** — except where an agency adopted one for humans and
   said so (PFBS, macaque), which is flagged in the $V_d$ table.
 
-## Structure, binding, or both?
-
-Two questions, with the full grid rather than one comparison. All
-leave-one-out, $n=8$.
-
-| | par | median | worst |
-|---|---|---|---|
-| **structure only — usable on an unmeasured compound** | | | |
-| Q1 — chain length | 2 | 6.0× | 33.3× |
-| **Q7 — chain length + head group** | 3 | **2.4×** | 10.8× |
-| Q4 — chain length → $\log K$ → $t_{1/2}$ | 3 | 6.0× | 45.6× |
-| Q5 — chain + head group → $\log K$ → $t_{1/2}$ | 4 | 2.9× | **8.6×** |
-| **needs a measured binding constant** | | | |
-| **Q2 — measured $\log K$** | 2 | **1.9×** | 4.8× |
-| Q3 — measured $\log K$ + head group | 3 | 2.1× | 5.6× |
-| Q6 — measured $\log K$ + chain length | 3 | 2.3× | 5.4× |
-| Q8 — measured $\log K$ + chain + head group | 4 | 2.8× | 6.8× |
-| **M2a — mechanistic chain** | **1** | **1.3×** | **3.6×** |
-
-### 1. Head group is the descriptor that matters
-
-| predicting $\log K$ from structure | median \|error\| | worst |
-|---|---|---|
-| chain length | 0.95 log | 1.47 log |
-| **chain length + head group** | **0.51 log** | 1.13 log |
-
-Adding head group takes a structure-only QSAR from **6.0× to 2.4×** and
-halves the error in predicting $\log K$. **This corrects an earlier section
-of this document**, which concluded that a QSAR routed through binding
-"recovers nothing" — that was an artefact of using chain length by itself,
-which cannot tell PFBA from PFBS at C4.
-
-### 2. But routing through $\log K$ still buys nothing
-
-Q5 (2.9×) is no better than Q7 (2.4×) on the same descriptors used directly.
-**If you must predict binding, predict the half-life instead** — you lose a
-step and a parameter and gain nothing.
-
-### 3. Adding structure to a *measured* $\log K$ makes it worse — every time
-
-$$1.9\times \;\rightarrow\; 2.1\times \;\rightarrow\; 2.3\times \;\rightarrow\; 2.8\times$$
-
-as head group, then chain length, then both are added. At $n=8$ that is
-partly overfitting, but the direction is consistent across every
-combination, and it is the mechanistically interesting result:
-
-> **$\log K$ already contains the structural information that matters.
-> Binding is not one descriptor among several — it is the channel through
-> which structure acts on the half-life.**
-
-That is a stronger claim than "binding predicts well", and it is the one the
-paper should make. It also explains why the mechanistic chain, which uses
-$f_u$ and nothing structural, beats every regression here.
-
-### What this does to the recommendation
-
-An earlier section claimed the binding assay buys a **threefold**
-improvement. **Against chain length alone it does. Against the best
-structure-only model it does not**: 2.4× → 1.3× on the median, and
-10.8× → 3.6× on the worst case.
-
-Still worth running — and worth most where it matters, in the tail, where a
-structural QSAR is wrong by an order of magnitude and the measurement keeps
-it inside 4×. But the honest figure is **under twofold on the median**, not
-threefold.
-
-## A correction: Q2 is not a QSAR
-
-I called Q1, Q2 and Q3 "QSAR comparators" throughout. **That was wrong for
-Q2, and the distinction matters.**
-
-- **Q1** is a genuine QSAR: a *structural* descriptor (count the carbons) in,
-  a property out.
-- **Q2** takes a **measured property**, $\log K$, and predicts another
-  property. That is a property–property relationship, not a QSAR. You cannot
-  apply it to a compound nobody has measured.
-
-So the fair question is: **what happens to a real QSAR routed through
-binding?** Call it Q4 — predict $\log K$ from structure, then half-life from
-the predicted $\log K$:
-
-| | fitted | median | worst |
-|---|---|---|---|
-| Q1 — chain length → $t_{1/2}$ | 2 | 6.0× | 33.3× |
-| Q2 — **measured** $\log K$ → $t_{1/2}$ | 2 | **1.9×** | 4.8× |
-| Q4 — chain length → $\log K$ → $t_{1/2}$ | 3 | **6.0×** | 45.6× |
-
-**Q4 lands exactly back on Q1.** Routing through a *predicted* binding
-constant recovers nothing, because the structure → $\log K$ step is where the
-information is lost:
-
-| PFAS | nC | $\log K$ observed | predicted from nC | error |
-|---|---|---|---|---|
-| PFBA | 4 | 2.33 | 3.19 | +0.86 |
-| PFBS | 4 | 3.26 | 3.19 | −0.07 |
-| PFHxS | 6 | 4.77 | 3.95 | −0.82 |
-| PFHpS | 7 | 5.49 | 4.34 | **−1.15** |
-| PFOA | 8 | 4.48 | 4.72 | +0.24 |
-| PFOS | 8 | 4.62 | 4.72 | +0.10 |
-
-Chain length assigns one $\log K$ per carbon count, so it cannot see that
-**PFBA and PFBS differ 8.5-fold in $K$ at the same C4**, or that PFHpS binds
-an order of magnitude harder than PFHpA at C7. $r = 0.72$ between chain
-length and $\log K$ sounds respectable and is not nearly enough.
-
-> **The practical conclusion, and it is actionable.** Q2's entire advantage
-> comes from $\log K$ being **measured**. For a novel PFAS with no binding
-> measurement you are back at 6×, and binding theory offers nothing. For one
-> *with* a measurement you get 1.9×, or 1.3× through the mechanistic chain.
->
-> **One cheap in-vitro albumin-binding assay buys a threefold improvement in
-> half-life prediction** — against the alternative of waiting years for a
-> human serum-decay cohort. That is the recommendation this work supports.
-
 ## Species: binding is conserved, half-lives are not
 
 If albumin binding governed PFAS persistence, species that bind similarly
@@ -1570,8 +1553,11 @@ hardest, flattening the chain-length trend the model needs. Across eleven
 studies, $\rho$(log albumin concentration, chain-length slope) $=-0.59$; every
 study above 100 µM albumin returns a flat slope.
 
-**Binding, not chain length, is what carries the signal.** Same regression,
-same compounds, same two parameters: chain length 6.0×, $\log K$ 1.9×.
+**Binding, not chain length, is what carries the signal** — but structure is
+not helpless. Same regression, same compounds, same two parameters: chain
+length 6.0×, $\log K$ 1.9×. Add head group to the structural model and it
+reaches 2.4×, so the real gap between look-up and measurement is 2.4× against
+1.3×, widening to 10.8× against 3.6× in the tail.
 
 **The kidney buys the rest.** M1 → M2a, with $f_u$ held fixed, is the single
 largest mechanistic step: 6.4× → 1.3× on the median.
