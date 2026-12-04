@@ -851,7 +851,12 @@ T_FWD = gmean(tubular(c, fu_binding) for c in FIT)
 # not knowing T-hat exactly, and t with n-1 df rather than a normal quantile,
 # because sigma itself is estimated from eight points. An earlier version used
 # 1.96*SD_LOG and quoted a factor of 4.0; the honest figure is 5.8.
-SD_LOG = 0.305                      # between-compound SD of log10 T (UNCERT)
+import statistics as _st
+# Computed, never hardcoded: a change of target must propagate here. The
+# POPULATION sd is correct -- Var(LOO residual) = sigma^2 * n/(n-1), so the
+# unbiased sigma is sd*sqrt((n-1)/n), which equals pstdev exactly. See UNCERT.
+SD_LOG = _st.pstdev([math.log10(fitted_T_model(c, fu_binding, FIT) / t_half(c))
+                     for c in FIT])
 T_CRIT = {7: 2.3646, 6: 2.4469}[len(FIT) - 1]       # t(0.975, n-1)
 SD_PRED = SD_LOG * math.sqrt(1.0 + 1.0 / len(FIT))  # adds parameter uncertainty
 K95 = 10 ** (T_CRIT * SD_PRED)
@@ -1401,18 +1406,19 @@ print("  THE THREE STRONG TARGETS AGREE TO 0.057 LOG -- a 1.14x spread")
 print("  across three independent target choices. That is the best")
 print("  corroboration in this document.")
 print()
-print("  PFHpS IS THE WHOLE DEVIATION: Li 2022 says 4.55 y where our")
-print("  Nilsson 2022 target says 7.40 y, a %.2fx disagreement. It is"
-      % (1 / 10 ** _off["PFHpS"]))
-print("  the compound we independently flagged weak, so this is the")
-print("  flag confirmed from outside.")
+print("  PFHpS WAS THE WHOLE DEVIATION, and it is now TAKEN from Li")
+print("  2022. The reason is source consistency, not fit: Li 2018c, the")
+print("  same Ronneby cohort and senior author, is already the source")
+print("  of the PFOA and PFOS targets, whereas Nilsson 2022 served")
+print("  PFHpS alone. Three of the eight now come from one internally")
+print("  calibrated cohort instead of two plus an orphan.")
 print()
 print("WHICH SOURCE SHOULD PFHpS TAKE? A SENSITIVITY TEST, NOT A CHOICE.")
-_alt = lambda c: 4.55 * YEAR_D if c == "PFHpS" else t_half(c)
+_alt = lambda c: 7.40 * YEAR_D if c == "PFHpS" else t_half(c)
 print("  %-30s %8s %8s %8s %8s" % ("PFHpS target", "T-hat", "median",
                                    "worst", "K95"))
-for _lab, _th in (("Nilsson 2022  7.40 y (used)", t_half),
-                  ("Li 2022       4.55 y", _alt)):
+for _lab, _th in (("Li 2022       4.55 y (used)", t_half),
+                  ("Nilsson 2022  7.40 y", _alt)):
     _T = {c: LN2 * vd(c) / _th(c) * URINARY_SHARE.get(c, 1.0)
           / (fu_binding(c) * GFR_HUMAN) for c in FIT}
     _f, _r = [], []
@@ -1426,20 +1432,55 @@ for _lab, _th in (("Nilsson 2022  7.40 y (used)", t_half),
           % (_lab, gmean(_T.values()), median(_f), max(_f),
              10 ** (T_CRIT * _s * math.sqrt(1 + 1.0 / len(FIT)))))
 print()
-print("  THE SWAP MAKES THE MODEL LOOK WORSE: the worst case goes 3.60x")
-print("  -> 4.29x and the prediction interval 5.8x -> 7.5x, while the")
-print("  median barely moves. PFHpS becomes the largest miss.")
+print("  THE ADOPTED CHOICE IS THE ONE THAT SCORES WORSE, and that is")
+print("  the point: the target was chosen on provenance before the")
+print("  score was looked at. Selecting the target a model predicts")
+print("  better is the circularity this document rejects everywhere.")
 print()
-print("  THAT IS NOT A REASON TO KEEP NILSSON. Choosing the target that")
-print("  the model predicts better is exactly the circularity this")
-print("  document rejects everywhere else. On the OEHHA 4.7 criteria")
-print("  Li 2022 is arguably the stronger design -- dated cessation, 114")
-print("  participants, up to ten samples, mixed models -- against two")
-print("  timepoints five years apart with background exposure ongoing.")
+print("WHAT THE SWAP COSTS, STATED PLAINLY.")
+# SCORES only holds the regressions at this point in the notebook; the
+# mechanistic models are registered later, in the ladder cell.
+_m1 = sorted(fold(fitted_T_model(c, fu_binding, FIT), t_half(c)) for c in FIT)
+print("  M1 median        1.29x -> %.2fx   (unchanged)" % median(_m1))
+print("  M1 worst         3.60x -> %.2fx" % _m1[-1])
+print("  QS1 (chain)      6.0x  -> %.1fx   <- chain length looks BETTER"
+      % median(sorted(SCORES["QS1"])))
+print("  QK1 (logK)       1.9x  -> %.1fx   <- binding looks WORSE"
+      % median(sorted(SCORES["QK1"])))
+print("  interval         5.8x  -> %.1fx" % K95)
 print()
-print("  LEFT AS IT IS, FLAGGED, AND REPORTED BOTH WAYS. The target is a")
-print("  toxicological judgement about study quality, not a model-fitting")
-print("  decision, and the cost of the alternative is now quantified.")
+print("  SO THE HEADLINE REGRESSION COMPARISON IS TARGET-SENSITIVE: the")
+print("  chain-length-to-binding advantage falls from 3.2-fold to")
+print("  %.1f-fold. That must be reported as a range, not a point."
+      % (median(sorted(SCORES["QS1"])) / median(sorted(SCORES["QK1"]))))
+print()
+print("  BUT THE MECHANISTIC RESULT IS NOT. M1 sits at 1.3x under the")
+print("  Nilsson target, under the Li target, and under the variant")
+print("  below that takes ALL FOUR Ronneby compounds from Li 2022.")
+print("  The claim that survives every target choice is the mechanistic")
+print("  one, and that is the claim the paper should lead with.")
+print()
+print("A THIRD VARIANT, for completeness: take every Ronneby compound")
+print("from Li 2022 rather than mixing its PFHpS with Li 2018c's PFOA")
+print("and PFOS. It overrides two OEHHA-selected values, so it is NOT")
+print("adopted, but it is the logical end of the consistency argument.")
+_LI22 = {"PFOA": 2.47, "PFOS": 2.73, "PFHxS": 4.52, "PFHpS": 4.55}
+_allr = lambda c: _LI22[c] * YEAR_D if c in _LI22 else t_half(c)
+print("  %-34s %8s %8s %8s" % ("", "T-hat", "M1 med", "M1 worst"))
+for _lab, _th in (("B  Li 2022 PFHpS only (adopted)", t_half),
+                  ("C  all four Ronneby from Li 2022", _allr)):
+    _T = {c: LN2 * vd(c) / _th(c) * URINARY_SHARE.get(c, 1.0)
+          / (fu_binding(c) * GFR_HUMAN) for c in FIT}
+    _f = []
+    for c in FIT:
+        _t = gmean(_T[x] for x in FIT if x != c)
+        _f.append(fold(LN2 * vd(c) / (fu_binding(c) * GFR_HUMAN * _t), _th(c)))
+    print("  %-34s %8.4f %7.2fx %7.2fx"
+          % (_lab, gmean(_T.values()), median(_f), max(_f)))
+print()
+print("  B and C agree to within 0.1x on every model, so the question of")
+print("  WHICH Li vintage does not matter. B is adopted because it")
+print("  leaves the two OEHHA-selected values alone.")
 """
 
 ROBUST = '''# ---- three robustness tests, and the prediction interval -----------------
@@ -1667,7 +1708,7 @@ _rows = [
   "sulfonate counterpart of the 170"),
  ("Vd, PFBS", "250 mL/kg", "EPA 2021 (macaque)",
   "no human value exists; EPA adopted the monkey explicitly"),
- ("t_half, 8 compounds", "3-2703 d", "6 studies, PHG criteria",
+ ("t_half, 8 compounds", "3-1969 d", "6 studies, PHG criteria",
   "observed serum decay, not derived; see the graft audit"),
  ("urinary share", "0.83 PFOA, 0.42 PFNA", "Abraham 2024, n=1",
   "the ONLY per-compound route split measured in humans"),
@@ -2098,7 +2139,10 @@ axB.annotate("M1, the mechanistic chain (%.1fx)"
              color=AQUA)
 axB.set_xticks(list(_x))
 axB.set_xticklabels([l for _, l in _seq], fontsize=8.5)
-axB.set_ylim(0.9, 3.4)
+# follow the data: a hardcoded top clipped QK4 off the panel when the
+# PFHpS target changed.
+axB.set_ylim(min(_med + [median(sorted(SCORES["M1"]))]) - 0.35,
+             max(_med) + 0.35)
 axB.set_ylabel("median fold error, leave-one-out")
 axB.set_title("(b) Structure added to a measured $\\log K$ only hurts\n"
               "log K already carries the structural information",

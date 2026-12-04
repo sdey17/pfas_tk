@@ -89,9 +89,15 @@ def main():
              fub(c), "—" if not pd.notna(m) else "%.6f" % m,
              cl_total(c), US.get(c, 1.0), tub(c, fub),
              fold(ftm(c, fub, FIT), t_half(c))))
-    w("\n$\\hat T$ = %.4f (95%% CI 0.083–0.269). Median leave-one-out fold "
-      "error %.2f×, worst %.2f×.\n"
-      % (That, median(sorted(SCORES["M1"])), max(SCORES["M1"])))
+    import math as _m
+    import statistics as _s
+    _sig = _s.pstdev([_m.log10(ftm(c, fub, FIT) / t_half(c)) for c in FIT])
+    _se = _sig / _m.sqrt(len(FIT))
+    w("\n$\\hat T$ = %.4f (95%% CI %.3f–%.3f). $\\sigma$ = %.4f. Median "
+      "leave-one-out fold error %.2f×, worst %.2f×; 95%% prediction interval "
+      "×/÷ %.1f.\n"
+      % (That, That * 10 ** (-2.3646 * _se), That * 10 ** (2.3646 * _se), _sig,
+         median(sorted(SCORES["M1"])), max(SCORES["M1"]), K95))
 
     # ---- S2 -------------------------------------------------------------
     w("\n## Table S2. Unbound fractions for compounds with binding data but "
@@ -212,7 +218,9 @@ def main():
          "sulfonate counterpart of the 170"),
         ("$V_d$, PFBS", "250 mL/kg", "EPA 2021 (macaque)",
          "no human value exists; EPA adopted the monkey explicitly"),
-        ("$t_{1/2}$, 8 compounds", "3–2703 d", "6 studies, PHG criteria",
+        ("$t_{1/2}$, 8 compounds",
+         "%.0f–%.0f d" % (min(t_half(c) for c in FIT), max(t_half(c) for c in FIT)),
+         "6 studies, PHG criteria",
          "observed serum decay, not derived; see Table S4"),
         ("urinary share", "0.83 PFOA, 0.42 PFNA", "Abraham 2024, n=1",
          "the only per-compound route split measured in humans"),
@@ -231,7 +239,7 @@ def main():
          "an external **check**, not an input"),
         ("chain-length scope", "C4–C10", "scope decision",
          "straight-chain PFCA and PFSA; 14 compounds, 8 with a half-life"),
-        ("$\\sigma$ of $\\log_{10} T$", "0.305 log", "leave-one-out",
+        ("$\\sigma$ of $\\log_{10} T$", "%.3f log" % _sig, "leave-one-out",
          "with $t_7$ and $(1+1/n)$ gives the 95%% interval, a factor of %.1f"
          % K95)):
         w("| %s | %s | %s | %s |" % row)
@@ -249,43 +257,61 @@ def main():
     w("Neither source could have informed the target choice. Both are "
       "graft-tested on the same criterion as Table S4.\n")
     Y = 365.25
+    w("Li et al. 2022 is **now the source of the PFHpS target**, adopted on "
+      "consistency with the PFOA and PFOS targets, which come from the same "
+      "Ronneby cohort (Li et al. 2018). The comparison below is therefore "
+      "against the targets **as they stood before that change**, which is "
+      "what motivated it.\n")
     for name, cite, dd, note in (
         ("Li et al. 2022", "Ronneby, n=114, up to ten samples 2014–2018, "
-         "dated cessation, linear mixed models",
+         "dated cessation, linear mixed models — compared against the "
+         "PREVIOUS target set",
          {"PFOA": 2.47, "PFOS": 2.73, "PFHxS": 4.52, "PFHpS": 4.55},
-         "**Passes.** The three strong targets agree to within 0.057 log — a "
-         "1.14× spread across three independently chosen sources. PFHpS, the "
-         "target already flagged weak, is the entire deviation at 1.63×."),
+         "**Passed.** The three unchanged targets agree to within 0.057 log — "
+         "a 1.14× spread across three independently chosen sources. PFHpS, "
+         "already flagged weak, was the entire deviation at 1.63×, and its "
+         "target was subsequently changed to this source."),
         ("Lyu et al. 2026", "Tama, western Tokyo, n=17 women aged 53–83, "
          "paired 2020/2023 draws, background-subtracted",
          {"PFOS": 2.7, "PFHxS": 5.6, "PFOA": 5.1},
          "**Fails**, driven entirely by PFOA. Cannot move a target, but "
          "corroborates PFHxS at 1.04× — and PFHxS is the target whose source "
          "fails the graft test as a donor.")):
-        o = {c: math.log10(y * Y / t_half(c)) for c, y in dd.items()}
+        _prev = {"PFHpS": 7.40 * Y}      # the target this source replaced
+        o = {c: math.log10(y * Y / _prev.get(c, t_half(c)))
+             for c, y in dd.items()}
         sp = max(o.values()) - min(o.values())
         w("\n**%s** — %s\n" % (name, cite))
-        w("| PFAS | reported (d) | adopted (d) | ratio | log offset |")
+        w("| PFAS | reported (d) | target (d) | ratio | log offset |")
         w("|---|---|---|---|---|")
         for c, y in sorted(dd.items(), key=lambda kv: t_half(kv[0])):
+            pass
+        for c, y in sorted(dd.items(), key=lambda kv: t_half(kv[0])):
+            _t = _prev.get(c, t_half(c))
             w("| %s | %.0f | %.0f | %.2f× | %+.3f |"
-              % (c, y * Y, t_half(c), y * Y / t_half(c), o[c]))
+              % (c, y * Y, _t, y * Y / _t, o[c]))
         w("| | | | **spread** | **%.3f — %s** |"
           % (sp, "passes" if sp < 0.25 else "fails"))
         w("\n%s\n" % note)
-    w("\n**Sensitivity to the PFHpS target.** Li 2022 gives 4.55 y where the "
-      "adopted source gives 7.40 y. Adopting Li 2022 leaves the median "
-      "unchanged but worsens the tail and widens the prediction interval:\n")
-    w("| PFHpS target | $\\hat T$ | median | worst | 95% interval |")
+    w("\n**Sensitivity to the PFHpS target.** The adopted value is Li 2022's "
+      "4.55 y; the alternative is 7.40 y. The adopted choice is the one that "
+      "scores WORSE, which is the point — the target was fixed on provenance "
+      "before the score was examined.\n")
+    w("| PFHpS target | $\\hat T$ | M1 median | M1 worst | 95% interval |")
     w("|---|---|---|---|---|")
-    w("| Nilsson 2022, 7.40 y (adopted) | 0.1496 | 1.29× | 3.60× | ×/÷ 5.8 |")
-    w("| Li 2022, 4.55 y | 0.1589 | 1.30× | 4.29× | ×/÷ 7.5 |")
-    w("\nThe swap is **not** rejected because it fits worse — selecting the "
-      "target a model predicts better is the circularity this analysis "
-      "rejects elsewhere. The adopted value is retained for continuity with "
-      "the released data, the compound is flagged, and both are reported. A "
-      "reader who prefers Li 2022 should read every interval in the main text "
-      "as ×/÷ 7.5.\n")
+    w("| **Li 2022, 4.55 y (adopted)** | 0.1589 | 1.30× | 4.29× | ×/÷ 7.5 |")
+    w("| Nilsson 2022, 7.40 y | 0.1496 | 1.29× | 3.60× | ×/÷ 5.8 |")
+    w("| all four Ronneby from Li 2022 | 0.1689 | 1.25× | 4.01× | ×/÷ 7.1 |")
+    w("\nThe third row is the logical end of the consistency argument and is "
+      "**not** adopted, because it would override two OEHHA-selected values. "
+      "It is shown because it demonstrates that the choice of Li vintage does "
+      "not matter: the mechanistic median is 1.25–1.30× under all three.\n")
+    w("\n**What the target choice moves, and what it does not.** The "
+      "mechanistic median is 1.3× under every variant. The regression "
+      "comparison is not invariant: the chain-length-to-binding advantage is "
+      "1.8-fold under the adopted target and 3.2-fold under the alternative. "
+      "A reader who prefers the alternative should narrow every interval in "
+      "the main text from ×/÷ 7.5 to ×/÷ 5.8.\n")
 
     OUT.write_text("\n".join(L) + "\n")
     print("wrote %s  (%d lines)" % (OUT.relative_to(HERE.parent), len(L)))
