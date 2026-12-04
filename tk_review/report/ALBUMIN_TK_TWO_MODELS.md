@@ -1378,6 +1378,72 @@ half-life with a stated interval and a stated domain. That is the deliverable
 - **Any animal value** — except where an agency adopted one for humans and
   said so (PFBS, macaque), which is flagged in the $V_d$ table.
 
+## Structure, binding, or both?
+
+Two questions, with the full grid rather than one comparison. All
+leave-one-out, $n=8$.
+
+| | par | median | worst |
+|---|---|---|---|
+| **structure only — usable on an unmeasured compound** | | | |
+| Q1 — chain length | 2 | 6.0× | 33.3× |
+| **Q7 — chain length + head group** | 3 | **2.4×** | 10.8× |
+| Q4 — chain length → $\log K$ → $t_{1/2}$ | 3 | 6.0× | 45.6× |
+| Q5 — chain + head group → $\log K$ → $t_{1/2}$ | 4 | 2.9× | **8.6×** |
+| **needs a measured binding constant** | | | |
+| **Q2 — measured $\log K$** | 2 | **1.9×** | 4.8× |
+| Q3 — measured $\log K$ + head group | 3 | 2.1× | 5.6× |
+| Q6 — measured $\log K$ + chain length | 3 | 2.3× | 5.4× |
+| Q8 — measured $\log K$ + chain + head group | 4 | 2.8× | 6.8× |
+| **M2a — mechanistic chain** | **1** | **1.3×** | **3.6×** |
+
+### 1. Head group is the descriptor that matters
+
+| predicting $\log K$ from structure | median \|error\| | worst |
+|---|---|---|
+| chain length | 0.95 log | 1.47 log |
+| **chain length + head group** | **0.51 log** | 1.13 log |
+
+Adding head group takes a structure-only QSAR from **6.0× to 2.4×** and
+halves the error in predicting $\log K$. **This corrects an earlier section
+of this document**, which concluded that a QSAR routed through binding
+"recovers nothing" — that was an artefact of using chain length by itself,
+which cannot tell PFBA from PFBS at C4.
+
+### 2. But routing through $\log K$ still buys nothing
+
+Q5 (2.9×) is no better than Q7 (2.4×) on the same descriptors used directly.
+**If you must predict binding, predict the half-life instead** — you lose a
+step and a parameter and gain nothing.
+
+### 3. Adding structure to a *measured* $\log K$ makes it worse — every time
+
+$$1.9\times \;\rightarrow\; 2.1\times \;\rightarrow\; 2.3\times \;\rightarrow\; 2.8\times$$
+
+as head group, then chain length, then both are added. At $n=8$ that is
+partly overfitting, but the direction is consistent across every
+combination, and it is the mechanistically interesting result:
+
+> **$\log K$ already contains the structural information that matters.
+> Binding is not one descriptor among several — it is the channel through
+> which structure acts on the half-life.**
+
+That is a stronger claim than "binding predicts well", and it is the one the
+paper should make. It also explains why the mechanistic chain, which uses
+$f_u$ and nothing structural, beats every regression here.
+
+### What this does to the recommendation
+
+An earlier section claimed the binding assay buys a **threefold**
+improvement. **Against chain length alone it does. Against the best
+structure-only model it does not**: 2.4× → 1.3× on the median, and
+10.8× → 3.6× on the worst case.
+
+Still worth running — and worth most where it matters, in the tail, where a
+structural QSAR is wrong by an order of magnitude and the measurement keeps
+it inside 4×. But the honest figure is **under twofold on the median**, not
+threefold.
+
 ## A correction: Q2 is not a QSAR
 
 I called Q1, Q2 and Q3 "QSAR comparators" throughout. **That was wrong for

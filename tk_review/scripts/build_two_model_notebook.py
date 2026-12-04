@@ -1469,6 +1469,104 @@ print("    at 2.18x, and both are reported.")
 print("  Any animal value -- except where an agency adopted one for humans")
 print("    and said so (PFBS, macaque), which is flagged in the Vd table.")'''
 
+QFULL = '''# ---- structure, binding, or both? ----------------------------------------
+# An earlier cell compared chain length against MEASURED log K and reported
+# that routing a QSAR through a PREDICTED log K recovered nothing. That was
+# true but misleading: the QSAR used was chain length ALONE, which cannot
+# tell PFBA from PFBS. Adding head group changes the picture, so the full
+# grid is run here.
+SULF_SET = {"PFBS", "PFHxS", "PFOS", "PFHpS"}
+_nC = lambda c: float(HUM.loc[c, "n_carbons"])
+_SG = lambda c: 1.0 if c in SULF_SET else 0.0
+_lk = lambda c: LOGK[c]
+_lt = lambda c: math.log10(t_half(c))
+
+
+def _mlr(X, y):
+    k = len(X[0]); n = len(X)
+    A = [[1.0] + list(r) for r in X]
+    M = [[sum(A[i][a] * A[i][b] for i in range(n)) for b in range(k + 1)]
+         + [sum(A[i][a] * y[i] for i in range(n))] for a in range(k + 1)]
+    for i in range(k + 1):
+        M[i][i] += 1e-9
+    for i in range(k + 1):
+        pv = max(range(i, k + 1), key=lambda r: abs(M[r][i])); M[i], M[pv] = M[pv], M[i]
+        for r in range(k + 1):
+            if r != i:
+                f = M[r][i] / M[i][i]
+                for cc in range(i, k + 2):
+                    M[r][cc] -= f * M[i][cc]
+    return [M[i][k + 1] / M[i][i] for i in range(k + 1)]
+
+
+def _loo(ds, label, npar, two_step=False):
+    f = []
+    for c in FIT:
+        pool = [x for x in FIT if x != c]
+        if two_step:
+            bk = _mlr([[d(x) for d in ds] for x in pool], [_lk(x) for x in pool])
+            kh = bk[0] + sum(b * d(c) for b, d in zip(bk[1:], ds))
+            bt = _mlr([[_lk(x)] for x in pool], [_lt(x) for x in pool])
+            pr = bt[0] + bt[1] * kh
+        else:
+            b = _mlr([[d(x) for d in ds] for x in pool], [_lt(x) for x in pool])
+            pr = b[0] + sum(bi * d(c) for bi, d in zip(b[1:], ds))
+        f.append(fold(10 ** pr, t_half(c)))
+    print("  %-44s %3d %7.1fx %8.1fx" % (label, npar, median(f), max(f)))
+
+
+print("  %-44s %3s %7s %8s" % ("", "par", "median", "worst"))
+print("  STRUCTURE ONLY -- usable on a compound nobody has measured")
+_loo([_nC], "Q1  chain length", 2)
+_loo([_nC, _SG], "Q7  chain length + head group", 3)
+_loo([_nC], "Q4  chain length -> logK -> t_half", 3, True)
+_loo([_nC, _SG], "Q5  chain + head group -> logK -> t_half", 4, True)
+print()
+print("  NEEDS A MEASURED BINDING CONSTANT")
+_loo([_lk], "Q2  measured logK", 2)
+_loo([_lk, _SG], "Q3  measured logK + head group", 3)
+_loo([_lk, _nC], "Q6  measured logK + chain length", 3)
+_loo([_lk, _nC, _SG], "Q8  measured logK + chain + head group", 4)
+print()
+_m = [fold(fitted_T_model(c, fu_binding, FIT), t_half(c)) for c in FIT]
+print("  %-44s %3d %7.1fx %8.1fx" % ("M2a  mechanistic chain", 1, median(_m), max(_m)))
+print()
+print("HOW WELL CAN STRUCTURE PREDICT logK? leave-one-out absolute error")
+for nm, ds in (("chain length", [_nC]), ("chain length + head group", [_nC, _SG])):
+    e = []
+    for c in FIT:
+        pool = [x for x in FIT if x != c]
+        b = _mlr([[d(x) for d in ds] for x in pool], [_lk(x) for x in pool])
+        e.append(abs(b[0] + sum(bi * d(c) for bi, d in zip(b[1:], ds)) - _lk(c)))
+    e.sort()
+    print("   %-28s median %.2f log, worst %.2f log" % (nm, e[len(e) // 2], e[-1]))
+print()
+print("THREE CONCLUSIONS, two of which correct earlier cells.")
+print()
+print("1. HEAD GROUP IS THE DESCRIPTOR THAT MATTERS, not chain length alone.")
+print("   Adding it takes a structure-only QSAR from 6.0x to 2.4x, and halves")
+print("   the error in predicting logK from structure (0.95 -> 0.51 log).")
+print("   An earlier cell said a QSAR routed through binding 'recovers")
+print("   nothing'. That was an artefact of using chain length by itself.")
+print()
+print("2. BUT ROUTING THROUGH logK STILL BUYS NOTHING. Q5 (2.9x) is no")
+print("   better than Q7 (2.4x) using the same descriptors directly. If you")
+print("   must predict binding, predict the half-life instead.")
+print()
+print("3. ADDING STRUCTURE TO A MEASURED logK MAKES IT WORSE, every time:")
+print("   1.9x -> 2.1x -> 2.3x -> 2.8x as descriptors are added. At n=8 that")
+print("   is partly overfitting, but the direction is consistent and it is")
+print("   the mechanistically interesting result: log K already CONTAINS the")
+print("   structural information that matters. Binding is not one descriptor")
+print("   among several -- it is the channel through which structure acts.")
+print()
+print("WHAT THIS DOES TO THE RECOMMENDATION. A previous cell claimed the")
+print("binding assay buys a threefold improvement. Against chain length")
+print("alone it does; against the best STRUCTURE-ONLY model it buys")
+print("2.4x -> 1.3x on the median and 10.8x -> 3.6x on the worst case.")
+print("Still worth doing, and worth most where it matters -- the tail --")
+print("but not 3x on the median.")'''
+
 CMP = '''# ---- the ladder ------------------------------------------------------------
 null = {c: gmean(t_half(x) for x in FIT if x != c) for c in FIT}
 fn = {c: fold(null[c], t_half(c)) for c in FIT}
@@ -1668,6 +1766,8 @@ factor cancels; only the pattern across compounds can do anything."""),
         co(BILE),
         md(r"""## QSAR comparators"""),
         co(QSAR),
+        md(r"""## Structure, binding, or both?"""),
+        co(QFULL),
         md(r"""## Reabsorption, milk and cord blood"""),
         co(MATFET),
         md(r"""## Robustness, and the prediction interval"""),
