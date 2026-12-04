@@ -170,3 +170,26 @@ The third row is the logical end of the consistency argument and is **not** adop
 
 **What the target choice moves, and what it does not.** The mechanistic median is 1.3× under every variant. The regression comparison is not invariant: the chain-length-to-binding advantage is 1.8-fold under the adopted target and 3.2-fold under the alternative. A reader who prefers the alternative should narrow every interval in the main text from ×/÷ 7.5 to ×/÷ 5.8.
 
+
+## Table S7. Interspecies decomposition: inputs and sources
+
+The decomposition in the Discussion, with every input and where it came from. Because equation (4) factorises, the half-life ratio is an exact product:
+
+$$\frac{t_{1/2}^{\,\mathrm{human}}}{t_{1/2}^{\,\mathrm{rat}}} = \underbrace{\frac{V_d^{\,h}}{V_d^{\,r}}}_{\text{distribution}} \cdot \underbrace{\frac{f_u^{\,r}}{f_u^{\,h}}}_{\text{binding}} \cdot \underbrace{\frac{\mathrm{GFR}^{\,r}}{\mathrm{GFR}^{\,h}}}_{\text{filtration}} \cdot \underbrace{\frac{T^{\,r}}{T^{\,h}}}_{\text{tubular}}$$
+
+**Unbound fractions are the measured ones for both species** (Ryu et al. 2024, same laboratory and method), not the binding-derived values used elsewhere in this paper. A species comparison requires like for like, and a derived human $f_u$ against a measured rat one would confound the comparison with the derivation.
+
+| PFAS | human $t_{1/2}$ (d) | rat $t_{1/2}$ (d) | ratio | $V_d^h$ | $V_d^r$ | $f_u^h$ | $f_u^r$ | distribution | **binding** | filtration | **tubular** | rat source |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| PFBA | 3 | 0.326 | 9× | 132 | 209 | 0.229 | 0.37 | 0.63 | **1.62** | 5.60 | **1.6** | Chang 2008, SD, IV |
+| PFBS | 44 | 0.157 | 279× | 137 | 188 | 0.0365 | 0.0542 | 0.73 | **1.48** | 5.60 | **46.0** | Huang 2019 NTP, SD, IV |
+| PFHxS | 1969 | 28.239 | 70× | 125 | 275 | 0.000695 | 0.00076 | 0.45 | **1.09** | 5.60 | **25.0** | Sundstrom 2012, SD, IV |
+| PFHpA | 62 | 0.085 | 731× | 128 | 196 | 0.00445 | 0.00454 | 0.65 | **1.02** | 5.60 | **195.7** | Ohmori 2003, Wistar, IV, Vss |
+| PFOA | 986 | 1.638 | 602× | 121 | 112 | 0.00245 | 0.00298 | 1.08 | **1.22** | 5.60 | **81.8** | Kim 2016, SD, IV, non-compartmental |
+| PFOS | 1242 | 28.731 | 43× | 152 | 383 | 0.000753 | 0.00109 | 0.40 | **1.45** | 5.60 | **13.4** | Kim 2016, SD, IV, non-compartmental |
+| PFNA | 1286 | 28.831 | 45× | 124 | 287 | 0.00187 | 0.0021 | 0.43 | **1.12** | 5.60 | **16.4** | Ohmori 2003, Wistar, IV, Vss |
+
+Human half-lives are this paper's adopted targets (Table S1); human $V_d$ and the rat values are as cited. **The binding factor spans 1.02–1.62× while the half-life ratio spans 9–731×**, so binding is arithmetically incapable of carrying the difference; the tubular residual carries 1.6–196×.
+
+Rat GFR is taken as 5.60× the human value per kg. Rat half-lives are sex- and strain-dependent in ways this table does not resolve, and rat unbound fractions are from one laboratory. The within-rat sex comparison discussed in the main text is the stronger leg of the argument, because it holds albumin constant by construction and needs no cross-species $f_u$ at all.
+

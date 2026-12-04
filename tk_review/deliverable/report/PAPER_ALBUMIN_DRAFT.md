@@ -275,6 +275,28 @@ disagreement is reported rather than absorbed. An earlier version of this
 analysis mixed sources and produced an incoherent PFOS row; a permanent check
 now guards against it.
 
+### Interspecies decomposition
+
+Because equation (4) factorises, the ratio of half-lives between two species
+is an exact product of four terms:
+
+$$\frac{t_{1/2}^{\,h}}{t_{1/2}^{\,r}}
+ = \frac{V_d^{\,h}}{V_d^{\,r}}\cdot\frac{f_u^{\,r}}{f_u^{\,h}}
+ \cdot\frac{\mathrm{GFR}^{\,r}}{\mathrm{GFR}^{\,h}}
+ \cdot\frac{T^{\,r}}{T^{\,h}} \tag{6}$$
+
+so the logarithms partition the observed difference additively and the
+tubular term is recovered as a residual. Human half-lives are this paper's
+adopted targets; rat half-lives, volumes and unbound fractions are from the
+cited primary studies (Table S7); rat GFR is taken as 5.60× the human value
+per kg.
+
+**For this comparison only, the unbound fraction is the measured value for
+both species** (Ryu et al. 2024, one laboratory and method), rather than the
+binding-derived $f_u$ used elsewhere. A cross-species comparison must be like
+for like, and setting a derived human value against a measured rat one would
+confound the species difference with the derivation.
+
 ### Admitting a source: the graft test
 
 Values from a donor source were allowed into a host series only if the donor's
@@ -797,26 +819,34 @@ routinely extended to a claim it does not support: that species differ in
 PFAS half-life *because* they differ in binding. Our own data contradict this,
 and the contradiction is instructive about what $T$ actually represents.
 
-**Binding is conserved across mammals; half-life is not.** For the five
+**Binding is conserved across mammals; half-life is not.** For the seven
 compounds with both human and rat kinetics, the binding factor — the ratio of
-unbound fractions — spans 1.02–1.48×, while the half-life ratio spans
-43–731×:
+unbound fractions — spans 1.02–1.62×, while the half-life ratio spans
+9–731× (Table S7):
 
-| PFAS | human $t_{1/2}$ | rat $t_{1/2}$ | ratio | $V_d$ factor | **binding factor** | GFR factor | **tubular residual** |
+| PFAS | human $t_{1/2}$ | rat $t_{1/2}$ | ratio | distribution | **binding** | filtration | **tubular** |
 |---|---|---|---|---|---|---|---|
-| PFBS | 44 d | 0.157 d | 279× | 0.73 | **1.49** | 5.60 | **46.0** |
-| PFHxS | 1969 d | 32.8 d | 60× | 0.56 | **1.09** | 5.60 | **17.5** |
-| PFHpA | 62 d | 0.085 d | 731× | 0.65 | **1.02** | 5.60 | **195.9** |
+| PFBA | 3 d | 0.33 d | 9× | 0.63 | **1.62** | 5.60 | **1.6** |
+| PFBS | 44 d | 0.16 d | 279× | 0.73 | **1.48** | 5.60 | **46.0** |
+| PFHxS | 1969 d | 28.2 d | 70× | 0.45 | **1.09** | 5.60 | **25.0** |
+| PFHpA | 62 d | 0.09 d | 731× | 0.65 | **1.02** | 5.60 | **195.7** |
 | PFOA | 986 d | 1.64 d | 602× | 1.08 | **1.22** | 5.60 | **81.8** |
 | PFOS | 1242 d | 28.7 d | 43× | 0.40 | **1.45** | 5.60 | **13.4** |
+| PFNA | 1286 d | 28.8 d | 45× | 0.43 | **1.12** | 5.60 | **16.4** |
 
-Because equation (4) factorises exactly, the half-life ratio decomposes into
-multiplicative terms whose logarithms partition the difference. Binding
-contributes at most 1.5×; the residual $T$ term carries 13–196×. This is not
-an artefact of how rat unbound fractions were obtained: Fischer et al. (2024)
-measured **bovine and human albumin side by side**, same laboratory and
-method, and over 27 paired compounds the median difference is **+0.020 log** —
-a factor of 1.0. Albumin binding of PFAS is a conserved mammalian property.
+Equation (6) makes this partition exact rather than approximate. **Binding
+contributes at most 1.6×, against half-life ratios reaching 731×**; the
+residual $T$ carries 1.6–196×. PFBA is the instructive exception: its ratio is
+only 9×, and filtration alone (5.60) accounts for most of it, leaving a
+tubular residual of 1.6. That is what the decomposition should do for a
+compound that is barely reabsorbed in either species, and it is a check that
+the residual is not simply absorbing everything unexplained.
+
+This is not an artefact of how rat unbound fractions were obtained: Fischer et
+al. (2024) measured **bovine and human albumin side by side**, same laboratory
+and method, and over 27 paired compounds the median difference is **+0.020
+log** — a factor of 1.0. Albumin binding of PFAS is a conserved mammalian
+property.
 
 **The rat sex difference is the clean experiment.** The strongest evidence
 that binding is not the operative variable comes from within a single species,
@@ -859,7 +889,7 @@ binding cannot stand proxy for.
 **This closes the loop with our own error floor.** Within humans, $T$ spans
 22-fold across the eight compounds, from PFNA at 0.16× of $\hat T$ to PFHpS at
 3.58× (Figure S2), and that spread is 89% of our prediction variance. Between
-species, $T$ spans 13–196× and carries essentially the whole difference. **The
+species, $T$ spans 1.6–196× and carries essentially the whole difference. **The
 same quantity limits prediction within a species and explains the difference
 between them**, which is a consistent picture and a specific research target.
 
@@ -872,7 +902,7 @@ mechanistic confidence. Interspecies extrapolation of PFAS half-life requires
 either a transporter-informed term or an explicit admission that the scaling
 factor is empirical.
 
-*Caveats.* The interspecies table rests on five compounds; rat unbound
+*Caveats.* The interspecies table rests on seven compounds; rat unbound
 fractions are derived from rat pharmacokinetic studies rather than measured
 binding, and rat half-lives are sex- and strain-dependent in ways the table
 does not resolve. The bovine–human comparison and the within-rat sex
@@ -1004,6 +1034,7 @@ error floor of the method.
 | **Table S4** | graft audit of every half-life source, with per-compound offsets |
 | **Table S5** | every input that is not a binding constant |
 | **Table S6** | external checks published after the targets were set, and the PFHpS sensitivity |
+| **Table S7** | interspecies decomposition: every input, its source, and the four factors |
 | **Figures S1–S2** | binding-assay conditions; the compound-specific $T_i$ |
 
 Every supplementary table is generated directly from the executable notebook

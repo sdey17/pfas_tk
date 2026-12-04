@@ -1728,17 +1728,27 @@ half-life with a stated interval and a stated domain. That is the deliverable
 If albumin binding governed PFAS persistence, species that bind similarly
 should clear similarly. They do not.
 
-| PFAS | human $t_{1/2}$ | rat $t_{1/2}$ | ratio | $V_d$ factor | **binding factor** | GFR | **tubule** |
+| PFAS | human $t_{1/2}$ | rat $t_{1/2}$ | ratio | distribution | **binding** | filtration | **tubular** |
 |---|---|---|---|---|---|---|---|
-| PFBS | 44 d | 0.157 d | 279× | 0.73 | **1.49** | 5.60 | **46.0** |
-| PFHxS | 1969 d | 32.8 d | 60× | 0.56 | **1.09** | 5.60 | **17.5** |
-| PFHpA | 62 d | 0.085 d | 731× | 0.65 | **1.02** | 5.60 | **195.9** |
+| PFBA | 3 d | 0.33 d | 9× | 0.63 | **1.62** | 5.60 | **1.6** |
+| PFBS | 44 d | 0.16 d | 279× | 0.73 | **1.48** | 5.60 | **46.0** |
+| PFHxS | 1969 d | 28.2 d | 70× | 0.45 | **1.09** | 5.60 | **25.0** |
+| PFHpA | 62 d | 0.09 d | 731× | 0.65 | **1.02** | 5.60 | **195.7** |
 | PFOA | 986 d | 1.64 d | 602× | 1.08 | **1.22** | 5.60 | **81.8** |
 | PFOS | 1242 d | 28.7 d | 43× | 0.40 | **1.45** | 5.60 | **13.4** |
+| PFNA | 1286 d | 28.8 d | 45× | 0.43 | **1.12** | 5.60 | **16.4** |
 
-**The binding factor spans 1.02–1.48×. The half-life ratio spans 43–731×.**
+*Regenerated from `db/species_decomposition.csv` with this document's adopted
+human half-lives; an earlier hand-typed version of this table carried five
+compounds and a PFHxS rat value of 32.8 d that its own source does not
+support. The table is now produced by `scripts/build_si_tables.py` as
+Table S7 of the manuscript SI.*
+
+**The binding factor spans 1.02–1.62×. The half-life ratio spans 9–731×.**
 Binding explains essentially none of it; the tubular/enterohepatic residual
-carries 13–196×.
+carries 1.6–196×. PFBA is the instructive case: a ratio of only 9×, of which
+filtration alone accounts for 5.6, leaving a tubular residual of 1.6 — which
+is what should happen for a compound barely reabsorbed in either species.
 
 And this is not an artefact of how rat $f_u$ was obtained. Fischer 2024
 measured **bovine and human** albumin side by side, same laboratory, same

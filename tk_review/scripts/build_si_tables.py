@@ -313,6 +313,62 @@ def main():
       "A reader who prefers the alternative should narrow every interval in "
       "the main text from ×/÷ 7.5 to ×/÷ 5.8.\n")
 
+    # ---- S7 --------------------------------------------------------------
+    w("\n## Table S7. Interspecies decomposition: inputs and sources\n")
+    w("The decomposition in the Discussion, with every input and where it "
+      "came from. Because equation (4) factorises, the half-life ratio is an "
+      "exact product:\n")
+    w("$$\\frac{t_{1/2}^{\\,\\mathrm{human}}}{t_{1/2}^{\\,\\mathrm{rat}}}"
+      " = \\underbrace{\\frac{V_d^{\\,h}}{V_d^{\\,r}}}_{\\text{distribution}}"
+      " \\cdot \\underbrace{\\frac{f_u^{\\,r}}{f_u^{\\,h}}}_{\\text{binding}}"
+      " \\cdot \\underbrace{\\frac{\\mathrm{GFR}^{\\,r}}{\\mathrm{GFR}^{\\,h}}}"
+      "_{\\text{filtration}}"
+      " \\cdot \\underbrace{\\frac{T^{\\,r}}{T^{\\,h}}}_{\\text{tubular}}$$\n")
+    w("**Unbound fractions are the measured ones for both species** (Ryu et "
+      "al. 2024, same laboratory and method), not the binding-derived values "
+      "used elsewhere in this paper. A species comparison requires like for "
+      "like, and a derived human $f_u$ against a measured rat one would "
+      "confound the comparison with the derivation.\n")
+    try:
+        sp = pd.read_csv(HERE.parent / "db" / "species_decomposition.csv")
+        sp = sp[(sp["comparison"] == "human/rat") & sp["chemical"].isin(FIT)]
+        w("| PFAS | human $t_{1/2}$ (d) | rat $t_{1/2}$ (d) | ratio | "
+          "$V_d^h$ | $V_d^r$ | $f_u^h$ | $f_u^r$ | distribution | "
+          "**binding** | filtration | **tubular** | rat source |")
+        w("|---" * 13 + "|")
+        for _, q in sp.sort_values("n_total_carbons").iterrows():
+            c = q["chemical"]
+            ratio = t_half(c) / q["t_half_animal_d"]
+            fd, fb = q["factor_distribution"], q["factor_binding"]
+            fg = q["factor_glomerular"]
+            w("| %s | %.0f | %.3f | %.0f× | %.0f | %.0f | %.4g | %.4g | "
+              "%.2f | **%.2f** | %.2f | **%.1f** | %s |"
+              % (c, t_half(c), q["t_half_animal_d"], ratio, q["vd_human"],
+                 q["vd_animal"], q["fu_human"], q["fu_animal"], fd, fb, fg,
+                 ratio / (fd * fb * fg), q["animal_source"]))
+        # computed, not asserted: the ranges must follow the table above
+        _rat = [t_half(q["chemical"]) / q["t_half_animal_d"]
+                for _, q in sp.iterrows()]
+        _bnd = [q["factor_binding"] for _, q in sp.iterrows()]
+        _tub = [t_half(q["chemical"]) / q["t_half_animal_d"]
+                / (q["factor_distribution"] * q["factor_binding"]
+                   * q["factor_glomerular"]) for _, q in sp.iterrows()]
+        w("\nHuman half-lives are this paper's adopted targets (Table S1); "
+          "human $V_d$ and the rat values are as cited. **The binding factor "
+          "spans %.2f–%.2f× while the half-life ratio spans %.0f–%.0f×**, so "
+          "binding is arithmetically incapable of carrying the difference; "
+          "the tubular residual carries %.1f–%.0f×.\n"
+          % (min(_bnd), max(_bnd), min(_rat), max(_rat),
+             min(_tub), max(_tub)))
+        w("Rat GFR is taken as 5.60× the human value per kg. Rat half-lives "
+          "are sex- and strain-dependent in ways this table does not resolve, "
+          "and rat unbound fractions are from one laboratory. The "
+          "within-rat sex comparison discussed in the main text is the "
+          "stronger leg of the argument, because it holds albumin constant "
+          "by construction and needs no cross-species $f_u$ at all.\n")
+    except Exception as e:                                    # noqa: BLE001
+        w("*(species decomposition table unavailable: %s)*\n" % e)
+
     OUT.write_text("\n".join(L) + "\n")
     print("wrote %s  (%d lines)" % (OUT.relative_to(HERE.parent), len(L)))
 
