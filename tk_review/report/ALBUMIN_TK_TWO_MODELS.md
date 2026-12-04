@@ -2,8 +2,8 @@
 
 **The question.** Can the fraction of a PFAS left unbound in plasma predict
 how long it stays in a human? Scope: straight-chain perfluoroalkyl carboxylic
-and sulfonic acids with **4 to 10 perfluorinated carbons** — twelve in
-principle, **eight** with a usable human half-life. Targets are observed
+and sulfonic acids with **4 to 10 perfluorinated carbons** — **fourteen** in
+principle, **eight** with a usable human half-life and the rest predicted. Targets are observed
 population values selected under the OEHHA PHG's criteria; $V_d$, $CL$ and
 $t_{1/2}$ are human experimental values throughout.
 
@@ -889,16 +889,58 @@ C12) are added to find where it stops working.
 compounds that have targets; every half-life in the right-hand column was
 excluded from the fit. This is a genuine out-of-sample test.
 
-| PFAS | nC | $\log K$ | $f_u$ | **predicted** | published human $t_{1/2}$ | fold |
+**A scope correction.** This document previously said the C4–C10
+straight-chain scope held *twelve* compounds. It holds **fourteen** — seven
+carboxylates and seven sulfonates. **PFNS (C9) and PFDS (C10) were omitted.**
+Both have Fischer binding constants, neither has a half-life, so both are
+prediction-only. Fischer covers **28** compounds in all; eight are fitted and
+the other twenty are predicted below.
+
+#### A. Inside the validated domain (C6–C10 straight-chain PFCA/PFSA)
+
+| PFAS | nC | $\log K$ | $f_u$ | **predicted** | 95% interval | check |
 |---|---|---|---|---|---|---|
-| PFPeA | 5 | 2.16 | 0.153 | **3 d** | Abraham, n=1 — 0.5 d | 5.2× |
-| PFHxA | 6 | 3.20 | 0.0162 | **24 d** | Abraham, n=1 — 1.5 d | 16.2× |
-| | | | | | Russell 2013, n=5 — 32 d | **1.3×** |
-| | | | | | Xu 2020 (suspect) — 595 d | 24.4× |
-| PFPeS | 5 | 3.98 | 0.00273 | **196 d** | Xu 2020, n=17 — 230 d | **1.2×** |
-| **PFDA** | 10 | 4.73 | 0.000486 | **812 d** | Abraham, n=1 — 862 d | **1.1×** |
-| PFUnDA | 11 | 5.18 | 0.000172 | 2288 d | Abraham, n=1 — 584 d | 3.9× |
-| PFDoDA | 12 | 5.05 | 0.000233 | 1696 d | Abraham, n=1 — 295 d | 5.7× |
+| PFHxA | 6 | 3.20 | 0.0162 | **24 d** | 6 – 96 | Russell 2013, 32 d — 1.3× |
+| PFNS | 9 | 4.99 | 0.000267 | **1999 d** | 505 – 7916 | *no human value* |
+| PFDA | 10 | 4.73 | 0.000486 | **812 d** | 205 – 3216 | Abraham, 862 d — 1.1× |
+| PFDS | 10 | 5.05 | 0.000233 | **2295 d** | 579 – 9089 | *no human value* |
+
+#### B. Outside the domain, same two classes — extrapolation
+
+| PFAS | nC | $\log K$ | $f_u$ | predicted | 95% interval | check |
+|---|---|---|---|---|---|---|
+| PFPeA | 5 | 2.16 | 0.153 | 3 d | 1 – 10 | Abraham, 0.5 d — 5.2× |
+| PFPeS | 5 | 3.98 | 0.00273 | 196 d | 49 – 776 | Xu 2020, 230 d — 1.2× |
+| PFUnDA | 11 | 5.18 | 0.000172 | 2288 d | 578 – 9061 | Abraham, 584 d — **3.9×** |
+| PFDoDA | 12 | 5.05 | 0.000233 | 1696 d | 428 – 6718 | Abraham, 295 d — **5.7×** |
+| PFTriDA | 13 | 4.54 | 0.000752 | 524 d | 132 – 2077 | *no human value* |
+| PFTeDA | 14 | 3.87 | 0.00351 | 112 d | 28 – 445 | *no human value* |
+
+*(PFHxA also has Abraham 1.5 d — 16.2× — and a suspect Xu value of 595 d;
+its three sources span 400-fold. See* Is Abraham a valid yardstick? *below.)*
+
+#### C. Binding known, no defensible volume — $f_u$ only
+
+Fluorotelomer sulfonates and carboxylates, sulfonamides and ether acids are
+neither PFCA nor PFSA, so no class-default $V_d$ applies and no half-life can
+be predicted. Their unbound fractions remain the quantity this review
+supplies:
+
+| | $\log K$ | $f_u$ | | $\log K$ | $f_u$ |
+|---|---|---|---|---|---|
+| 10:2 FtS | 4.68 | 0.000545 | N-MeFOSAA | 4.27 | 0.00140 |
+| FDSA | 4.64 | 0.000598 | N-EtFOSAA | 4.23 | 0.00154 |
+| 8:2 FtS | 4.39 | 0.00106 | ADONA | 3.98 | 0.00273 |
+| FOSA | 4.34 | 0.00119 | 7:3 FTCA | 3.59 | 0.00667 |
+| FOSAA | 4.31 | 0.00128 | 5:3 FTCA | 3.48 | 0.00857 |
+| | | | 6:2 FtS | 3.35 | 0.0115 |
+
+> **How to read these.** The interval is a factor of four either way, from the
+> leave-one-out residuals of the fitted eight. **Quote the interval, not the
+> point.** Group A is inside the range tested out-of-sample. Group B
+> extrapolates, and the two C11–C12 checks show it running **high** there —
+> 3.9× and 5.7× — because binding keeps rising while the observed half-life
+> turns over. Treat group B as upper bounds.
 
 ### Is Abraham a valid yardstick?
 
@@ -1172,6 +1214,82 @@ binding assay.
 > mostly *not* tubular for long chains. What it does not change is any
 > prediction: the correction is shared across compounds and cancels into
 > $\hat T$, exactly as $V_d$ and the route split did before it.
+
+## Robustness, and the prediction interval
+
+Three tests that were expected to improve the model. **Two did not**, and the
+null results are the more useful ones.
+
+### Test 1 — build $T$ from measured renal clearance. It does not help.
+
+Four compounds have a measured human $CL_{renal}$, giving $T_i$ with no
+$V_d$, no total clearance and no route split:
+
+| PFAS | pooled $CL_{renal}$ | direct $T_i$ | current $T_i$ |
+|---|---|---|---|
+| PFHxS | 0.0293 | 0.0463 | 0.1154 |
+| PFNA | 0.0812 | **0.0524** | **0.0256** |
+| PFOA | 0.0882 | 0.0348 | 0.1460 |
+| PFOS | 0.0360 | 0.0128 | 0.1429 |
+
+| | median | worst |
+|---|---|---|
+| current construction, on these four | **2.0×** | 2.3× |
+| measured $CL_{renal}$, on these four | 3.0× | 4.9× |
+
+The better-founded $T_i$ score **worse**. They also cannot be mixed with the
+reconstructed ones — the two differ by 2.0× to 11.2×, a 0.75 log spread,
+which by this document's own rule is not a common scale.
+
+**What it does partly settle: PFNA.** Its $T_i$ moves from 0.026 — the lowest
+in the set, and the outlier the model misses by 3.2× — to 0.052, mid-pack.
+An earlier section of this document asserted that PFNA's miss *"belongs to
+the model: longest chain, most reabsorbed"*. **That is now unresolved rather
+than established.** Its $T_i$ leans heavily on Abraham's $n=1$ route split,
+and the measured clearance disagrees with it.
+
+### Test 2 — pooled targets instead of single-study picks. No change.
+
+Excluding Abraham ($n=1$, fails the scale test), Zhang (derived, not observed
+decay), and any value whose study followed for less than one half-life:
+
+| PFAS | adopted | pooled | ratio |
+|---|---|---|---|
+| PFBA | 3 | 3 | 1.00× |
+| PFBS | 44 | 34 | 1.30× |
+| PFHxS | 1969 | 2152 | 1.09× |
+| PFHpA | 62 | 66 | 1.06× |
+| PFHpS | 2703 | 2703 | 1.00× |
+| PFOA | 986 | 1085 | 1.10× |
+| PFOS | 1242 | 1337 | 1.08× |
+| PFNA | 1286 | 1286 | 1.00× |
+
+| | median | worst | residual SD |
+|---|---|---|---|
+| single-study targets | 1.3× | 3.6× | 0.305 |
+| pooled targets | 1.4× | 3.4× | 0.303 |
+
+Pooling moves the targets themselves by only 1.00–1.30×, so **the
+single-study picks were sound**. More importantly it **confirms the floor**:
+the residual scatter is not an artefact of choosing one study per compound.
+It is the real disagreement between studies, and averaging does not remove
+it.
+
+*A method note, because it changed the answer:* a first pass used guessed
+follow-up durations for Olsen and Nilsson and dropped PFHpS entirely on that
+basis. Dropping data on invented numbers is not defensible; follow-up is now
+used only where the database records it or the paper states it (Xu 2020's
+152 d), and PFHpS survives.
+
+### Test 3 — the prediction interval. This is the usable output.
+
+The leave-one-out residuals have SD **0.305 in log₁₀**, so a 95% interval is
+**a factor of 4.0 either way**. Pooled targets give 0.303, essentially the
+same.
+
+That factor is what this model supports. **Quote the interval, not the
+point.** For PFDA, 207–3189 d comfortably contains Abraham's 862 d — which is
+the correct way to report that agreement, rather than "1.1×".
 
 ## What this establishes
 

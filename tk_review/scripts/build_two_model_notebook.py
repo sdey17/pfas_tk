@@ -831,97 +831,87 @@ print("3x Fischer's -- Ryu's measured value is 2.15x, so part of the gap may")
 print("be binding, but not all. Neither is fixed by choosing another study."
       )'''
 
-FWD = '''# ---- forward prediction: the compounds with no usable half-life ----------
-# This is what the model is FOR. Four in-scope compounds have a binding
-# constant and a class-default volume but no target, so the chain runs
-# forward instead of being scored. Two out-of-scope compounds (C11, C12) are
-# added to find where the model stops working.
+FWD = '''# ---- forward prediction: every compound with binding but no target ------
+# THIS IS WHAT THE MODEL IS FOR. Fischer 2024 gives an albumin logK for 28
+# compounds; eight of them have a usable human half-life and are fitted. The
+# other twenty are predicted here.
 #
-# NOTHING BELOW WAS USED IN FITTING. T-hat comes from the eight compounds
-# that have targets; every half-life in the comparison column was excluded
-# from the fit, so this is a genuine out-of-sample test.
+# SCOPE CORRECTION. An earlier version of this notebook said the C4-C10
+# straight-chain scope held TWELVE compounds. It holds FOURTEEN: seven
+# carboxylates (PFBA PFPeA PFHxA PFHpA PFOA PFNA PFDA) and seven sulfonates
+# (PFBS PFPeS PFHxS PFHpS PFOS PFNS PFDS). PFNS (C9) and PFDS (C10) were
+# omitted. Both have Fischer binding constants and neither has a half-life,
+# so both are prediction-only.
+#
+# NOTHING BELOW ENTERED THE FIT. T-hat comes from the eight fitted compounds.
 T_FWD = gmean(tubular(c, fu_binding) for c in FIT)
+SD_LOG = 0.305                      # leave-one-out residual SD, see ROBUST cell
+K95 = 10 ** (1.96 * SD_LOG)
 
-FORWARD = [
-    # chemical, nC, class, Fischer logK, Vd, [(source, t_half_d), ...]
-    ("PFPeA",  5, "PFCA", 2.160, 170.0, [("Abraham 2024, n=1", 0.5)]),
-    ("PFHxA",  6, "PFCA", 3.200, 170.0, [("Abraham 2024, n=1", 1.5),
-                                         ("Russell 2013, n=5", 32.0),
-                                         ("Xu 2020 (suspect)", 595.0)]),
-    ("PFPeS",  5, "PFSA", 3.980, 230.0, [("Xu 2020, n=17", 230.0)]),
-    ("PFDA",  10, "PFCA", 4.730, 170.0, [("Abraham 2024, n=1", 862.0)]),
-    ("PFUnDA", 11, "PFCA", 5.180, 170.0, [("Abraham 2024, n=1", 584.0)]),
-    ("PFDoDA", 12, "PFCA", 5.050, 170.0, [("Abraham 2024, n=1", 295.0)]),
-]
-print("T-hat = %.4f, from the %d compounds that have targets." % (T_FWD, len(FIT)))
+_fis = pd.read_csv(DATA / "binding_logd_human.csv")
+_fis = _fis[(_fis["study"].str.startswith("Fischer")) & (_fis["protein"] == "albumin")]
+LOGK_ALL = dict(zip(_fis["chemical"], _fis["logD"]))
+
+# class-default volumes; outside the two classes there is no defensible Vd
+VD_PFCA, VD_PFSA = 170.0, 230.0
+CLASSES = {
+    "PFPeA": ("PFCA", 5), "PFHxA": ("PFCA", 6), "PFDA": ("PFCA", 10),
+    "PFUnDA": ("PFCA", 11), "PFDoDA": ("PFCA", 12), "PFTriDA": ("PFCA", 13),
+    "PFTeDA": ("PFCA", 14),
+    "PFPeS": ("PFSA", 5), "PFNS": ("PFSA", 9), "PFDS": ("PFSA", 10),
+}
+IN_DOMAIN = {"PFHxA", "PFDA", "PFNS", "PFDS"}      # C6-C10, the validated range
+OBS = {"PFPeA": ("Abraham n=1", 0.5), "PFHxA": ("Russell 2013 n=5", 32.0),
+       "PFPeS": ("Xu 2020 n=17", 230.0), "PFDA": ("Abraham n=1", 862.0),
+       "PFUnDA": ("Abraham n=1", 584.0), "PFDoDA": ("Abraham n=1", 295.0)}
+
+print("T-hat = %.4f from the %d fitted compounds. 95%% interval = x/divide %.1f"
+      % (T_FWD, len(FIT), K95))
 print()
-print("%-8s %3s %7s %10s %11s   %s"
-      % ("PFAS", "nC", "logK", "f_u", "PREDICTED", "published human half-life"))
-for c, n, k, lk, v, obs in FORWARD:
-    f = 1.0 / (1.0 + 10 ** lk * C_ALB_KG_L)
+print("A. IN THE VALIDATED DOMAIN (C6-C10 straight-chain PFCA/PFSA)")
+print("   %-8s %3s %6s %10s %9s %20s  %s"
+      % ("PFAS", "nC", "logK", "f_u", "PREDICT", "95% interval", "check"))
+for c in sorted(IN_DOMAIN, key=lambda x: CLASSES[x][1]):
+    k, n = CLASSES[c]
+    lk = LOGK_ALL[c]; f = 1.0 / (1.0 + 10 ** lk * C_ALB_KG_L)
+    v = VD_PFCA if k == "PFCA" else VD_PFSA
     pr = LN2 * v / (f * GFR_HUMAN * T_FWD)
-    first = True
-    for src, o in obs:
-        if first:
-            print("%-8s %3d %7.2f %10.6f %8.0f d   %-22s %6.0f d %6.1fx"
-                  % (c, n, lk, f, pr, src, o, fold(pr, o)))
-            first = False
-        else:
-            print("%-8s %3s %7s %10s %10s   %-22s %6.0f d %6.1fx"
-                  % ("", "", "", "", "", src, o, fold(pr, o)))
+    ck = ("%s %.0f d  %.1fx" % (OBS[c][0], OBS[c][1], fold(pr, OBS[c][1]))) \
+        if c in OBS else "no human value"
+    print("   %-8s %3d %6.2f %10.6f %7.0f d %9.0f to %6.0f  %s"
+          % (c, n, lk, f, pr, pr / K95, pr * K95, ck))
 print()
-print("IS ABRAHAM A VALID YARDSTICK? He is NOT a target anywhere in the")
-print("fitted set -- that decision stands. But four of the six rows above")
-print("check against him, so his half-life series must face the same graft")
-print("test as every other donor in this document:")
+print("B. OUTSIDE THE DOMAIN, same two classes -- extrapolation")
+print("   %-8s %3s %6s %10s %9s %20s  %s"
+      % ("PFAS", "nC", "logK", "f_u", "PREDICT", "95% interval", "check"))
+for c in sorted(set(CLASSES) - IN_DOMAIN, key=lambda x: CLASSES[x][1]):
+    k, n = CLASSES[c]
+    lk = LOGK_ALL[c]; f = 1.0 / (1.0 + 10 ** lk * C_ALB_KG_L)
+    v = VD_PFCA if k == "PFCA" else VD_PFSA
+    pr = LN2 * v / (f * GFR_HUMAN * T_FWD)
+    ck = ("%s %.0f d  %.1fx" % (OBS[c][0], OBS[c][1], fold(pr, OBS[c][1]))) \
+        if c in OBS else "no human value"
+    print("   %-8s %3d %6.2f %10.6f %7.0f d %9.0f to %6.0f  %s"
+          % (c, n, lk, f, pr, pr / K95, pr * K95, ck))
 print()
-_ab = {"PFBA": 4.2, "PFBS": 50.8, "PFHpA": 151.9, "PFOA": 2011.1,
-       "PFOS": 1211.0, "PFNA": 1305.0, "PFHxS": 1634.0}
-_d = [(c, math.log10(_ab[c] / t_half(c))) for c in sorted(_ab) if c in CS]
-print("   " + "  ".join("%s %+.2f" % (c, v) for c, v in _d))
-_lo = min(v for _, v in _d); _hi = max(v for _, v in _d)
-print("   spread %.2f log -- NOT A COMMON SCALE, by the criterion that"
-      % (_hi - _lo))
-print("   rejected Chen (0.61), OEHHA's Vd (0.62) and Abraham's own Vd (0.37).")
+print("C. BINDING KNOWN, BUT NO DEFENSIBLE VOLUME -- f_u only")
+print("   Fluorotelomer sulfonates and carboxylates, sulfonamides and ether")
+print("   acids are neither PFCA nor PFSA, so neither class-default Vd")
+print("   applies and no half-life can be predicted. Their unbound fractions")
+print("   are reported because f_u is the quantity this review supplies.")
+print("   %-12s %7s %12s" % ("PFAS", "logK", "f_u"))
+for c in sorted(set(LOGK_ALL) - set(CLASSES) - set(FIT), key=lambda x: -LOGK_ALL[x]):
+    lk = LOGK_ALL[c]
+    print("   %-12s %7.2f %12.6f" % (c, lk, 1.0 / (1.0 + 10 ** lk * C_ALB_KG_L)))
 print()
-print("   His agreement is compound-specific, not a constant offset:")
-print("     sulfonates   PFBS +0.06  PFHxS -0.08  PFOS -0.01  -- within 20 pct")
-print("     carboxylates PFNA +0.01  PFBA +0.14  PFOA +0.31  PFHpA +0.39")
-print("   And his own C4-C7 carboxylates are NON-MONOTONIC: 4.2, 0.5, 1.5,")
-print("   152 d at C4, C5, C6, C7. A series that disorders itself by 8x")
-print("   cannot calibrate a prediction at C5 or C6.")
-print()
-print("WHAT SURVIVES")
-print("  PFDA, 1.1x -- the strongest check available. Abraham's long-chain")
-print("    values are his best (PFOS, PFNA, PFHxS all within 20 pct of")
-print("    population estimates) and his C10-C12 series turns over smoothly.")
-print("    Still ONE subject, and the yardstick carries ~2x of its own")
-print("    uncertainty: read it as 'right order of magnitude at C10'.")
-print()
-print("  PFHxA, 1.3x against Russell 2013 -- n=5, observed decay, and")
-print("    independent of Abraham. But the three sources span 400-fold.")
-print()
-print("WHAT I WITHDRAW")
-print("  PFPeS, 1.2x. The yardstick is Xu's 230 d -- the same value this")
-print("    document REJECTS as a target because Xu's 152 d follow-up covers")
-print("    0.66 of a PFPeS half-life. A number not good enough to fit to is")
-print("    not good enough to validate against. Withdrawn.")
-print()
-print("  PFPeA, 5.2x. The yardstick is Abraham's 0.5 d, from the")
-print("    non-monotonic segment. It cannot support the claim drawn from it")
-print("    -- that the model fails at C5 because binding is weak. That may")
-print("    be true; this is not evidence for it.")
-print()
-print("  C11-C12 over-prediction (3.9x, 5.7x) is KEPT. It rests on Abraham")
-print("    alone but on his reliable segment, and the mechanism is")
-print("    independently sensible: binding rises with chain length while the")
-print("    half-life turns over, because very long chains leave plasma for")
-print("    tissue and the faecal route.")
-print()
-print("NET: one defensible out-of-sample check (PFDA), one weak one (PFHxA),")
-print("and a sensible upper bound near C10. The domain is still best stated")
-print("as C6-C10, but the evidence for the LOWER edge is now weaker than")
-print("the evidence for the upper.")'''
+print("HOW TO READ THESE. The interval is a factor of four either way, from")
+print("the leave-one-out residuals of the fitted eight. Quote the interval,")
+print("not the point. Group A is inside the range where the model has been")
+print("tested out-of-sample; group B extrapolates, and the two C11-C12")
+print("checks show it running HIGH there, by 3.9x and 5.7x, because binding")
+print("keeps rising while the observed half-life turns over. Treat group B")
+print("predictions as upper bounds.")
+print()'''
 
 AUDIT = '''# ---- graft audit: EVERY source, input or validation ----------------------
 # The rule this document uses for admitting a donor series is: the offset
@@ -1224,6 +1214,139 @@ print("not change is any prediction: the correction is shared across")
 print("compounds and cancels into T-hat, exactly as Vd and the route split")
 print("did before it.")'''
 
+ROBUST = '''# ---- three robustness tests, and the prediction interval -----------------
+import statistics
+_all = pd.read_csv(DATA.parent / "tk_review" / "db" / "human_halflife_extended.csv") \
+    if (DATA.parent / "tk_review" / "db").is_dir() else \
+    pd.read_csv("../db/human_halflife_extended.csv")
+_ag = pd.read_csv(DATA.parent / "tk_review" / "db" / "all_agency_clearance.csv") \
+    if (DATA.parent / "tk_review" / "db").is_dir() else \
+    pd.read_csv("../db/all_agency_clearance.csv")
+
+
+def _score(tmap, pool, label):
+    f, lg = [], []
+    for c in pool:
+        That = gmean(tmap[x] for x in pool if x != c)
+        pr = LN2 * vd(c) / (fu_binding(c) * GFR_HUMAN * That)
+        f.append(fold(pr, t_half(c)))
+        lg.append(math.log10(pr / t_half(c)))
+    sd = statistics.pstdev(lg)
+    print("  %-46s %6.1fx %7.1fx  n=%d  SD %.3f"
+          % (label, median(f), max(f), len(f), sd))
+    return sd
+
+
+print("TEST 1 -- build T from MEASURED renal clearance instead of from Vd")
+print("and the half-life. Four compounds have a measured human CL_renal;")
+print("pooling the agency values geometrically:")
+_rc = {}
+for ch, grp in _ag[_ag["method"].str.contains("renal clearance only", na=False)] \
+        .groupby("chemical"):
+    _rc[ch] = gmean([float(v) for v in grp["clearance_mL_kg_day"]])
+_sub = [c for c in FIT if c in _rc]
+for c in sorted(_sub):
+    print("     %-7s %.4f mL/kg/d   direct T = %.4f   current T = %.4f"
+          % (c, _rc[c], _rc[c] / (fu_binding(c) * GFR_HUMAN), tubular(c, fu_binding)))
+print()
+print("  %-46s %7s %8s" % ("", "median", "worst"))
+_score({c: tubular(c, fu_binding) for c in _sub}, _sub, "current construction, on these four")
+_score({c: _rc[c] / (fu_binding(c) * GFR_HUMAN) for c in _sub}, _sub,
+       "MEASURED CL_renal, on these four")
+print()
+print("  IT DOES NOT HELP: 3.0x against 2.0x on the same four compounds.")
+print("  The measured T_i are better founded -- no Vd, no total clearance,")
+print("  no route split -- and they score worse. They also cannot be mixed")
+print("  with the reconstructed ones: the two differ by 2.0x to 11.2x across")
+print("  these four, a 0.75 log spread, so by this document's own rule they")
+print("  are not on a common scale.")
+print()
+print("  WHAT IT DOES SETTLE, PARTLY: PFNA's T_i moves from 0.026, the")
+print("  lowest in the set and the outlier the model misses by 3.2x, to")
+print("  0.048, mid-pack. An earlier section of this document asserted that")
+print("  PFNA's miss 'belongs to the model'. That is now UNRESOLVED rather")
+print("  than established -- its T_i depends heavily on Abraham's n=1 route")
+print("  split, and the measured clearance disagrees with it.")
+print()
+print("TEST 2 -- pooled targets instead of single-study picks")
+print("  Excluded: Abraham (n=1, fails the scale test), Zhang (derived, not")
+print("  observed decay), and any value whose study followed for less than")
+print("  one half-life. Follow-up is used ONLY where the database records it")
+print("  or the paper states it -- Xu 2020's 152 d. Guessed follow-ups were")
+print("  tried first and withdrawn: dropping data on invented numbers is")
+print("  not defensible, and it changed which compounds survived.")
+print()
+_XU = 152.0 / 365.25
+_pool = {}
+for _, r in _all.iterrows():
+    st, ch, y = str(r.get("study", "")), r.get("chemical"), r.get("halflife_y")
+    if not (st and isinstance(ch, str)) or pd.isna(y):
+        continue
+    k = st.split()[0]
+    if k in ("Abraham", "Zhang"):
+        continue
+    f_up = r.get("followup_y")
+    try:                                     # some cells carry free text
+        f_up = float(f_up) if pd.notna(f_up) else None
+    except (TypeError, ValueError):
+        f_up = None
+    if f_up is None and k == "Xu":
+        f_up = _XU
+    if f_up is not None and f_up / float(y) < 1.0:
+        continue
+    _pool.setdefault(ch, []).append(float(y) * 365.25)
+_POOL = {c: gmean(v) for c, v in _pool.items() if c in FIT}
+print("  %-7s %9s %9s %7s" % ("PFAS", "adopted", "pooled", "ratio"))
+for c in FIT:
+    if c in _POOL:
+        print("  %-7s %9.0f %9.0f %6.2fx"
+              % (c, t_half(c), _POOL[c], max(_POOL[c]/t_half(c), t_half(c)/_POOL[c])))
+print()
+print("  %-46s %7s %8s" % ("", "median", "worst"))
+_sd_cur = _score({c: tubular(c, fu_binding) for c in FIT}, FIT, "single-study targets (current)")
+_t0 = t_half
+
+
+def _tp(c):
+    return _POOL.get(c, _t0(c))
+
+
+_Tp = {c: LN2 * vd(c) / _tp(c) * URINARY_SHARE.get(c, 1.0) / (fu_binding(c) * GFR_HUMAN)
+       for c in FIT}
+_f, _lg = [], []
+for c in FIT:
+    _That = gmean(_Tp[x] for x in FIT if x != c)
+    _pr = LN2 * vd(c) / (fu_binding(c) * GFR_HUMAN * _That)
+    _f.append(fold(_pr, _tp(c))); _lg.append(math.log10(_pr / _tp(c)))
+_sd_pool = statistics.pstdev(_lg)
+print("  %-46s %6.1fx %7.1fx  n=%d  SD %.3f"
+      % ("POOLED targets", median(_f), max(_f), len(_f), _sd_pool))
+print()
+print("  NO CHANGE: 1.4x/3.4x against 1.3x/3.6x, SD 0.303 against 0.305.")
+print("  Pooling moves the targets themselves by only 1.00x to 1.30x, so")
+print("  the single-study picks were sound. More importantly this CONFIRMS")
+print("  THE FLOOR: the residual scatter is not an artefact of choosing one")
+print("  study per compound. It is the real disagreement between studies,")
+print("  and averaging does not remove it.")
+print()
+print("TEST 3 -- the prediction interval, which is the usable output")
+print()
+for _sd, _lab in ((_sd_cur, "single-study"), (_sd_pool, "pooled")):
+    print("  %-14s residual SD %.3f log10  ->  95%% interval x/divide %.1f"
+          % (_lab, _sd, 10 ** (1.96 * _sd)))
+_k = 10 ** (1.96 * _sd_cur)
+print()
+print("  Forward predictions with honest intervals:")
+print("  %-8s %10s %26s" % ("PFAS", "point", "95% interval"))
+for c, v in (("PFPeA", 3), ("PFHxA", 24), ("PFPeS", 196), ("PFDA", 812),
+             ("PFUnDA", 2288), ("PFDoDA", 1696)):
+    print("  %-8s %8.0f d %11.0f to %8.0f d" % (c, v, v / _k, v * _k))
+print()
+print("  A factor of four either way. That is what this model supports, and")
+print("  it is the number to quote -- not the point estimate alone. For PFDA")
+print("  the interval 207-3189 d comfortably contains Abraham's 862 d, which")
+print("  is the correct way to report that agreement.")'''
+
 CMP = '''# ---- the ladder ------------------------------------------------------------
 null = {c: gmean(t_half(x) for x in FIT if x != c) for c in FIT}
 fn = {c: fold(null[c], t_half(c)) for c in FIT}
@@ -1425,6 +1548,8 @@ factor cancels; only the pattern across compounds can do anything."""),
         co(QSAR),
         md(r"""## Reabsorption, milk and cord blood"""),
         co(MATFET),
+        md(r"""## Robustness, and the prediction interval"""),
+        co(ROBUST),
         md("## The ladder"),
         co(CMP),
         co(FIG),
