@@ -176,7 +176,19 @@ The unbound fraction follows from a binding constant and the albumin
 concentration, with 1:1 stoichiometry (the stoichiometric coefficient cancels
 from every comparison in this paper):
 
-$$f_u = \frac{1}{1 + K_D[\mathrm{Alb}]} \tag{3}$$
+$$f_u = \frac{1}{1 + K\,[\mathrm{Alb}]} \tag{3}$$
+
+where **$K$ is the albumin–water partition coefficient in L kg⁻¹** — not a
+dissociation constant — and $[\mathrm{Alb}] = 0.0383$ kg L⁻¹. The units must
+match: a per-kilogram partition coefficient pairs with a per-kilogram
+concentration. Readers who prefer the molar form have
+
+$$f_u = \frac{1}{1 + [\mathrm{Alb}]/K_D},\qquad
+  \log_{10} K_D\,[\mu\mathrm{M}] = 4.1774 - \log_{10} K \tag{3a}$$
+
+with $[\mathrm{Alb}] = 576$ µM. The two are algebraically identical — the
+bridge is the molar mass, $4.1774 = 6 - \log_{10}(66.463)$ — and agree to
+machine precision.
 
 Combining (1)–(3) gives the prediction form,
 

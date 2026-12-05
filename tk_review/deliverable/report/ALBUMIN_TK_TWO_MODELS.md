@@ -148,7 +148,15 @@ $T<1$ is net reabsorption, $T>1$ net secretion. **$T$ is a residual.**
 
 ## The two unbound fractions
 
-$$f_u = \frac{1}{1 + K_D\,[\mathrm{Alb}]}\tag{3}$$
+$$f_u = \frac{1}{1 + K\,[\mathrm{Alb}]}\tag{3}$$
+
+**$K$ here is the albumin–water partition coefficient, L kg⁻¹, not a
+dissociation constant**, and $[\mathrm{Alb}]$ is 0.0383 kg L⁻¹. Earlier
+versions of this document wrote the symbol as $K_D$, which is wrong and
+inverts the relationship if taken literally; the arithmetic was always
+$10^{\log K}\times 0.0383$ and is unaffected. The molar form
+$f_u = 1/(1+[\mathrm{Alb}]/K_D)$ with $\log K_D[\mu\mathrm{M}] = 4.1774 -
+\log K$ and $[\mathrm{Alb}] = 576$ µM is exactly equivalent.
 
 | PFAS | $f_u$ binding | $f_u$ measured | fold | source |
 |---|---|---|---|---|
@@ -1695,7 +1703,7 @@ half-life with a stated interval and a stated domain. That is the deliverable
 |---|---|---|---|
 | GFR | 1997 mL/kg·d | Abraham 2024 volunteer | his own creatinine clearance, 113.7 mL/min at 82 kg, measured twice |
 | plasma albumin | 0.0383 kg/L | physiological, 38.3 g/L | the concentration $f_u = 1/(1+KA)$ is evaluated at |
-| albumin MW | 66,463 g/mol | human serum albumin | only for the $K \leftrightarrow K_D$ bridge, 4.1774 |
+| albumin MW | 66,463 g/mol | human serum albumin | only for the $K \leftrightarrow K_D$ bridge, $\log K_D[\mu M] = 4.1774 - \log K$ |
 | binding sites $n$ | 1 | assumed | **cancels** from the model: $f_u \propto 1/n$, $T \propto n$ |
 | $V_d$, 4 compounds | 190–430 mL/kg | Chiu 2022 | Bayesian hierarchical fit, 13 human serum-decay studies |
 | $V_d$, PFCA default | 170 mL/kg | Thompson 2010 | calibrated for PFOA; the only class value available |

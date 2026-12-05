@@ -271,8 +271,13 @@ else:
     print("exactly when an earlier version of this notebook failed it.")'''
 
 FU = r'''# ---- the binding-derived f_u ----------------------------------------------
-# A protein-water partition coefficient needs no site model:
-#     f_u = 1 / (1 + K_D * [albumin in kg/L])
+# A protein-water PARTITION coefficient needs no site model:
+#     f_u = 1 / (1 + K * [albumin in kg/L])
+# K is in L/kg, so it pairs with albumin in kg/L (0.0383) -- NOT with a molar
+# concentration. The equivalent molar form is f_u = 1/(1 + [Alb]/K_D) with
+# both in uM, where log K_D(uM) = 4.1774 - log K and 4.1774 = 6 - log10(66.463).
+# Writing the symbol as K_D, as earlier versions did, inverts the relation if
+# taken literally; the arithmetic below was always 10**logK * 0.0383.
 #
 # PRIMARY SOURCE: Fischer 2024, human albumin, C18 solid-phase microextraction.
 # It covers every in-scope compound except PFBA.
@@ -2302,7 +2307,12 @@ everything the glomerular picture leaves out lands in it."""),
 Equation (1) in its site form, $f_u=1/(1+n[\mathrm{Alb}]K_a)$, needs a site
 constant. We use the partition form instead,
 
-$$f_u = \frac{1}{1 + K_D\,[\mathrm{Alb}]}$$
+$$f_u = \frac{1}{1 + K\,[\mathrm{Alb}]}$$
+
+with $K$ the albumin–water partition coefficient in L kg⁻¹ and
+$[\mathrm{Alb}] = 0.0383$ kg L⁻¹. Equivalently
+$f_u = 1/(1 + [\mathrm{Alb}]/K_D)$ with both in µM and
+$\log K_D[\mu\mathrm{M}] = 4.1774 - \log K$.
 
 because a protein–water partition coefficient assumes no discrete saturable
 sites, and because **Fischer 2024 is the only human series whose chain-length

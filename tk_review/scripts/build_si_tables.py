@@ -67,8 +67,11 @@ def main():
 
     # ---- S1 -------------------------------------------------------------
     w("\n## Table S1. The eight fitted compounds: every input and its source\n")
-    w("$f_u^{\\mathrm{bind}}$ is derived from the albumin binding constant by "
-      "$f_u = 1/(1+K_D[\\mathrm{Alb}])$ at $[\\mathrm{Alb}] = 0.0383$ kg/L. "
+    w("$f_u^{\\mathrm{bind}}$ is derived from the albumin partition coefficient "
+      "by $f_u = 1/(1+K[\\mathrm{Alb}])$, with $K$ in L kg$^{-1}$ and "
+      "$[\\mathrm{Alb}] = 0.0383$ kg L$^{-1}$ (equivalently "
+      "$1/(1+[\\mathrm{Alb}]/K_D)$ with both in µM, "
+      "$\\log K_D[\\mu M] = 4.1774 - \\log K$). "
       "$f_u^{\\mathrm{meas}}$ is the directly measured plasma unbound fraction "
       "(Ryu et al. 2024), used only in model M2. $T_i$ is the "
       "compound-specific tubular term of equation (5); the fold error is "
@@ -205,7 +208,7 @@ def main():
         ("GFR", "1997 mL/kg·d", "Abraham 2024 volunteer",
          "his own creatinine clearance, 113.7 mL/min at 82 kg, measured twice"),
         ("plasma albumin", "0.0383 kg/L", "physiological, 38.3 g/L",
-         "the concentration at which $f_u = 1/(1+K_D[\\mathrm{Alb}])$ is evaluated"),
+         "the concentration at which $f_u = 1/(1+K[\\mathrm{Alb}])$ is evaluated"),
         ("albumin MW", "66,463 g/mol", "human serum albumin",
          "only used for the $K \\leftrightarrow K_D$ bridge"),
         ("binding sites $n$", "1", "assumed",
