@@ -231,6 +231,16 @@ from 1.3× to 6.1×, which is larger than any effect reported here. Pooling 16
 studies performed worse than the single best source, so aggregation is not a
 remedy.
 
+**This also bounds how far the method can reach.** The binding database holds
+63 compounds across 20 studies, but **no study other than Fischer is on a
+common scale with Fischer**: offsets against it spread by 0.65 to 3.08 log,
+up to a thousandfold on the same compound. Because a donor whose offset is
+not constant cannot be rescaled onto the host (the admission test below), the
+35 compounds outside Fischer's series cannot be given an $f_u$ on the model's
+scale, however simple the arithmetic is. The usable set is 28 compounds, and
+the limit is the state of the binding literature rather than of this
+analysis.
+
 PFBA is not in Fischer's series. Its value was grafted from Allendorf et al.
 (2019) after the admission test below (observed log *K* 2.21 on Allendorf's
 scale, +0.12 to Fischer's scale, 2.33).
