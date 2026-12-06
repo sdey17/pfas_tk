@@ -193,3 +193,53 @@ Human half-lives are this paper's adopted targets (Table S1); human $V_d$ and th
 
 Rat GFR is taken as 5.60× the human value per kg. Rat half-lives are sex- and strain-dependent in ways this table does not resolve, and rat unbound fractions are from one laboratory. The within-rat sex comparison discussed in the main text is the stronger leg of the argument, because it holds albumin constant by construction and needs no cross-species $f_u$ at all.
 
+
+## Table S8. Why the measured $f_u$ is not the primary input
+
+Preferring an experimentally measured unbound fraction wherever one exists, and falling back on the binding-derived value elsewhere, is the obvious construction. It was tested and rejected. The notebook cell *Should the measured $f_u$ be the primary input?* reproduces all of this.
+
+
+**Fitting — same seven compounds, only the input differs.**
+
+| basis | $\hat T$ | median | worst | 95% interval |
+|---|---|---|---|---|
+| derived $f_u$, all 8 | 0.1589 | 1.30× | 4.29× | ×/÷ 7.5 |
+| derived $f_u$, same 7 | 0.1325 | **1.34×** | 4.26× | **×/÷ 6.1** |
+| measured $f_u$, same 7 | 0.0655 | 1.37× | **3.97×** | ×/÷ 6.8 |
+
+The harder input does not pay: the median is unchanged and the interval is wider.
+
+
+**Predicting — the five compounds with a measured $f_u$, a class volume and a published half-life that entered no fit.**
+
+| PFAS | predicted, measured basis | predicted, derived basis | published | measured | derived |
+|---|---|---|---|---|---|
+| PFPeA | 10 d | 2 d | 0.5 d | 20.3× | **4.9×** |
+| PFHxA | 24 d | 23 d | 32.0 d | 1.3× | **1.4×** |
+| PFDA | 1458 d | 764 d | 862.0 d | 1.7× | **1.1×** |
+| PFUnDA | 2150 d | 2153 d | 584.0 d | 3.7× | **3.7×** |
+| PFDoDA | 8580 d | 1596 d | 295.0 d | 29.1× | **5.4×** |
+| **median** | | | | 3.68× | 3.69× |
+| **worst** | | | | **29.1×** | **5.4×** |
+
+**Why — the project's own admission test, applied to the two $f_u$ series.**
+
+| subset | n | spread of $\log_{10}$(measured ÷ derived) | verdict |
+|---|---|---|---|
+| fitted set only | 6 | 0.372 | borderline |
+| every compound with both | 11 | **0.798** | **fails** |
+
+The offset is near-constant across the compounds that are fitted and fails
+across the wider set, because **PFPeA (−0.24) and PFDoDA (−0.35) run the
+opposite way to the other nine**. Those are precisely the compounds a
+measured-$f_u$ basis would be extended to, so adopting it would graft a
+relationship across the one place it is known to break. The two bases differ
+by $\hat T$ = 0.0655 against 0.1589, a 2.4× systematic offset that cancels
+within the fitted set and does not cancel outside it.
+
+**The binding-derived $f_u$ therefore remains the primary input on all eight
+compounds, and the measured series remains model M2 — an independent check.**
+That check is a strong one: two inputs disagreeing by up to 2.8× per compound
+give 1.3× and 1.4×, which is evidence that the chain rather than the input is
+doing the work.
+

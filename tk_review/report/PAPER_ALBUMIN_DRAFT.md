@@ -469,7 +469,17 @@ reabsorption the fitted models absorb.
 
 M2 replaces the binding-derived $f_u$ with a measured one (Ryu et al. 2024)
 and scores 1.4× against M1's 1.3× on the seven compounds both cover. The
-harder input does not pay. The binding-derived and measured unbound fractions
+harder input does not pay, and we tested the stronger version of the idea —
+making the measured value the primary input wherever one exists — rather
+than inferring it from this one comparison. It is worse on both counts
+(Table S8): the interval widens from ×/÷ 6.1 to ×/÷ 6.8, and on the five
+compounds with a published half-life that entered no fit, the worst-case
+prediction error goes from 5.4× to 29×. The cause is that the measured and
+derived series fail the admission test of §*Admitting a source* when
+extended beyond the fitted compounds — spread 0.37 log on the fitted six,
+0.80 log on all eleven, because PFPeA and PFDoDA run opposite to the rest.
+The two bases differ by a 2.4× systematic offset in $\hat T$ that cancels
+inside the fitted set and does not cancel outside it. The binding-derived and measured unbound fractions
 disagree by up to 2.8× per compound, but two *measured* human series disagree
 by up to 4× on PFOA alone, so neither is ground truth and the agreement of the
 model with both is the more informative observation.
@@ -1057,6 +1067,7 @@ error floor of the method.
 | **Table S5** | every input that is not a binding constant |
 | **Table S6** | external checks published after the targets were set, and the PFHpS sensitivity |
 | **Table S7** | interspecies decomposition: every input, its source, and the four factors |
+| **Table S8** | why the measured $f_u$ is not the primary input: the test, and why it fails |
 | **Figures S1–S2** | binding-assay conditions; the compound-specific $T_i$ |
 
 Every supplementary table is generated directly from the executable notebook
