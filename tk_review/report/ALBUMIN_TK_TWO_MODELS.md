@@ -326,27 +326,50 @@ Every test below is **intrinsic to the candidate study**. None asks whether a st
 **Chen 2025 and Li 2021 each cover all 14; Fischer covers 13**, missing PFBA. On coverage alone Fischer loses. Something else has to be doing the work.
 
 
-### 2. The decisive test: can the scale span the half-lives?
+### 2. Can the scale span the half-lives?
 
-From equations (1) and (2), $t_{1/2} = \ln 2\, V_d / (f_u\,\mathrm{GFR}\,T)$ with **one shared** $\hat T$. So at fixed $V_d$, the $f_u$ series must span the observed half-life range or no value of $\hat T$ can reach both ends: $\hat T$ multiplies every compound equally and cannot stretch a compressed scale.
+Combining (1) and (2), $t_{1/2} = \ln 2\,V_d/(f_u\,\mathrm{GFR}\,\hat T\,s)$ with **one shared** $\hat T$. Because $\hat T$ multiplies every compound equally, it cannot stretch a compressed $f_u$ scale — so the spread in the inputs has to supply the spread in the half-lives.
 
-In-scope observed half-lives run 3 d (PFBA) to 1969 d (PFHxS), a **656-fold range**.
+**But $f_u$ does not have to supply all of it.** $V_d$ and the route split $s$ vary too, and they carry part of the range. The bound is
 
-| study | n in scope | log $K$ min | max | span | implied $f_u$ span | can it reach 656×? |
-|---|---|---|---|---|---|---|
-| Chen 2025 | 14 | 2.25 | 4.20 | 1.95 | 79× | no — short by 8× |
-| **Fischer 2024** | 13 | 2.16 | 5.49 | 3.33 | **1811×** | **yes** |
-| Gao 2019 | 10 | 1.55 | 2.60 | 1.04 | 7× | no — short by 96× |
-| Hebert 2010 | 8 | 1.99 | 2.97 | 0.98 | 8× | no — short by 84× |
-| Li 2021 | 14 | 2.27 | 3.71 | 1.43 | 24× | no — short by 28× |
-| Starnes 2024 | 5 | 0.76 | 1.34 | 0.58 | 2× | no — short by 435× |
-| Starnes 2025 | 10 | 0.77 | 1.53 | 0.76 | 2× | no — short by 348× |
+$$\mathrm{range}(t_{1/2}) \le \mathrm{range}(V_d)\cdot\mathrm{range}(1/f_u)\cdot\mathrm{range}(1/s) \;\Longrightarrow\; \mathrm{range}(f_u) \ge \frac{\mathrm{range}(t_{1/2})}{\mathrm{range}(V_d)\cdot\mathrm{range}(1/s)}$$
 
-**Only Fischer's scale can carry the observed range.** Chen 2025 spans 79-fold and Li 2021 24-fold against the 656-fold needed; Starnes 2025 spans 2-fold. This is arithmetic, not a preference: a model built on Li's scale is short by a factor of 28 before any parameter is fitted, and the only free parameter cannot help, because it scales all compounds together.
+| quantity | range over the fitted set |
+|---|---|
+| observed $t_{1/2}$ | 656× (3 d to 1969 d) |
+| $V_d$ | 2.5× |
+| route split $s$ | 2.4× |
+| **$f_u$ span required** | **109×** |
 
-That is the same cancellation property that makes a constant offset harmless. It cuts both ways: $\hat T$ absorbs any uniform error in the scale, and for exactly that reason it can repair no error in the scale's *shape*.
+An earlier version of this section used the half-life range itself, 656×, as the threshold. **That was wrong by a factor of 6**: it credited $f_u$ with carrying variation that $V_d$ and $s$ in fact supply. The corrected threshold is 109×, and it changes one verdict below.
 
-**A caveat on this test, established by running it.** A short span is a *necessary* condition for failure, not a sufficient one: a compressed scale only costs accuracy on the compounds that need the far end of it. The direct head-to-head in section *The three candidate sources, head to head* fits all three scales through the identical model and finds Chen's worst case within 11 per cent of Fischer's on the seven compounds all three report — much closer than the 8× span shortfall implies. The gap opens only when PFBA is included, because PFBA's half-life is 15× shorter than anything else in the set and is the one compound that uses the far end of the scale. **The dynamic-range argument is therefore largely an argument about PFBA, and is stated that way here.**
+| study | n in scope | log $K$ span | implied $f_u$ span | clears 109×? |
+|---|---|---|---|---|
+| Chen 2025 | 14 | 1.95 | 79× | no — short by 1.4× |
+| **Fischer 2024** | 13 | 3.33 | **1811×** | **yes** |
+| Gao 2019 | 10 | 1.04 | 7× | no — short by 16.0× |
+| Hebert 2010 | 8 | 0.98 | 8× | no — short by 14.0× |
+| Li 2021 | 14 | 1.43 | 24× | no — short by 4.6× |
+| Starnes 2024 | 5 | 0.58 | 2× | no — short by 72.5× |
+| Starnes 2025 | 10 | 0.76 | 2× | no — short by 58.0× |
+
+**Fischer clears it with room to spare; Chen and Li do not.** Chen spans
+79-fold and Li 24-fold against the 109-fold needed — short by 1.4× and
+4.6×. Those margins are much narrower than the earlier, inflated threshold
+implied, and that matters: it is why the direct head-to-head (section *The
+three candidate sources, head to head*) finds Chen's worst case within 11
+per cent of Fischer's rather than hopeless. **The two lines of evidence
+agree once the threshold is right.**
+
+This is the mirror of the cancellation property that makes a constant offset
+harmless. $\hat T$ absorbs any uniform error in the scale, and for exactly
+that reason it can repair no error in the scale's *shape*.
+
+**A short span is a necessary condition for failure, not a sufficient one.**
+A compressed scale only costs accuracy on the compounds that need the far
+end of it, and in this set that is essentially PFBA, whose half-life is 15×
+shorter than anything else. The dynamic-range argument is largely an
+argument about PFBA and is stated that way here.
 
 
 ### 3. Why the other scales are compressed: loading
@@ -456,6 +479,50 @@ the ratio is constant across compounds, which is worth stating because a
 compound saturates the strong site more than a weak one does at the same
 nominal ratio, so uniform loading still compresses the scale
 non-uniformly. That is why loading damages shape rather than offset.
+
+
+### 3c. Why not Allendorf 2019, which also has low loading?
+
+Allendorf passes both of the tests above. Its ligand:protein ratio is 0.0087, only about twice Fischer's, so **loading does not separate the two**; and it reports $K$ directly, so like Fischer it needs no assumption about $n$. It is bovine, but Fischer's own paired comparison (section 5) shows no systematic species offset, so that is not disqualifying either. It is the one donor admissible onto Fischer's scale, and this analysis does use it — for PFBA.
+
+Run as the scale in its own right, through the identical model:
+
+| scale | n | f_u span | needed | median | worst |
+|---|---|---|---|---|---|
+| **Fischer + Allendorf graft for PFBA** (as used) | 8 | 1288× | 656× | 1.44× | 4.29× |
+| Allendorf alone, its own values | 7 | 299× | 656× | 1.59× | 3.71× |
+| Fischer + graft, on Allendorf's seven | 7 | 246× | 656× | 1.34× | 4.26× |
+| Fischer alone, its own seven (no PFBA) | 7 | 167× | 45× | 1.42× | 4.52× |
+
+**It is close, and it is not a clean loss on the fit.** On the seven
+compounds Allendorf covers, Fischer has the better median (1.34× against
+1.59×) and Allendorf the better worst case (3.71× against 4.26×). Anyone
+arguing for Allendorf on accuracy alone would have a case.
+
+**Two things decide it, and neither is loading.**
+
+1. *Dynamic range, but only just.* Allendorf's scale implies an $f_u$ span
+   of 299-fold against the 109-fold required — it **clears the threshold**,
+   unlike Chen and Li, but with a margin of 2.7× where Fischer's grafted
+   scale has 11.8×. So this is a difference of degree, not a disqualifier.
+2. *Coverage.* Allendorf reports 9 of the 14 in-scope compounds against
+   Fischer's 13, missing PFPeA, PFPeS, PFHpS, PFNS, PFDS. The forward predictions in this analysis are
+   made for ten compounds with binding data and no half-life; on
+   Allendorf's scale most of them could not be made at all.
+
+**One caveat on that comparison, in Allendorf's favour.** Part of its
+better worst case is that **it does not report PFHpS** — the compound
+flagged elsewhere in this report as Fischer's single worst value. Allendorf
+is scored on a set that excludes the hardest compound, and Fischer is not.
+Scored on Fischer's own seven, which include PFHpS but not PFBA, Fischer's
+worst case is 4.52× rather than 4.26×.
+
+**So the honest statement is narrower than "Fischer is the best study".**
+Fischer and Allendorf are the two serious candidates, they agree to a
+constant offset of -0.11 log, and Fischer is preferred for reach rather
+than for quality: it covers the scope and spans the range, and Allendorf
+does neither quite well enough. Where Fischer is silent, Allendorf is what
+this analysis uses.
 
 
 ### 4. Internal consistency within homologous series

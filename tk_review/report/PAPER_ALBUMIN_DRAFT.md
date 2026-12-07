@@ -1118,25 +1118,38 @@ all fourteen in-scope compounds where Fischer covers thirteen**. Fischer was
 chosen on two grounds that have nothing to do with coverage.
 
 *Dynamic range.* Because $\hat T$ is a single shared number, it multiplies
-every compound equally and cannot stretch a compressed scale. The in-scope
-half-lives span 656-fold, so the $f_u$ series must span at least that or no
-value of $\hat T$ reaches both ends. Fischer's log $K$ implies an $f_u$ span
-of 1811-fold; Chen's implies 79-fold and Li's 24-fold. This is the mirror
-image of the cancellation property that makes a constant offset harmless:
-$\hat T$ absorbs any uniform error in the scale and for that same reason can
-repair no error in its *shape*.
+every compound equally and cannot stretch a compressed scale, so the spread
+in the inputs must supply the spread in the half-lives. $f_u$ need not
+supply all of it: with $t_{1/2} \propto V_d/(f_u\,s)$, the requirement is
+$\mathrm{range}(f_u) \ge \mathrm{range}(t_{1/2})/[\mathrm{range}(V_d)
+\cdot \mathrm{range}(1/s)]$. Over the fitted set the half-lives span
+656-fold while $V_d$ spans 2.5-fold and $s$ 2.4-fold, so the threshold on
+$f_u$ is **109-fold**. Fischer's log $K$ implies 1811-fold and clears it;
+Chen's implies 79-fold and Li's 24-fold, short by 1.4× and 4.6×. This is the
+mirror image of the cancellation property that makes a constant offset
+harmless: $\hat T$ absorbs any uniform error in the scale and for that same
+reason can repair no error in its *shape*.
 
 We tested this directly rather than resting on the span, fitting all three
 scales through the identical model on the compounds all three report (Table
 S10). The ranking holds — median fold error 1.3×, 2.4× and 4.9× on the eight
-fitted compounds — but the margin over Chen is narrower than the span
-suggests, and it is concentrated in one compound: PFBA, whose half-life is
-15× shorter than anything else in the set and which is therefore the only
-compound needing the far end of the scale. PFBA alone goes from 1.2×
+fitted compounds — and the modest span margins above are consistent with it:
+the gap over Chen is real but narrow, and concentrated in one compound. PFBA,
+whose half-life is 15× shorter than anything else in the set, is the only
+compound needing the far end of the scale, and it alone goes from 1.2×
 (Fischer) to 5.5× (Chen) and 20× (Li). Li additionally fails for a reason
 that is not about span at all — it gives PFHpA a higher log $K$ than PFHxS,
 PFOS and PFHpS, an inversion no $\hat T$ can rescue, and it misses PFHpA by
 23×.
+
+*Coverage.* Fischer reports 13 of the 14 in-scope compounds; the one
+alternative that also measures at low loading and also reports $K$ directly,
+Allendorf et al. (2019), reports 9 and clears the span threshold with a
+margin of 2.7× against Fischer's 17×. Allendorf is a serious candidate and
+not a clean loss on the fit — on the seven compounds it covers it has a
+better worst case than Fischer (3.7× against 4.3×) and a worse median (1.6×
+against 1.3×) — but it cannot reach the ten compounds for which this paper
+makes forward predictions. Where Fischer is silent it is what we use.
 
 *Loading.* Albumin has one high-affinity PFAS site and several weaker ones;
 loaded at or above 1:1 the strong site saturates and the fitted constant

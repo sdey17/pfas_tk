@@ -531,7 +531,13 @@ work.
     _fu9 = _bsc.fu_of
     _obs9 = {c: PHG.loc[c, "t_half_d"] for c in PHG.index
              if c in _SC9 and pd.notna(PHG.loc[c, "t_half_d"])}
-    _NEED9 = max(_obs9.values()) / min(_obs9.values())
+    _rng9 = lambda v: max(v) / min(v)
+    # the f_u span required is NOT the half-life range: V_d and the route
+    # split carry part of it. Using the raw half-life range overstates the
+    # requirement about sixfold.
+    _NEED9 = (_rng9([_obs9[c] for c in FIT if c in _obs9])
+              / (_rng9([g["vd"](c) for c in FIT])
+                 * _rng9([g["URINARY_SHARE"].get(c, 1.0) for c in FIT])))
 
     w("\n## Table S9. Why a single binding source, and why Fischer 2024\n")
     w("The curated albumin collection holds %d rows from %d studies. Two of "
@@ -541,9 +547,18 @@ work.
       % (len(_d9), _d9["study"].nunique()))
     w("In-scope observed half-lives span %.0f d to %.0f d, a **%.0f-fold "
       "range**. Because $\\hat T$ is one shared number it multiplies every "
-      "compound equally, so the $f_u$ series must span at least that much "
-      "or no value of $\\hat T$ reaches both ends.\n"
-      % (min(_obs9.values()), max(_obs9.values()), _NEED9))
+      "compound equally and cannot stretch a compressed scale, so the inputs "
+      "must supply that spread \u2014 but $f_u$ need not supply all of it. "
+      "$V_d$ spans %.1f\u00d7 and the route split %.1f\u00d7, so the "
+      "requirement is $\\mathrm{range}(t_{1/2})/[\\mathrm{range}(V_d)"
+      "\\cdot\\mathrm{range}(1/s)] = $ **%.0f\u00d7**, not %.0f\u00d7. "
+      "(An earlier version used the raw half-life range, which overstated "
+      "the requirement about sixfold.)\n"
+      % (min(_obs9.values()), max(_obs9.values()),
+         _rng9([_obs9[c] for c in FIT if c in _obs9]),
+         _rng9([g["vd"](c) for c in FIT]),
+         _rng9([g["URINARY_SHARE"].get(c, 1.0) for c in FIT]),
+         _NEED9, _rng9([_obs9[c] for c in FIT if c in _obs9])))
     w("| study | in scope | log $K$ span | implied $f_u$ span | reaches "
       "%.0f×? | ligand:protein | × physiological | chain inversions |"
       % _NEED9)
@@ -581,8 +596,10 @@ work.
     _rho = 1 - 6 * sum((a - b) ** 2 for a, b in zip(_rx, _ry)) / (_nn * (_nn ** 2 - 1))
     w("""
 **Only %s clears the arithmetic requirement** (%.0f× against the %.0f×
-needed). The next best candidates are short by %.0f× and %.0f× before any
-parameter is fitted.
+needed). Chen and Li are short by %.1f× and %.1f× before any parameter is
+fitted — narrower margins than the raw half-life range would suggest, and
+consistent with the head-to-head in Table S10, where Chen's worst case
+lands within 11 per cent of Fischer's.
 
 **Loading explains why.** Albumin has one high-affinity PFAS site and several
 weaker ones; at or above 1:1 the strong site saturates and the fitted

@@ -10,9 +10,12 @@ import math
 import pathlib
 import statistics as st
 
+import sys
+
 import pandas as pd
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 XLSX = HERE.parent / "db" / "albumin_logK_Kd.xlsx"
 PHG = HERE.parent.parent / "Data" / "human_halflife_phg.csv"
 OUT = HERE.parent / "build" / "WHY_FISCHER.md"
@@ -95,57 +98,79 @@ def main():
       "be doing the work.\n")
 
     # ---- the arithmetic requirement --------------------------------------
-    w("\n## 2. The decisive test: can the scale span the half-lives?\n")
-    w("From equations (1) and (2), $t_{1/2} = \\ln 2\\, V_d / "
-      "(f_u\\,\\mathrm{GFR}\\,T)$ with **one shared** $\\hat T$. So at fixed "
-      "$V_d$, the $f_u$ series must span the observed half-life range or no "
-      "value of $\\hat T$ can reach both ends: $\\hat T$ multiplies every "
-      "compound equally and cannot stretch a compressed scale.\n")
-    w("In-scope observed half-lives run %.0f d (%s) to %.0f d (%s), a "
-      "**%.0f-fold range**.\n"
-      % (min(obs.values()), min(obs, key=obs.get), max(obs.values()),
-         max(obs, key=obs.get), NEED))
-    w("| study | n in scope | log $K$ min | max | span | implied $f_u$ span | "
-      "can it reach %.0f×? |" % NEED)
-    w("|---|---|---|---|---|---|---|")
+    # ---- 2. the span test, with the threshold derived properly ----------
+    from build_si_tables import namespace as _ns0
+    _g0 = _ns0()
+    _vd0, _URS0 = _g0["vd"], _g0["URINARY_SHARE"]
+    _FIT0 = _g0["FIT"]
+    _rng = lambda v: max(v) / min(v)
+    R_T = _rng([obs[c] for c in _FIT0 if c in obs])
+    R_VD = _rng([_vd0(c) for c in _FIT0])
+    R_S = _rng([_URS0.get(c, 1.0) for c in _FIT0])
+    THRESH = R_T / (R_VD * R_S)
+
+    w("\n## 2. Can the scale span the half-lives?\n")
+    w("Combining (1) and (2), $t_{1/2} = \\ln 2\\,V_d/"
+      "(f_u\\,\\mathrm{GFR}\\,\\hat T\\,s)$ with **one shared** "
+      "$\\hat T$. Because $\\hat T$ multiplies every compound equally, it "
+      "cannot stretch a compressed $f_u$ scale — so the spread in the inputs "
+      "has to supply the spread in the half-lives.\n")
+    w("**But $f_u$ does not have to supply all of it.** $V_d$ and the route "
+      "split $s$ vary too, and they carry part of the range. The bound is\n")
+    w("$$\\mathrm{range}(t_{1/2}) \\le \\mathrm{range}(V_d)\\cdot"
+      "\\mathrm{range}(1/f_u)\\cdot\\mathrm{range}(1/s) "
+      "\\;\\Longrightarrow\\; \\mathrm{range}(f_u) \\ge "
+      "\\frac{\\mathrm{range}(t_{1/2})}"
+      "{\\mathrm{range}(V_d)\\cdot\\mathrm{range}(1/s)}$$\n")
+    w("| quantity | range over the fitted set |")
+    w("|---|---|")
+    w("| observed $t_{1/2}$ | %.0f× (%.0f d to %.0f d) |"
+      % (R_T, min(obs.values()), max(obs.values())))
+    w("| $V_d$ | %.1f× |" % R_VD)
+    w("| route split $s$ | %.1f× |" % R_S)
+    w("| **$f_u$ span required** | **%.0f×** |\n" % THRESH)
+    w("An earlier version of this section used the half-life range itself, "
+      "%.0f×, as the threshold. **That was wrong by a factor of %.0f**: it "
+      "credited $f_u$ with carrying variation that $V_d$ and $s$ in fact "
+      "supply. The corrected threshold is %.0f×, and it changes one verdict "
+      "below.\n" % (R_T, R_VD * R_S, THRESH))
+    w("| study | n in scope | log $K$ span | implied $f_u$ span | "
+      "clears %.0f×? |" % THRESH)
+    w("|---|---|---|---|---|")
     spans = {}
-    for s, g in h.groupby("study"):
+    for s2, g in h.groupby("study"):
         m = g.groupby("PFAS")[LCOL].mean()
         ins = [c for c in SCOPE if c in m.index]
         if len(ins) < 5:
             continue
         lo, hi = min(m[c] for c in ins), max(m[c] for c in ins)
         fs = fu_of(lo) / fu_of(hi)
-        spans[s] = fs
-        ok = fs >= NEED
-        w("| %s%s%s | %d | %.2f | %.2f | %.2f | %s%.0f×%s | %s |"
-          % ("**" if ok else "", s, "**" if ok else "", len(ins), lo, hi,
-             hi - lo, "**" if ok else "", fs, "**" if ok else "",
-             "**yes**" if ok else "no — short by %.0f×" % (NEED / fs)))
-    w("\n**Only Fischer's scale can carry the observed range.** Chen 2025 "
-      "spans %.0f-fold and Li 2021 %.0f-fold against the %.0f-fold needed; "
-      "Starnes 2025 spans %.0f-fold. This is arithmetic, not a preference: "
-      "a model built on Li's scale is short by a factor of %.0f before any "
-      "parameter is fitted, and the only free parameter cannot help, because "
-      "it scales all compounds together.\n"
-      % (spans["Chen 2025"], spans["Li 2021"], NEED, spans["Starnes 2025"],
-         NEED / spans["Li 2021"]))
-    w("That is the same cancellation property that makes a constant offset "
-      "harmless. It cuts both ways: $\\hat T$ absorbs any uniform error in "
-      "the scale, and for exactly that reason it can repair no error in the "
-      "scale's *shape*.\n")
-    w("**A caveat on this test, established by running it.** A short span is "
-      "a *necessary* condition for failure, not a sufficient one: a "
-      "compressed scale only costs accuracy on the compounds that need the "
-      "far end of it. The direct head-to-head in section *The three candidate sources, head to head* fits "
-      "all three scales through the identical model and finds Chen's worst "
-      "case within 11 per cent of Fischer's on the seven compounds all three "
-      "report — much closer than the 8\u00d7 span shortfall implies. The gap "
-      "opens only when PFBA is included, because PFBA's half-life is 15\u00d7 "
-      "shorter than anything else in the set and is the one compound that "
-      "uses the far end of the scale. **The dynamic-range argument is "
-      "therefore largely an argument about PFBA, and is stated that way "
-      "here.**\n")
+        spans[s2] = fs
+        okk = fs >= THRESH
+        w("| %s%s%s | %d | %.2f | %s%.0f×%s | %s |"
+          % ("**" if okk else "", s2, "**" if okk else "", len(ins), hi - lo,
+             "**" if okk else "", fs, "**" if okk else "",
+             "**yes**" if okk else "no — short by %.1f×" % (THRESH / fs)))
+    w("""
+**Fischer clears it with room to spare; Chen and Li do not.** Chen spans
+%.0f-fold and Li %.0f-fold against the %.0f-fold needed — short by %.1f× and
+%.1f×. Those margins are much narrower than the earlier, inflated threshold
+implied, and that matters: it is why the direct head-to-head (section *The
+three candidate sources, head to head*) finds Chen's worst case within 11
+per cent of Fischer's rather than hopeless. **The two lines of evidence
+agree once the threshold is right.**
+
+This is the mirror of the cancellation property that makes a constant offset
+harmless. $\\hat T$ absorbs any uniform error in the scale, and for exactly
+that reason it can repair no error in the scale's *shape*.
+
+**A short span is a necessary condition for failure, not a sufficient one.**
+A compressed scale only costs accuracy on the compounds that need the far
+end of it, and in this set that is essentially PFBA, whose half-life is 15×
+shorter than anything else. The dynamic-range argument is largely an
+argument about PFBA and is stated that way here.
+""" % (spans["Chen 2025"], spans["Li 2021"], THRESH,
+       THRESH / spans["Chen 2025"], THRESH / spans["Li 2021"]))
 
     # ---- why are they compressed -----------------------------------------
     w("\n## 3. Why the other scales are compressed: loading\n")
@@ -311,6 +336,100 @@ non-uniformly. That is why loading damages shape rather than offset.
             for s3, g3 in h.groupby("study")
             if g3["ligand:protein ratio"].notna().any())["Chen 2025"]
        / PHYS_RATIO_GP))
+
+    # ---- the Allendorf comparison, computed here --------------------------
+    from build_si_tables import namespace as _ns
+    _g = _ns()
+    _LN2, _GFR = _g["LN2"], _g["GFR_HUMAN"]
+    _gm, _fd = _g["gmean"], _g["fold"]
+    _th, _vd, _clt = _g["t_half"], _g["vd"], _g["cl_total"]
+    _URS, _FIT, _LOGK = _g["URINARY_SHARE"], _g["FIT"], _g["LOGK"]
+    _A = dict(d[(d["study"] == "Allendorf 2019") & d[LCOL].notna()]
+              .groupby("PFAS")[LCOL].mean())
+    _F = dict(h[h["study"] == "Fischer 2024"].groupby("PFAS")[LCOL].mean())
+    _AL_RATIO = st.median(d[(d["study"] == "Allendorf 2019")
+                            & d["ligand:protein ratio"].notna()]
+                          ["ligand:protein ratio"])
+    _AL_OFFSET = st.median([_A[c] - _F[c] for c in set(_A) & set(_F)
+                            if c != "PFUnDA"])
+    _fuk = lambda lk: 1.0 / (1.0 + 10 ** lk * C_KG_L)
+
+    def _m1(K, pool=None):
+        pl = [c for c in (pool or _FIT) if c in K]
+        f = lambda c: _fuk(K[c])
+        Ti = {c: _clt(c) * _URS.get(c, 1.0) / (f(c) * _GFR) for c in pl}
+        v = sorted(_fd(_LN2 * _vd(c)
+                       / (f(c) * _GFR * _gm(Ti[x] for x in pl if x != c)),
+                       _th(c)) for c in pl)
+        need = max(_th(c) for c in pl) / min(_th(c) for c in pl)
+        span = max(f(c) for c in pl) / min(f(c) for c in pl)
+        return len(pl), span, need, v[len(v) // 2], v[-1]
+
+    _KF = dict(_F, PFBA=_LOGK["PFBA"])
+    _A7 = [c for c in _FIT if c in _A]
+    _ALLEN_ROWS = [
+        ("**Fischer + Allendorf graft for PFBA** (as used)",) + _m1(_KF),
+        ("Allendorf alone, its own values",) + _m1(_A),
+        ("Fischer + graft, on Allendorf's seven",) + _m1(_KF, _A7),
+        ("Fischer alone, its own seven (no PFBA)",) + _m1(_F)]
+    _, _A_SPAN, _NEED_A, _LIKE_A_MED, _LIKE_A_WOR = _m1(_A)
+    _, _F_SPAN, _, _, _ = _m1(_KF)
+    _, _, _, _LIKE_F_MED, _LIKE_F_WOR = _m1(_KF, _A7)
+    _, _, _, _, _F_OWN7_WOR = _m1(_F)
+    _A_INSCOPE = sum(1 for c in SCOPE if c in _A)
+    _F_INSCOPE = sum(1 for c in SCOPE if c in _F)
+    _A_MISSING = ", ".join(c for c in SCOPE if c not in _A)
+
+    # ---- why not Allendorf, which also has low loading? ------------------
+    w("\n## 3c. Why not Allendorf 2019, which also has low loading?\n")
+    w("Allendorf passes both of the tests above. Its ligand:protein ratio is "
+      "%.4f, only about twice Fischer's, so **loading does not separate the "
+      "two**; and it reports $K$ directly, so like Fischer it needs no "
+      "assumption about $n$. It is bovine, but Fischer's own paired "
+      "comparison (section 5) shows no systematic species offset, so that is "
+      "not disqualifying either. It is the one donor admissible onto "
+      "Fischer's scale, and this analysis does use it — for PFBA.\n"
+      % _AL_RATIO)
+    w("Run as the scale in its own right, through the identical model:\n")
+    w("| scale | n | f_u span | needed | median | worst |")
+    w("|---|---|---|---|---|---|")
+    for _lab, _n, _sp, _nd, _md, _wo in _ALLEN_ROWS:
+        w("| %s | %d | %.0f× | %.0f× | %.2f× | %.2f× |"
+          % (_lab, _n, _sp, _nd, _md, _wo))
+    w("""
+**It is close, and it is not a clean loss on the fit.** On the seven
+compounds Allendorf covers, Fischer has the better median (%.2f× against
+%.2f×) and Allendorf the better worst case (%.2f× against %.2f×). Anyone
+arguing for Allendorf on accuracy alone would have a case.
+
+**Two things decide it, and neither is loading.**
+
+1. *Dynamic range, but only just.* Allendorf's scale implies an $f_u$ span
+   of %.0f-fold against the %.0f-fold required — it **clears the threshold**,
+   unlike Chen and Li, but with a margin of %.1f× where Fischer's grafted
+   scale has %.1f×. So this is a difference of degree, not a disqualifier.
+2. *Coverage.* Allendorf reports %d of the 14 in-scope compounds against
+   Fischer's %d, missing %s. The forward predictions in this analysis are
+   made for ten compounds with binding data and no half-life; on
+   Allendorf's scale most of them could not be made at all.
+
+**One caveat on that comparison, in Allendorf's favour.** Part of its
+better worst case is that **it does not report PFHpS** — the compound
+flagged elsewhere in this report as Fischer's single worst value. Allendorf
+is scored on a set that excludes the hardest compound, and Fischer is not.
+Scored on Fischer's own seven, which include PFHpS but not PFBA, Fischer's
+worst case is %.2f× rather than %.2f×.
+
+**So the honest statement is narrower than "Fischer is the best study".**
+Fischer and Allendorf are the two serious candidates, they agree to a
+constant offset of %+.2f log, and Fischer is preferred for reach rather
+than for quality: it covers the scope and spans the range, and Allendorf
+does neither quite well enough. Where Fischer is silent, Allendorf is what
+this analysis uses.
+""" % (_LIKE_F_MED, _LIKE_A_MED, _LIKE_A_WOR, _LIKE_F_WOR,
+       _A_SPAN, THRESH, _A_SPAN / THRESH, _F_SPAN / THRESH,
+       _A_INSCOPE, _F_INSCOPE, _A_MISSING, _F_OWN7_WOR, _LIKE_F_WOR,
+       _AL_OFFSET))
 
     # ---- internal consistency --------------------------------------------
     w("\n## 4. Internal consistency within homologous series\n")

@@ -276,9 +276,9 @@ work.
 
 The curated albumin collection holds 288 rows from 20 studies. Two of them cover all 14 in-scope compounds where Fischer covers 13, so the choice is not made on coverage. Every column below is intrinsic to the candidate study: none asks whether it agrees with Fischer.
 
-In-scope observed half-lives span 3 d to 1969 d, a **656-fold range**. Because $\hat T$ is one shared number it multiplies every compound equally, so the $f_u$ series must span at least that much or no value of $\hat T$ reaches both ends.
+In-scope observed half-lives span 3 d to 1969 d, a **656-fold range**. Because $\hat T$ is one shared number it multiplies every compound equally and cannot stretch a compressed scale, so the inputs must supply that spread — but $f_u$ need not supply all of it. $V_d$ spans 2.5× and the route split 2.4×, so the requirement is $\mathrm{range}(t_{1/2})/[\mathrm{range}(V_d)\cdot\mathrm{range}(1/s)] = $ **109×**, not 656×. (An earlier version used the raw half-life range, which overstated the requirement about sixfold.)
 
-| study | in scope | log $K$ span | implied $f_u$ span | reaches 656×? | ligand:protein | × physiological | chain inversions |
+| study | in scope | log $K$ span | implied $f_u$ span | reaches 109×? | ligand:protein | × physiological | chain inversions |
 |---|---|---|---|---|---|---|---|
 | **Fischer 2024** | 13 | 3.33 | **1811×** | **yes** | 0.004 | 2× | 1 |
 | Chen 2025 | 14 | 1.95 | 79× | no | 2 | 1153× | 4 |
@@ -288,9 +288,11 @@ In-scope observed half-lives span 3 d to 1969 d, a **656-fold range**. Because $
 | Starnes 2025 | 10 | 0.76 | 2× | no | — | — | 2 |
 | Starnes 2024 | 5 | 0.58 | 2× | no | 23.08 | 13298× | 0 |
 
-**Only Fischer 2024 clears the arithmetic requirement** (1811× against the 656×
-needed). The next best candidates are short by 8× and 28× before any
-parameter is fitted.
+**Only Fischer 2024 clears the arithmetic requirement** (1811× against the 109×
+needed). Chen and Li are short by 1.4× and 4.6× before any parameter is
+fitted — narrower margins than the raw half-life range would suggest, and
+consistent with the head-to-head in Table S10, where Chen's worst case
+lands within 11 per cent of Fischer's.
 
 **Loading explains why.** Albumin has one high-affinity PFAS site and several
 weaker ones; at or above 1:1 the strong site saturates and the fitted
