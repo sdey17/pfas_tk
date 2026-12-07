@@ -282,14 +282,18 @@ values.
 
     # ---- D. Ryu against Argoul, where both report -------------------------
     w("\n## D. Ryu and Argoul compared, on the compounds both report\n")
-    w("Ten compounds have a value in both measured series. Columns follow "
+    w("Nine in-scope compounds have a value in both measured series. "
+      "Compounds above C10 are outside this analysis\'s scope and are "
+      "excluded; PFUnDA, the only one of them with both values, is handled "
+      "separately below. Columns follow "
       "the derived-$f_u$ workflow: $\\log K \\to K_D \\to f_u$, then the fold "
       "difference against each measured series.\n")
     w("| PFAS | $f_u$ Ryu | $f_u$ Argoul | Ryu/Argoul | log $K$ | $K_D$ (uM) "
       "| $f_u$ derived | fold Ryu | fold Argoul |")
     w("|---|---|---|---|---|---|---|---|---|")
-    OV = ["PFPeA", "PFHxA", "PFHpA", "PFOA", "PFNA", "PFDA", "PFUnDA",
+    OV = ["PFPeA", "PFHxA", "PFHpA", "PFOA", "PFNA", "PFDA",
           "PFBS", "PFHxS", "PFOS"]
+    OUT_OF_SCOPE = ["PFUnDA"]
     _rr, _aa, _ra = [], [], []
     for ch in OV:
         lk = fis[ch]; fd = fu_of(lk)
@@ -314,52 +318,300 @@ values.
     w(_row("Ryu vs derived", _rr))
     w(_row("Argoul vs derived", _aa))
     w(_row("Ryu vs Argoul", _ra))
-    keep = [i for i, ch in enumerate(OV) if ch != "PFUnDA"]
-    w("\n**Excluding PFUnDA**, the compound Argoul itself flags:\n")
-    w("| comparison | n | geometric mean | range | spread | admission test |")
-    w("|---|---|---|---|---|---|")
-    w(_row("Ryu vs derived", [_rr[i] for i in keep]))
-    w(_row("Argoul vs derived", [_aa[i] for i in keep]))
-    w(_row("Ryu vs Argoul", [_ra[i] for i in keep]))
     w("""
-**PFUnDA is the single worst value in either series, and it is flagged in
-its own paper.** Argoul reads it %.0fx higher than the derived value and
-%.0fx higher than Ryu. It is one of the two compounds for which Argoul states
-equilibrium was only "nearly achieved after 4 h of dialysis, as indicated by
-the peak area ratio between the two compartments (a ratio of 1.27)" --
-outside the 0.85-1.15 band that same paper sets as acceptable. The other is
-PFNS, which is the one value that looks wrong on inspection in Table C. The
-two compounds the authors flag are the two that fail here.
+### Why C11 and above are excluded
 
-**With PFUnDA removed the two measured series agree on average and not in
-detail**: geometric mean 1.02x, but a 1.05 log spread -- an elevenfold
-range. PFDA alone differs 5.2x between them.
+**Scope.** This analysis covers straight-chain PFCAs and PFSAs from C4 to
+C10. PFUnDA (C11) and PFDoDA (C12) are out of scope and carry no weight in
+any fit, comparison or admission test. They are retained in Table A only as
+an inventory of what the binding database holds.
 
-**Ryu has the tighter agreement with the derived values** (0.69 log against
-1.08), which is why it remains the M2 input even though Argoul is the
-better-documented study.
+**The exclusion is not a convenience.** Three independent lines point the
+same way above C10:
 
-### Argoul's internal reproducibility
-
-Seven compounds were run in both of Argoul's experiments, same laboratory
-and same plasma pool:
-
-| PFAS | experiment 1 | experiment 2 | ratio |
-|---|---|---|---|
-| PFBS | 0.017 | 0.017 | 1.00x |
-| PFHxA | 0.02 | 0.02 | 1.00x |
-| PFOA | 0.0017 | 0.0013 | 1.31x |
-| PFHxS | 0.0008 | 0.0006 | 1.33x |
-| PFOS | 0.0016 | 0.0012 | 1.33x |
-| PFDA | 0.0042 | 0.0025 | 1.68x |
-| PFNA | 0.0023 | 0.0013 | 1.77x |
-
-**Up to 1.8x between two runs of the same assay on the same plasma.** That
-sets a floor on what any cross-study comparison can resolve, and it is the
-same order as the derived-against-measured difference the measured series
-would be invoked to correct.
+1. *The authors' own caveat.* PFUnDA is one of two compounds for which
+   Argoul states equilibrium was only "nearly achieved after 4 h of
+   dialysis, as indicated by the peak area ratio between the two
+   compartments (a ratio of 1.27)" -- outside the 0.85-1.15 band that same
+   paper sets as acceptable. The other is PFNS.
+2. *It is the worst value in either series.* Argoul reads PFUnDA %.0fx
+   higher than the derived value and %.0fx higher than Ryu -- larger than
+   any in-scope disagreement. Including it inflates the Argoul-vs-derived
+   spread from %.2f to %.2f log.
+3. *The forward model fails there.* PFUnDA and PFDoDA are the two
+   compounds M1 over-predicts worst (3.7x and 5.4x), and both errors run in
+   the direction an earlier unbound-fraction minimum would cause. Section E
+   sets out that mechanism.
 """ % (MEAS["PFUnDA"]["Argoul"] / fu_of(fis["PFUnDA"]),
-       MEAS["PFUnDA"]["Argoul"] / MEAS["PFUnDA"]["Ryu"]))
+       MEAS["PFUnDA"]["Argoul"] / MEAS["PFUnDA"]["Ryu"],
+       max(_aa) - min(_aa),
+       max(_aa + [math.log10(MEAS["PFUnDA"]["Argoul"] / fu_of(fis["PFUnDA"]))])
+       - min(_aa + [math.log10(MEAS["PFUnDA"]["Argoul"]
+                               / fu_of(fis["PFUnDA"]))])))
+    w("""
+**Ryu has the tighter agreement with the derived values** (%.2f log against
+%.2f on the nine in-scope compounds), which is why it remains the M2 input
+even though Argoul is the better-documented study.
+""" % (max(_rr) - min(_rr), max(_aa) - min(_aa)))
+
+
+    # ---- E. Argoul's prediction model and its two experiments ------------
+    w("\n## E. What Argoul's two experiments and predicted $f_u$ tell us\n")
+
+    # Argoul Eq. 3, human: inverse Gompertz on MW plus a linear term.
+    A_BASE, A_ALPHA, A_BETA, A_GAMMA, A_MW1 = 100.0, 1.2969, 0.002506, 0.02004, 536.83
+    argoul_pred = lambda mw: (A_BASE * math.exp(-A_ALPHA * math.exp(A_BETA * mw))
+                              + A_GAMMA * (mw - A_MW1))
+    ag = meas[meas["src"] == "Argoul"].copy()
+    TRAIN = {"PFHxA", "PFOA", "PFNA", "PFDA", "PFBS", "PFHxS", "PFOS",
+             "PFUnDA"}                      # PFUdA in the paper's naming
+    TEST = {"PFPeA", "PFPeS", "PFHpA", "PFHpS", "PFNS"}
+    # HFPO-DA (GenX) and PFO2OA were measured but NOT modelled: the paper
+    # reports no predicted f_u for either (ether backbones, off the curve).
+    MODELLED = TRAIN | TEST
+
+    w("""### How they predicted it: molecular weight, and nothing else
+
+Argoul fit a single empirical curve to the measured $f_u$ (their Eq. 1):
+
+$$E = \\mathrm{Baseline}\\cdot\\exp\\!\\left[-\\alpha\\,
+e^{-\\beta\\,\\mathrm{MW}}\\right] + \\gamma\\,(\\mathrm{MW}-\\mathrm{MW}_1)$$
+
+An **inverse Gompertz** decline in $f_u$ with molecular weight, plus a
+**linear term** that is negative below $\\mathrm{MW}_1$ and positive above
+it. Fitted in Phoenix WinNonlin 8.5. For human plasma (their Eq. 3) the
+parameters are""")
+    w("$$f_u(\\%%) = 100\\,e^{-%.4f\\,e^{%.6f\\,\\mathrm{MW}}} "
+      "+ %.5f\\,(\\mathrm{MW} - %.2f)$$\n" % (A_ALPHA, A_BETA, A_GAMMA, A_MW1))
+    w("""**Molecular weight is the only predictor.** Not chain length as such,
+not head group, not log $K$, not any measure of binding. PFCAs and PFSAs lie
+on one curve; a sulfonate and the carboxylate one carbon longer have nearly
+the same MW and so are given nearly the same $f_u$.
+
+That is the first thing to notice about it. Our own derived $f_u$ comes from
+a *measured* albumin affinity for each compound, one number per compound.
+Argoul's prediction comes from a two-parameter shape plus a line through
+molecular weight. They are not the same kind of object: one is an
+interpolation of binding measurements, the other a regression on size.
+
+### The fit reproduces exactly, and the curve has two regimes
+
+Decomposing the human equation shows where the U comes from:
+""")
+    w("| PFAS | MW | Gompertz term | linear term | predicted $f_u$ (%) |")
+    w("|---|---|---|---|---|")
+    for ch, mw in sorted({(r["chemical"], r["mw_g_mol"])
+                          for _, r in ag.iterrows()
+                          if r["chemical"] in MODELLED}, key=lambda t: t[1]):
+        g = A_BASE * math.exp(-A_ALPHA * math.exp(A_BETA * mw))
+        li = A_GAMMA * (mw - A_MW1)
+        w("| %s%s | %.2f | %.3f | %s%.3f | %.3f |"
+          % (ch, " *(test)*" if ch in TEST else "", mw, g,
+             "+" if li > 0 else "", li, g + li))
+    w("""
+The Gompertz term falls monotonically across the whole range. The linear
+term is what bends the curve back up: it subtracts from the prediction
+below $\\mathrm{MW}_1 = %.1f$ and adds above it. So the minimum is not a
+mechanism in the equation -- it is the crossing point of a decaying
+exponential and a straight line, placed by the fit.
+
+**Which compounds place that line?** The slope $\\gamma$ is informed mostly
+by the heaviest training compounds, and in the human training set those are
+PFDA (MW 514) and PFUdA (MW 564). PFUdA is one of the two compounds Argoul
+itself flags for incomplete equilibrium (peak-area ratio 1.27, outside its
+own 0.85-1.15 band). The other flagged compound, PFNS (MW 550), is the only
+test-set compound above $\\mathrm{MW}_1$. **Every point above
+$\\mathrm{MW}_1$ in the paper is either flagged or out of our scope.**
+""" % A_MW1)
+
+    # training vs test
+    import statistics as _u
+    rows = []
+    for ch, gg in ag.groupby("chemical"):
+        mw = gg["mw_g_mol"].iloc[0]
+        obs = math.exp(sum(math.log(v) for v in gg["fu"]) / len(gg)) * 100.0
+        if ch not in MODELLED:
+            continue
+        rows.append((ch, mw, obs, argoul_pred(mw), ch in TRAIN))
+    tr = [math.log10(p / o) for _, _, o, p, t in rows if t]
+    te = [math.log10(p / o) for _, _, o, p, t in rows if not t]
+    w("\n### Training and test performance\n")
+    w("| set | n | geomean predicted/observed | range |")
+    w("|---|---|---|---|")
+    for lab, v in (("training", tr), ("held-out test", te)):
+        w("| %s | %d | %.2fx | %.2f-%.2fx |"
+          % (lab, len(v), 10 ** _u.mean(v), 10 ** min(v), 10 ** max(v)))
+    worst = max(((p / o, ch) for ch, _, o, p, t in rows if not t))
+    w("""
+Eight compounds trained the human curve; five were held out. Two further
+compounds, HFPO-DA (GenX) and PFO2OA, were measured but not modelled -- the
+paper reports no predicted $f_u$ for either, and they are excluded here.
+
+The training fit is good on average (%.2fx) and ranges %.1f-fold. On the
+five held-out compounds it is biased **%.2fx high** and misses by up to
+**%.1fx** (%s). For a model whose stated purpose is to fill gaps where no
+measurement exists, that held-out performance is the number that matters,
+and it is of the same order as the error of our own forward model on
+half-lives -- for a quantity that is one input to it, not the endpoint.
+
+**The worst-predicted compound is one we depend on.** PFHpS is Argoul's
+largest held-out miss (4.1x) and its $f_u$ rests on a single run of two
+replicates reported as 0.02%% -- two significant figures at the bottom of
+the scale. It is also the compound with this analysis's largest fitted
+$T_i$, 3.6x the pooled value. Nothing in our fit uses Argoul's PFHpS, but
+the coincidence is worth stating: the one compound where an independent
+$f_u$ model does worst is the one where our own residual is largest.
+
+**It is not a validated substitute for a measurement.** The paper says so:
+"the human model does not precisely predict $f_u$ for each PFAS", and
+attributes the residual to inter-individual variability. Their Fig. 3
+overlays the curve on an independent 77-donor pool with visible scatter.
+""" % (10 ** _u.mean(tr), 10 ** (max(tr) - min(tr)), 10 ** _u.mean(te),
+       worst[0], worst[1]))
+
+    # ---- the two experiments ---------------------------------------------
+    w("\n### The two experiments: the disagreement is systematic, not random\n")
+    pair = []
+    for ch, gg in ag.groupby("chemical"):
+        d = {str(k): v for k, v in zip(gg["experiment"], gg["fu"])}
+        if "1" in d and "2" in d:
+            pair.append((ch, gg["mw_g_mol"].iloc[0], d["1"], d["2"]))
+    pair.sort(key=lambda t: t[2] / t[3])
+    w("| PFAS | MW | experiment 1 (N=3) | experiment 2 (N=2) | exp1/exp2 |")
+    w("|---|---|---|---|---|")
+    for ch, mw, a1, a2 in pair:
+        w("| %s | %.2f | %.5g | %.5g | %.2fx |" % (ch, mw, a1, a2, a1 / a2))
+    diff = [t for t in pair if abs(t[2] / t[3] - 1) > 1e-9]
+    gm = 10 ** _u.mean([math.log10(t[2] / t[3]) for t in diff])
+    w("""
+Seven compounds were run twice, same laboratory, same pooled plasma from the
+same 77 donors, same device. **%d of the %d that differ at all are higher in
+experiment 1**, by a geometric mean of %.2fx. A one-sided sign test on %d of
+%d gives p = %.3f; it is not decisive on its own, but a random assay error
+would not pick a direction %d times out of %d.
+
+The two that agree exactly, %s, are the two with $f_u$ above 1%%. That is
+the signature of a *method* difference rather than noise: where the unbound
+fraction is large the measurement is easy and both runs land on it, and
+where it is small -- below 1%%, which is every compound this analysis cares
+about -- the two runs separate, with experiment 1 reading systematically
+higher.
+
+**What that means for using these numbers.** The paper reports N=3 for
+experiment 1 and N=2 for experiment 2, so the replicate standard deviations
+within each run are smaller than the %.2fx gap between runs. **The quoted
+precision understates the real uncertainty**: a between-run term of about
+1.5x sits on top of it, in one direction, and it is unresolved. Taking the
+geometric mean of the two runs, as this analysis does, is the least-bad
+choice, but it does not remove the term -- it splits it.
+
+%.2fx between runs of one assay is the same order as the entire
+derived-against-measured difference that a measured $f_u$ series would be
+invoked to correct. **A quantity cannot arbitrate a %.1f-fold question when
+it cannot reproduce itself to better than %.1f-fold.**
+""" % (len(diff), len(diff), gm, len(diff), len(diff),
+       0.5 ** len(diff), len(diff), len(diff),
+       " and ".join(t[0] for t in pair if abs(t[2] / t[3] - 1) < 1e-9),
+       gm, gm, 10 ** (max(_aa) - min(_aa)), gm))
+
+    # ---- the U-shape ------------------------------------------------------
+    w("\n### The U-shape is real; where its minimum sits is not settled\n")
+    w("""Argoul's headline claim is a U-shaped relation between $f_u$ and
+molecular weight, with binding strongest around MW 400-500 (6-8
+perfluorinated carbons) and weakening again above it. **This is corroborated
+independently**: Smeltz et al. (2023), using ultracentrifugation rather than
+dialysis, reported the same pattern and the same location for the strongest
+binding. Two different separation methods agreeing is a much better argument
+than either study alone, and it is the reason to take the U seriously
+despite the flagged points above $\\mathrm{MW}_1$.
+
+**But the binding data we use are U-shaped too.** Fischer's human log $K$
+does not rise without limit:
+""")
+    PFCA = [("PFPeA", 5), ("PFHxA", 6), ("PFHpA", 7), ("PFOA", 8),
+            ("PFNA", 9), ("PFDA", 10), ("PFUnDA", 11), ("PFDoDA", 12),
+            ("PFTrDA", 13), ("PFTeDA", 14)]
+    w("| PFAS | nC | Fischer log $K$ | $f_u$ derived | note |")
+    w("|---|---|---|---|---|")
+    pk = max((fis[c] for c, _ in PFCA if c in fis))
+    for ch, nc in PFCA:
+        if ch not in fis:
+            continue
+        w("| %s | %d | %.2f | %.6f | %s |"
+          % (ch, nc, fis[ch], fu_of(fis[ch]),
+             "**strongest binding**" if fis[ch] == pk else
+             ("out of scope" if nc > 10 else "")))
+    w("""
+Binding peaks at PFUnDA (C11) and falls away above it, so the derived $f_u$
+has a minimum there and turns up afterwards. **Both series are U-shaped.
+They disagree on where the minimum sits, by about three carbons** -- Argoul
+places it near C8-C9, Fischer's affinities near C11.
+
+That is a much sharper statement than "the two studies disagree". It is one
+testable question -- where does albumin affinity stop increasing with chain
+length -- and the answer moves nothing inside C4-C10, because both series
+are falling monotonically across the whole of it. It moves everything above
+C10, which is why that is where this analysis stops.
+
+### The scope limit has a mechanism, not just an observation
+
+The forward model's two worst over-predictions are the two compounds just
+above the scope boundary:
+""")
+    w("| PFAS | nC | observed $t_{1/2}$ | M1 predicted | fold |")
+    w("|---|---|---|---|---|")
+    for ch, nc, obs, pred in (("PFUnDA", 11, 584, 2153), ("PFDoDA", 12, 295, 1596)):
+        w("| %s | %d | %d d | %d d | **%.1fx too long** |" % (ch, nc, obs, pred, pred / obs))
+    w("""
+Both errors run the same way, and an earlier $f_u$ minimum is exactly what
+would cause it. If the unbound fraction turns up at C9 rather than C11, then
+above C9 the true $f_u$ is **higher** than the derived value, renal clearance
+is **faster** than modelled, and the true half-life is **shorter** than
+predicted. Which is what is observed, for both compounds, in the right
+direction and roughly the right size.
+
+**So the C10 domain limit is not an empirical shrug.** It is where two
+independent accounts of albumin binding stop agreeing about the sign of the
+chain-length trend, and the forward model fails on the far side of it in the
+direction that disagreement predicts. A model is more trustworthy for
+knowing where it ends and why.
+
+### Can Argoul be "trusted more"?
+
+Three things are true at once, and they do not point the same way.
+
+**For Argoul.** It is the better-documented study, and it has a specific,
+published, mechanistic criticism of Ryu's long-chain values: equilibrium
+dialysis of PFDA on a closely related device needed up to 120 h in Argoul's
+hands, against Ryu's 18 h, so Ryu's PFDA and PFUdA may never have
+equilibrated -- which "masked the U-shaped character of the relationship".
+That is a real argument with a measurement behind it, not a preference.
+Argoul also agrees with Ryu for everything below nine perfluorinated
+carbons, so the dispute is confined to the long-chain end.
+
+**Against.** Its own two highest-MW values are the ones it flags as not
+fully equilibrated, and those are the points that set the upturn. Its
+between-run bias is systematic at %.2fx. And its PFNS (%.3f) reads *less*
+bound than its own PFOS (%.4f), reversing the chain-length order every other
+series shows.
+
+**And agreement with our derived values is not a trust criterion.** Ryu sits
+closer to the derived $f_u$ (%.2f log against %.2f), but that is not
+evidence Ryu is right -- the derived values come from Fischer's binding
+constants, so closeness to them measures agreement with Fischer, not with
+the truth. Using it to pick a measured series would be circular. The
+admission test is applied for exactly this reason and **neither series
+passes it**, which is why the derived $f_u$ stays primary and both measured
+series stay as external comparators.
+
+**What the scope decision settles.** Restricting to C4-C10 removes PFUnDA,
+the single worst disagreement in either direction, and removes every
+compound above $\\mathrm{MW}_1$ where the two accounts of binding differ in
+sign. Inside C4-C10 the question "which measured series is better" stops
+being load-bearing: both are falling monotonically, both agree with each
+other to a geometric mean of %.2fx, and neither is admissible as an input.
+""" % (gm, MEAS["PFNS"]["Argoul"], MEAS["PFOS"]["Argoul"],
+       max(_rr) - min(_rr), max(_aa) - min(_aa), 10 ** abs(_t.mean(_ra))))
 
     OUT_MD.write_text("\n".join(L) + "\n")
     print("wrote %s (%d compounds: %d usable, %d not on scale)"

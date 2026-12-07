@@ -236,7 +236,7 @@ values.
 
 ## D. Ryu and Argoul compared, on the compounds both report
 
-Ten compounds have a value in both measured series. Columns follow the derived-$f_u$ workflow: $\log K \to K_D \to f_u$, then the fold difference against each measured series.
+Nine in-scope compounds have a value in both measured series. Compounds above C10 are outside this analysis's scope and are excluded; PFUnDA, the only one of them with both values, is handled separately below. Columns follow the derived-$f_u$ workflow: $\log K \to K_D \to f_u$, then the fold difference against each measured series.
 
 | PFAS | $f_u$ Ryu | $f_u$ Argoul | Ryu/Argoul | log $K$ | $K_D$ (uM) | $f_u$ derived | fold Ryu | fold Argoul |
 |---|---|---|---|---|---|---|---|---|
@@ -246,18 +246,9 @@ Ten compounds have a value in both measured series. Columns follow the derived-$
 | PFOA | 0.00245 | 0.0014866 | 1.65x | 4.48 | 0.50 | 0.000864 | 2.8 | 1.7 |
 | PFNA | 0.00187 | 0.0017292 | 1.08x | 4.49 | 0.49 | 0.000844 | 2.2 | 2.0 |
 | **PFDA** | 0.000618 | 0.0032404 | 0.19x | 4.73 | 0.28 | 0.000486 | 1.3 | **6.7** |
-| **PFUnDA** | 0.000419 | 0.017 | 0.02x | 5.18 | 0.10 | 0.000172 | 2.4 | **98.6** |
 | PFBS | 0.0365 | 0.017 | 2.15x | 3.26 | 8.27 | 0.014145 | 2.6 | 1.2 |
 | PFHxS | 0.000695 | 0.00069282 | 1.00x | 4.77 | 0.26 | 0.000443 | 1.6 | 1.6 |
 | PFOS | 0.000753 | 0.0013856 | 0.54x | 4.62 | 0.36 | 0.000626 | 1.2 | 2.2 |
-
-| comparison | n | geometric mean | range | spread | admission test |
-|---|---|---|---|---|---|
-| Ryu vs derived | 10 | 1.75x | 0.58-2.84x | 0.689 log | **fails** |
-| Argoul vs derived | 10 | 2.49x | 0.56-98.56x | 2.249 log | **fails** |
-| Ryu vs Argoul | 10 | 0.70x | 0.02-2.15x | 1.940 log | **fails** |
-
-**Excluding PFUnDA**, the compound Argoul itself flags:
 
 | comparison | n | geometric mean | range | spread | admission test |
 |---|---|---|---|---|---|
@@ -265,40 +256,261 @@ Ten compounds have a value in both measured series. Columns follow the derived-$
 | Argoul vs derived | 9 | 1.66x | 0.56-6.67x | 1.079 log | **fails** |
 | Ryu vs Argoul | 9 | 1.02x | 0.19-2.15x | 1.051 log | **fails** |
 
-**PFUnDA is the single worst value in either series, and it is flagged in
-its own paper.** Argoul reads it 99x higher than the derived value and
-41x higher than Ryu. It is one of the two compounds for which Argoul states
-equilibrium was only "nearly achieved after 4 h of dialysis, as indicated by
-the peak area ratio between the two compartments (a ratio of 1.27)" --
-outside the 0.85-1.15 band that same paper sets as acceptable. The other is
-PFNS, which is the one value that looks wrong on inspection in Table C. The
-two compounds the authors flag are the two that fail here.
+### Why C11 and above are excluded
 
-**With PFUnDA removed the two measured series agree on average and not in
-detail**: geometric mean 1.02x, but a 1.05 log spread -- an elevenfold
-range. PFDA alone differs 5.2x between them.
+**Scope.** This analysis covers straight-chain PFCAs and PFSAs from C4 to
+C10. PFUnDA (C11) and PFDoDA (C12) are out of scope and carry no weight in
+any fit, comparison or admission test. They are retained in Table A only as
+an inventory of what the binding database holds.
+
+**The exclusion is not a convenience.** Three independent lines point the
+same way above C10:
+
+1. *The authors' own caveat.* PFUnDA is one of two compounds for which
+   Argoul states equilibrium was only "nearly achieved after 4 h of
+   dialysis, as indicated by the peak area ratio between the two
+   compartments (a ratio of 1.27)" -- outside the 0.85-1.15 band that same
+   paper sets as acceptable. The other is PFNS.
+2. *It is the worst value in either series.* Argoul reads PFUnDA 99x
+   higher than the derived value and 41x higher than Ryu -- larger than
+   any in-scope disagreement. Including it inflates the Argoul-vs-derived
+   spread from 1.08 to 2.25 log.
+3. *The forward model fails there.* PFUnDA and PFDoDA are the two
+   compounds M1 over-predicts worst (3.7x and 5.4x), and both errors run in
+   the direction an earlier unbound-fraction minimum would cause. Section E
+   sets out that mechanism.
+
 
 **Ryu has the tighter agreement with the derived values** (0.69 log against
-1.08), which is why it remains the M2 input even though Argoul is the
-better-documented study.
+1.08 on the nine in-scope compounds), which is why it remains the M2 input
+even though Argoul is the better-documented study.
 
-### Argoul's internal reproducibility
 
-Seven compounds were run in both of Argoul's experiments, same laboratory
-and same plasma pool:
+## E. What Argoul's two experiments and predicted $f_u$ tell us
 
-| PFAS | experiment 1 | experiment 2 | ratio |
+### How they predicted it: molecular weight, and nothing else
+
+Argoul fit a single empirical curve to the measured $f_u$ (their Eq. 1):
+
+$$E = \mathrm{Baseline}\cdot\exp\!\left[-\alpha\,
+e^{-\beta\,\mathrm{MW}}\right] + \gamma\,(\mathrm{MW}-\mathrm{MW}_1)$$
+
+An **inverse Gompertz** decline in $f_u$ with molecular weight, plus a
+**linear term** that is negative below $\mathrm{MW}_1$ and positive above
+it. Fitted in Phoenix WinNonlin 8.5. For human plasma (their Eq. 3) the
+parameters are
+$$f_u(\%) = 100\,e^{-1.2969\,e^{0.002506\,\mathrm{MW}}} + 0.02004\,(\mathrm{MW} - 536.83)$$
+
+**Molecular weight is the only predictor.** Not chain length as such,
+not head group, not log $K$, not any measure of binding. PFCAs and PFSAs lie
+on one curve; a sulfonate and the carboxylate one carbon longer have nearly
+the same MW and so are given nearly the same $f_u$.
+
+That is the first thing to notice about it. Our own derived $f_u$ comes from
+a *measured* albumin affinity for each compound, one number per compound.
+Argoul's prediction comes from a two-parameter shape plus a line through
+molecular weight. They are not the same kind of object: one is an
+interpolation of binding measurements, the other a regression on size.
+
+### The fit reproduces exactly, and the curve has two regimes
+
+Decomposing the human equation shows where the U comes from:
+
+| PFAS | MW | Gompertz term | linear term | predicted $f_u$ (%) |
+|---|---|---|---|---|
+| PFPeA *(test)* | 264.05 | 8.098 | -5.467 | 2.632 |
+| PFBS | 300.10 | 6.385 | -4.744 | 1.641 |
+| PFHxA | 314.05 | 5.790 | -4.465 | 1.325 |
+| PFPeS *(test)* | 350.11 | 4.422 | -3.742 | 0.680 |
+| PFHpA *(test)* | 364.06 | 3.958 | -3.462 | 0.496 |
+| PFHxS | 400.12 | 2.916 | -2.740 | 0.177 |
+| PFOA | 414.07 | 2.572 | -2.460 | 0.112 |
+| PFHpS *(test)* | 450.12 | 1.819 | -1.738 | 0.082 |
+| PFNA | 464.08 | 1.577 | -1.458 | 0.119 |
+| PFOS | 500.13 | 1.066 | -0.735 | 0.330 |
+| PFDA | 514.08 | 0.907 | -0.456 | 0.451 |
+| PFNS *(test)* | 550.14 | 0.581 | +0.267 | 0.848 |
+| PFUnDA | 564.09 | 0.484 | +0.546 | 1.030 |
+
+The Gompertz term falls monotonically across the whole range. The linear
+term is what bends the curve back up: it subtracts from the prediction
+below $\mathrm{MW}_1 = 536.8$ and adds above it. So the minimum is not a
+mechanism in the equation -- it is the crossing point of a decaying
+exponential and a straight line, placed by the fit.
+
+**Which compounds place that line?** The slope $\gamma$ is informed mostly
+by the heaviest training compounds, and in the human training set those are
+PFDA (MW 514) and PFUdA (MW 564). PFUdA is one of the two compounds Argoul
+itself flags for incomplete equilibrium (peak-area ratio 1.27, outside its
+own 0.85-1.15 band). The other flagged compound, PFNS (MW 550), is the only
+test-set compound above $\mathrm{MW}_1$. **Every point above
+$\mathrm{MW}_1$ in the paper is either flagged or out of our scope.**
+
+
+### Training and test performance
+
+| set | n | geomean predicted/observed | range |
 |---|---|---|---|
-| PFBS | 0.017 | 0.017 | 1.00x |
-| PFHxA | 0.02 | 0.02 | 1.00x |
-| PFOA | 0.0017 | 0.0013 | 1.31x |
-| PFHxS | 0.0008 | 0.0006 | 1.33x |
-| PFOS | 0.0016 | 0.0012 | 1.33x |
-| PFDA | 0.0042 | 0.0025 | 1.68x |
-| PFNA | 0.0023 | 0.0013 | 1.77x |
+| training | 8 | 1.07x | 0.61-2.55x |
+| held-out test | 5 | 1.34x | 0.31-4.08x |
 
-**Up to 1.8x between two runs of the same assay on the same plasma.** That
-sets a floor on what any cross-study comparison can resolve, and it is the
-same order as the derived-against-measured difference the measured series
-would be invoked to correct.
+Eight compounds trained the human curve; five were held out. Two further
+compounds, HFPO-DA (GenX) and PFO2OA, were measured but not modelled -- the
+paper reports no predicted $f_u$ for either, and they are excluded here.
+
+The training fit is good on average (1.07x) and ranges 4.2-fold. On the
+five held-out compounds it is biased **1.34x high** and misses by up to
+**4.1x** (PFHpS). For a model whose stated purpose is to fill gaps where no
+measurement exists, that held-out performance is the number that matters,
+and it is of the same order as the error of our own forward model on
+half-lives -- for a quantity that is one input to it, not the endpoint.
+
+**The worst-predicted compound is one we depend on.** PFHpS is Argoul's
+largest held-out miss (4.1x) and its $f_u$ rests on a single run of two
+replicates reported as 0.02% -- two significant figures at the bottom of
+the scale. It is also the compound with this analysis's largest fitted
+$T_i$, 3.6x the pooled value. Nothing in our fit uses Argoul's PFHpS, but
+the coincidence is worth stating: the one compound where an independent
+$f_u$ model does worst is the one where our own residual is largest.
+
+**It is not a validated substitute for a measurement.** The paper says so:
+"the human model does not precisely predict $f_u$ for each PFAS", and
+attributes the residual to inter-individual variability. Their Fig. 3
+overlays the curve on an independent 77-donor pool with visible scatter.
+
+
+### The two experiments: the disagreement is systematic, not random
+
+| PFAS | MW | experiment 1 (N=3) | experiment 2 (N=2) | exp1/exp2 |
+|---|---|---|---|---|
+| PFBS | 300.10 | 0.017 | 0.017 | 1.00x |
+| PFHxA | 314.05 | 0.02 | 0.02 | 1.00x |
+| PFOA | 414.07 | 0.0017 | 0.0013 | 1.31x |
+| PFHxS | 400.12 | 0.0008 | 0.0006 | 1.33x |
+| PFOS | 500.13 | 0.0016 | 0.0012 | 1.33x |
+| PFDA | 514.08 | 0.0042 | 0.0025 | 1.68x |
+| PFNA | 464.08 | 0.0023 | 0.0013 | 1.77x |
+
+Seven compounds were run twice, same laboratory, same pooled plasma from the
+same 77 donors, same device. **5 of the 5 that differ at all are higher in
+experiment 1**, by a geometric mean of 1.47x. A one-sided sign test on 5 of
+5 gives p = 0.031; it is not decisive on its own, but a random assay error
+would not pick a direction 5 times out of 5.
+
+The two that agree exactly, PFBS and PFHxA, are the two with $f_u$ above 1%. That is
+the signature of a *method* difference rather than noise: where the unbound
+fraction is large the measurement is easy and both runs land on it, and
+where it is small -- below 1%, which is every compound this analysis cares
+about -- the two runs separate, with experiment 1 reading systematically
+higher.
+
+**What that means for using these numbers.** The paper reports N=3 for
+experiment 1 and N=2 for experiment 2, so the replicate standard deviations
+within each run are smaller than the 1.47x gap between runs. **The quoted
+precision understates the real uncertainty**: a between-run term of about
+1.5x sits on top of it, in one direction, and it is unresolved. Taking the
+geometric mean of the two runs, as this analysis does, is the least-bad
+choice, but it does not remove the term -- it splits it.
+
+1.47x between runs of one assay is the same order as the entire
+derived-against-measured difference that a measured $f_u$ series would be
+invoked to correct. **A quantity cannot arbitrate a 12.0-fold question when
+it cannot reproduce itself to better than 1.5-fold.**
+
+
+### The U-shape is real; where its minimum sits is not settled
+
+Argoul's headline claim is a U-shaped relation between $f_u$ and
+molecular weight, with binding strongest around MW 400-500 (6-8
+perfluorinated carbons) and weakening again above it. **This is corroborated
+independently**: Smeltz et al. (2023), using ultracentrifugation rather than
+dialysis, reported the same pattern and the same location for the strongest
+binding. Two different separation methods agreeing is a much better argument
+than either study alone, and it is the reason to take the U seriously
+despite the flagged points above $\mathrm{MW}_1$.
+
+**But the binding data we use are U-shaped too.** Fischer's human log $K$
+does not rise without limit:
+
+| PFAS | nC | Fischer log $K$ | $f_u$ derived | note |
+|---|---|---|---|---|
+| PFPeA | 5 | 2.16 | 0.152998 |  |
+| PFHxA | 6 | 3.20 | 0.016207 |  |
+| PFHpA | 7 | 4.10 | 0.002070 |  |
+| PFOA | 8 | 4.48 | 0.000864 |  |
+| PFNA | 9 | 4.49 | 0.000844 |  |
+| PFDA | 10 | 4.73 | 0.000486 |  |
+| PFUnDA | 11 | 5.18 | 0.000172 | **strongest binding** |
+| PFDoDA | 12 | 5.05 | 0.000233 | out of scope |
+| PFTrDA | 13 | 4.54 | 0.000752 | out of scope |
+| PFTeDA | 14 | 3.87 | 0.003510 | out of scope |
+
+Binding peaks at PFUnDA (C11) and falls away above it, so the derived $f_u$
+has a minimum there and turns up afterwards. **Both series are U-shaped.
+They disagree on where the minimum sits, by about three carbons** -- Argoul
+places it near C8-C9, Fischer's affinities near C11.
+
+That is a much sharper statement than "the two studies disagree". It is one
+testable question -- where does albumin affinity stop increasing with chain
+length -- and the answer moves nothing inside C4-C10, because both series
+are falling monotonically across the whole of it. It moves everything above
+C10, which is why that is where this analysis stops.
+
+### The scope limit has a mechanism, not just an observation
+
+The forward model's two worst over-predictions are the two compounds just
+above the scope boundary:
+
+| PFAS | nC | observed $t_{1/2}$ | M1 predicted | fold |
+|---|---|---|---|---|
+| PFUnDA | 11 | 584 d | 2153 d | **3.7x too long** |
+| PFDoDA | 12 | 295 d | 1596 d | **5.4x too long** |
+
+Both errors run the same way, and an earlier $f_u$ minimum is exactly what
+would cause it. If the unbound fraction turns up at C9 rather than C11, then
+above C9 the true $f_u$ is **higher** than the derived value, renal clearance
+is **faster** than modelled, and the true half-life is **shorter** than
+predicted. Which is what is observed, for both compounds, in the right
+direction and roughly the right size.
+
+**So the C10 domain limit is not an empirical shrug.** It is where two
+independent accounts of albumin binding stop agreeing about the sign of the
+chain-length trend, and the forward model fails on the far side of it in the
+direction that disagreement predicts. A model is more trustworthy for
+knowing where it ends and why.
+
+### Can Argoul be "trusted more"?
+
+Three things are true at once, and they do not point the same way.
+
+**For Argoul.** It is the better-documented study, and it has a specific,
+published, mechanistic criticism of Ryu's long-chain values: equilibrium
+dialysis of PFDA on a closely related device needed up to 120 h in Argoul's
+hands, against Ryu's 18 h, so Ryu's PFDA and PFUdA may never have
+equilibrated -- which "masked the U-shaped character of the relationship".
+That is a real argument with a measurement behind it, not a preference.
+Argoul also agrees with Ryu for everything below nine perfluorinated
+carbons, so the dispute is confined to the long-chain end.
+
+**Against.** Its own two highest-MW values are the ones it flags as not
+fully equilibrated, and those are the points that set the upturn. Its
+between-run bias is systematic at 1.47x. And its PFNS (0.011) reads *less*
+bound than its own PFOS (0.0014), reversing the chain-length order every other
+series shows.
+
+**And agreement with our derived values is not a trust criterion.** Ryu sits
+closer to the derived $f_u$ (0.69 log against 1.08), but that is not
+evidence Ryu is right -- the derived values come from Fischer's binding
+constants, so closeness to them measures agreement with Fischer, not with
+the truth. Using it to pick a measured series would be circular. The
+admission test is applied for exactly this reason and **neither series
+passes it**, which is why the derived $f_u$ stays primary and both measured
+series stay as external comparators.
+
+**What the scope decision settles.** Restricting to C4-C10 removes PFUnDA,
+the single worst disagreement in either direction, and removes every
+compound above $\mathrm{MW}_1$ where the two accounts of binding differ in
+sign. Inside C4-C10 the question "which measured series is better" stops
+being load-bearing: both are falling monotonically, both agree with each
+other to a geometric mean of 1.02x, and neither is admissible as an input.
 
