@@ -152,6 +152,11 @@ makes the rest auditable:
 
 Four quantities go in: a binding constant, a volume of distribution, a clearance and a target half-life. Each section says where the number comes from and what was rejected.
 
+
+# Part II — The inputs, and why each one was chosen
+
+Four quantities go in: a binding constant, a volume of distribution, a clearance and a target half-life. Each section says where the number comes from and what was rejected.
+
 ## The two unbound fractions
 
 $$f_u = \frac{1}{1 + K\,[\mathrm{Alb}]}\tag{3}$$
@@ -981,6 +986,11 @@ PFNA ($N=68$) each rest on one or two studies.
 
 M0 fits nothing, M1 fits the kidney, M2 swaps the unbound fraction for a measured one, M3 splits the kidney term in two.
 
+
+# Part III — The models, in order of complexity
+
+M0 fits nothing, M1 fits the kidney, M2 swaps the unbound fraction for a measured one, M3 splits the kidney term in two.
+
 ## M0 — binding only, nothing fitted
 
 | PFAS | nC | observed | M0 | fold |
@@ -1376,6 +1386,11 @@ Still worth running — and worth most where it matters, in the tail, where a
 structural QSAR is wrong by an order of magnitude and the measurement keeps
 it inside 4×. But the honest figure is **under twofold on the median**, not
 threefold.
+
+
+# Part IV — Testing the binding input itself
+
+The model's one substantive input is a binding scale. These sections ask whether the right scale was chosen, whether pooling would be better, and what every other study in the collection would have given.
 
 
 # Part IV — Testing the binding input itself
@@ -1872,113 +1887,29 @@ sixteen-study average, and it is why the usable set is 28 compounds and not
 63.
 
 
-### A. The 28 compounds on Fischer's scale — usable
+### The inventory, in one paragraph
 
-| PFAS | log $K$ | $K_D$ (µM) | $f_u$ derived | $f_u$ measured (Ryu) | ratio | other studies |
-|---|---|---|---|---|---|---|
-| 10:2 FTSA | 4.68 | 0.3144 | 0.000545211 | — | — | 2 |
-| 5:3 FTCA | 3.48 | 4.982 | 0.00857161 | — | — | 3 |
-| 6:2 FTSA | 3.35 | 6.721 | 0.0115283 | 0.0197 | 1.71× | 7 |
-| 7:3 FTCA | 3.59 | 3.867 | 0.00666648 | — | — | 2 |
-| 8:2 FTSA | 4.39 | 0.6129 | 0.00106253 | — | — | 3 |
-| ADONA | 3.98 | 1.576 | 0.00272656 | — | — | 3 |
-| FDSA | 4.64 | 0.3447 | 0.00059778 | — | — | 1 |
-| FOSAA | 4.31 | 0.7369 | 0.00127716 | — | — | 2 |
-| N-EtFOSAA | 4.23 | 0.886 | 0.00153509 | — | — | 3 |
-| N-MeFOSAA | 4.27 | 0.808 | 0.00140021 | — | — | 3 |
-| PFBS | 3.26 | 8.268 | 0.0141454 | 0.0365 | 2.58× | 12 |
-| PFDA | 4.73 | 0.2802 | 0.000485948 | 0.000618 | 1.27× | 12 |
-| PFDS | 5.05 | 0.1341 | 0.000232648 | — | — | 3 |
-| PFDoDA | 5.05 | 0.1341 | 0.000232648 | 0.000105 | 0.45× | 6 |
-| PFHpA | 4.10 | 1.195 | 0.00206967 | 0.00445 | 2.15× | 10 |
-| PFHpS | 5.49 | 0.04869 | 8.44821e-05 | — | — | 3 |
-| PFHxA | 3.20 | 9.493 | 0.0162071 | 0.038 | 2.34× | 13 |
-| PFHxS | 4.77 | 0.2555 | 0.000443209 | 0.000695 | 1.57× | 11 |
-| PFNA | 4.49 | 0.4869 | 0.000844179 | 0.00187 | 2.22× | 13 |
-| PFNS | 4.99 | 0.154 | 0.000267107 | — | — | 3 |
-| PFOA | 4.48 | 0.4982 | 0.000863825 | 0.00245 | 2.84× | 20 |
-| PFOS | 4.62 | 0.3609 | 0.000625935 | 0.000753 | 1.20× | 16 |
-| PFOSA | 4.34 | 0.6877 | 0.00119202 | 0.0019 | 1.59× | 4 |
-| PFPeA | 2.16 | 104.1 | 0.152998 | 0.0888 | 0.58× | 5 |
-| PFPeS | 3.98 | 1.576 | 0.00272656 | — | — | 3 |
-| PFTeDA | 3.87 | 2.03 | 0.00350973 | — | — | 3 |
-| PFTrDA | 4.54 | 0.4339 | 0.000752444 | — | — | 4 |
-| PFUnDA | 5.18 | 0.09941 | 0.000172475 | 0.000419 | 2.43× | 9 |
+Of the 63 compounds in the binding collection, **28 sit on Fischer's
+scale and 35 do not**. This analysis covers straight-chain PFCAs and PFSAs
+with 4 to 10 perfluorinated carbons — 14 compounds — and everything below is
+restricted to those unless a specific argument needs a compound outside
+them, in which case it is marked.
 
-#### Derived against measured, where both exist
+The two long enumerations that used to sit here (every usable compound, and
+every off-scale one) are not reproduced: they listed 63 compounds of which
+49 are out of scope, and the per-compound values for all 63 are in
+`db/fu_all_compounds.csv` if they are wanted. The off-scale 35 are off-scale
+because their donor study's offset from Fischer is not constant, which the
+table above establishes once for the whole collection rather than 35 times.
 
-Twelve of the 28 have a measured human plasma $f_u$ (Ryu et al. 2024, Table 1). The comparison is the only direct test of the conversion at physiological albumin.
-
-| | value |
-|---|---|
-| compounds with both | 13 |
-| geometric mean measured ÷ derived | **1.57×** |
-| range | 0.45× – 2.84× |
-| SD of $\log_{10}$ ratio | 0.24 log |
-
-**The derived $f_u$ runs about 1.6× low** — it over-states binding relative
-to measured plasma — and every compound falls within a factor of 3. Two
-things follow.
-
-First, a systematic offset of this kind **cancels**. The model fits
-$\hat T$ to the same compounds it predicts, so a factor shared by all of
-them is absorbed into the fitted constant and moves no prediction. That is
-why the mechanistic model scores the same on a derived $f_u$ (1.3×) as on a
-measured one (1.4×) despite the inputs disagreeing by up to 2.8× per
-compound.
-
-Second, the residual scatter — 0.25 log, a factor of 1.8 — is **not**
-absorbed, and it is a real part of the error budget. It is of the same
-order as the disagreement between two measured human series, so neither
-derived nor measured $f_u$ can be called ground truth.
+| | compounds | on Fischer's scale | usable here |
+|---|---|---|---|
+| **in scope (C4-C10 straight chain)** | **14** | **13** | **14** (PFBA grafted from Allendorf) |
+| out of scope | 49 | 15 | 0 |
+| **total in the collection** | 63 | 28 | **14** |
 
 
-### B. The 35 compounds with a binding constant but no Fischer value
-
-$f_u$ is shown as the **range implied by the studies that do report them**, not as a value. Where studies disagree by orders of magnitude the range is the only honest summary.
-
-| PFAS | studies | log $K$ range | $f_u$ range | fold | reporting |
-|---|---|---|---|---|---|
-| PFMBA | 2 | 0.82 – 4.83 | 0.000382 – 0.798 | **2090×** | Chen 2025 (hum) 4.83; Starnes 2025 (hum) 0.82 |
-| 6:2 Cl-PFESA | 4 | 2.35 – 5.01 | 0.000252 – 0.104 | **413×** | Allendorf 2019 (bov) 5.01; Chen 2025 (hum) 3.98; Gao 2019 (hum) 2.35;  |
-| PFEESA | 2 | 0.89 – 3.47 | 0.00885 – 0.77 | **87×** | Chen 2025 (hum) 3.47; Starnes 2025 (hum) 0.89 |
-| HFPO-DA | 9 | 0.77 – 3.36 | 0.0113 – 0.816 | **72×** | Alesio 2022 (bov) 2.99; Allendorf 2019 (bov) 2.88; Chen 2025 (hum) 3.3 |
-| 4:2 FTSA | 3 | 1.15 – 3.10 | 0.0204 – 0.651 | **32×** | Chen 2025 (hum) 2.90; Li 2021 (hum) 3.10; Starnes 2025 (hum) 1.15 |
-| PFBA | 9 | 0.48 – 2.27 | 0.122 – 0.897 | 7.4× | Allendorf 2019 (bov) 2.21; Chen 2025 (hum) 2.25; Gao 2019 (hum) 1.55;  |
-| 3:3 FTCA | 2 | 0.94 – 2.33 | 0.109 – 0.749 | 6.9× | Chen 2025 (hum) 2.33; Starnes 2025 (hum) 0.94 |
-| PFECHS | 2 | 3.97 – 4.42 | 0.00098 – 0.0028 | 2.9× | Allendorf 2019 (bov) 4.42; Chen 2025 (hum) 3.97 |
-| 10:2 FTCA | 1 | 3.22 – 3.22 | 0.0155 – 0.0155 | 1.0× | Chen 2025 (hum) 3.22 |
-| 5:3 FTB | 1 | 2.69 – 2.69 | 0.0502 – 0.0502 | 1.0× | Chen 2025 (hum) 2.69 |
-| 5:1:2 FTB | 1 | 2.48 – 2.48 | 0.0789 – 0.0789 | 1.0× | Chen 2025 (hum) 2.48 |
-| 8:2 Cl-PFESA | 1 | 3.63 – 3.63 | 0.00607 – 0.00607 | 1.0× | Chen 2025 (hum) 3.63 |
-| 8:2 FTCA | 1 | 3.88 – 3.88 | 0.00344 – 0.00344 | 1.0× | Chen 2025 (hum) 3.88 |
-| 8:2 diPAP | 1 | 3.02 – 3.02 | 0.0244 – 0.0244 | 1.0× | Chen 2025 (hum) 3.02 |
-| 8:2 FTUCA | 1 | 3.82 – 3.82 | 0.00391 – 0.00391 | 1.0× | Chen 2025 (hum) 3.82 |
-| 6:2 FTUCA | 1 | 3.55 – 3.55 | 0.00729 – 0.00729 | 1.0× | Chen 2025 (hum) 3.55 |
-| 6:2 FtSaB | 1 | 2.95 – 2.95 | 0.0286 – 0.0286 | 1.0× | Chen 2025 (hum) 2.95 |
-| 6:2 diPAP | 1 | 3.74 – 3.74 | 0.00469 – 0.00469 | 1.0× | Chen 2025 (hum) 3.74 |
-| 6:2 FTCA | 1 | 3.62 – 3.62 | 0.00628 – 0.00628 | 1.0× | Chen 2025 (hum) 3.62 |
-| FHxSA | 1 | 3.69 – 3.69 | 0.0053 – 0.0053 | 1.0× | Chen 2025 (hum) 3.69 |
-| FBSA | 1 | 3.43 – 3.43 | 0.00959 – 0.00959 | 1.0× | Chen 2025 (hum) 3.43 |
-| C6O4 | 1 | 3.62 – 3.62 | 0.00621 – 0.00621 | 1.0× | Moro 2022 (hum) 3.62 |
-| 8Cl-PFOS | 1 | 4.24 – 4.24 | 0.00151 – 0.00151 | 1.0× | Chen 2025 (hum) 4.24 |
-| N-MeFOSE | 1 | 3.41 – 3.41 | 0.0101 – 0.0101 | 1.0× | Chen 2025 (hum) 3.41 |
-| N-EtFOSA | 1 | 3.06 – 3.06 | 0.022 – 0.022 | 1.0× | Chen 2025 (hum) 3.06 |
-| N-MeFOSA | 1 | 3.09 – 3.09 | 0.0208 – 0.0208 | 1.0× | Chen 2025 (hum) 3.09 |
-| N-EtFOSE | 1 | 3.39 – 3.39 | 0.0105 – 0.0105 | 1.0× | Chen 2025 (hum) 3.39 |
-| PFDoS | 1 | 4.07 – 4.07 | 0.00223 – 0.00223 | 1.0× | Chen 2025 (hum) 4.07 |
-| NFDHA | 1 | 2.94 – 2.94 | 0.0292 – 0.0292 | 1.0× | Chen 2025 (hum) 2.94 |
-| N-TAmP-FHxSA | 1 | 2.65 – 2.65 | 0.0552 – 0.0552 | 1.0× | Chen 2025 (hum) 2.65 |
-| PFHxDA | 1 | 3.16 – 3.16 | 0.0178 – 0.0178 | 1.0× | Chen 2025 (hum) 3.16 |
-| PFHxSaAm | 1 | 3.39 – 3.39 | 0.0106 – 0.0106 | 1.0× | Chen 2025 (hum) 3.39 |
-| PFMPA | 1 | 2.50 – 2.50 | 0.0763 – 0.0763 | 1.0× | Chen 2025 (hum) 2.50 |
-| PFPrS | 1 | 2.25 – 2.25 | 0.129 – 0.129 | 1.0× | Li 2021 (hum) 2.25 |
-| diSAmPAP | 1 | 3.40 – 3.40 | 0.0102 – 0.0102 | 1.0× | Chen 2025 (hum) 3.40 |
-
-*Full per-study values are in `db/fu_all_compounds.csv`.*
-
-
-### C. The 14 straight-chain PFCAs and PFSAs, C4-C10
+### A. The 14 straight-chain PFCAs and PFSAs, C4-C10
 
 The scope this analysis is built for: seven carboxylates and seven sulfonates. Every one has a binding constant on Fischer's scale, and **13 of 14 have at least one measured human plasma $f_u$** - because a second source, Argoul et al. (2025), covers PFPeS, PFHpS and PFNS, which Ryu does not.
 
@@ -2068,7 +1999,7 @@ and PFDA experiment 1 (0.0038 → 0.0042). The table above uses the corrected
 values.
 
 
-### D. Ryu and Argoul compared, on the compounds both report
+### B. Ryu and Argoul compared, on the compounds both report
 
 Nine in-scope compounds have a value in both measured series. Compounds above C10 are outside this analysis's scope and are excluded; PFUnDA, the only one of them with both values, is handled separately below. Columns follow the derived-$f_u$ workflow: $\log K \to K_D \to f_u$, then the fold difference against each measured series.
 
@@ -2094,8 +2025,8 @@ Nine in-scope compounds have a value in both measured series. Compounds above C1
 
 **Scope.** This analysis covers straight-chain PFCAs and PFSAs from C4 to
 C10. PFUnDA (C11) and PFDoDA (C12) are out of scope and carry no weight in
-any fit, comparison or admission test. They are retained in Table A only as
-an inventory of what the binding database holds.
+any fit, comparison or admission test. They are excluded throughout;
+`db/fu_all_compounds.csv` retains their values.
 
 **The exclusion is not a convenience.** Three independent lines point the
 same way above C10:
@@ -2111,7 +2042,7 @@ same way above C10:
    spread from 1.08 to 2.25 log.
 3. *The forward model fails there.* PFUnDA and PFDoDA are the two
    compounds M1 over-predicts worst (3.7x and 5.4x), and both errors run in
-   the direction an earlier unbound-fraction minimum would cause. Section E
+   the direction an earlier unbound-fraction minimum would cause. Section C
    sets out that mechanism.
 
 
@@ -2120,7 +2051,7 @@ same way above C10:
 even though Argoul is the better-documented study.
 
 
-### E. What Argoul's two experiments and predicted $f_u$ tell us
+### C. What Argoul's two experiments and predicted $f_u$ tell us
 
 #### How they predicted it: molecular weight, and nothing else
 
@@ -2415,7 +2346,7 @@ moves no prediction, whatever its size. **On the eight fitted compounds
 Argoul wins that test**: offset spread 0.294 log against Ryu's 0.372. Both
 are still outside the 0.25 threshold, so neither is admissible as an input,
 but the ordering reverses once the comparison is restricted to the
-compounds the model is actually fitted on. Section F sets this out.
+compounds the model is actually fitted on. Section D sets this out.
 
 **What the scope decision settles.** Restricting to C4-C10 removes PFUnDA,
 the single worst disagreement in either direction, and removes every
@@ -2425,7 +2356,7 @@ being load-bearing: both are falling monotonically, both agree with each
 other to a geometric mean of 1.02x, and neither is admissible as an input.
 
 
-### F. The binding side: Fischer only, or Fischer plus Allendorf?
+### D. The binding side: Fischer only, or Fischer plus Allendorf?
 
 Argoul and Ryu are the *measured* $f_u$ comparators. The question on
 the *derived* side is which binding studies feed log $K$. Fischer 2024
@@ -2544,12 +2475,17 @@ Those are not four independent problems. A log $K$ that is too high gives an
 $f_u$ that is too low, which forces $T_i = CL\,s/(f_u\,\mathrm{GFR})$ too
 high to reproduce the observed half-life -- so the anomalous binding
 constant and the outlying $T_i$ are the same fact seen twice. **The
-sulfonate minimum at PFHpS that section E reports as agreement between
+sulfonate minimum at PFHpS that section C reports as agreement between
 Fischer and Argoul should be read with that in mind**: both routes put a
 minimum there, but Fischer's depth at that point rests on a log $K$ its own
 series does not support.
 
 <!-- /GENERATED:fu_all_compounds -->
+
+
+# Part V — How wrong is it, and where does it fail?
+
+Two compounds miss badly and the reasons are known. The fitted parameter is then pinned down three ways and the domain of validity is established.
 
 
 # Part V — How wrong is it, and where does it fail?
@@ -3001,6 +2937,11 @@ C10 that is not what sets the half-life.
 
 $T$ is a residual. These sections ask what physiology sits inside it, using routes of elimination and species comparison.
 
+
+# Part VI — Mechanism: what the fitted term is made of
+
+$T$ is a residual. These sections ask what physiology sits inside it, using routes of elimination and species comparison.
+
 ## Reabsorption, from measured clearance and maternal transfer
 
 $\hat T$ lumps tubular reabsorption with enterohepatic recycling and is
@@ -3183,6 +3124,9 @@ enterohepatic rather than tubular.
 (Huang 2019, Ohmori 2003, Kim 2016, Chengelis 2009) rather than measured
 binding; rat half-lives are sex- and strain-dependent in ways this table does
 not resolve. The bovine–human comparison is the stronger leg of the argument.
+
+
+# Part VII — Conclusions, corrections and what is next
 
 
 # Part VII — Conclusions, corrections and what is next

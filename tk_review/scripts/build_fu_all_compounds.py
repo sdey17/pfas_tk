@@ -24,6 +24,9 @@ C_KG_L = ALB_G_L / 1000.0
 C_UM = ALB_G_L / MW * 1e6
 BRIDGE = 6.0 - math.log10(MW / 1000.0)
 SPREAD_OK = 0.6                      # the project's constant-offset threshold
+# the declared scope: straight-chain PFCAs and PFSAs, 4 to 10 perfluorinated C
+SCOPE_NAMES = ["PFBA", "PFPeA", "PFHxA", "PFHpA", "PFOA", "PFNA", "PFDA",
+               "PFBS", "PFPeS", "PFHxS", "PFHpS", "PFOS", "PFNS", "PFDS"]
 
 fu_of = lambda lk: 1.0 / (1.0 + 10 ** lk * C_KG_L)
 kd_of = lambda lk: 10 ** (BRIDGE - lk)
@@ -128,76 +131,43 @@ sixteen-study average, and it is why the usable set is 28 compounds and not
 63.
 """)
 
+    # ---- the out-of-scope inventory, summarised rather than enumerated --
     ok = df[df["in_fischer_human"]]
-    w("\n## A. The %d compounds on Fischer's scale — usable\n" % len(ok))
-    w("| PFAS | log $K$ | $K_D$ (µM) | $f_u$ derived | $f_u$ measured "
-      "(Ryu) | ratio | other studies |")
-    w("|---|---|---|---|---|---|---|")
-    for _, r in ok.iterrows():
-        m = r["fu_measured_ryu"]
-        w("| %s | %.2f | %.4g | %.6g | %s | %s | %d |"
-          % (r["chemical"], r["logK_adopted"], r["kd_uM_adopted"],
-             r["fu_adopted"],
-             "%.6g" % m if pd.notna(m) else "—",
-             "%.2f×" % (m / r["fu_adopted"]) if pd.notna(m) else "—",
-             r["n_studies"] - 1))
-
-    pair = ok[ok["fu_measured_ryu"].notna()].copy()
-    pair["ratio"] = pair["fu_measured_ryu"] / pair["fu_adopted"]
-    lr = [math.log10(x) for x in pair["ratio"]]
-    import statistics as _st
-    gm = 10 ** _st.mean(lr)
-    w("\n### Derived against measured, where both exist\n")
-    w("Twelve of the 28 have a measured human plasma $f_u$ (Ryu et al. 2024, "
-      "Table 1). The comparison is the only direct test of the conversion "
-      "at physiological albumin.\n")
-    w("| | value |")
-    w("|---|---|")
-    w("| compounds with both | %d |" % len(pair))
-    w("| geometric mean measured ÷ derived | **%.2f×** |" % gm)
-    w("| range | %.2f× – %.2f× |" % (pair["ratio"].min(), pair["ratio"].max()))
-    w("| SD of $\\log_{10}$ ratio | %.2f log |" % _st.pstdev(lr))
-    w("""
-**The derived $f_u$ runs about 1.6× low** — it over-states binding relative
-to measured plasma — and every compound falls within a factor of 3. Two
-things follow.
-
-First, a systematic offset of this kind **cancels**. The model fits
-$\\hat T$ to the same compounds it predicts, so a factor shared by all of
-them is absorbed into the fitted constant and moves no prediction. That is
-why the mechanistic model scores the same on a derived $f_u$ (1.3×) as on a
-measured one (1.4×) despite the inputs disagreeing by up to 2.8× per
-compound.
-
-Second, the residual scatter — 0.25 log, a factor of 1.8 — is **not**
-absorbed, and it is a real part of the error budget. It is of the same
-order as the disagreement between two measured human series, so neither
-derived nor measured $f_u$ can be called ground truth.
-""")
-
     bad = df[~df["in_fischer_human"]]
-    w("\n## B. The %d compounds with a binding constant but no Fischer value\n"
-      % len(bad))
-    w("$f_u$ is shown as the **range implied by the studies that do report "
-      "them**, not as a value. Where studies disagree by orders of "
-      "magnitude the range is the only honest summary.\n")
-    w("| PFAS | studies | log $K$ range | $f_u$ range | fold | reporting |")
-    w("|---|---|---|---|---|---|")
-    for _, r in bad.sort_values("fu_fold_spread", ascending=False).iterrows():
-        w("| %s | %d | %.2f – %.2f | %.3g – %.3g | %s | %s |"
-          % (r["chemical"], r["n_studies"], r["logK_min"], r["logK_max"],
-             r["fu_from_min_logK"], r["fu_from_max_logK"],
-             "**%.0f×**" % r["fu_fold_spread"] if r["fu_fold_spread"] > 10
-             else "%.1f×" % r["fu_fold_spread"],
-             r["studies"][:70]))
-    w("\n*Full per-study values are in `db/fu_all_compounds.csv`.*\n")
+    ins = [c for c in SCOPE_NAMES if c in set(df["chemical"])]
+    w("\n## The inventory, in one paragraph\n")
+    w("""Of the %d compounds in the binding collection, **%d sit on Fischer's
+scale and %d do not**. This analysis covers straight-chain PFCAs and PFSAs
+with 4 to 10 perfluorinated carbons — %d compounds — and everything below is
+restricted to those unless a specific argument needs a compound outside
+them, in which case it is marked.
+
+The two long enumerations that used to sit here (every usable compound, and
+every off-scale one) are not reproduced: they listed %d compounds of which
+%d are out of scope, and the per-compound values for all %d are in
+`db/fu_all_compounds.csv` if they are wanted. The off-scale %d are off-scale
+because their donor study's offset from Fischer is not constant, which the
+table above establishes once for the whole collection rather than %d times.
+""" % (len(df), len(ok), len(bad), len(ins), len(df), len(df) - len(ins),
+       len(df), len(bad), len(bad)))
+    _ins_on = sum(1 for c in ins if c in set(ok["chemical"]))
+    w("| | compounds | on Fischer's scale | usable here |")
+    w("|---|---|---|---|")
+    w("| **in scope (C4-C10 straight chain)** | **%d** | **%d** | "
+      "**%d** (PFBA grafted from Allendorf) |"
+      % (len(ins), _ins_on, _ins_on + 1))
+    w("| out of scope | %d | %d | 0 |"
+      % (len(df) - len(ins), len(ok) - _ins_on))
+    w("| **total in the collection** | %d | %d | **%d** |\n"
+      % (len(df), len(ok), _ins_on + 1))
+
     # ---- C. the 14 straight-chain C4-C10 compounds ------------------------
     import statistics as _s
     SCOPE = [("PFBA", 4), ("PFPeA", 5), ("PFHxA", 6), ("PFHpA", 7),
              ("PFOA", 8), ("PFNA", 9), ("PFDA", 10),
              ("PFBS", 4), ("PFPeS", 5), ("PFHxS", 6), ("PFHpS", 7),
              ("PFOS", 8), ("PFNS", 9), ("PFDS", 10)]
-    w("\n## C. The 14 straight-chain PFCAs and PFSAs, C4-C10\n")
+    w("\n## A. The 14 straight-chain PFCAs and PFSAs, C4-C10\n")
     w("The scope this analysis is built for: seven carboxylates and seven "
       "sulfonates. Every one has a binding constant on Fischer's scale, and "
       "**13 of 14 have at least one measured human plasma $f_u$** - because "
@@ -287,7 +257,7 @@ values.
        MEAS["PFNS"]["Argoul"], MEAS["PFOS"]["Argoul"]))
 
     # ---- D. Ryu against Argoul, where both report -------------------------
-    w("\n## D. Ryu and Argoul compared, on the compounds both report\n")
+    w("\n## B. Ryu and Argoul compared, on the compounds both report\n")
     w("Nine in-scope compounds have a value in both measured series. "
       "Compounds above C10 are outside this analysis\'s scope and are "
       "excluded; PFUnDA, the only one of them with both values, is handled "
@@ -329,8 +299,8 @@ values.
 
 **Scope.** This analysis covers straight-chain PFCAs and PFSAs from C4 to
 C10. PFUnDA (C11) and PFDoDA (C12) are out of scope and carry no weight in
-any fit, comparison or admission test. They are retained in Table A only as
-an inventory of what the binding database holds.
+any fit, comparison or admission test. They are excluded throughout;
+`db/fu_all_compounds.csv` retains their values.
 
 **The exclusion is not a convenience.** Three independent lines point the
 same way above C10:
@@ -346,7 +316,7 @@ same way above C10:
    spread from %.2f to %.2f log.
 3. *The forward model fails there.* PFUnDA and PFDoDA are the two
    compounds M1 over-predicts worst (3.7x and 5.4x), and both errors run in
-   the direction an earlier unbound-fraction minimum would cause. Section E
+   the direction an earlier unbound-fraction minimum would cause. Section C
    sets out that mechanism.
 """ % (MEAS["PFUnDA"]["Argoul"] / fu_of(fis["PFUnDA"]),
        MEAS["PFUnDA"]["Argoul"] / MEAS["PFUnDA"]["Ryu"],
@@ -362,7 +332,7 @@ even though Argoul is the better-documented study.
 
 
     # ---- E. Argoul's prediction model and its two experiments ------------
-    w("\n## E. What Argoul's two experiments and predicted $f_u$ tell us\n")
+    w("\n## C. What Argoul's two experiments and predicted $f_u$ tell us\n")
 
     # Argoul Eq. 3, human: inverse Gompertz on MW plus a linear term.
     A_BASE, A_ALPHA, A_BETA, A_GAMMA, A_MW1 = 100.0, 1.2969, 0.002506, 0.02004, 536.83
@@ -689,7 +659,7 @@ moves no prediction, whatever its size. **On the eight fitted compounds
 Argoul wins that test**: offset spread 0.294 log against Ryu's 0.372. Both
 are still outside the 0.25 threshold, so neither is admissible as an input,
 but the ordering reverses once the comparison is restricted to the
-compounds the model is actually fitted on. Section F sets this out.
+compounds the model is actually fitted on. Section D sets this out.
 
 **What the scope decision settles.** Restricting to C4-C10 removes PFUnDA,
 the single worst disagreement in either direction, and removes every
@@ -703,7 +673,7 @@ other to a geometric mean of %.2fx, and neither is admissible as an input.
 
     # ---- F. the binding side: Fischer only, or Fischer + Allendorf? -------
     import statistics as _v
-    w("\n## F. The binding side: Fischer only, or Fischer plus Allendorf?\n")
+    w("\n## D. The binding side: Fischer only, or Fischer plus Allendorf?\n")
     allb = dict(per[per["src"] == "Allendorf 2019 (bov)"]
                 .set_index("chemical")["logK"])
     w("""Argoul and Ryu are the *measured* $f_u$ comparators. The question on
@@ -859,7 +829,7 @@ Those are not four independent problems. A log $K$ that is too high gives an
 $f_u$ that is too low, which forces $T_i = CL\\,s/(f_u\\,\\mathrm{GFR})$ too
 high to reproduce the observed half-life -- so the anomalous binding
 constant and the outlying $T_i$ are the same fact seen twice. **The
-sulfonate minimum at PFHpS that section E reports as agreement between
+sulfonate minimum at PFHpS that section C reports as agreement between
 Fischer and Argoul should be read with that in mind**: both routes put a
 minimum there, but Fischer's depth at that point rests on a log $K$ its own
 series does not support.
