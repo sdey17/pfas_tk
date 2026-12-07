@@ -290,20 +290,41 @@ That is the same cancellation property that makes a constant offset harmless. It
 
 Albumin carries one high-affinity PFAS site and several weaker ones. Load it near 1:1 or above and the strong site saturates, so the fitted constant becomes an average dominated by low-affinity sites — which discriminate much less between compounds. Compression is the predicted consequence, and it is what the collection shows.
 
-A highly exposed human population carries roughly 1 µM PFOA against 576 µM albumin, a ligand:protein ratio near **0.0017**.
+**What the reference ratio is.** The column below divides each study's ligand:protein molar ratio by the same ratio in serum, so it asks how many PFAS molecules there are per albumin molecule relative to a real person. Two anchors are given, because the choice matters and the generous one flatters every study:
 
-| study | median ligand:protein | × physiological | log $K$ span | implied $f_u$ span |
-|---|---|---|---|---|
-| **Fischer 2024** | 0.004 | 2× | 3.33 | 1811× |
-| Li 2021 | 0.1 | 58× | 1.43 | 24× |
-| Chen 2025 | 2 | 1153× | 1.95 | 79× |
-| Gao 2019 | 2 | 1153× | 1.04 | 7× |
-| Starnes 2024 | 23.08 | 13298× | 0.58 | 2× |
-| Hebert 2010 | 60 | 34576× | 0.98 | 8× |
+| anchor | serum PFOA | µM | ligand:protein |
+|---|---|---|---|
+| Ronneby / occupational high end | 414 ng/mL | 1.00 | 1.74e-03 |
+| US general population (NHANES) | 1.4 ng/mL | 0.0034 | 5.87e-06 |
+
+Albumin is 576 µM throughout (38.3 g/L). The two anchors differ by 296-fold.
+
+| study | median ligand:protein | × occupational | × general pop. | log $K$ span | implied $f_u$ span |
+|---|---|---|---|---|---|
+| **Fischer 2024** | 0.004 | 2× | 682× | 3.33 | 1811× |
+| Li 2021 | 0.1 | 58× | 17044× | 1.43 | 24× |
+| Chen 2025 | 2 | 1153× | 340875× | 1.95 | 79× |
+| Gao 2019 | 2 | 1153× | 340875× | 1.04 | 7× |
+| Starnes 2024 | 23.08 | 13298× | 3933168× | 0.58 | 2× |
+| Hebert 2010 | 60 | 34576× | 10226236× | 0.98 | 8× |
 
 Across the 6 studies that state a loading ratio, the correlation between log loading and log $K$ span is **Pearson -0.85, Spearman -0.86**, a slope of **-0.55 log of span lost per decade of loading**. The mechanism predicts the sign and the data give it.
 
-**Fischer is the only candidate measured at physiological loading** — 2× physiological, against 58× for the next closest (Li 2021) and 34576× for Hebert 2010. A binding constant measured at a thousand times physiological loading is not the quantity equation (3) needs; it is a different, flatter quantity that happens to share a name.
+**Fischer is by a wide margin the closest to physiological loading,
+and it is still above it.** At 2× the occupational anchor and 682× the
+general-population one, Fischer is not *at* physiological loading — no
+candidate is, and it would be wrong to claim otherwise. What is true is the
+margin: the next closest (Li 2021) is 25-fold further out, and Hebert 2010 is 15000
+thousand-fold further out. A binding constant measured at 10 million times
+general-population loading is not the quantity equation (3) needs; it is a different, flatter
+quantity that happens to share a name.
+
+**The ranking does not depend on the anchor.** Dividing every ratio by the
+same reference cannot reorder them, so the choice of anchor changes the
+multiples but not the conclusion, and the conclusion is all the argument
+uses. The anchors are reported because the *absolute* numbers are often
+quoted, and quoting 2× when the honest general-population figure is 682×
+would overstate the case.
 
 
 ### 3b. Do the candidates even measure the same quantity? No
@@ -365,7 +386,8 @@ chosen; it is a consequence of choosing on loading and dynamic range, and it
 is reassuring that the two agree.
 
 **The loading ratios also differ by about 500-fold**: Fischer at 0.0040 and
-Chen at 2, which is 2× against 1153× physiological. Within each study
+Chen at 2, which is 2× against 1153× the occupational anchor (and
+682× against 340875× the general-population one). Within each study
 the ratio is constant across compounds, which is worth stating because a
 *constant* loading does not produce a constant error: a high-affinity
 compound saturates the strong site more than a weak one does at the same

@@ -1133,9 +1133,14 @@ loaded at or above 1:1 the strong site saturates and the fitted constant
 becomes a less structure-selective average. Across the six candidate studies
 that state a ligand:protein ratio, log loading and log $K$ span correlate at
 Spearman −0.86, a slope of −0.55 log of span lost per decade of loading.
-Fischer measured at a ratio of 0.004, about twice the physiological value for
-a highly exposed population; the next closest candidate is 58× physiological
-and the furthest is 3×10⁴×. A constant measured a thousandfold above
+Fischer measured at a ratio of 0.004. Against a highly exposed population
+(1 µM PFOA, 414 ng/mL) that is about 2× the serum ratio; against a
+general-population level (1.4 ng/mL) it is about 700×. No candidate is
+genuinely at physiological loading, and we do not claim one is — what
+matters is the margin, and it is large: the next closest is 25-fold further
+out and the furthest is 15,000-fold further out. The ranking is
+anchor-independent, since dividing every ratio by the same reference cannot
+reorder them. A constant measured at a thousandfold or more above
 physiological loading is not the quantity equation (3) requires.
 
 Fischer is also the most internally consistent series per log of span (one

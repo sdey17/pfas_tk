@@ -24,8 +24,15 @@ LCOL = "log K (L water / kg protein)"
 SCOPE = ["PFBA", "PFPeA", "PFHxA", "PFHpA", "PFOA", "PFNA", "PFDA",
          "PFBS", "PFPeS", "PFHxS", "PFHpS", "PFOS", "PFNS", "PFDS"]
 PFCA, PFSA = SCOPE[:7], SCOPE[7:]
-# a highly exposed population carries about 1 uM PFOA against 576 uM albumin
-PHYS_RATIO = 1.0 / C_UM
+# The ligand:protein ratio in a real person, used as the reference for the
+# "x physiological" column. TWO anchors are reported, because the choice
+# changes the multiples by ~300x and the forgiving one flatters every study:
+#   HIGH  1 uM PFOA  = 414 ng/mL -- Ronneby / occupational high end
+#   TYPIC 1.4 ng/mL            -- US general population (NHANES)
+# The RANKING is anchor-independent, and the argument only uses the ranking.
+MW_PFOA = 414.07
+PHYS_RATIO = 1.0 / C_UM                       # high-exposure anchor
+PHYS_RATIO_GP = (1.4 / MW_PFOA) / C_UM        # general-population anchor
 fu_of = lambda lk: 1.0 / (1.0 + 10 ** lk * C_KG_L)
 
 
@@ -147,12 +154,22 @@ def main():
       "fitted constant becomes an average dominated by low-affinity sites — "
       "which discriminate much less between compounds. Compression is the "
       "predicted consequence, and it is what the collection shows.\n")
-    w("A highly exposed human population carries roughly 1 µM PFOA against "
-      "%.0f µM albumin, a ligand:protein ratio near **%.4f**.\n"
-      % (C_UM, PHYS_RATIO))
-    w("| study | median ligand:protein | × physiological | log $K$ span | "
-      "implied $f_u$ span |")
-    w("|---|---|---|---|---|")
+    w("**What the reference ratio is.** The column below divides each study's "
+      "ligand:protein molar ratio by the same ratio in serum, so it asks how "
+      "many PFAS molecules there are per albumin molecule relative to a real "
+      "person. Two anchors are given, because the choice matters and the "
+      "generous one flatters every study:\n")
+    w("| anchor | serum PFOA | µM | ligand:protein |")
+    w("|---|---|---|---|")
+    w("| Ronneby / occupational high end | 414 ng/mL | %.2f | %.2e |"
+      % (1.0, PHYS_RATIO))
+    w("| US general population (NHANES) | 1.4 ng/mL | %.4f | %.2e |"
+      % (1.4 / MW_PFOA, PHYS_RATIO_GP))
+    w("\nAlbumin is %.0f µM throughout (%.1f g/L). The two anchors differ by "
+      "%.0f-fold.\n" % (C_UM, ALB_G_L, PHYS_RATIO / PHYS_RATIO_GP))
+    w("| study | median ligand:protein | × occupational | × general pop. | "
+      "log $K$ span | implied $f_u$ span |")
+    w("|---|---|---|---|---|---|")
     pts = []
     for s, g in h.groupby("study"):
         m = g.groupby("PFAS")[LCOL].mean()
@@ -163,10 +180,10 @@ def main():
         sp = max(m[c] for c in ins) - min(m[c] for c in ins)
         pts.append((s, st.median(r), sp))
     for s, r, sp in sorted(pts, key=lambda t: t[1]):
-        w("| %s%s%s | %.4g | %.0f× | %.2f | %.0f× |"
+        w("| %s%s%s | %.4g | %.0f× | %.0f× | %.2f | %.0f× |"
           % ("**" if s == "Fischer 2024" else "", s,
-             "**" if s == "Fischer 2024" else "", r, r / PHYS_RATIO, sp,
-             spans[s]))
+             "**" if s == "Fischer 2024" else "", r, r / PHYS_RATIO,
+             r / PHYS_RATIO_GP, sp, spans[s]))
     xs = [math.log10(r) for _, r, _ in pts]
     ys = [sp for _, _, sp in pts]
     mx, my = st.mean(xs), st.mean(ys)
@@ -183,13 +200,25 @@ def main():
       "The mechanism predicts the sign and the data give it.\n"
       % (nn, r_p, rho, cov_ / sxx))
     lo = sorted(pts, key=lambda t: t[1])
-    w("**Fischer is the only candidate measured at physiological loading** — "
-      "%.0f× physiological, against %.0f× for the next closest (%s) and "
-      "%.0f× for %s. A binding constant measured at a thousand times "
-      "physiological loading is not the quantity equation (3) needs; it is a "
-      "different, flatter quantity that happens to share a name.\n"
-      % (lo[0][1] / PHYS_RATIO, lo[1][1] / PHYS_RATIO, lo[1][0],
-         lo[-1][1] / PHYS_RATIO, lo[-1][0]))
+    w("""**Fischer is by a wide margin the closest to physiological loading,
+and it is still above it.** At %.0f× the occupational anchor and %.0f× the
+general-population one, Fischer is not *at* physiological loading — no
+candidate is, and it would be wrong to claim otherwise. What is true is the
+margin: the next closest (%s) is %.0f-fold further out, and %s is %.0f
+thousand-fold further out. A binding constant measured at %s million times
+general-population loading is not the quantity equation (3) needs; it is a different, flatter
+quantity that happens to share a name.
+
+**The ranking does not depend on the anchor.** Dividing every ratio by the
+same reference cannot reorder them, so the choice of anchor changes the
+multiples but not the conclusion, and the conclusion is all the argument
+uses. The anchors are reported because the *absolute* numbers are often
+quoted, and quoting %.0f× when the honest general-population figure is %.0f×
+would overstate the case.\n"""
+      % (lo[0][1] / PHYS_RATIO, lo[0][1] / PHYS_RATIO_GP, lo[1][0],
+         lo[1][1] / lo[0][1], lo[-1][0], lo[-1][1] / lo[0][1],
+         "%.0f" % (lo[-1][1] / PHYS_RATIO_GP / 1e6),
+         lo[0][1] / PHYS_RATIO, lo[0][1] / PHYS_RATIO_GP))
 
     # ---- K or K_D? -------------------------------------------------------
     w("\n## 3b. Do the candidates even measure the same quantity? No\n")
@@ -247,7 +276,8 @@ chosen; it is a consequence of choosing on loading and dynamic range, and it
 is reassuring that the two agree.
 
 **The loading ratios also differ by about %.0f-fold**: Fischer at %.4f and
-Chen at %.4g, which is %.0f× against %.0f× physiological. Within each study
+Chen at %.4g, which is %.0f× against %.0f× the occupational anchor (and
+%.0f× against %.0f× the general-population one). Within each study
 the ratio is constant across compounds, which is worth stating because a
 *constant* loading does not produce a constant error: a high-affinity
 compound saturates the strong site more than a weak one does at the same
@@ -272,7 +302,15 @@ non-uniformly. That is why loading damages shape rather than offset.
        dict((s3, st.median(g3["ligand:protein ratio"].dropna()))
             for s3, g3 in h.groupby("study")
             if g3["ligand:protein ratio"].notna().any())["Chen 2025"]
-       / PHYS_RATIO))
+       / PHYS_RATIO,
+       dict((s3, st.median(g3["ligand:protein ratio"].dropna()))
+            for s3, g3 in h.groupby("study")
+            if g3["ligand:protein ratio"].notna().any())["Fischer 2024"]
+       / PHYS_RATIO_GP,
+       dict((s3, st.median(g3["ligand:protein ratio"].dropna()))
+            for s3, g3 in h.groupby("study")
+            if g3["ligand:protein ratio"].notna().any())["Chen 2025"]
+       / PHYS_RATIO_GP))
 
     # ---- internal consistency --------------------------------------------
     w("\n## 4. Internal consistency within homologous series\n")
