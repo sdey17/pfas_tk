@@ -259,13 +259,18 @@ values it agrees *worse* than Ryu does — 1.08 log spread excluding PFNS
 against Ryu's 0.69 — and substituted into M2 it scores 1.47× against Ryu's
 1.37×, on a fitted set of the same size. Neither passes the admission test.
 
-**Two Argoul values carry the authors' own caveat.** For PFNS and PFUnDA
-"equilibrium was nearly achieved after 4 h of dialysis, as indicated by the
-peak area ratio between the two compartments (a ratio of 1.27)" — outside
-the 0.85–1.15 band the same paper sets as acceptable. That is the source of
-the one value that looks wrong on inspection: Argoul's PFNS (%.3f) is *less*
-bound than its own PFOS (%.4f), reversing the chain-length trend every other
-series shows.
+**One Argoul value carries the authors' own caveat, and it is not the one
+that looks wrong.** PFUnDA (their PFUdA) was admitted to the training set
+although "it was closer to equilibrium after 4 h of dialysis (ratio =
+1.27)" -- outside the 0.85-1.15 band the same paper sets as acceptable. It
+is the only such value. **PFNS is not flagged**: it sits in the paper's test
+set, among the compounds that did reach equilibrium.
+
+That matters, because PFNS is the one value that looks wrong on inspection:
+Argoul's PFNS (%.3f) is *less* bound than its own PFOS (%.4f), reversing the
+chain-length trend every other series shows -- and it cannot be set aside as
+a non-equilibrium artefact. It is an unexplained reversal in a compound the
+authors judged sound, resting on a single run of two replicates.
 
 **Provenance.** The Argoul values here were checked line by line against
 Table 2 of the published paper (human columns, $f_u$ in per cent). Three
@@ -329,11 +334,11 @@ an inventory of what the binding database holds.
 **The exclusion is not a convenience.** Three independent lines point the
 same way above C10:
 
-1. *The authors' own caveat.* PFUnDA is one of two compounds for which
-   Argoul states equilibrium was only "nearly achieved after 4 h of
-   dialysis, as indicated by the peak area ratio between the two
-   compartments (a ratio of 1.27)" -- outside the 0.85-1.15 band that same
-   paper sets as acceptable. The other is PFNS.
+1. *The authors' own caveat.* PFUnDA is the one compound Argoul admitted
+   to its training set without full equilibrium: "it was closer to
+   equilibrium after 4 h of dialysis (ratio = 1.27)", outside the
+   0.85-1.15 band that same paper sets as acceptable. Every other reported
+   value met the band.
 2. *It is the worst value in either series.* Argoul reads PFUnDA %.0fx
    higher than the derived value and %.0fx higher than Ryu -- larger than
    any in-scope disagreement. Including it inflates the Argoul-vs-derived
@@ -417,11 +422,17 @@ exponential and a straight line, placed by the fit.
 
 **Which compounds place that line?** The slope $\\gamma$ is informed mostly
 by the heaviest training compounds, and in the human training set those are
-PFDA (MW 514) and PFUdA (MW 564). PFUdA is one of the two compounds Argoul
-itself flags for incomplete equilibrium (peak-area ratio 1.27, outside its
-own 0.85-1.15 band). The other flagged compound, PFNS (MW 550), is the only
-test-set compound above $\\mathrm{MW}_1$. **Every point above
-$\\mathrm{MW}_1$ in the paper is either flagged or out of our scope.**
+PFDA (MW 514) and PFUdA (MW 564). PFUdA is the one compound Argoul admitted
+without full equilibrium (peak-area ratio 1.27, outside its own 0.85-1.15
+band), and it is out of scope here at C11. So **of the two training points
+that set the upturn, one is flagged and out of scope and the other is
+PFDA** -- which is also the compound where Argoul and Ryu disagree most.
+
+The one test-set point above $\\mathrm{MW}_1$, PFNS (MW 550), is *not*
+flagged; it met the equilibrium band. It cannot be dismissed, and it is
+also the value that reverses the chain-length order (less bound than
+Argoul's own PFOS). Both readings are uncomfortable: either the upturn is
+real and steep, or a sound-looking measurement is wrong.
 """ % A_MW1)
 
     # training vs test
@@ -523,7 +534,7 @@ independently**: Smeltz et al. (2023), using ultracentrifugation rather than
 dialysis, reported the same pattern and the same location for the strongest
 binding. Two different separation methods agreeing is a much better argument
 than either study alone, and it is the reason to take the U seriously
-despite the flagged points above $\\mathrm{MW}_1$.
+despite the one flagged point above $\\mathrm{MW}_1$.
 
 **But the binding data we use are U-shaped too.** Fischer's human log $K$
 does not rise without limit:
@@ -543,16 +554,83 @@ does not rise without limit:
              ("out of scope" if nc > 10 else "")))
     w("""
 Binding peaks at PFUnDA (C11) and falls away above it, so the derived $f_u$
-has a minimum there and turns up afterwards. **Both series are U-shaped.
-They disagree on where the minimum sits, by about three carbons** -- Argoul
-places it near C8-C9, Fischer's affinities near C11.
+has a minimum there and turns up afterwards. **Both series are U-shaped**,
+and the live question is where the minimum sits.
 
-That is a much sharper statement than "the two studies disagree". It is one
-testable question -- where does albumin affinity stop increasing with chain
-length -- and the answer moves nothing inside C4-C10, because both series
-are falling monotonically across the whole of it. It moves everything above
-C10, which is why that is where this analysis stops.
+**The carboxylates and the sulfonates give different answers, and this is
+the correction that matters.** Checking monotonicity series by series,
+inside scope:
+""")
+    # monotonicity, series by series, inside scope
+    SER = (("carboxylates, C5-C10",
+            [("PFPeA", 264.05), ("PFHxA", 314.05), ("PFHpA", 364.06),
+             ("PFOA", 414.07), ("PFNA", 464.08), ("PFDA", 514.08)]),
+           ("sulfonates, C4-C9",
+            [("PFBS", 300.10), ("PFPeS", 350.11), ("PFHxS", 400.12),
+             ("PFHpS", 450.12), ("PFOS", 500.13), ("PFNS", 550.14)]))
+    for nm, ser in SER:
+        w("\n**%s.**\n" % (nm[0].upper() + nm[1:]))
+        w("| PFAS | MW | $f_u$ derived | Ryu | Argoul | Argoul predicted |")
+        w("|---|---|---|---|---|---|")
+        for ch, mw in ser:
+            d = fu_of(fis[ch]); dd = MEAS.get(ch, {})
+            w("| %s | %.2f | %.6f | %s | %s | %.6f |"
+              % (ch, mw, d,
+                 "%.6f" % dd["Ryu"] if "Ryu" in dd else "--",
+                 "%.6f" % dd["Argoul"] if "Argoul" in dd else "--",
+                 argoul_pred(mw) / 100.0))
+        lab = {"derived": lambda c: fu_of(fis[c]),
+               "Ryu": lambda c: MEAS.get(c, {}).get("Ryu"),
+               "Argoul": lambda c: MEAS.get(c, {}).get("Argoul"),
+               "Argoul predicted": None}
+        notes = []
+        for k, f in lab.items():
+            v = [(c, argoul_pred(m) / 100.0 if f is None else f(c))
+                 for c, m in ser]
+            v = [(c, x) for c, x in v if x is not None]
+            up = [(v[i][0], v[i + 1][0], v[i + 1][1] / v[i][1])
+                  for i in range(len(v) - 1) if v[i + 1][1] > v[i][1]]
+            notes.append("- **%s**: %s" % (k, "monotone decreasing, no minimum "
+                         "inside scope" if not up else
+                         "turns up at " + ", ".join("%s (%.1fx above %s)"
+                         % (b, r, a) for a, b, r in up)))
+        w("\n" + "\n".join(notes) + "\n")
+    w("""
+So the earlier summary of this was wrong in one direction and right in the
+other, and the correction cuts both ways:
 
+**Carboxylates: the dispute is inside scope, and it is PFDA.** Argoul's
+measured carboxylates turn up at PFNA and again at PFDA; the derived values
+and Ryu's both fall monotonically to C10. Argoul's PFDA is %.1fx the derived
+value and %.1fx Ryu's -- the single largest in-scope disagreement between
+the two measured series. So the minimum-location question is **not**
+confined to C11 and above: it bites at PFDA, which is in scope.
+
+**Sulfonates: the two agree on the minimum, and it is PFHpS.** The derived
+values and Argoul's measurements both bottom out at PFHpS and turn up at
+PFOS, by %.1fx and %.1fx respectively. Two independent routes to $f_u$ --
+one from Fischer's albumin affinities, one from Argoul's dialysis -- put the
+sulfonate minimum at the same compound. That is a real point of agreement
+that neither the earlier text nor the published comparison brings out.
+
+**But PFNS then disagrees by %.0fx**, and it is in scope at C9. Argoul reads
+1.1%% against a derived %.4f%%. Neither the equilibrium caveat nor the scope
+cut removes it.
+
+**Net effect on this analysis: none of it reaches the fit.** PFDA, PFNS and
+PFDS carry no human half-life, so none is in the fitted set; they appear
+only in the comparison. What the correction changes is the claim we may
+make: not "the dispute is all above C10" (false), but "the dispute is
+confined to compounds with no half-life data, so it cannot move a
+prediction -- and it is a standing reason to distrust any extrapolation past
+C10, where it does reach."
+""" % (MEAS["PFDA"]["Argoul"] / fu_of(fis["PFDA"]),
+       MEAS["PFDA"]["Argoul"] / MEAS["PFDA"]["Ryu"],
+       fu_of(fis["PFOS"]) / fu_of(fis["PFHpS"]),
+       MEAS["PFOS"]["Argoul"] / MEAS["PFHpS"]["Argoul"],
+       MEAS["PFNS"]["Argoul"] / fu_of(fis["PFNS"]),
+       fu_of(fis["PFNS"]) * 100))
+    w("""
 ### The scope limit has a mechanism, not just an observation
 
 The forward model's two worst over-predictions are the two compounds just
@@ -589,20 +667,28 @@ That is a real argument with a measurement behind it, not a preference.
 Argoul also agrees with Ryu for everything below nine perfluorinated
 carbons, so the dispute is confined to the long-chain end.
 
-**Against.** Its own two highest-MW values are the ones it flags as not
-fully equilibrated, and those are the points that set the upturn. Its
-between-run bias is systematic at %.2fx. And its PFNS (%.3f) reads *less*
-bound than its own PFOS (%.4f), reversing the chain-length order every other
-series shows.
+**Against.** Its between-run bias is systematic at %.2fx, one-directional,
+and concentrated exactly where $f_u$ is small -- which is every compound in
+scope. Its highest-MW training point is the one it admits without full
+equilibrium, and that point sets the upturn. And its PFNS (%.3f) reads
+*less* bound than its own PFOS (%.4f), reversing the chain-length order
+every other series shows -- a compound it did *not* flag, so the reversal
+has no stated explanation.
 
-**And agreement with our derived values is not a trust criterion.** Ryu sits
-closer to the derived $f_u$ (%.2f log against %.2f), but that is not
-evidence Ryu is right -- the derived values come from Fischer's binding
-constants, so closeness to them measures agreement with Fischer, not with
-the truth. Using it to pick a measured series would be circular. The
-admission test is applied for exactly this reason and **neither series
-passes it**, which is why the derived $f_u$ stays primary and both measured
-series stay as external comparators.
+**Closeness to our derived values is not a trust criterion -- but constancy
+of offset is.** Ryu sits closer to the derived $f_u$ over this nine-compound
+set (%.2f log against %.2f). That is not evidence Ryu is right: the derived
+values come from Fischer's binding constants, so closeness to them measures
+agreement with Fischer, not with the truth, and using it to rank the two
+would be circular.
+
+The admission test asks a different and non-circular question -- is the
+offset *constant*? -- because a constant offset cancels into $\\hat{T}$ and
+moves no prediction, whatever its size. **On the eight fitted compounds
+Argoul wins that test**: offset spread 0.294 log against Ryu's 0.372. Both
+are still outside the 0.25 threshold, so neither is admissible as an input,
+but the ordering reverses once the comparison is restricted to the
+compounds the model is actually fitted on. Section F sets this out.
 
 **What the scope decision settles.** Restricting to C4-C10 removes PFUnDA,
 the single worst disagreement in either direction, and removes every
@@ -612,6 +698,172 @@ being load-bearing: both are falling monotonically, both agree with each
 other to a geometric mean of %.2fx, and neither is admissible as an input.
 """ % (gm, MEAS["PFNS"]["Argoul"], MEAS["PFOS"]["Argoul"],
        max(_rr) - min(_rr), max(_aa) - min(_aa), 10 ** abs(_t.mean(_ra))))
+
+
+    # ---- F. the binding side: Fischer only, or Fischer + Allendorf? -------
+    import statistics as _v
+    w("\n## F. The binding side: Fischer only, or Fischer plus Allendorf?\n")
+    allb = dict(per[per["src"] == "Allendorf 2019 (bov)"]
+                .set_index("chemical")["logK"])
+    w("""Argoul and Ryu are the *measured* $f_u$ comparators. The question on
+the *derived* side is which binding studies feed log $K$. Fischer 2024
+(human) is the scale. The only other study the model touches is Allendorf
+2019, and it is worth being explicit about why.
+
+**Allendorf 2019 is bovine serum albumin, not human**, and it reports %d
+compounds. Of those, %d are also in Fischer, so it can be grafted onto
+Fischer's scale; %d are not.
+""" % (len(allb), len(set(allb) & set(fis)), len(set(allb) - set(fis))))
+    sh = sorted(set(allb) & set(fis))
+    w("| compound | Allendorf (bovine) | Fischer (human) | offset | |")
+    w("|---|---|---|---|---|")
+    for ch in sorted(sh, key=lambda c: allb[c] - fis[c]):
+        w("| %s | %.2f | %.2f | %+.2f | %s |"
+          % (ch, allb[ch], fis[ch], allb[ch] - fis[ch],
+             "**out of scope (C11)**" if ch == "PFUnDA" else ""))
+
+    def gr(keys):
+        o = [allb[c] - fis[c] for c in keys]
+        return len(o), _v.median(o), max(o) - min(o)
+    w("\n| graft set | n | median offset | spread | admission test |")
+    w("|---|---|---|---|---|")
+    for lab, keys in (("all shared, as published", sh),
+                      ("minus PFUnDA (C11, out of scope)",
+                       [c for c in sh if c != "PFUnDA"]),
+                      ("straight-chain C4-C10 only",
+                       [c for c in sh if c not in ("PFUnDA", "ADONA")])):
+        nn, md, sp = gr(keys)
+        w("| %s | %d | %+.2f | %.2f log | %s |"
+          % (lab, nn, md, sp, "**PASSES**" if sp < SPREAD_OK else "fails"))
+    _, md9, _ = gr([c for c in sh if c != "PFUnDA"])
+    w("""
+**The scope decision is what makes this graft legitimate.** As published the
+offset spans %.2f log and **fails** the 0.60 threshold, because PFUnDA runs
+%+.2f against a median of %+.2f. Drop PFUnDA as out of scope and the spread
+falls to %.2f log, which **passes**. The C4-C10 restriction is therefore not
+only a limit on what is predicted -- it is what admits the one graft the
+model relies on.
+
+**What Allendorf contributes is exactly one compound.** Of the %d compounds
+it has that Fischer lacks (%s), only **PFBA** is a straight-chain PFCA or
+PFSA with 4-10 carbons. The rest are out of scope. And PFBA is in the
+fitted set, so **the model already depends on Allendorf** -- "Fischer only"
+is not a neutral option, it is a decision to drop PFBA and fit on seven
+compounds instead of eight.
+
+### Could a human study supply PFBA instead?
+
+Nine studies in the database report PFBA. Applying the same graft test to
+each:
+""" % (gr(sh)[2], allb["PFUnDA"] - fis["PFUnDA"], md9,
+       gr([c for c in sh if c != "PFUnDA"])[2],
+       len(set(allb) - set(fis)),
+       ", ".join(sorted(set(allb) - set(fis)))))
+    # one pass: every donor that reports PFBA, grafted onto Fischer
+    CAND = []
+    for src in sorted(set(per[per["chemical"] == "PFBA"]["src"])):
+        m = dict(per[per["src"] == src].set_index("chemical")["logK"])
+        k = [c for c in m if c in fis and c != "PFUnDA"]
+        if len(k) < 3:
+            CAND.append((src, len(k), None, None, None))
+            continue
+        o = [m[c] - fis[c] for c in k]
+        CAND.append((src, len(k), _v.median(o), max(o) - min(o),
+                     m["PFBA"] - _v.median(o)))
+    PASS = [c for c in CAND if c[3] is not None and c[3] < SPREAD_OK]
+    GRAFTS = [c[4] for c in CAND if c[4] is not None]
+
+    w("| donor | species | n shared | median offset | spread | admissible | "
+      "grafted PFBA log $K$ |")
+    w("|---|---|---|---|---|---|---|")
+    for src, nn, md, sp, pfba in sorted(CAND, key=lambda t: (t[3] is None, t[3])):
+        if sp is None:
+            w("| %s | %s | %d | -- | -- | too few shared | -- |"
+              % (src.split(" (")[0],
+                 "bovine" if "(bov)" in src else "human", nn))
+            continue
+        good = sp < SPREAD_OK
+        w("| %s%s%s | %s | %d | %+.2f | %.2f log | %s | %.2f |"
+          % ("**" if good else "", src.split(" (")[0], "**" if good else "",
+             "bovine" if "(bov)" in src else "human", nn, md, sp,
+             "**yes**" if good else "no", pfba))
+    _nh = sum(1 for c in CAND if c[3] is not None and c[3] >= SPREAD_OK
+              and "(bov)" not in c[0])
+    w("""
+**Only %s passes.** %d of the %d donors that can be grafted at all fail, by
+margins of %.1f to %.1f log -- and **%d of those %d are human**. Species is
+not the discriminator; constancy of offset is. A human study whose offset
+from Fischer swings by %.1f log is useless for transferring a single
+compound, while a bovine study whose offset is flat to %.2f log transfers it
+cleanly.
+
+That inverts the obvious intuition, which is why it is worth stating. The
+grafted PFBA log $K$ the various donors would give runs from %.2f to %.2f --
+a %.0f-fold spread in $K$ -- so the choice of donor is not a detail. Taking
+a human donor because it is human would change PFBA's $f_u$ by up to %.0f
+times.
+
+**Answer: Fischer plus Allendorf, with Allendorf confined to PFBA.** No
+other binding study in the database is admissible onto Fischer's scale, and
+no other in-scope compound needs one.
+
+### One number on the Fischer side deserves a flag: PFHpS
+
+Fischer's human log $K$ for PFHpS is out of line with its own homologous
+series:
+""" % (", ".join(c[0].split(" (")[0] for c in PASS),
+       len([c for c in CAND if c[3] is not None]) - len(PASS),
+       len([c for c in CAND if c[3] is not None]),
+       min(c[3] for c in CAND if c[3] is not None and c[3] >= SPREAD_OK),
+       max(c[3] for c in CAND if c[3] is not None),
+       _nh, len([c for c in CAND if c[3] is not None]) - len(PASS),
+       max(c[3] for c in CAND if c[3] is not None),
+       min(c[3] for c in PASS),
+       min(GRAFTS), max(GRAFTS), 10 ** (max(GRAFTS) - min(GRAFTS)),
+       10 ** (max(GRAFTS) - min(GRAFTS))))
+    SU = ["PFBS", "PFPeS", "PFHxS", "PFHpS", "PFOS", "PFNS", "PFDS"]
+    w("| sulfonate | nC | Fischer log $K$ | step from the previous | $f_u$ derived |")
+    w("|---|---|---|---|---|")
+    prev = None
+    for ch in SU:
+        st = "" if prev is None else "%+.2f" % (fis[ch] - prev)
+        w("| %s%s%s | %d | %.2f | %s | %.6f |"
+          % ("**" if ch == "PFHpS" else "", ch, "**" if ch == "PFHpS" else "",
+             SU.index(ch) + 4, fis[ch], st, fu_of(fis[ch])))
+        prev = fis[ch]
+    oth = per[(per["chemical"] == "PFHpS") & (per["src"] != "Fischer 2024 (hum)")]
+    w("\nEvery other study that reports PFHpS:\n")
+    w("| study | species | log $K$ | vs Fischer human |")
+    w("|---|---|---|---|")
+    for _, r in oth.sort_values("logK").iterrows():
+        w("| %s | %s | %.2f | %+.2f |"
+          % (r["src"].split(" (")[0], "bovine" if "(bov)" in r["src"] else "human",
+             r["logK"], r["logK"] - fis["PFHpS"]))
+    w("""
+**Three clean steps of +0.72, +0.79, +0.72 per CF2, then a step of %+.2f.**
+PFHpS (C7) is given a stronger affinity than PFOS, PFNS and PFDS -- every
+longer sulfonate. The cross-study range is %.2f to %.2f, a %.2f log span,
+and Fischer's is the extreme high end.
+
+**PFHpS is fragile on every axis at once:**
+
+- its log $K$ is the one value that breaks Fischer's own series, and is
+  %.2f log above the next-highest report
+- its half-life is the set's only `target_weak` entry
+- it is Argoul's largest held-out prediction error (4.1x)
+- it carries the largest fitted $T_i$ in this analysis, 3.6x the pooled
+  value
+
+Those are not four independent problems. A log $K$ that is too high gives an
+$f_u$ that is too low, which forces $T_i = CL\\,s/(f_u\\,\\mathrm{GFR})$ too
+high to reproduce the observed half-life -- so the anomalous binding
+constant and the outlying $T_i$ are the same fact seen twice. **The
+sulfonate minimum at PFHpS that section E reports as agreement between
+Fischer and Argoul should be read with that in mind**: both routes put a
+minimum there, but Fischer's depth at that point rests on a log $K$ its own
+series does not support.
+""" % (fis["PFOS"] - fis["PFHpS"], oth["logK"].min(), fis["PFHpS"],
+       fis["PFHpS"] - oth["logK"].min(), fis["PFHpS"] - oth["logK"].max()))
 
     OUT_MD.write_text("\n".join(L) + "\n")
     print("wrote %s (%d compounds: %d usable, %d not on scale)"

@@ -218,13 +218,18 @@ values it agrees *worse* than Ryu does — 1.08 log spread excluding PFNS
 against Ryu's 0.69 — and substituted into M2 it scores 1.47× against Ryu's
 1.37×, on a fitted set of the same size. Neither passes the admission test.
 
-**Two Argoul values carry the authors' own caveat.** For PFNS and PFUnDA
-"equilibrium was nearly achieved after 4 h of dialysis, as indicated by the
-peak area ratio between the two compartments (a ratio of 1.27)" — outside
-the 0.85–1.15 band the same paper sets as acceptable. That is the source of
-the one value that looks wrong on inspection: Argoul's PFNS (0.011) is *less*
-bound than its own PFOS (0.0014), reversing the chain-length trend every other
-series shows.
+**One Argoul value carries the authors' own caveat, and it is not the one
+that looks wrong.** PFUnDA (their PFUdA) was admitted to the training set
+although "it was closer to equilibrium after 4 h of dialysis (ratio =
+1.27)" -- outside the 0.85-1.15 band the same paper sets as acceptable. It
+is the only such value. **PFNS is not flagged**: it sits in the paper's test
+set, among the compounds that did reach equilibrium.
+
+That matters, because PFNS is the one value that looks wrong on inspection:
+Argoul's PFNS (0.011) is *less* bound than its own PFOS (0.0014), reversing the
+chain-length trend every other series shows -- and it cannot be set aside as
+a non-equilibrium artefact. It is an unexplained reversal in a compound the
+authors judged sound, resting on a single run of two replicates.
 
 **Provenance.** The Argoul values here were checked line by line against
 Table 2 of the published paper (human columns, $f_u$ in per cent). Three
@@ -266,11 +271,11 @@ an inventory of what the binding database holds.
 **The exclusion is not a convenience.** Three independent lines point the
 same way above C10:
 
-1. *The authors' own caveat.* PFUnDA is one of two compounds for which
-   Argoul states equilibrium was only "nearly achieved after 4 h of
-   dialysis, as indicated by the peak area ratio between the two
-   compartments (a ratio of 1.27)" -- outside the 0.85-1.15 band that same
-   paper sets as acceptable. The other is PFNS.
+1. *The authors' own caveat.* PFUnDA is the one compound Argoul admitted
+   to its training set without full equilibrium: "it was closer to
+   equilibrium after 4 h of dialysis (ratio = 1.27)", outside the
+   0.85-1.15 band that same paper sets as acceptable. Every other reported
+   value met the band.
 2. *It is the worst value in either series.* Argoul reads PFUnDA 99x
    higher than the derived value and 41x higher than Ryu -- larger than
    any in-scope disagreement. Including it inflates the Argoul-vs-derived
@@ -340,11 +345,17 @@ exponential and a straight line, placed by the fit.
 
 **Which compounds place that line?** The slope $\gamma$ is informed mostly
 by the heaviest training compounds, and in the human training set those are
-PFDA (MW 514) and PFUdA (MW 564). PFUdA is one of the two compounds Argoul
-itself flags for incomplete equilibrium (peak-area ratio 1.27, outside its
-own 0.85-1.15 band). The other flagged compound, PFNS (MW 550), is the only
-test-set compound above $\mathrm{MW}_1$. **Every point above
-$\mathrm{MW}_1$ in the paper is either flagged or out of our scope.**
+PFDA (MW 514) and PFUdA (MW 564). PFUdA is the one compound Argoul admitted
+without full equilibrium (peak-area ratio 1.27, outside its own 0.85-1.15
+band), and it is out of scope here at C11. So **of the two training points
+that set the upturn, one is flagged and out of scope and the other is
+PFDA** -- which is also the compound where Argoul and Ryu disagree most.
+
+The one test-set point above $\mathrm{MW}_1$, PFNS (MW 550), is *not*
+flagged; it met the equilibrium band. It cannot be dismissed, and it is
+also the value that reverses the chain-length order (less bound than
+Argoul's own PFOS). Both readings are uncomfortable: either the upturn is
+real and steep, or a sound-looking measurement is wrong.
 
 
 ### Training and test performance
@@ -427,7 +438,7 @@ independently**: Smeltz et al. (2023), using ultracentrifugation rather than
 dialysis, reported the same pattern and the same location for the strongest
 binding. Two different separation methods agreeing is a much better argument
 than either study alone, and it is the reason to take the U seriously
-despite the flagged points above $\mathrm{MW}_1$.
+despite the one flagged point above $\mathrm{MW}_1$.
 
 **But the binding data we use are U-shaped too.** Fischer's human log $K$
 does not rise without limit:
@@ -446,15 +457,77 @@ does not rise without limit:
 | PFTeDA | 14 | 3.87 | 0.003510 | out of scope |
 
 Binding peaks at PFUnDA (C11) and falls away above it, so the derived $f_u$
-has a minimum there and turns up afterwards. **Both series are U-shaped.
-They disagree on where the minimum sits, by about three carbons** -- Argoul
-places it near C8-C9, Fischer's affinities near C11.
+has a minimum there and turns up afterwards. **Both series are U-shaped**,
+and the live question is where the minimum sits.
 
-That is a much sharper statement than "the two studies disagree". It is one
-testable question -- where does albumin affinity stop increasing with chain
-length -- and the answer moves nothing inside C4-C10, because both series
-are falling monotonically across the whole of it. It moves everything above
-C10, which is why that is where this analysis stops.
+**The carboxylates and the sulfonates give different answers, and this is
+the correction that matters.** Checking monotonicity series by series,
+inside scope:
+
+
+**Carboxylates, C5-C10.**
+
+| PFAS | MW | $f_u$ derived | Ryu | Argoul | Argoul predicted |
+|---|---|---|---|---|---|
+| PFPeA | 264.05 | 0.152998 | 0.088800 | 0.085000 | 0.026317 |
+| PFHxA | 314.05 | 0.016207 | 0.038000 | 0.020000 | 0.013254 |
+| PFHpA | 364.06 | 0.002070 | 0.004450 | 0.002900 | 0.004956 |
+| PFOA | 414.07 | 0.000864 | 0.002450 | 0.001487 | 0.001115 |
+| PFNA | 464.08 | 0.000844 | 0.001870 | 0.001729 | 0.001195 |
+| PFDA | 514.08 | 0.000486 | 0.000618 | 0.003240 | 0.004506 |
+
+- **derived**: monotone decreasing, no minimum inside scope
+- **Ryu**: monotone decreasing, no minimum inside scope
+- **Argoul**: turns up at PFNA (1.2x above PFOA), PFDA (1.9x above PFNA)
+- **Argoul predicted**: turns up at PFNA (1.1x above PFOA), PFDA (3.8x above PFNA)
+
+
+**Sulfonates, C4-C9.**
+
+| PFAS | MW | $f_u$ derived | Ryu | Argoul | Argoul predicted |
+|---|---|---|---|---|---|
+| PFBS | 300.10 | 0.014145 | 0.036500 | 0.017000 | 0.016412 |
+| PFPeS | 350.11 | 0.002727 | -- | 0.002600 | 0.006805 |
+| PFHxS | 400.12 | 0.000443 | 0.000695 | 0.000693 | 0.001766 |
+| PFHpS | 450.12 | 0.000084 | -- | 0.000200 | 0.000816 |
+| PFOS | 500.13 | 0.000626 | 0.000753 | 0.001386 | 0.003301 |
+| PFNS | 550.14 | 0.000267 | -- | 0.011000 | 0.008478 |
+
+- **derived**: turns up at PFOS (7.4x above PFHpS)
+- **Ryu**: turns up at PFOS (1.1x above PFHxS)
+- **Argoul**: turns up at PFOS (6.9x above PFHpS), PFNS (7.9x above PFOS)
+- **Argoul predicted**: turns up at PFOS (4.0x above PFHpS), PFNS (2.6x above PFOS)
+
+
+So the earlier summary of this was wrong in one direction and right in the
+other, and the correction cuts both ways:
+
+**Carboxylates: the dispute is inside scope, and it is PFDA.** Argoul's
+measured carboxylates turn up at PFNA and again at PFDA; the derived values
+and Ryu's both fall monotonically to C10. Argoul's PFDA is 6.7x the derived
+value and 5.2x Ryu's -- the single largest in-scope disagreement between
+the two measured series. So the minimum-location question is **not**
+confined to C11 and above: it bites at PFDA, which is in scope.
+
+**Sulfonates: the two agree on the minimum, and it is PFHpS.** The derived
+values and Argoul's measurements both bottom out at PFHpS and turn up at
+PFOS, by 7.4x and 6.9x respectively. Two independent routes to $f_u$ --
+one from Fischer's albumin affinities, one from Argoul's dialysis -- put the
+sulfonate minimum at the same compound. That is a real point of agreement
+that neither the earlier text nor the published comparison brings out.
+
+**But PFNS then disagrees by 41x**, and it is in scope at C9. Argoul reads
+1.1% against a derived 0.0267%. Neither the equilibrium caveat nor the scope
+cut removes it.
+
+**Net effect on this analysis: none of it reaches the fit.** PFDA, PFNS and
+PFDS carry no human half-life, so none is in the fitted set; they appear
+only in the comparison. What the correction changes is the claim we may
+make: not "the dispute is all above C10" (false), but "the dispute is
+confined to compounds with no half-life data, so it cannot move a
+prediction -- and it is a standing reason to distrust any extrapolation past
+C10, where it does reach."
+
 
 ### The scope limit has a mechanism, not just an observation
 
@@ -492,20 +565,28 @@ That is a real argument with a measurement behind it, not a preference.
 Argoul also agrees with Ryu for everything below nine perfluorinated
 carbons, so the dispute is confined to the long-chain end.
 
-**Against.** Its own two highest-MW values are the ones it flags as not
-fully equilibrated, and those are the points that set the upturn. Its
-between-run bias is systematic at 1.47x. And its PFNS (0.011) reads *less*
-bound than its own PFOS (0.0014), reversing the chain-length order every other
-series shows.
+**Against.** Its between-run bias is systematic at 1.47x, one-directional,
+and concentrated exactly where $f_u$ is small -- which is every compound in
+scope. Its highest-MW training point is the one it admits without full
+equilibrium, and that point sets the upturn. And its PFNS (0.011) reads
+*less* bound than its own PFOS (0.0014), reversing the chain-length order
+every other series shows -- a compound it did *not* flag, so the reversal
+has no stated explanation.
 
-**And agreement with our derived values is not a trust criterion.** Ryu sits
-closer to the derived $f_u$ (0.69 log against 1.08), but that is not
-evidence Ryu is right -- the derived values come from Fischer's binding
-constants, so closeness to them measures agreement with Fischer, not with
-the truth. Using it to pick a measured series would be circular. The
-admission test is applied for exactly this reason and **neither series
-passes it**, which is why the derived $f_u$ stays primary and both measured
-series stay as external comparators.
+**Closeness to our derived values is not a trust criterion -- but constancy
+of offset is.** Ryu sits closer to the derived $f_u$ over this nine-compound
+set (0.69 log against 1.08). That is not evidence Ryu is right: the derived
+values come from Fischer's binding constants, so closeness to them measures
+agreement with Fischer, not with the truth, and using it to rank the two
+would be circular.
+
+The admission test asks a different and non-circular question -- is the
+offset *constant*? -- because a constant offset cancels into $\hat{T}$ and
+moves no prediction, whatever its size. **On the eight fitted compounds
+Argoul wins that test**: offset spread 0.294 log against Ryu's 0.372. Both
+are still outside the 0.25 threshold, so neither is admissible as an input,
+but the ordering reverses once the comparison is restricted to the
+compounds the model is actually fitted on. Section F sets this out.
 
 **What the scope decision settles.** Restricting to C4-C10 removes PFUnDA,
 the single worst disagreement in either direction, and removes every
@@ -513,4 +594,129 @@ compound above $\mathrm{MW}_1$ where the two accounts of binding differ in
 sign. Inside C4-C10 the question "which measured series is better" stops
 being load-bearing: both are falling monotonically, both agree with each
 other to a geometric mean of 1.02x, and neither is admissible as an input.
+
+
+## F. The binding side: Fischer only, or Fischer plus Allendorf?
+
+Argoul and Ryu are the *measured* $f_u$ comparators. The question on
+the *derived* side is which binding studies feed log $K$. Fischer 2024
+(human) is the scale. The only other study the model touches is Allendorf
+2019, and it is worth being explicit about why.
+
+**Allendorf 2019 is bovine serum albumin, not human**, and it reports 14
+compounds. Of those, 10 are also in Fischer, so it can be grafted onto
+Fischer's scale; 4 are not.
+
+| compound | Allendorf (bovine) | Fischer (human) | offset | |
+|---|---|---|---|---|
+| PFUnDA | 4.66 | 5.18 | -0.52 | **out of scope (C11)** |
+| PFBS | 2.92 | 3.26 | -0.33 |  |
+| PFOA | 4.19 | 4.48 | -0.29 |  |
+| PFHpA | 3.90 | 4.10 | -0.19 |  |
+| PFHxS | 4.65 | 4.77 | -0.12 |  |
+| ADONA | 3.87 | 3.98 | -0.11 |  |
+| PFNA | 4.40 | 4.49 | -0.09 |  |
+| PFHxA | 3.23 | 3.20 | +0.02 |  |
+| PFDA | 4.79 | 4.73 | +0.05 |  |
+| PFOS | 4.75 | 4.62 | +0.13 |  |
+
+| graft set | n | median offset | spread | admission test |
+|---|---|---|---|---|
+| all shared, as published | 10 | -0.12 | 0.65 log | fails |
+| minus PFUnDA (C11, out of scope) | 9 | -0.11 | 0.46 log | **PASSES** |
+| straight-chain C4-C10 only | 8 | -0.10 | 0.46 log | **PASSES** |
+
+**The scope decision is what makes this graft legitimate.** As published the
+offset spans 0.65 log and **fails** the 0.60 threshold, because PFUnDA runs
+-0.52 against a median of -0.11. Drop PFUnDA as out of scope and the spread
+falls to 0.46 log, which **passes**. The C4-C10 restriction is therefore not
+only a limit on what is predicted -- it is what admits the one graft the
+model relies on.
+
+**What Allendorf contributes is exactly one compound.** Of the 4 compounds
+it has that Fischer lacks (6:2 Cl-PFESA, HFPO-DA, PFBA, PFECHS), only **PFBA** is a straight-chain PFCA or
+PFSA with 4-10 carbons. The rest are out of scope. And PFBA is in the
+fitted set, so **the model already depends on Allendorf** -- "Fischer only"
+is not a neutral option, it is a decision to drop PFBA and fit on seven
+compounds instead of eight.
+
+### Could a human study supply PFBA instead?
+
+Nine studies in the database report PFBA. Applying the same graft test to
+each:
+
+| donor | species | n shared | median offset | spread | admissible | grafted PFBA log $K$ |
+|---|---|---|---|---|---|---|
+| **Allendorf 2019** | bovine | 9 | -0.11 | 0.46 log | **yes** | 2.32 |
+| Starnes 2024 | bovine | 5 | -2.36 | 1.39 log | no | 3.05 |
+| Starnes 2024 | human | 5 | -2.31 | 1.50 log | no | 3.06 |
+| Qin 2024 | bovine | 8 | -0.43 | 1.61 log | no | 2.24 |
+| Gao 2025 | bovine | 8 | -1.39 | 1.65 log | no | 1.87 |
+| Gao 2019 | human | 11 | -2.18 | 2.45 log | no | 3.73 |
+| Li 2021 | human | 21 | -1.39 | 2.81 log | no | 3.67 |
+| Starnes 2025 | human | 12 | -2.82 | 2.85 log | no | 3.59 |
+| Chen 2025 | human | 26 | -0.84 | 2.88 log | no | 3.09 |
+
+**Only Allendorf 2019 passes.** 8 of the 9 donors that can be grafted at all fail, by
+margins of 1.4 to 2.9 log -- and **5 of those 8 are human**. Species is
+not the discriminator; constancy of offset is. A human study whose offset
+from Fischer swings by 2.9 log is useless for transferring a single
+compound, while a bovine study whose offset is flat to 0.46 log transfers it
+cleanly.
+
+That inverts the obvious intuition, which is why it is worth stating. The
+grafted PFBA log $K$ the various donors would give runs from 1.87 to 3.73 --
+a 73-fold spread in $K$ -- so the choice of donor is not a detail. Taking
+a human donor because it is human would change PFBA's $f_u$ by up to 73
+times.
+
+**Answer: Fischer plus Allendorf, with Allendorf confined to PFBA.** No
+other binding study in the database is admissible onto Fischer's scale, and
+no other in-scope compound needs one.
+
+### One number on the Fischer side deserves a flag: PFHpS
+
+Fischer's human log $K$ for PFHpS is out of line with its own homologous
+series:
+
+| sulfonate | nC | Fischer log $K$ | step from the previous | $f_u$ derived |
+|---|---|---|---|---|
+| PFBS | 4 | 3.26 |  | 0.014145 |
+| PFPeS | 5 | 3.98 | +0.72 | 0.002727 |
+| PFHxS | 6 | 4.77 | +0.79 | 0.000443 |
+| **PFHpS** | 7 | 5.49 | +0.72 | 0.000084 |
+| PFOS | 8 | 4.62 | -0.87 | 0.000626 |
+| PFNS | 9 | 4.99 | +0.37 | 0.000267 |
+| PFDS | 10 | 5.05 | +0.06 | 0.000233 |
+
+Every other study that reports PFHpS:
+
+| study | species | log $K$ | vs Fischer human |
+|---|---|---|---|
+| Li 2021 | human | 2.81 | -2.68 |
+| Chen 2025 | human | 3.95 | -1.54 |
+| Fischer 2024 | bovine | 4.88 | -0.61 |
+
+**Three clean steps of +0.72, +0.79, +0.72 per CF2, then a step of -0.87.**
+PFHpS (C7) is given a stronger affinity than PFOS, PFNS and PFDS -- every
+longer sulfonate. The cross-study range is 2.81 to 5.49, a 2.68 log span,
+and Fischer's is the extreme high end.
+
+**PFHpS is fragile on every axis at once:**
+
+- its log $K$ is the one value that breaks Fischer's own series, and is
+  0.61 log above the next-highest report
+- its half-life is the set's only `target_weak` entry
+- it is Argoul's largest held-out prediction error (4.1x)
+- it carries the largest fitted $T_i$ in this analysis, 3.6x the pooled
+  value
+
+Those are not four independent problems. A log $K$ that is too high gives an
+$f_u$ that is too low, which forces $T_i = CL\,s/(f_u\,\mathrm{GFR})$ too
+high to reproduce the observed half-life -- so the anomalous binding
+constant and the outlying $T_i$ are the same fact seen twice. **The
+sulfonate minimum at PFHpS that section E reports as agreement between
+Fischer and Argoul should be read with that in mind**: both routes put a
+minimum there, but Fischer's depth at that point rests on a log $K$ its own
+series does not support.
 
