@@ -105,7 +105,13 @@ def main():
         head = lines[i][3:].strip()
         if head.startswith("Part "):          # a divider from a previous run
             continue
-        blocks[norm(head)] = "\n".join(lines[i:j]).rstrip()
+        body = "\n".join(lines[i:j]).rstrip()
+        # A previous run's part divider and its standfirst sit between two
+        # '## ' headings, so they were being swept into the PRECEDING
+        # section's body and then re-added -- which duplicated every
+        # divider. Strip any trailing divider before storing the block.
+        body = re.sub(r"\n+# Part [IVX]+ \u2014.*\Z", "", body, flags=re.S)
+        blocks[norm(head)] = body.rstrip()
         order_seen.append(norm(head))
 
     out = [preamble, ""]

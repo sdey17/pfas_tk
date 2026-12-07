@@ -173,22 +173,32 @@ which survives the tubule:
 $$CL_R = f_u \cdot \mathrm{GFR} \cdot T \tag{2}$$
 
 The unbound fraction follows from a binding constant and the albumin
-concentration, with 1:1 stoichiometry (the stoichiometric coefficient cancels
-from every comparison in this paper):
+concentration. For albumin carrying $n$ identical independent sites, mass
+action gives $[PL] = n[\mathrm{Alb}][L]/K_D$, so
 
-$$f_u = \frac{1}{1 + K\,[\mathrm{Alb}]} \tag{3}$$
+$$f_u = \frac{1}{1 + n\,[\mathrm{Alb}]/K_D} \tag{3}$$
 
-where **$K$ is the albumin–water partition coefficient in L kg⁻¹** — not a
-dissociation constant — and $[\mathrm{Alb}] = 0.0383$ kg L⁻¹. The units must
-match: a per-kilogram partition coefficient pairs with a per-kilogram
-concentration. Readers who prefer the molar form have
+with $[\mathrm{Alb}] = 576$ µM and $K_D$ in µM; for a single site, which is
+what every $K_D$-reporting study assumes, $n = 1$. Equation (3) is the
+low-ligand limit: the $K_D$ denominator is *free* sites and we substitute the
+total $n[\mathrm{Alb}]$, which holds only while ligand is outnumbered by the
+sites. At a ligand:protein ratio of 0.004 the approximation is exact to three
+figures; at 2 it understates $f_u$ thirtyfold. **The same condition that
+licenses (3) is what selects the binding source** (§*Why one laboratory*).
 
-$$f_u = \frac{1}{1 + [\mathrm{Alb}]/K_D},\qquad
-  \log_{10} K_D\,[\mu\mathrm{M}] = 4.1774 - \log_{10} K \tag{3a}$$
+Studies that report a partition coefficient $K$ in L kg⁻¹ rather than a
+dissociation constant enter through
 
-with $[\mathrm{Alb}] = 576$ µM. The two are algebraically identical — the
-bridge is the molar mass, $4.1774 = 6 - \log_{10}(66.463)$ — and agree to
-machine precision.
+$$f_u = \frac{1}{1 + K\,[\mathrm{Alb}]_{\mathrm{kg}}},\qquad
+  \log_{10} K = 4.1774 + \log_{10} n - \log_{10} K_D \tag{3a}$$
+
+with $[\mathrm{Alb}] = 0.0383$ kg L⁻¹. The two forms are algebraically
+identical to machine precision for any $n$, and the bridge is nothing but
+albumin's molar mass, $4.1774 = 6 - \log_{10}(66.463)$. **$K$ and $K_D$ are
+therefore exactly interconvertible; what is usually missing is $n$.** That
+matters because it decides whose data carries the assumption: Fischer reports
+$K$ directly, so evaluating (3a) on it touches $n$ nowhere, whereas the
+$K_D$-reporting studies must assume $n = 1$ to be placed on the same scale.
 
 Combining (1)–(3) gives the prediction form,
 

@@ -152,71 +152,87 @@ makes the rest auditable:
 
 Four quantities go in: a binding constant, a volume of distribution, a clearance and a target half-life. Each section says where the number comes from and what was rejected.
 
-
-# Part II — The inputs, and why each one was chosen
-
-Four quantities go in: a binding constant, a volume of distribution, a clearance and a target half-life. Each section says where the number comes from and what was rejected.
-
 ## The two unbound fractions
 
-$$f_u = \frac{1}{1 + K\,[\mathrm{Alb}]}\tag{3}$$
-
-**$K$ here is the albumin–water partition coefficient, L kg⁻¹, not a dissociation constant**, and $[\mathrm{Alb}]$ is 0.0383 kg L⁻¹. Earlier versions of this document wrote the symbol as $K_D$, which is wrong and inverts the relationship if taken literally; the arithmetic was always $10^{\log K}\times 0.0383$ and is unaffected. The derivation below shows why the two forms are the same equation.
+The chain needs an unbound fraction. This section derives it from mass action in the molar form, notes the three places that derivation can mislead, and gives the two measured series it is checked against.
 
 <!-- GENERATED:fu_table -->
 
-#### Where equation (3) comes from
+#### The equation, in the molar form
 
-Start from mass action, not from a partition coefficient. For albumin $P$ binding ligand $L$,
+From mass action. Albumin $P$ carrying $n$ identical independent sites binds ligand $L$ with dissociation constant $K_D$:
 
-$$P + L \rightleftharpoons PL, \qquad K_D = \frac{[P][L]}{[PL]} \;\Rightarrow\; [PL] = \frac{[P][L]}{K_D}$$
+$$K_D = \frac{[\text{sites}][L]}{[PL]}, \qquad [\text{sites}] = n[\mathrm{Alb}] \;\Rightarrow\; [PL] = \frac{n[\mathrm{Alb}][L]}{K_D}$$
 
-The unbound fraction is unbound over total, so dividing through by $[L]$,
+The unbound fraction is unbound over total, so dividing by $[L]$:
 
-$$f_u = \frac{[L]}{[L] + [PL]} = \frac{[L]}{[L] + [P][L]/K_D} = \frac{1}{1 + [P]/K_D} \tag{3a}$$
+$$f_u = \frac{[L]}{[L]+[PL]} = \frac{1}{1 + n[\mathrm{Alb}]/K_D} \tag{3}$$
 
-That is the molar form, and it is the one most readers reconstruct first. Equation (3) is the **same equation in different units**. Both are $1/(1 + \text{bound}/\text{unbound})$; they differ only in how that ratio is written:
+and for a single site, $n = 1$, which is what every $K_D$-reporting study in the collection assumes:
 
-| form | bound/unbound | units of the constant |
+$$f_u = \frac{1}{1 + [\mathrm{Alb}]/K_D} \tag{3a}$$
+
+with $[\mathrm{Alb}] = 576$ µM and $K_D$ in µM. This is the primary form in this document: $n$ appears explicitly, so the one assumption the conversion rests on is visible rather than buried.
+
+
+#### Three things to be careful about
+
+**1. $K$ and $K_D$ are exactly interconvertible — what is missing is $n$, not the conversion.** Some studies report a partition coefficient $K$ in L kg$^{-1}$ instead of a dissociation constant. Writing $[\mathrm{Alb}]$ per kilogram, $0.0383$ kg L$^{-1}$, equation (3) becomes
+
+$$f_u = \frac{1}{1 + K\,[\mathrm{Alb}]_{\text{kg}}} \tag{3b}\qquad \text{with} \quad K = \frac{n\,(10^9/M)}{K_D}$$
+
+$$\log_{10} K = 4.1774 + \log_{10} n - \log_{10} K_D, \qquad 4.1774 = \log_{10}\!\left(\frac{10^9}{M}\right) = 6 - \log_{10}(66.463)$$
+
+Verified to machine precision for any $n$. **The bridge is nothing but albumin's molar mass**, which is why the choice of 38.3 against 40 g L$^{-1}$ moves $f_u$ but never moves the $K$–$K_D$ conversion. So the two constants are not incommensurable; the obstacle is that most studies do not report $n$ and assume 1.
+
+**2. Which form is primary decides whose data carries the assumption.** Fischer reports $K$ directly, Chen and Li report $K_D$:
+
+| primary form | Fischer needs | Chen / Li need |
 |---|---|---|
-| molar, site-based | $[P]/K_D$ | $K_D$ in µM |
-| phase, partition | $K\,[\mathrm{Alb}]$ | $K$ in L kg⁻¹ |
+| (3) / (3a), molar | **$n$**, to convert its $K$ | nothing |
+| (3b), partition | nothing | **$n$**, to convert their $K_D$ |
 
-So (3) holds exactly when $K\,[\mathrm{Alb}] = [P]/K_D$. The key step is that $[\mathrm{Alb}]$ and $[P]$ are the *same albumin*, written per kilogram and per mole:
+Since Fischer is this analysis's scale, **(3b) is what the code evaluates** — $10^{\log K}\times 0.0383$ — and it touches $n$ nowhere. The molar forms (3) and (3a) are the presentation and the route by which a $K_D$-reporting study is brought onto the same scale. Nothing numerical depends on the choice; what changes is where the assumption is visible.
 
-$$[\mathrm{Alb}] = 38.3\ \text{g/L} = 0.0383\ \text{kg/L}, \qquad [P] = [\mathrm{Alb}] \cdot \frac{10^9}{M} = 0.0383 \times 15046.0 = 576.3\ µM$$
+**3. Equation (3) is the low-ligand limit, not the high-ligand one.** The $[\text{sites}]$ in $K_D$ is *free* sites, and we substituted the *total* $n[\mathrm{Alb}]$. That holds while ligand is **outnumbered by** the sites. Once ligand approaches the site count the sites saturate, free sites fall below $n[\mathrm{Alb}]$, and (3) understates $f_u$ badly:
 
-Substituting and cancelling the albumin concentration:
+| ligand : sites | $f_u$ from (3) | $f_u$ exact | error |
+|---|---|---|---|
+| 0.0001735 | 0.000867 | 0.000867 | 1× |
+| 0.01735 | 0.000867 | 0.000882 | 1× |
+| 0.1735 | 0.000867 | 0.001049 | 1× |
+| 1 | 0.000867 | 0.029025 | **33×** |
+| 3.471 | 0.000867 | 0.711971 | **821×** |
 
-$$K\,[\mathrm{Alb}] = \frac{[P]}{K_D} = \frac{[\mathrm{Alb}]\,(10^9/M)}{K_D} \;\Longrightarrow\; K = \frac{10^9/M}{K_D}$$
-
-$$\boxed{\; \log_{10} K = \log_{10}\!\left(\frac{10^9}{M}\right) - \log_{10} K_D = 4.1774 - \log_{10} K_D\;}$$
-
-**The albumin concentration cancels out of the bridge entirely — 4.1774 is nothing but the molar mass of albumin**, since $\log_{10}(10^9/66463) = 6 - \log_{10}(66.463) = 4.1774$. That is why the choice of 38.3 against 40 g/L moves $f_u$ but never moves the conversion between $K$ and $K_D$.
-
-With $n$ sites per albumin rather than one, $[PL] = n[P][L]/K_D$ and the bridge gains a term:
-
-$$\log_{10} K = 4.1774 + \log_{10} n - \log_{10} K_D$$
-
-which is exactly the conversion the curated collection applies to every study reporting $K_D$ — and the reason the $n = 1$ assumption in those studies matters (see *Why Fischer, out of twenty studies*).
-
-**One assumption is hidden in the step from mass action.** The $[P]$ in $K_D = [P][L]/[PL]$ is *free* protein, and we substituted *total* albumin. That is valid only when $[L] \ll [P]$ — low ligand:protein loading. In Fischer's assay the ratio is 0.004, so free albumin is 99.6% of total and the substitution is safe; at Chen's ratio of 2 it is not. **The loading argument that selects the binding source is also what licenses equation (3) in the first place.**
+($K_D = 0.5$ µM, $n = 1$, albumin 576 µM — PFOA-like.) **This is the same loading argument that selects the binding source**: at Fischer's ligand:protein of 0.004 the approximation is exact to three figures; at Chen's 2 it has failed. Equation (3) and the choice of Fischer rest on one condition.
 
 
-#### The two $f_u$ series, as used
+#### The two $f_u$ series, over the whole scope
 
-| PFAS | $f_u$ binding | $f_u$ Argoul (M2) | $f_u$ Ryu | fold Argoul | fold Ryu | log $K$ from |
-|---|---|---|---|---|---|---|
-| PFBA | 0.108833 | — | 0.229000 | — | 2.1 | **Allendorf** |
-| PFBS | 0.014145 | 0.017000 | 0.036500 | 1.2 | 2.6 | Fischer |
-| PFHxS | 0.000443 | 0.000693 | 0.000695 | 1.6 | 1.6 | Fischer |
-| PFHpA | 0.002070 | 0.002900 | 0.004450 | 1.4 | 2.2 | Fischer |
-| PFHpS | 0.000084 | 0.000200 | — | 2.4 | — | Fischer |
-| PFOA | 0.000864 | 0.001487 | 0.002450 | 1.7 | 2.8 | Fischer |
-| PFOS | 0.000626 | 0.001386 | 0.000753 | 2.2 | 1.2 | Fischer |
-| PFNA | 0.000844 | 0.001729 | 0.001870 | 2.0 | 2.2 | Fischer |
+All 14 in-scope compounds. **A half-life is needed to *fit*, not to compare an unbound fraction**, so the comparison runs over the full scope and the fitted column marks the 8 that also carry a target half-life.
 
-Binding-derived spread **1288-fold** across the fitted set. Neither measured series covers all eight — Argoul lacks PFBA, Ryu lacks PFHpS — and on the 6 compounds both reach they disagree with each other by up to 2.1×, so neither is ground truth.
+| PFAS | nC | $f_u$ derived | $K_D$ (µM, $n{=}1$) | $f_u$ Argoul | $f_u$ Ryu | fold Argoul | fold Ryu | log $K$ from | fitted |
+|---|---|---|---|---|---|---|---|---|---|
+| PFBA | 4 | 0.108833 | 70.375 | — | 0.229000 | — | 2.1 | **Allendorf** | **yes** |
+| PFPeA | 5 | 0.152998 | 104.093 | 0.085000 | 0.088800 | 1.8 | 1.7 | Fischer | — |
+| PFHxA | 6 | 0.016207 | 9.493 | 0.020000 | 0.038000 | 1.2 | 2.3 | Fischer | — |
+| PFHpA | 7 | 0.002070 | 1.195 | 0.002900 | 0.004450 | 1.4 | 2.2 | Fischer | **yes** |
+| PFOA | 8 | 0.000864 | 0.498 | 0.001487 | 0.002450 | 1.7 | 2.8 | Fischer | **yes** |
+| PFNA | 9 | 0.000844 | 0.487 | 0.001729 | 0.001870 | 2.0 | 2.2 | Fischer | **yes** |
+| PFDA | 10 | 0.000486 | 0.280 | 0.003240 | 0.000618 | 6.7 | 1.3 | Fischer | — |
+| PFBS | 4 | 0.014145 | 8.268 | 0.017000 | 0.036500 | 1.2 | 2.6 | Fischer | **yes** |
+| PFPeS | 5 | 0.002727 | 1.576 | 0.002600 | — | 1.0 | — | Fischer | — |
+| PFHxS | 6 | 0.000443 | 0.256 | 0.000693 | 0.000695 | 1.6 | 1.6 | Fischer | **yes** |
+| PFHpS | 7 | 0.000084 | 0.049 | 0.000200 | — | 2.4 | — | Fischer | **yes** |
+| PFOS | 8 | 0.000626 | 0.361 | 0.001386 | 0.000753 | 2.2 | 1.2 | Fischer | **yes** |
+| PFNS | 9 | 0.000267 | 0.154 | 0.011000 | — | 41.2 | — | Fischer | — |
+| PFDS | 10 | 0.000233 | 0.134 | — | — | — | — | Fischer | — |
+
+Coverage over the scope: Argoul reaches 12 of 14, Ryu 10 of 14, and between them all but PFDS. **The derived series is the only one that covers every compound**, which is the practical reason it is the model's input rather than a measured series: the measured ones stop exactly where a prediction is wanted.
+
+Binding-derived spread **1811-fold across the scope** against 1288-fold across the fitted eight, so the fitted set sees only part of the range the model is asked to cover. On the 9 compounds both measured series reach, they disagree with each other by up to 5×, so neither is ground truth.
+
+The two largest derived-against-measured gaps are **PFDA (Argoul 7×) and PFNS (Argoul 41×)** — and neither carries a half-life, so neither can move a fitted parameter. Both are taken up in *Every compound with a binding constant* in Part IV. The widest gap among the *fitted* compounds is only 2.4× (PFHpS).
 
 **Equation (3) itself was never at fault.** In the three studies reporting a constant, an unbound fraction *and* an albumin concentration together, it closes to **1.17×** (Alesio 2022), **1.45×** (Allendorf 2019) and **1.22×** (Bischel 2011). Every failure traced to how constants were aggregated, not to the equation.
 
@@ -986,11 +1002,6 @@ PFNA ($N=68$) each rest on one or two studies.
 
 M0 fits nothing, M1 fits the kidney, M2 swaps the unbound fraction for a measured one, M3 splits the kidney term in two.
 
-
-# Part III — The models, in order of complexity
-
-M0 fits nothing, M1 fits the kidney, M2 swaps the unbound fraction for a measured one, M3 splits the kidney term in two.
-
 ## M0 — binding only, nothing fitted
 
 | PFAS | nC | observed | M0 | fold |
@@ -1386,11 +1397,6 @@ Still worth running — and worth most where it matters, in the tail, where a
 structural QSAR is wrong by an order of magnitude and the measurement keeps
 it inside 4×. But the honest figure is **under twofold on the median**, not
 threefold.
-
-
-# Part IV — Testing the binding input itself
-
-The model's one substantive input is a binding scale. These sections ask whether the right scale was chosen, whether pooling would be better, and what every other study in the collection would have given.
 
 
 # Part IV — Testing the binding input itself
@@ -1844,7 +1850,7 @@ human series, and sets out the scope decision for C11 and above.
 
 <!-- GENERATED:fu_all_compounds -->
 
-Generated by `scripts/build_fu_all_compounds.py`. $f_u = 1/(1 + K[\mathrm{Alb}])$ with $K$ in L kg$^{-1}$ and $[\mathrm{Alb}] = 0.0383$ kg L$^{-1}$; $\log K_D[\mu M] = 4.1774 - \log K$.
+Generated by `scripts/build_fu_all_compounds.py`. $f_u = 1/(1 + n[\mathrm{Alb}]/K_D)$ with $n = 1$; equivalently $f_u = 1/(1 + K[\mathrm{Alb}])$ with $K$ in L kg$^{-1}$ and $[\mathrm{Alb}] = 0.0383$ kg L$^{-1}$; $\log K_D[\mu M] = 4.1774 - \log K$.
 
 
 ### The headline: only one study's compounds are usable
@@ -2487,11 +2493,6 @@ series does not support.
 
 Two compounds miss badly and the reasons are known. The fitted parameter is then pinned down three ways and the domain of validity is established.
 
-
-# Part V — How wrong is it, and where does it fail?
-
-Two compounds miss badly and the reasons are known. The fitted parameter is then pinned down three ways and the domain of validity is established.
-
 ## The two remaining misses: PFHpA and PFNA
 
 Both were put through the lever analysis that moved PFBA. **Neither moved**,
@@ -2937,11 +2938,6 @@ C10 that is not what sets the half-life.
 
 $T$ is a residual. These sections ask what physiology sits inside it, using routes of elimination and species comparison.
 
-
-# Part VI — Mechanism: what the fitted term is made of
-
-$T$ is a residual. These sections ask what physiology sits inside it, using routes of elimination and species comparison.
-
 ## Reabsorption, from measured clearance and maternal transfer
 
 $\hat T$ lumps tubular reabsorption with enterohepatic recycling and is
@@ -3124,9 +3120,6 @@ enterohepatic rather than tubular.
 (Huang 2019, Ohmori 2003, Kim 2016, Chengelis 2009) rather than measured
 binding; rat half-lives are sex- and strain-dependent in ways this table does
 not resolve. The bovine–human comparison is the stronger leg of the argument.
-
-
-# Part VII — Conclusions, corrections and what is next
 
 
 # Part VII — Conclusions, corrections and what is next
