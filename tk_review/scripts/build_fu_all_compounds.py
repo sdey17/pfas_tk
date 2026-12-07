@@ -242,9 +242,37 @@ most and least concordant compounds. That is a stronger reason to keep the
 binding-derived $f_u$ as the primary input than the argument in Table S8,
 which compared it against a single measured series.
 
-One value warrants caution whatever the method: Argoul's PFNS (%.3f) is
-*less* bound than its own PFOS (%.4f), reversing the chain-length trend
-every other series shows, which is hard to reconcile for a C9 sulfonate.
+### Which measured series is the better comparator?
+
+**Argoul is the better-documented study.** Its first objective was to
+establish how long each of three dialysis devices needs to reach
+equilibrium; it reports $f_u$ only where equilibrium was demonstrated and
+marks the rest *nd*, which is why it has no PFDS (equilibrium not reached)
+and no PFBA (chromatographic contamination). It also publishes a direct
+methodological criticism of Ryu: those $f_u$ were "estimated after only 18 h
+of dialysis, whereas Li et al. (2021) previously showed that 108 h were
+required to reach equilibrium", and a dialysis time beyond 4.5 h "can result
+in significant dilution of plasma proteins due to an osmotic water shift".
+
+**But it is not the better comparator here.** Against the binding-derived
+values it agrees *worse* than Ryu does — 1.08 log spread excluding PFNS
+against Ryu's 0.69 — and substituted into M2 it scores 1.47× against Ryu's
+1.37×, on a fitted set of the same size. Neither passes the admission test.
+
+**Two Argoul values carry the authors' own caveat.** For PFNS and PFUnDA
+"equilibrium was nearly achieved after 4 h of dialysis, as indicated by the
+peak area ratio between the two compartments (a ratio of 1.27)" — outside
+the 0.85–1.15 band the same paper sets as acceptable. That is the source of
+the one value that looks wrong on inspection: Argoul's PFNS (%.3f) is *less*
+bound than its own PFOS (%.4f), reversing the chain-length trend every other
+series shows.
+
+**Provenance.** The Argoul values here were checked line by line against
+Table 2 of the published paper (human columns, $f_u$ in per cent). Three
+transcription errors in the curated database were corrected in the process:
+PFOS experiment 2 (0.0016 → 0.0012), PFNA experiment 1 (0.0017 → 0.0023)
+and PFDA experiment 1 (0.0038 → 0.0042). The table above uses the corrected
+values.
 """ % (10 ** _s.mean(lr), max(lr) - min(lr), 10 ** (max(lr) - min(lr)),
        MEAS["PFDA"]["Argoul"] / MEAS["PFDA"]["Ryu"],
        MEAS["PFOS"]["Argoul"] / MEAS["PFOS"]["Ryu"],

@@ -160,13 +160,13 @@ The scope this analysis is built for: seven carboxylates and seven sulfonates. E
 | PFHxA | 6 | 3.20 | 9.493 | 0.016207 | 0.038 | 0.02 | -- | 2 |
 | PFHpA | 7 | 4.10 | 1.195 | 0.002070 | 0.00445 | 0.0029 | -- | 2 |
 | PFOA | 8 | 4.48 | 0.498 | 0.000864 | 0.00245 | 0.0014866 | 0.00061 | 3 |
-| PFNA | 9 | 4.49 | 0.487 | 0.000844 | 0.00187 | 0.0014866 | -- | 2 |
-| PFDA | 10 | 4.73 | 0.280 | 0.000486 | 0.000618 | 0.0030822 | -- | 2 |
+| PFNA | 9 | 4.49 | 0.487 | 0.000844 | 0.00187 | 0.0017292 | -- | 2 |
+| PFDA | 10 | 4.73 | 0.280 | 0.000486 | 0.000618 | 0.0032404 | -- | 2 |
 | PFBS | 4 | 3.26 | 8.268 | 0.014145 | 0.0365 | 0.017 | -- | 2 |
 | PFPeS | 5 | 3.98 | 1.576 | 0.002727 | -- | 0.0026 | -- | 1 |
 | PFHxS | 6 | 4.77 | 0.256 | 0.000443 | 0.000695 | 0.00069282 | 0.00041 | 3 |
 | PFHpS | 7 | 5.49 | 0.049 | 0.000084 | -- | 0.0002 | 0.00035 | 2 |
-| PFOS | 8 | 4.62 | 0.361 | 0.000626 | 0.000753 | 0.0016 | 0.00042 | 3 |
+| PFOS | 8 | 4.62 | 0.361 | 0.000626 | 0.000753 | 0.0013856 | 0.00042 | 3 |
 | PFNS | 9 | 4.99 | 0.154 | 0.000267 | -- | 0.011 | -- | 1 |
 | PFDS | 10 | 5.05 | 0.134 | 0.000233 | -- | -- | -- | 0 |
 
@@ -181,16 +181,16 @@ The scope this analysis is built for: seven carboxylates and seven sulfonates. E
 | PFHxA | 0.038 | 0.02 | 1.90x |
 | PFHpA | 0.00445 | 0.0029 | 1.53x |
 | PFOA | 0.00245 | 0.0014866 | 1.65x |
-| PFNA | 0.00187 | 0.0014866 | 1.26x |
-| PFDA | 0.000618 | 0.0030822 | **0.20x** |
+| PFNA | 0.00187 | 0.0017292 | 1.08x |
+| PFDA | 0.000618 | 0.0032404 | **0.19x** |
 | PFBS | 0.0365 | 0.017 | 2.15x |
 | PFHxS | 0.000695 | 0.00069282 | 1.00x |
-| PFOS | 0.000753 | 0.0016 | 0.47x |
-| | | **spread** | **1.030 log** |
+| PFOS | 0.000753 | 0.0013856 | 0.54x |
+| | | **spread** | **1.051 log** |
 
-Geometric mean 1.03x -- the two series agree *on average* -- but the spread
-is **1.030 log, an 11-fold span**, driven by PFDA (Argoul reads
-5.0x higher) and PFOS (Argoul reads 2.1x higher). For comparison,
+Geometric mean 1.02x -- the two series agree *on average* -- but the spread
+is **1.051 log, an 11-fold span**, driven by PFDA (Argoul reads
+5.2x higher) and PFOS (Argoul reads 1.8x higher). For comparison,
 Fischer-derived against Ryu spans 0.80 log over the wider set and 0.37 log
 over the fitted compounds.
 
@@ -201,7 +201,35 @@ most and least concordant compounds. That is a stronger reason to keep the
 binding-derived $f_u$ as the primary input than the argument in Table S8,
 which compared it against a single measured series.
 
-One value warrants caution whatever the method: Argoul's PFNS (0.011) is
-*less* bound than its own PFOS (0.0016), reversing the chain-length trend
-every other series shows, which is hard to reconcile for a C9 sulfonate.
+### Which measured series is the better comparator?
+
+**Argoul is the better-documented study.** Its first objective was to
+establish how long each of three dialysis devices needs to reach
+equilibrium; it reports $f_u$ only where equilibrium was demonstrated and
+marks the rest *nd*, which is why it has no PFDS (equilibrium not reached)
+and no PFBA (chromatographic contamination). It also publishes a direct
+methodological criticism of Ryu: those $f_u$ were "estimated after only 18 h
+of dialysis, whereas Li et al. (2021) previously showed that 108 h were
+required to reach equilibrium", and a dialysis time beyond 4.5 h "can result
+in significant dilution of plasma proteins due to an osmotic water shift".
+
+**But it is not the better comparator here.** Against the binding-derived
+values it agrees *worse* than Ryu does — 1.08 log spread excluding PFNS
+against Ryu's 0.69 — and substituted into M2 it scores 1.47× against Ryu's
+1.37×, on a fitted set of the same size. Neither passes the admission test.
+
+**Two Argoul values carry the authors' own caveat.** For PFNS and PFUnDA
+"equilibrium was nearly achieved after 4 h of dialysis, as indicated by the
+peak area ratio between the two compartments (a ratio of 1.27)" — outside
+the 0.85–1.15 band the same paper sets as acceptable. That is the source of
+the one value that looks wrong on inspection: Argoul's PFNS (0.011) is *less*
+bound than its own PFOS (0.0014), reversing the chain-length trend every other
+series shows.
+
+**Provenance.** The Argoul values here were checked line by line against
+Table 2 of the published paper (human columns, $f_u$ in per cent). Three
+transcription errors in the curated database were corrected in the process:
+PFOS experiment 2 (0.0016 → 0.0012), PFNA experiment 1 (0.0017 → 0.0023)
+and PFDA experiment 1 (0.0038 → 0.0042). The table above uses the corrected
+values.
 

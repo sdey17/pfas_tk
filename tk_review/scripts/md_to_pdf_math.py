@@ -55,6 +55,20 @@ hr { border: none; border-top: 0.5pt solid #c9c6c2; margin: 16pt 0; }
 .MathJax { font-size: 108% !important; }
 .MathJax_Display .MathJax { font-size: 112% !important; }
 h2, h3 { page-break-after: avoid; }
+
+/* FIGURES. Each figure and its caption occupy one page at the end of the
+   document, so a tall image never splits a run of body text. The height cap
+   is the A4 text block (297mm less 2x20mm margin) minus room for a caption;
+   width is capped first, so wide figures scale on width and tall ones on
+   height, and neither can overflow the page. */
+img { display: block; margin: 0 auto; max-width: 100%;
+      max-height: 205mm; height: auto; }
+.figpage { page-break-before: always; page-break-inside: avoid; }
+.figpage p { text-align: left; }
+.figpage .cap { font-size: 9.5pt; color: #403e3b; margin: 10pt 0 0; }
+.figpage .cap em { font-style: normal; }
+/* the first figure page follows the figure-legend list, so it still breaks */
+h2#figures + p { margin-top: 4pt; }
 """
 
 

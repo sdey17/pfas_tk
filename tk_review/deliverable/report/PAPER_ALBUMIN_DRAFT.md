@@ -433,7 +433,7 @@ but not redundant — see Figure 3a.
 
 ### Accuracy against complexity
 
-![](../figures/paper_albumin_fig1_ladder.png)
+*(Figure 1, at end.)*
 
 Figure 1 orders all thirteen models by the number of fitted parameters. Three
 results are visible without reading a number.
@@ -451,7 +451,7 @@ length or a measured albumin log *K*. The median fold error is **4.2× versus
 2.3×**, and the worst case 31.0× versus 6.5× (Figure 2). This is the paper's
 central comparison and it is a single controlled substitution.
 
-![](../figures/paper_albumin_fig2_scatter.png)
+*(Figure 2, at end.)*
 
 **Mechanism beats regression, with fewer parameters.** M1 improves on QK1
 (2.3× → 1.3×) while fitting one parameter instead of two. The chain is not
@@ -492,12 +492,22 @@ binding-derived and measured values it would be invoked to correct.
 in this literature*, and a model built on one measured series inherits that
 series' idiosyncrasies. The binding-derived value has the advantage of being
 one laboratory's internally consistent scale, which is the same argument that
-selected a single binding source in the first place. The binding-derived and measured unbound fractions
+selected a single binding source in the first place.
+
+Argoul is the better-documented of the two measured studies — it establishes
+the equilibrium time of each dialysis device, reports $f_u$ only where
+equilibrium was demonstrated, and notes that Ryu's values were taken at 18 h
+where 108 h has been shown to be required — but it is not the better
+comparator. Against the binding-derived values it agrees *worse* than Ryu
+(1.08 log spread against 0.69), and substituted into M2 it scores 1.47×
+against Ryu's 1.37× on a fitted set of the same size. We therefore retain Ryu
+as the M2 input, use Argoul for the three compounds Ryu does not cover, and
+treat its PFNS and PFUnDA with the caution its own authors state. The binding-derived and measured unbound fractions
 disagree by up to 2.8× per compound, but two *measured* human series disagree
 by up to 4× on PFOA alone, so neither is ground truth and the agreement of the
 model with both is the more informative observation.
 
-![](../figures/paper_albumin_fig3_descriptors.png)
+*(Figure 3, at end.)*
 
 ### Structure added to a measured log *K* makes it worse
 
@@ -582,7 +592,7 @@ itself, which runs from 0.16× of $\hat T$ (PFNA) to 3.58× (PFHpS) — a
 interval means explaining that span, which is a transporter question, not a
 sample-size question.**
 
-![](../figures/paper_albumin_figS2_tspread.png)
+*(Figure S2, at end.)*
 
 ### The fitted $T$ understates reabsorption, and we can say why
 
@@ -608,7 +618,7 @@ We therefore report the discrepancy and do not correct for it.
 
 ### Forward predictions
 
-![](../figures/paper_albumin_fig4_forest.png)
+*(Figure 4, at end.)*
 
 Ten PFAS have a binding constant and a defensible class volume but no usable
 human half-life. The chain runs forward for them (Figure 4, Table 4). Four sit
@@ -1040,140 +1050,52 @@ partial mitigations, not proof.
 
 ## Figures
 
-**Figure 1.** Accuracy against complexity. Thirteen models plus a null,
-ordered by number of fitted parameters, fewest first. Dot = median
-leave-one-out fold error; open tick = worst case. Colour denotes family: QS
-(structure only), QK (measured log *K*), M (mechanistic chain).
+Each figure and its caption occupy one page.
 
-**Figure 2.** Observed against predicted half-life for the same eight
-compounds under M1 (left) and QS1 (right), on shared axes. The shaded band is
-the 95% prediction interval, ×/÷ 7.5. The only difference between the two
-panels is whether the predictor is a measured binding constant or chain
-length.
+<div class="figpage">
 
-**Figure 3.** (a) Measured albumin log *K* against chain length; grey bars
-join same-carbon pairs, whose gaps (9×, 25×, 1.4× at C4, C7, C8) are large and
-not a function of chain length. (b) Median leave-one-out fold error as
-structural descriptors are added to a measured log *K*; the dashed line is M1.
+![](../figures/paper_albumin_fig1_ladder.png)
 
-**Figure 4.** Forward predictions with 95% intervals for ten PFAS with binding
-data and no usable half-life. Open diamonds are published human values where
-any exist; none entered the fit.
+<p class="cap"><strong>Figure 1.</strong> Accuracy against complexity. Thirteen models plus a null, ordered by number of fitted parameters, fewest first. Dot = median leave-one-out fold error; open tick = worst case. Colour denotes family: QS (structure only), QK (measured log *K*), M (mechanistic chain).</p>
 
-**Figure S1.** Albumin concentration and reported binding constant across the
-binding literature, with the resolvability ceiling.
+</div>
 
-**Figure S2.** Compound-specific $T_i$ relative to the fitted $\hat T$, with
-the 95% CI on $\hat T$ shaded. The 22-fold span between PFNA and PFHpS is the
-error floor of the method.
+<div class="figpage">
 
----
+![](../figures/paper_albumin_fig2_scatter.png)
 
-## Supplementary Material
+<p class="cap"><strong>Figure 2.</strong> Observed against predicted half-life for the same eight compounds under M1 (left) and QS1 (right), on shared axes. The shaded band is the 95% prediction interval, ×/÷ 7.5. The only difference between the two panels is whether the predictor is a measured binding constant or chain length.</p>
 
-| | |
-|---|---|
-| **Table S1** | the eight fitted compounds: every input, its source, $T_i$ and fold error |
-| **Table S2** | unbound fractions for the eleven compounds with binding data and no applicable class volume |
-| **Table S3** | all thirteen models scored, with what each requires |
-| **Table S4** | graft audit of every half-life source, with per-compound offsets |
-| **Table S5** | every input that is not a binding constant |
-| **Table S6** | external checks published after the targets were set, and the PFHpS sensitivity |
-| **Table S7** | interspecies decomposition: every input, its source, and the four factors |
-| **Table S8** | why the measured $f_u$ is not the primary input: the test, and why it fails |
-| **Figures S1–S2** | binding-assay conditions; the compound-specific $T_i$ |
+</div>
 
-Every supplementary table is generated directly from the executable notebook
-by `scripts/build_si_tables.py`; no value is transcribed by hand. The
-notebook, ten input CSVs with per-row provenance, and all figures are released
-as a single package.
+<div class="figpage">
 
----
+![](../figures/paper_albumin_fig3_descriptors.png)
 
-## References
+<p class="cap"><strong>Figure 3.</strong> (a) Measured albumin log *K* against chain length; grey bars join same-carbon pairs, whose gaps (9×, 25×, 1.4× at C4, C7, C8) are large and not a function of chain length. (b) Median leave-one-out fold error as structural descriptors are added to a measured log *K*; the dashed line is M1.</p>
 
-Abraham K, Mertens H, Richter L, Mielke H, Schwerdtle T, Monien BH (2024).
-Comparative toxicokinetics of seven perfluoroalkyl acids in a human volunteer.
-*Environ Int* 193:109047. doi:10.1016/j.envint.2024.109047
+</div>
 
-Allendorf F, Berger U, Goss K-U, Ulrich N (2019). Partition coefficients of
-four perfluoroalkyl acid alternatives between bovine serum albumin and water.
-*Environ Sci Process Impacts* 21:1852–1863.
+<div class="figpage">
 
-Batzella E, Rosato I, Pitter G, Da Re F, Russo F, Canova C (2024). Determinants
-of PFAS serum half-lives in a highly exposed population. (As cited in OEHHA
-2024, §4.7.)
+![](../figures/paper_albumin_fig4_forest.png)
 
-Chang S-C, Das K, Ehresman DJ, et al. (2008). Comparative pharmacokinetics of
-perfluorobutyrate in rats, mice, monkeys, and humans. *Toxicol Sci*
-104:40–53.
+<p class="cap"><strong>Figure 4.</strong> Forward predictions with 95% intervals for ten PFAS with binding data and no usable half-life. Open diamonds are published human values where any exist; none entered the fit.</p>
 
-Chiu WA, Lynch MT, Lay CR, Antezana A, Malek P, Sokolinski S, Rogers RD (2022).
-Bayesian estimation of human population toxicokinetics of PFOA, PFOS, PFHxS,
-and PFNA from available human and animal data. *Environ Health Perspect*
-130:127001. doi:10.1289/EHP10103
+</div>
 
-Fischer FC, Ludtke S, Thackray C, et al. (2024). Binding of per- and
-polyfluoroalkyl substances to serum proteins measured by solid-phase
-microextraction.
+<div class="figpage">
 
-Fujii Y, Niisoe T, Harada KH, et al. (2015). Toxicokinetics of perfluoroalkyl
-carboxylic acids with different carbon chain lengths in humans. *J Occup
-Health* 57:1–12.
+![](../figures/assay_conditions.png)
 
-Harada KH, Hashida S, Kaneko T, et al. (2007). Biliary excretion and
-cerebrospinal fluid partition of perfluorooctanoate and perfluorooctane
-sulfonate in humans. *Environ Toxicol Pharmacol* 24:134–139.
+<p class="cap"><strong>Figure S1.</strong> Albumin concentration and reported binding constant across the binding literature, with the resolvability ceiling.</p>
 
-Li Y, Fletcher T, Mucs D, et al. (2018). Half-lives of PFOS, PFHxS and PFOA
-after end of exposure to contaminated drinking water. *Occup Environ Med*
-75:46–51.
+</div>
 
-Lyu Z, Harada KH, Sugii Y, Ueda T, Kimura-Kuroda J, Nakachi S (2026). High
-serum PFAS levels in a population after exposure through drinking water in
-western Tokyo, Japan and their half-lives estimation. *Environ Health Prev
-Med* 31:3. doi:10.1265/ehpm.25-00330
+<div class="figpage">
 
-Li Y, Andersson A, Xu Y, Pineda D, Nilsson CA, Lindh CH, Jakobsson K,
-Fletcher T (2022). Determinants of serum half-lives for linear and branched
-perfluoroalkyl substances after long-term high exposure — a study in Ronneby,
-Sweden. *Environ Int* 163:107198. doi:10.1016/j.envint.2022.107198
+![](../figures/paper_albumin_figS2_tspread.png)
 
-Nilsson S, Smurthwaite K, Aylward LL, et al. (2022). Serum concentration
-trends and apparent half-lives of per- and polyfluoroalkyl substances (PFAS)
-in Australian firefighters. *Int J Hyg Environ Health* 246:114040.
-doi:10.1016/j.ijheh.2022.114040
+<p class="cap"><strong>Figure S2.</strong> Compound-specific $T_i$ relative to the fitted $\hat T$, with the 95% CI on $\hat T$ shaded. The 22-fold span between PFNA and PFHpS is the error floor of the method.</p>
 
-OEHHA (2024). *Public Health Goals for Perfluorooctanoic Acid and
-Perfluorooctane Sulfonic Acid in Drinking Water.* California Environmental
-Protection Agency.
-
-Rosato I, Bonato T, Fletcher T, Batzella E, Canova C (2024). Estimation of
-per- and polyfluoroalkyl substances (PFAS) half-lives in human studies: a
-systematic review and meta-analysis. *Environ Res* 242:117743.
-doi:10.1016/j.envres.2023.117743
-
-Russell MH, Nilsson H, Buck RC (2013). Elimination kinetics of
-perfluorohexanoic acid in humans and comparison with mouse, rat and monkey.
-*Chemosphere* 93:2419–2425.
-
-Ryu S, Burchett W, Zhang S, et al. (2024). Unbound fractions of PFAS in human
-and animal plasma. *Toxics* 12:253. doi:10.3390/toxics12040253
-
-Thompson J, Lorber M, Toms L-ML, Kato K, Calafat AM, Mueller JF (2010). Use of
-simple pharmacokinetic modeling to characterize exposure of Australians to
-perfluorooctanoic acid. *Environ Int* 36:390–397.
-doi:10.1016/j.envint.2010.02.008
-
-US EPA (2021). *Human Health Toxicity Values for Perfluorobutane Sulfonic
-Acid.* EPA/600/R-20/345F.
-
-US EPA (2022). *IRIS Toxicological Review of Perfluorobutanoic Acid.*
-EPA/635/R-22/277F.
-
-Xu Y, Fletcher T, Pineda D, et al. (2020). Serum half-lives for short- and
-long-chain perfluoroalkyl acids after ceasing exposure from drinking water
-contaminated by firefighting foam. *Environ Health Perspect* 128:077004.
-
-Yu C-H, Weisel CP, Alimokhtari S, et al. (2021). Biomonitoring of emerging
-contaminants in a New Jersey population. (As cited in OEHHA 2024, §4.7.)
+</div>
