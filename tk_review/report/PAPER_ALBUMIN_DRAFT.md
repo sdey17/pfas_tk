@@ -479,7 +479,20 @@ derived series fail the admission test of §*Admitting a source* when
 extended beyond the fitted compounds — spread 0.37 log on the fitted six,
 0.80 log on all eleven, because PFPeA and PFDoDA run opposite to the rest.
 The two bases differ by a 2.4× systematic offset in $\hat T$ that cancels
-inside the fitted set and does not cancel outside it. The binding-derived and measured unbound fractions
+inside the fitted set and does not cancel outside it.
+
+**A second measured series settles the question.** Argoul et al. (2025) report
+equilibrium-dialysis unbound fractions in human plasma for twelve of the
+fourteen in-scope compounds, including PFPeS, PFHpS and PFNS, which Ryu does
+not cover. Across the nine compounds both series report, they agree on average
+(geometric mean 1.03×) but **span 1.03 log — an elevenfold range — disagreeing
+fivefold on PFDA alone**. That is wider than the disagreement between the
+binding-derived and measured values it would be invoked to correct.
+*The measured unbound fraction is therefore not a single well-defined quantity
+in this literature*, and a model built on one measured series inherits that
+series' idiosyncrasies. The binding-derived value has the advantage of being
+one laboratory's internally consistent scale, which is the same argument that
+selected a single binding source in the first place. The binding-derived and measured unbound fractions
 disagree by up to 2.8× per compound, but two *measured* human series disagree
 by up to 4× on PFOA alone, so neither is ground truth and the agreement of the
 model with both is the more informative observation.
@@ -630,7 +643,7 @@ comparisons, not targets.
 | PFPeS | 5 | PFSA | 3.98 | 0.00273 | 184 d | 25 – 1378 | Xu 2020, 230 d (1.2×) |
 | PFUnDA | 11 | PFCA | 5.18 | 0.000172 | 2153 d | 288 – 16098 | Abraham 2024, 584 d (**3.7×**) |
 | PFDoDA | 12 | PFCA | 5.05 | 0.000233 | 1596 d | 213 – 11934 | Abraham 2024, 295 d (**5.4×**) |
-| PFTriDA | 13 | PFCA | 4.54 | 0.000752 | 493 d | 66 – 3690 | none |
+| PFTrDA | 13 | PFCA | 4.54 | 0.000752 | 493 d | 66 – 3690 | none |
 | PFTeDA | 14 | PFCA | 3.87 | 0.00351 | 106 d | 14 – 791 | none |
 
 A further eleven compounds — fluorotelomer sulfonates and carboxylates,
@@ -647,7 +660,7 @@ a genuinely held-out compound.
 **None exists.** A PubMed and Europe PMC sweep to December 2026 found no human
 half-life published since these targets were set for any compound that has
 albumin binding data and is not already in the fitted eight — checked for
-PFHxA, PFDA, PFNS, PFDS, PFPeS, PFUnDA, the fluorotelomer sulfonates, FOSA,
+PFHxA, PFDA, PFNS, PFDS, PFPeS, PFUnDA, the fluorotelomer sulfonates, PFOSA,
 ADONA and F-53B. The one recent F-53B toxicokinetic study is a murine PBPK
 with a human-equivalent dose, not a human half-life. The half-life
 meta-analysis of Rosato et al. (2024) covers only PFOA, PFOS and PFHxS.

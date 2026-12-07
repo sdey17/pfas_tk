@@ -50,13 +50,23 @@ def main():
         spread = o[-1] - o[0]
         scale[src] = (len(sh), o[len(o) // 2], spread, spread < SPREAD_OK)
 
-    # measured human plasma f_u
-    ryu = dict(pd.read_csv(DB / "species_fu_ratios_all14.csv")
-               .set_index("chemical")["fu_human"])
-    ALIAS = {"PFOSA": "FOSA", "6:2 FTS": "6:2 FtS"}
-    for a, b in ALIAS.items():
-        if a in ryu:
-            ryu.setdefault(b, ryu[a])
+    # EVERY measured human plasma f_u. Three sources exist, not one.
+    meas = pd.read_csv(DB / "plasma_unbound_fraction.csv")
+    meas = meas[meas["species"].str.contains("human", case=False, na=False)].copy()
+    meas["src"] = meas["source"].str.split(" ").str[0]
+    MEAS = {}
+    for (ch, src), gg in meas.groupby(["chemical", "src"]):
+        MEAS.setdefault(ch, {})[src] = math.exp(
+            sum(math.log(v) for v in gg["fu"]) / len(gg))
+    ryu = {ch: dd["Ryu"] for ch, dd in MEAS.items() if "Ryu" in dd}
+
+    # PFBA is not in Fischer; graft Allendorf as the model does
+    allen = dict(per[per["src"] == "Allendorf 2019 (bov)"]
+                 .set_index("chemical")["logK"])
+    FITSET = ["PFBA", "PFBS", "PFHxS", "PFHpA", "PFOA", "PFOS", "PFNA"]
+    _o = sorted(allen[x] - fis[x] for x in allen
+                if x in fis and x in FITSET)
+    LOGK_PFBA = round(allen["PFBA"] - _o[len(_o) // 2], 2)
 
     rows = []
     for ch, g in per.groupby("chemical"):
@@ -180,6 +190,68 @@ derived nor measured $f_u$ can be called ground truth.
              else "%.1f×" % r["fu_fold_spread"],
              r["studies"][:70]))
     w("\n*Full per-study values are in `db/fu_all_compounds.csv`.*\n")
+    # ---- C. the 14 straight-chain C4-C10 compounds ------------------------
+    import statistics as _s
+    SCOPE = [("PFBA", 4), ("PFPeA", 5), ("PFHxA", 6), ("PFHpA", 7),
+             ("PFOA", 8), ("PFNA", 9), ("PFDA", 10),
+             ("PFBS", 4), ("PFPeS", 5), ("PFHxS", 6), ("PFHpS", 7),
+             ("PFOS", 8), ("PFNS", 9), ("PFDS", 10)]
+    w("\n## C. The 14 straight-chain PFCAs and PFSAs, C4-C10\n")
+    w("The scope this analysis is built for: seven carboxylates and seven "
+      "sulfonates. Every one has a binding constant on Fischer's scale, and "
+      "**13 of 14 have at least one measured human plasma $f_u$** - because "
+      "a second source, Argoul et al. (2025), covers PFPeS, PFHpS and PFNS, "
+      "which Ryu does not.\n")
+    w("| PFAS | nC | log $K$ | $K_D$ (uM) | $f_u$ derived | Ryu 2024 | "
+      "Argoul 2025 | Fischer 2024 | n |")
+    w("|---|---|---|---|---|---|---|---|---|")
+    cell = lambda dd, k: ("%.5g" % dd[k]) if k in dd else "--"
+    nmeas = 0
+    for ch, nc in SCOPE:
+        lk = LOGK_PFBA if ch == "PFBA" else fis[ch]
+        dd = MEAS.get(ch, {})
+        nmeas += 1 if dd else 0
+        w("| %s | %d | %.2f | %.3f | %.6f | %s | %s | %s | %d |"
+          % (ch, nc, lk, kd_of(lk), fu_of(lk), cell(dd, "Ryu"),
+             cell(dd, "Argoul"), cell(dd, "Fischer"), len(dd)))
+    w("\n%d of 14 have a measured value; **PFDS has none**. PFBA's log $K$ "
+      "is the Allendorf graft; the other 13 are Fischer's own.\n" % nmeas)
+
+    both = [(ch, MEAS[ch]["Ryu"], MEAS[ch]["Argoul"]) for ch, _ in SCOPE
+            if ch in MEAS and "Ryu" in MEAS[ch] and "Argoul" in MEAS[ch]]
+    lr = [math.log10(r / a) for _, r, a in both]
+    w("\n### The two measured series disagree more than derived-vs-measured\n")
+    w("| PFAS | Ryu 2024 | Argoul 2025 | Ryu / Argoul |")
+    w("|---|---|---|---|")
+    for ch, r, a in both:
+        big = abs(math.log10(r / a)) > 0.4
+        w("| %s | %.5g | %.5g | %s%.2fx%s |"
+          % (ch, r, a, "**" if big else "", r / a, "**" if big else ""))
+    w("| | | **spread** | **%.3f log** |" % (max(lr) - min(lr)))
+    w("""
+Geometric mean %.2fx -- the two series agree *on average* -- but the spread
+is **%.3f log, an %.0f-fold span**, driven by PFDA (Argoul reads
+%.1fx higher) and PFOS (Argoul reads %.1fx higher). For comparison,
+Fischer-derived against Ryu spans 0.80 log over the wider set and 0.37 log
+over the fitted compounds.
+
+**So "the measured unbound fraction" is not one well-defined quantity in
+this literature.** Two equilibrium-dialysis studies in human plasma, a year
+apart, disagree %.0f-fold on PFDA alone, and span %.0f-fold between their
+most and least concordant compounds. That is a stronger reason to keep the
+binding-derived $f_u$ as the primary input than the argument in Table S8,
+which compared it against a single measured series.
+
+One value warrants caution whatever the method: Argoul's PFNS (%.3f) is
+*less* bound than its own PFOS (%.4f), reversing the chain-length trend
+every other series shows, which is hard to reconcile for a C9 sulfonate.
+""" % (10 ** _s.mean(lr), max(lr) - min(lr), 10 ** (max(lr) - min(lr)),
+       MEAS["PFDA"]["Argoul"] / MEAS["PFDA"]["Ryu"],
+       MEAS["PFOS"]["Argoul"] / MEAS["PFOS"]["Ryu"],
+       MEAS["PFDA"]["Argoul"] / MEAS["PFDA"]["Ryu"],
+       10 ** (max(lr) - min(lr)),
+       MEAS["PFNS"]["Argoul"], MEAS["PFOS"]["Argoul"]))
+
     OUT_MD.write_text("\n".join(L) + "\n")
     print("wrote %s (%d compounds: %d usable, %d not on scale)"
           % (OUT_CSV.name, len(df), len(ok), len(bad)))

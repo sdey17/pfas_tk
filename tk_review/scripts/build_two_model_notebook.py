@@ -874,7 +874,7 @@ LOGK_ALL = dict(zip(_fis["chemical"], _fis["logD"]))
 VD_PFCA, VD_PFSA = 170.0, 230.0
 CLASSES = {
     "PFPeA": ("PFCA", 5), "PFHxA": ("PFCA", 6), "PFDA": ("PFCA", 10),
-    "PFUnDA": ("PFCA", 11), "PFDoDA": ("PFCA", 12), "PFTriDA": ("PFCA", 13),
+    "PFUnDA": ("PFCA", 11), "PFDoDA": ("PFCA", 12), "PFTrDA": ("PFCA", 13),
     "PFTeDA": ("PFCA", 14),
     "PFPeS": ("PFSA", 5), "PFNS": ("PFSA", 9), "PFDS": ("PFSA", 10),
 }
@@ -1339,7 +1339,7 @@ EXTVAL = """# ---- external check: is there anything held out left to test on? -
 # SWEEP RESULT: no human half-life has been published since these targets were
 # set for ANY compound that has albumin binding data and is not already in the
 # fitted eight. Checked: PubMed and Europe PMC to 2026-12, for PFHxA, PFDA,
-# PFNS, PFDS, PFPeS, PFUnDA, the fluorotelomers, FOSA, ADONA and F-53B.
+# PFNS, PFDS, PFPeS, PFUnDA, the fluorotelomers, PFOSA, ADONA and F-53B.
 # The one 2026 F-53B toxicokinetic paper (Chen, J Hazard Mater 503:141219) is
 # a MOUSE PBPK with a human-equivalent dose, not a human half-life.
 # Rosato 2024, the half-life meta-analysis, covers only PFOA/PFOS/PFHxS and is

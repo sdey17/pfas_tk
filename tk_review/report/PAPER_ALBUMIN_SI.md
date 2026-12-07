@@ -34,11 +34,11 @@ Fluorotelomer sulfonates and carboxylates, sulfonamides and ether acids are neit
 
 | compound | log $K$ | $f_u$ | | compound | log $K$ | $f_u$ |
 |---|---|---|---|---|---|---|
-| 10:2 FtS | 4.68 | 0.000545 |  | N-EtFOSAA | 4.23 | 0.001535 |
+| 10:2 FTSA | 4.68 | 0.000545 |  | N-EtFOSAA | 4.23 | 0.001535 |
 | FDSA | 4.64 | 0.000598 |  | ADONA | 3.98 | 0.002727 |
-| 8:2 FtS | 4.39 | 0.001063 |  | 7:3 FTCA | 3.59 | 0.006666 |
-| FOSA | 4.34 | 0.001192 |  | 5:3 FTCA | 3.48 | 0.008572 |
-| FOSAA | 4.31 | 0.001277 |  | 6:2 FtS | 3.35 | 0.011528 |
+| 8:2 FTSA | 4.39 | 0.001063 |  | 7:3 FTCA | 3.59 | 0.006666 |
+| PFOSA | 4.34 | 0.001192 |  | 5:3 FTCA | 3.48 | 0.008572 |
+| FOSAA | 4.31 | 0.001277 |  | 6:2 FTSA | 3.35 | 0.011528 |
 | N-MeFOSAA | 4.27 | 0.001400 |  | | | |
 
 11 compounds. Fischer et al. (2024) covers 28 PFAS in all: eight are fitted (Table S1), ten are predicted (Table 4 of the main text), and these 11 have binding data only.

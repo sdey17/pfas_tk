@@ -49,7 +49,7 @@ sixteen-study average, and it is why the usable set is 28 compounds and not
 |---|---|---|---|---|---|---|
 | 10:2 FTSA | 4.68 | 0.3144 | 0.000545211 | — | — | 2 |
 | 5:3 FTCA | 3.48 | 4.982 | 0.00857161 | — | — | 3 |
-| 6:2 FTSA | 3.35 | 6.721 | 0.0115283 | — | — | 7 |
+| 6:2 FTSA | 3.35 | 6.721 | 0.0115283 | 0.0197 | 1.71× | 7 |
 | 7:3 FTCA | 3.59 | 3.867 | 0.00666648 | — | — | 2 |
 | 8:2 FTSA | 4.39 | 0.6129 | 0.00106253 | — | — | 3 |
 | ADONA | 3.98 | 1.576 | 0.00272656 | — | — | 3 |
@@ -82,10 +82,10 @@ Twelve of the 28 have a measured human plasma $f_u$ (Ryu et al. 2024, Table 1). 
 
 | | value |
 |---|---|
-| compounds with both | 12 |
-| geometric mean measured ÷ derived | **1.55×** |
+| compounds with both | 13 |
+| geometric mean measured ÷ derived | **1.57×** |
 | range | 0.45× – 2.84× |
-| SD of $\log_{10}$ ratio | 0.25 log |
+| SD of $\log_{10}$ ratio | 0.24 log |
 
 **The derived $f_u$ runs about 1.6× low** — it over-states binding relative
 to measured plasma — and every compound falls within a factor of 3. Two
@@ -147,4 +147,61 @@ $f_u$ is shown as the **range implied by the studies that do report them**, not 
 | diSAmPAP | 1 | 3.40 – 3.40 | 0.0102 – 0.0102 | 1.0× | Chen 2025 (hum) 3.40 |
 
 *Full per-study values are in `db/fu_all_compounds.csv`.*
+
+
+## C. The 14 straight-chain PFCAs and PFSAs, C4-C10
+
+The scope this analysis is built for: seven carboxylates and seven sulfonates. Every one has a binding constant on Fischer's scale, and **13 of 14 have at least one measured human plasma $f_u$** - because a second source, Argoul et al. (2025), covers PFPeS, PFHpS and PFNS, which Ryu does not.
+
+| PFAS | nC | log $K$ | $K_D$ (uM) | $f_u$ derived | Ryu 2024 | Argoul 2025 | Fischer 2024 | n |
+|---|---|---|---|---|---|---|---|---|
+| PFBA | 4 | 2.33 | 70.375 | 0.108833 | 0.229 | -- | -- | 1 |
+| PFPeA | 5 | 2.16 | 104.093 | 0.152998 | 0.0888 | 0.085 | -- | 2 |
+| PFHxA | 6 | 3.20 | 9.493 | 0.016207 | 0.038 | 0.02 | -- | 2 |
+| PFHpA | 7 | 4.10 | 1.195 | 0.002070 | 0.00445 | 0.0029 | -- | 2 |
+| PFOA | 8 | 4.48 | 0.498 | 0.000864 | 0.00245 | 0.0014866 | 0.00061 | 3 |
+| PFNA | 9 | 4.49 | 0.487 | 0.000844 | 0.00187 | 0.0014866 | -- | 2 |
+| PFDA | 10 | 4.73 | 0.280 | 0.000486 | 0.000618 | 0.0030822 | -- | 2 |
+| PFBS | 4 | 3.26 | 8.268 | 0.014145 | 0.0365 | 0.017 | -- | 2 |
+| PFPeS | 5 | 3.98 | 1.576 | 0.002727 | -- | 0.0026 | -- | 1 |
+| PFHxS | 6 | 4.77 | 0.256 | 0.000443 | 0.000695 | 0.00069282 | 0.00041 | 3 |
+| PFHpS | 7 | 5.49 | 0.049 | 0.000084 | -- | 0.0002 | 0.00035 | 2 |
+| PFOS | 8 | 4.62 | 0.361 | 0.000626 | 0.000753 | 0.0016 | 0.00042 | 3 |
+| PFNS | 9 | 4.99 | 0.154 | 0.000267 | -- | 0.011 | -- | 1 |
+| PFDS | 10 | 5.05 | 0.134 | 0.000233 | -- | -- | -- | 0 |
+
+13 of 14 have a measured value; **PFDS has none**. PFBA's log $K$ is the Allendorf graft; the other 13 are Fischer's own.
+
+
+### The two measured series disagree more than derived-vs-measured
+
+| PFAS | Ryu 2024 | Argoul 2025 | Ryu / Argoul |
+|---|---|---|---|
+| PFPeA | 0.0888 | 0.085 | 1.04x |
+| PFHxA | 0.038 | 0.02 | 1.90x |
+| PFHpA | 0.00445 | 0.0029 | 1.53x |
+| PFOA | 0.00245 | 0.0014866 | 1.65x |
+| PFNA | 0.00187 | 0.0014866 | 1.26x |
+| PFDA | 0.000618 | 0.0030822 | **0.20x** |
+| PFBS | 0.0365 | 0.017 | 2.15x |
+| PFHxS | 0.000695 | 0.00069282 | 1.00x |
+| PFOS | 0.000753 | 0.0016 | 0.47x |
+| | | **spread** | **1.030 log** |
+
+Geometric mean 1.03x -- the two series agree *on average* -- but the spread
+is **1.030 log, an 11-fold span**, driven by PFDA (Argoul reads
+5.0x higher) and PFOS (Argoul reads 2.1x higher). For comparison,
+Fischer-derived against Ryu spans 0.80 log over the wider set and 0.37 log
+over the fitted compounds.
+
+**So "the measured unbound fraction" is not one well-defined quantity in
+this literature.** Two equilibrium-dialysis studies in human plasma, a year
+apart, disagree 5-fold on PFDA alone, and span 11-fold between their
+most and least concordant compounds. That is a stronger reason to keep the
+binding-derived $f_u$ as the primary input than the argument in Table S8,
+which compared it against a single measured series.
+
+One value warrants caution whatever the method: Argoul's PFNS (0.011) is
+*less* bound than its own PFOS (0.0016), reversing the chain-length trend
+every other series shows, which is hard to reconcile for a C9 sulfonate.
 

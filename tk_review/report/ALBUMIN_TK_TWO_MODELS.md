@@ -994,7 +994,7 @@ the other twenty are predicted below.
 | PFPeS | 5 | 3.98 | 0.00273 | 184 d | 25 – 1378 | Xu 2020, 230 d — 1.2× |
 | PFUnDA | 11 | 5.18 | 0.000172 | 2153 d | 288 – 16098 | Abraham, 584 d — **3.7×** |
 | PFDoDA | 12 | 5.05 | 0.000233 | 1596 d | 213 – 11934 | Abraham, 295 d — **5.4×** |
-| PFTriDA | 13 | 4.54 | 0.000752 | 493 d | 66 – 3690 | *no human value* |
+| PFTrDA | 13 | 4.54 | 0.000752 | 493 d | 66 – 3690 | *no human value* |
 | PFTeDA | 14 | 3.87 | 0.00351 | 106 d | 14 – 791 | *no human value* |
 
 *(PFHxA also has Abraham 1.5 d — 16.2× — and a suspect Xu value of 595 d;
@@ -1009,12 +1009,12 @@ supplies:
 
 | | $\log K$ | $f_u$ | | $\log K$ | $f_u$ |
 |---|---|---|---|---|---|
-| 10:2 FtS | 4.68 | 0.000545 | N-MeFOSAA | 4.27 | 0.00140 |
+| 10:2 FTSA | 4.68 | 0.000545 | N-MeFOSAA | 4.27 | 0.00140 |
 | FDSA | 4.64 | 0.000598 | N-EtFOSAA | 4.23 | 0.00154 |
-| 8:2 FtS | 4.39 | 0.00106 | ADONA | 3.98 | 0.00273 |
-| FOSA | 4.34 | 0.00119 | 7:3 FTCA | 3.59 | 0.00667 |
+| 8:2 FTSA | 4.39 | 0.00106 | ADONA | 3.98 | 0.00273 |
+| PFOSA | 4.34 | 0.00119 | 7:3 FTCA | 3.59 | 0.00667 |
 | FOSAA | 4.31 | 0.00128 | 5:3 FTCA | 3.48 | 0.00857 |
-| | | | 6:2 FtS | 3.35 | 0.0115 |
+| | | | 6:2 FTSA | 3.35 | 0.0115 |
 
 > **How to read these.** The interval is **a factor of 7.5 either way**, from
 > the leave-one-out residuals of the fitted eight. **Quote the interval, not
@@ -1526,7 +1526,7 @@ one.
 **No human half-life has been published since these targets were set for any
 compound that has albumin binding data and is not already in the fitted
 eight.** PubMed and Europe PMC to December 2026, checked for PFHxA, PFDA, PFNS,
-PFDS, PFPeS, PFUnDA, the fluorotelomer sulfonates, FOSA, ADONA and F-53B. The
+PFDS, PFPeS, PFUnDA, the fluorotelomer sulfonates, PFOSA, ADONA and F-53B. The
 one 2026 F-53B toxicokinetic paper is a mouse PBPK with a human-equivalent
 dose, not a human half-life. Rosato 2024, the half-life meta-analysis, covers
 only PFOA, PFOS and PFHxS and is already a graft donor here.
