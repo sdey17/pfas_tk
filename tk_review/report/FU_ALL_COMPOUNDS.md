@@ -233,3 +233,72 @@ PFOS experiment 2 (0.0016 → 0.0012), PFNA experiment 1 (0.0017 → 0.0023)
 and PFDA experiment 1 (0.0038 → 0.0042). The table above uses the corrected
 values.
 
+
+## D. Ryu and Argoul compared, on the compounds both report
+
+Ten compounds have a value in both measured series. Columns follow the derived-$f_u$ workflow: $\log K \to K_D \to f_u$, then the fold difference against each measured series.
+
+| PFAS | $f_u$ Ryu | $f_u$ Argoul | Ryu/Argoul | log $K$ | $K_D$ (uM) | $f_u$ derived | fold Ryu | fold Argoul |
+|---|---|---|---|---|---|---|---|---|
+| PFPeA | 0.0888 | 0.085 | 1.04x | 2.16 | 104.09 | 0.152998 | 0.6 | 0.6 |
+| PFHxA | 0.038 | 0.02 | 1.90x | 3.20 | 9.49 | 0.016207 | 2.3 | 1.2 |
+| PFHpA | 0.00445 | 0.0029 | 1.53x | 4.10 | 1.20 | 0.002070 | 2.2 | 1.4 |
+| PFOA | 0.00245 | 0.0014866 | 1.65x | 4.48 | 0.50 | 0.000864 | 2.8 | 1.7 |
+| PFNA | 0.00187 | 0.0017292 | 1.08x | 4.49 | 0.49 | 0.000844 | 2.2 | 2.0 |
+| **PFDA** | 0.000618 | 0.0032404 | 0.19x | 4.73 | 0.28 | 0.000486 | 1.3 | **6.7** |
+| **PFUnDA** | 0.000419 | 0.017 | 0.02x | 5.18 | 0.10 | 0.000172 | 2.4 | **98.6** |
+| PFBS | 0.0365 | 0.017 | 2.15x | 3.26 | 8.27 | 0.014145 | 2.6 | 1.2 |
+| PFHxS | 0.000695 | 0.00069282 | 1.00x | 4.77 | 0.26 | 0.000443 | 1.6 | 1.6 |
+| PFOS | 0.000753 | 0.0013856 | 0.54x | 4.62 | 0.36 | 0.000626 | 1.2 | 2.2 |
+
+| comparison | n | geometric mean | range | spread | admission test |
+|---|---|---|---|---|---|
+| Ryu vs derived | 10 | 1.75x | 0.58-2.84x | 0.689 log | **fails** |
+| Argoul vs derived | 10 | 2.49x | 0.56-98.56x | 2.249 log | **fails** |
+| Ryu vs Argoul | 10 | 0.70x | 0.02-2.15x | 1.940 log | **fails** |
+
+**Excluding PFUnDA**, the compound Argoul itself flags:
+
+| comparison | n | geometric mean | range | spread | admission test |
+|---|---|---|---|---|---|
+| Ryu vs derived | 9 | 1.69x | 0.58-2.84x | 0.689 log | **fails** |
+| Argoul vs derived | 9 | 1.66x | 0.56-6.67x | 1.079 log | **fails** |
+| Ryu vs Argoul | 9 | 1.02x | 0.19-2.15x | 1.051 log | **fails** |
+
+**PFUnDA is the single worst value in either series, and it is flagged in
+its own paper.** Argoul reads it 99x higher than the derived value and
+41x higher than Ryu. It is one of the two compounds for which Argoul states
+equilibrium was only "nearly achieved after 4 h of dialysis, as indicated by
+the peak area ratio between the two compartments (a ratio of 1.27)" --
+outside the 0.85-1.15 band that same paper sets as acceptable. The other is
+PFNS, which is the one value that looks wrong on inspection in Table C. The
+two compounds the authors flag are the two that fail here.
+
+**With PFUnDA removed the two measured series agree on average and not in
+detail**: geometric mean 1.02x, but a 1.05 log spread -- an elevenfold
+range. PFDA alone differs 5.2x between them.
+
+**Ryu has the tighter agreement with the derived values** (0.69 log against
+1.08), which is why it remains the M2 input even though Argoul is the
+better-documented study.
+
+### Argoul's internal reproducibility
+
+Seven compounds were run in both of Argoul's experiments, same laboratory
+and same plasma pool:
+
+| PFAS | experiment 1 | experiment 2 | ratio |
+|---|---|---|---|
+| PFBS | 0.017 | 0.017 | 1.00x |
+| PFHxA | 0.02 | 0.02 | 1.00x |
+| PFOA | 0.0017 | 0.0013 | 1.31x |
+| PFHxS | 0.0008 | 0.0006 | 1.33x |
+| PFOS | 0.0016 | 0.0012 | 1.33x |
+| PFDA | 0.0042 | 0.0025 | 1.68x |
+| PFNA | 0.0023 | 0.0013 | 1.77x |
+
+**Up to 1.8x between two runs of the same assay on the same plasma.** That
+sets a floor on what any cross-study comparison can resolve, and it is the
+same order as the derived-against-measured difference the measured series
+would be invoked to correct.
+

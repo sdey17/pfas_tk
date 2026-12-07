@@ -1897,7 +1897,7 @@ case. The best model in the set fits one parameter.</p>
 
 </div>
 
-<div class="figpage">
+<div class="figpage figland">
 
 ![](../figures/paper_albumin_fig2_scatter.png)
 
@@ -1930,7 +1930,7 @@ not the point.</p>
 
 </div>
 
-<div class="figpage">
+<div class="figpage figland">
 
 ![](../figures/paper_albumin_fig3_descriptors.png)
 

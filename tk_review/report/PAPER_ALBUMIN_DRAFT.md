@@ -1060,7 +1060,7 @@ Each figure and its caption occupy one page.
 
 </div>
 
-<div class="figpage">
+<div class="figpage figland">
 
 ![](../figures/paper_albumin_fig2_scatter.png)
 
@@ -1068,7 +1068,7 @@ Each figure and its caption occupy one page.
 
 </div>
 
-<div class="figpage">
+<div class="figpage figland">
 
 ![](../figures/paper_albumin_fig3_descriptors.png)
 

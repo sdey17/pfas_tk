@@ -280,6 +280,87 @@ values.
        10 ** (max(lr) - min(lr)),
        MEAS["PFNS"]["Argoul"], MEAS["PFOS"]["Argoul"]))
 
+    # ---- D. Ryu against Argoul, where both report -------------------------
+    w("\n## D. Ryu and Argoul compared, on the compounds both report\n")
+    w("Ten compounds have a value in both measured series. Columns follow "
+      "the derived-$f_u$ workflow: $\\log K \\to K_D \\to f_u$, then the fold "
+      "difference against each measured series.\n")
+    w("| PFAS | $f_u$ Ryu | $f_u$ Argoul | Ryu/Argoul | log $K$ | $K_D$ (uM) "
+      "| $f_u$ derived | fold Ryu | fold Argoul |")
+    w("|---|---|---|---|---|---|---|---|---|")
+    OV = ["PFPeA", "PFHxA", "PFHpA", "PFOA", "PFNA", "PFDA", "PFUnDA",
+          "PFBS", "PFHxS", "PFOS"]
+    _rr, _aa, _ra = [], [], []
+    for ch in OV:
+        lk = fis[ch]; fd = fu_of(lk)
+        r, a = MEAS[ch]["Ryu"], MEAS[ch]["Argoul"]
+        _rr.append(math.log10(r / fd)); _aa.append(math.log10(a / fd))
+        _ra.append(math.log10(r / a))
+        hot = abs(math.log10(a / fd)) > 0.7
+        w("| %s%s%s | %.5g | %.5g | %.2fx | %.2f | %.2f | %.6f | %.1f | %s%.1f%s |"
+          % ("**" if hot else "", ch, "**" if hot else "", r, a, r / a, lk,
+             kd_of(lk), fd, r / fd, "**" if hot else "", a / fd,
+             "**" if hot else ""))
+    import statistics as _t
+
+    def _row(lab, v):
+        sp = max(v) - min(v)
+        return ("| %s | %d | %.2fx | %.2f-%.2fx | %.3f log | %s |"
+                % (lab, len(v), 10 ** _t.mean(v), 10 ** min(v), 10 ** max(v),
+                   sp, "passes" if sp < 0.25 else
+                   "borderline" if sp < 0.6 else "**fails**"))
+    w("\n| comparison | n | geometric mean | range | spread | admission test |")
+    w("|---|---|---|---|---|---|")
+    w(_row("Ryu vs derived", _rr))
+    w(_row("Argoul vs derived", _aa))
+    w(_row("Ryu vs Argoul", _ra))
+    keep = [i for i, ch in enumerate(OV) if ch != "PFUnDA"]
+    w("\n**Excluding PFUnDA**, the compound Argoul itself flags:\n")
+    w("| comparison | n | geometric mean | range | spread | admission test |")
+    w("|---|---|---|---|---|---|")
+    w(_row("Ryu vs derived", [_rr[i] for i in keep]))
+    w(_row("Argoul vs derived", [_aa[i] for i in keep]))
+    w(_row("Ryu vs Argoul", [_ra[i] for i in keep]))
+    w("""
+**PFUnDA is the single worst value in either series, and it is flagged in
+its own paper.** Argoul reads it %.0fx higher than the derived value and
+%.0fx higher than Ryu. It is one of the two compounds for which Argoul states
+equilibrium was only "nearly achieved after 4 h of dialysis, as indicated by
+the peak area ratio between the two compartments (a ratio of 1.27)" --
+outside the 0.85-1.15 band that same paper sets as acceptable. The other is
+PFNS, which is the one value that looks wrong on inspection in Table C. The
+two compounds the authors flag are the two that fail here.
+
+**With PFUnDA removed the two measured series agree on average and not in
+detail**: geometric mean 1.02x, but a 1.05 log spread -- an elevenfold
+range. PFDA alone differs 5.2x between them.
+
+**Ryu has the tighter agreement with the derived values** (0.69 log against
+1.08), which is why it remains the M2 input even though Argoul is the
+better-documented study.
+
+### Argoul's internal reproducibility
+
+Seven compounds were run in both of Argoul's experiments, same laboratory
+and same plasma pool:
+
+| PFAS | experiment 1 | experiment 2 | ratio |
+|---|---|---|---|
+| PFBS | 0.017 | 0.017 | 1.00x |
+| PFHxA | 0.02 | 0.02 | 1.00x |
+| PFOA | 0.0017 | 0.0013 | 1.31x |
+| PFHxS | 0.0008 | 0.0006 | 1.33x |
+| PFOS | 0.0016 | 0.0012 | 1.33x |
+| PFDA | 0.0042 | 0.0025 | 1.68x |
+| PFNA | 0.0023 | 0.0013 | 1.77x |
+
+**Up to 1.8x between two runs of the same assay on the same plasma.** That
+sets a floor on what any cross-study comparison can resolve, and it is the
+same order as the derived-against-measured difference the measured series
+would be invoked to correct.
+""" % (MEAS["PFUnDA"]["Argoul"] / fu_of(fis["PFUnDA"]),
+       MEAS["PFUnDA"]["Argoul"] / MEAS["PFUnDA"]["Ryu"]))
+
     OUT_MD.write_text("\n".join(L) + "\n")
     print("wrote %s (%d compounds: %d usable, %d not on scale)"
           % (OUT_CSV.name, len(df), len(ok), len(bad)))

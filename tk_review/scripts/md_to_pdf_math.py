@@ -64,6 +64,12 @@ h2, h3 { page-break-after: avoid; }
 img { display: block; margin: 0 auto; max-width: 100%;
       max-height: 205mm; height: auto; }
 .figpage { page-break-before: always; page-break-inside: avoid; }
+/* wide two-panel figures get their own landscape page, so the panels are
+   printed at a readable size instead of being squeezed to the portrait
+   text width. Named @page + the page property; Chromium honours both. */
+@page land { size: A4 landscape; margin: 16mm 18mm; }
+.figland { page: land; page-break-before: always; page-break-inside: avoid; }
+.figland img { max-height: 150mm; }
 .figpage p { text-align: left; }
 .figpage .cap { font-size: 9.5pt; color: #403e3b; margin: 10pt 0 0; }
 .figpage .cap em { font-style: normal; }
