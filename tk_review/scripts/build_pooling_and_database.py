@@ -1,6 +1,7 @@
 """Is one source better than pooling, and what is the database actually for?
 
-Writes report/POOLING_AND_DATABASE.md. Every number is computed here.
+Writes build/POOLING_AND_DATABASE.md, spliced into the working report
+by assemble_report.py. Every number is computed here.
 
 Run from tk_review/ :  python3 -I scripts/build_pooling_and_database.py
 """
@@ -11,7 +12,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-OUT = HERE.parent / "report" / "POOLING_AND_DATABASE.md"
+OUT = HERE.parent / "build" / "POOLING_AND_DATABASE.md"
 
 
 def decompose(rows, iters=400):

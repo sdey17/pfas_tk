@@ -3,3 +3,4 @@ __pycache__/
 
 # delivery bundles: every file inside is already tracked
 *.tar.gz
+tk_review/build/

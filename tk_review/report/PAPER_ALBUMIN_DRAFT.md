@@ -1150,7 +1150,7 @@ Fischer's PFHpS log $K$ is probably wrong, being both the one inversion in
 its own series and the second-largest species discrepancy in it. The
 bovine/human check and the agreement of M1 and M2 across two independent
 $f_u$ series are partial mitigations, not proof. Table S9 and the
-`WHY_FISCHER` memo give every number.
+section *Why Fischer, out of twenty studies* give every number.
 
 ---
 

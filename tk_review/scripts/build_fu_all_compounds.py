@@ -4,7 +4,8 @@ Extends the log K -> K_D -> f_u conversion from the eight fitted compounds
 to all 63 in the binding database, and sets each against the measured human
 plasma value where one exists.
 
-Writes db/fu_all_compounds.csv and report/FU_ALL_COMPOUNDS.md.
+Writes db/fu_all_compounds.csv and build/FU_ALL_COMPOUNDS.md, which
+assemble_report.py splices into the working report.
 Run from tk_review/ :  python3 -I scripts/build_fu_all_compounds.py
 """
 import math
@@ -16,7 +17,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 DATA = HERE.parent.parent / "Data"
 DB = HERE.parent / "db"
 OUT_CSV = DB / "fu_all_compounds.csv"
-OUT_MD = HERE.parent / "report" / "FU_ALL_COMPOUNDS.md"
+OUT_MD = HERE.parent / "build" / "FU_ALL_COMPOUNDS.md"
 
 ALB_G_L, MW = 38.3, 66463.0
 C_KG_L = ALB_G_L / 1000.0

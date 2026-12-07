@@ -1,6 +1,7 @@
 """Why Fischer 2024, when the collection holds twenty studies?
 
-Generates report/WHY_FISCHER.md. Every number comes from
+Generates build/WHY_FISCHER.md, spliced into the working report by
+assemble_report.py. Every number comes from
 db/albumin_logK_Kd.xlsx and Data/human_halflife_phg.csv; nothing is typed.
 
 Run from tk_review/ :  python3 -I scripts/build_source_choice.py
@@ -14,7 +15,7 @@ import pandas as pd
 HERE = pathlib.Path(__file__).resolve().parent
 XLSX = HERE.parent / "db" / "albumin_logK_Kd.xlsx"
 PHG = HERE.parent.parent / "Data" / "human_halflife_phg.csv"
-OUT = HERE.parent / "report" / "WHY_FISCHER.md"
+OUT = HERE.parent / "build" / "WHY_FISCHER.md"
 
 ALB_G_L, MW_ALB = 38.3, 66463.0
 C_KG_L = ALB_G_L / 1000.0
@@ -37,7 +38,7 @@ def load():
                   .str.replace(r"\s*et al\.?", "", regex=True).str.strip()
                   .str.extract(r"^([A-Za-z\-]+\s+\d{4})")[0])
     for c in (LCOL, "ligand:protein ratio", "PFAS conc (uM)",
-              "Protein conc (uM)"):
+              "Protein conc (uM)", "Kd (uM)", "n used"):
         d[c] = pd.to_numeric(d[c], errors="coerce")
     h = d[d["Species"].astype(str).str.contains("human", case=False, na=False)
           & d[LCOL].notna()
@@ -129,7 +130,7 @@ def main():
     w("**A caveat on this test, established by running it.** A short span is "
       "a *necessary* condition for failure, not a sufficient one: a "
       "compressed scale only costs accuracy on the compounds that need the "
-      "far end of it. The direct head-to-head in `SOURCE_HEADTOHEAD` fits "
+      "far end of it. The direct head-to-head in section *The three candidate sources, head to head* fits "
       "all three scales through the identical model and finds Chen's worst "
       "case within 11 per cent of Fischer's on the seven compounds all three "
       "report — much closer than the 8\u00d7 span shortfall implies. The gap "
@@ -189,6 +190,89 @@ def main():
       "different, flatter quantity that happens to share a name.\n"
       % (lo[0][1] / PHYS_RATIO, lo[1][1] / PHYS_RATIO, lo[1][0],
          lo[-1][1] / PHYS_RATIO, lo[-1][0]))
+
+    # ---- K or K_D? -------------------------------------------------------
+    w("\n## 3b. Do the candidates even measure the same quantity? No\n")
+    w("Equation (3) needs $K$, a **partition coefficient** in L water per kg "
+      "protein. Some studies report that directly; others report $K_D$, a "
+      "**dissociation constant** in µM, which has to be converted. The "
+      "collection does the conversion with\n")
+    w("$$\\log K\\,[\\mathrm{L/kg}] = \\log_{10}(10^9/M) + \\log n "
+      "- \\log K_D\\,[\\mu M], \\qquad "
+      "\\log_{10}(10^9/%.0f) = %.4f$$\n" % (MW_ALB, math.log10(1e9 / MW_ALB)))
+    w("the same %.4f bridge used throughout this analysis. **The conversion "
+      "needs $n$, the number of binding sites**, and that is where an "
+      "assumption enters.\n" % math.log10(1e9 / MW_ALB))
+    w("| study | rows | reports | $n$ used | route as recorded |")
+    w("|---|---|---|---|---|")
+    for s2, gg in d.groupby("study"):
+        if gg["PFAS"].isna().all():
+            continue
+        nk = gg["Kd (uM)"].notna().sum()
+        nv = sorted(set(gg["n used"].dropna()))
+        kind = ("**$K$ directly**" if nk == 0 else
+                "$K_D$, converted" if nk == len(gg) else "mixed")
+        w("| %s%s%s | %d | %s | %s | %s |"
+          % ("**" if s2 in ("Fischer 2024", "Allendorf 2019") else "", s2,
+             "**" if s2 in ("Fischer 2024", "Allendorf 2019") else "",
+             len(gg), kind,
+             ", ".join("%g" % x for x in nv) if nv else "—",
+             sorted(set(gg["Route"].astype(str)))[0][:34]))
+    w("""
+**Fischer and Chen are not measuring the same thing.** Fischer reports a
+partition coefficient directly — no $K_D$, no $n$, route recorded as
+"measured directly" — which is precisely the quantity equation (3) requires.
+Chen reports $K_D$ from a **single-site model with $n = 1$**, and its log $K$
+is a derived number. So is Li's.
+
+That matters in two ways:
+
+1. **The $n = 1$ assumption is mostly offset, and offset cancels.** If the
+   true site count is $n$, assuming 1 understates log $K$ by $\\log n$. Where
+   studies did fit $n$ they got values well above 1 — Han 2003 gives 7.2,
+   Chen 2009 gives 5.8 and 14, Sheng 2020 3.3–3.8, Bischel 2010 1.4–4.6 — so
+   the understatement could be up to about a log. **But a site count that is
+   the same for every compound is a constant, and a constant cancels into
+   $\\hat T$.** It is not a reason to reject Chen.
+2. **Variation in the true $n$ between compounds does *not* cancel.** The
+   fitted values above are not constant across compounds, so forcing $n = 1$
+   on all of them injects a compound-specific error — a *shape* error, which
+   $\\hat T$ cannot absorb. This is the second mechanism, alongside loading,
+   by which a $K_D$-based scale loses shape.
+
+**Only four of the twenty studies report $K$ directly, and the two this
+analysis uses are both among them** — Fischer for the scale and Allendorf
+for the PFBA graft. That was not a selection criterion when they were
+chosen; it is a consequence of choosing on loading and dynamic range, and it
+is reassuring that the two agree.
+
+**The loading ratios also differ by about %.0f-fold**: Fischer at %.4f and
+Chen at %.4g, which is %.0f× against %.0f× physiological. Within each study
+the ratio is constant across compounds, which is worth stating because a
+*constant* loading does not produce a constant error: a high-affinity
+compound saturates the strong site more than a weak one does at the same
+nominal ratio, so uniform loading still compresses the scale
+non-uniformly. That is why loading damages shape rather than offset.
+""" % (dict((s3, st.median(g3["ligand:protein ratio"].dropna()))
+            for s3, g3 in h.groupby("study")
+            if g3["ligand:protein ratio"].notna().any())["Chen 2025"]
+       / dict((s3, st.median(g3["ligand:protein ratio"].dropna()))
+              for s3, g3 in h.groupby("study")
+              if g3["ligand:protein ratio"].notna().any())["Fischer 2024"],
+       dict((s3, st.median(g3["ligand:protein ratio"].dropna()))
+            for s3, g3 in h.groupby("study")
+            if g3["ligand:protein ratio"].notna().any())["Fischer 2024"],
+       dict((s3, st.median(g3["ligand:protein ratio"].dropna()))
+            for s3, g3 in h.groupby("study")
+            if g3["ligand:protein ratio"].notna().any())["Chen 2025"],
+       dict((s3, st.median(g3["ligand:protein ratio"].dropna()))
+            for s3, g3 in h.groupby("study")
+            if g3["ligand:protein ratio"].notna().any())["Fischer 2024"]
+       / PHYS_RATIO,
+       dict((s3, st.median(g3["ligand:protein ratio"].dropna()))
+            for s3, g3 in h.groupby("study")
+            if g3["ligand:protein ratio"].notna().any())["Chen 2025"]
+       / PHYS_RATIO))
 
     # ---- internal consistency --------------------------------------------
     w("\n## 4. Internal consistency within homologous series\n")

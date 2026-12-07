@@ -1,7 +1,8 @@
 """Fischer vs Chen vs Li, head to head, per compound.
 
 Same model (M1), same compounds, same targets; the ONLY thing that changes is
-which study supplies log K. Writes report/SOURCE_HEADTOHEAD.md and
+which study supplies log K. Writes build/SOURCE_HEADTOHEAD.md (spliced
+into the working report by assemble_report.py) and
 db/source_headtohead.csv. Nothing is hand-typed.
 
 Run from tk_review/ :  python3 -I scripts/build_source_headtohead.py
@@ -15,7 +16,7 @@ import pandas as pd
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-OUT_MD = HERE.parent / "report" / "SOURCE_HEADTOHEAD.md"
+OUT_MD = HERE.parent / "build" / "SOURCE_HEADTOHEAD.md"
 OUT_CSV = HERE.parent / "db" / "source_headtohead.csv"
 CAND = ["Fischer 2024", "Chen 2025", "Li 2021"]
 

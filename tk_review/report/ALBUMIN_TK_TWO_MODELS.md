@@ -235,6 +235,203 @@ graft score almost identically (1.7×/3.0× against 1.6×/3.1×). Picking betwee
 them on score alone would have been a coin flip. The rescaling test is what
 makes it a decision.
 
+## Why Fischer, out of twenty studies
+
+The section above says which source is used. This one says why, and the
+answer is not coverage: two studies in the collection cover more compounds.
+It is generated from the workbook on every build.
+
+<!-- GENERATED:why_fischer -->
+
+The curated albumin table holds **288 rows from 20 studies**. Thirteen report human albumin for at least one in-scope compound and three cover essentially the whole scope. The single-source decision is therefore a real choice, not a shortage, and it is not made on coverage.
+
+Every test below is **intrinsic to the candidate study**. None asks whether a study agrees with Fischer, because that would assume the answer.
+
+
+### 1. Coverage does not select Fischer — it argues against it
+
+| study | compounds reported | of the 14 in scope | missing in scope |
+|---|---|---|---|
+| Chen 2025 | 60 | 14 | none |
+| Li 2021 | 25 | 14 | none |
+| **Fischer 2024** | 28 | 13 | PFBA |
+| Gao 2019 | 14 | 10 | PFPeS, PFHpS, PFNS, PFDS |
+| Starnes 2025 | 19 | 10 | PFPeS, PFHpS, PFNS, PFDS |
+| Hebert 2010 | 9 | 8 | PFBA, PFPeA, PFPeS, PFHpS, PFNS, PFDS |
+| Starnes 2024 | 7 | 5 | PFPeA, PFHpA, PFNA, PFDA, PFPeS, PFHxS, PFHpS, PFNS, PFDS |
+
+**Chen 2025 and Li 2021 each cover all 14; Fischer covers 13**, missing PFBA. On coverage alone Fischer loses. Something else has to be doing the work.
+
+
+### 2. The decisive test: can the scale span the half-lives?
+
+From equations (1) and (2), $t_{1/2} = \ln 2\, V_d / (f_u\,\mathrm{GFR}\,T)$ with **one shared** $\hat T$. So at fixed $V_d$, the $f_u$ series must span the observed half-life range or no value of $\hat T$ can reach both ends: $\hat T$ multiplies every compound equally and cannot stretch a compressed scale.
+
+In-scope observed half-lives run 3 d (PFBA) to 1969 d (PFHxS), a **656-fold range**.
+
+| study | n in scope | log $K$ min | max | span | implied $f_u$ span | can it reach 656×? |
+|---|---|---|---|---|---|---|
+| Chen 2025 | 14 | 2.25 | 4.20 | 1.95 | 79× | no — short by 8× |
+| **Fischer 2024** | 13 | 2.16 | 5.49 | 3.33 | **1811×** | **yes** |
+| Gao 2019 | 10 | 1.55 | 2.60 | 1.04 | 7× | no — short by 96× |
+| Hebert 2010 | 8 | 1.99 | 2.97 | 0.98 | 8× | no — short by 84× |
+| Li 2021 | 14 | 2.27 | 3.71 | 1.43 | 24× | no — short by 28× |
+| Starnes 2024 | 5 | 0.76 | 1.34 | 0.58 | 2× | no — short by 435× |
+| Starnes 2025 | 10 | 0.77 | 1.53 | 0.76 | 2× | no — short by 348× |
+
+**Only Fischer's scale can carry the observed range.** Chen 2025 spans 79-fold and Li 2021 24-fold against the 656-fold needed; Starnes 2025 spans 2-fold. This is arithmetic, not a preference: a model built on Li's scale is short by a factor of 28 before any parameter is fitted, and the only free parameter cannot help, because it scales all compounds together.
+
+That is the same cancellation property that makes a constant offset harmless. It cuts both ways: $\hat T$ absorbs any uniform error in the scale, and for exactly that reason it can repair no error in the scale's *shape*.
+
+**A caveat on this test, established by running it.** A short span is a *necessary* condition for failure, not a sufficient one: a compressed scale only costs accuracy on the compounds that need the far end of it. The direct head-to-head in section *The three candidate sources, head to head* fits all three scales through the identical model and finds Chen's worst case within 11 per cent of Fischer's on the seven compounds all three report — much closer than the 8× span shortfall implies. The gap opens only when PFBA is included, because PFBA's half-life is 15× shorter than anything else in the set and is the one compound that uses the far end of the scale. **The dynamic-range argument is therefore largely an argument about PFBA, and is stated that way here.**
+
+
+### 3. Why the other scales are compressed: loading
+
+Albumin carries one high-affinity PFAS site and several weaker ones. Load it near 1:1 or above and the strong site saturates, so the fitted constant becomes an average dominated by low-affinity sites — which discriminate much less between compounds. Compression is the predicted consequence, and it is what the collection shows.
+
+A highly exposed human population carries roughly 1 µM PFOA against 576 µM albumin, a ligand:protein ratio near **0.0017**.
+
+| study | median ligand:protein | × physiological | log $K$ span | implied $f_u$ span |
+|---|---|---|---|---|
+| **Fischer 2024** | 0.004 | 2× | 3.33 | 1811× |
+| Li 2021 | 0.1 | 58× | 1.43 | 24× |
+| Chen 2025 | 2 | 1153× | 1.95 | 79× |
+| Gao 2019 | 2 | 1153× | 1.04 | 7× |
+| Starnes 2024 | 23.08 | 13298× | 0.58 | 2× |
+| Hebert 2010 | 60 | 34576× | 0.98 | 8× |
+
+Across the 6 studies that state a loading ratio, the correlation between log loading and log $K$ span is **Pearson -0.85, Spearman -0.86**, a slope of **-0.55 log of span lost per decade of loading**. The mechanism predicts the sign and the data give it.
+
+**Fischer is the only candidate measured at physiological loading** — 2× physiological, against 58× for the next closest (Li 2021) and 34576× for Hebert 2010. A binding constant measured at a thousand times physiological loading is not the quantity equation (3) needs; it is a different, flatter quantity that happens to share a name.
+
+
+### 3b. Do the candidates even measure the same quantity? No
+
+Equation (3) needs $K$, a **partition coefficient** in L water per kg protein. Some studies report that directly; others report $K_D$, a **dissociation constant** in µM, which has to be converted. The collection does the conversion with
+
+$$\log K\,[\mathrm{L/kg}] = \log_{10}(10^9/M) + \log n - \log K_D\,[\mu M], \qquad \log_{10}(10^9/66463) = 4.1774$$
+
+the same 4.1774 bridge used throughout this analysis. **The conversion needs $n$, the number of binding sites**, and that is where an assumption enters.
+
+| study | rows | reports | $n$ used | route as recorded |
+|---|---|---|---|---|
+| Alesio 2022 | 7 | $K_D$, converted | 1 | n = 1 by single-site model |
+| **Allendorf 2019** | 28 | **$K$ directly** | — | measured directly |
+| Bischel 2010 | 6 | mixed | 1.4, 2.9, 4.3, 4.6 | measured directly |
+| Bischel 2011 | 11 | **$K$ directly** | — | measured directly |
+| Chen 2009 | 2 | $K_D$, converted | 5.8, 14 | n = fitted quenching-plot exponent |
+| Chen 2020 | 2 | $K_D$, converted | 1 | n = 1 assumed |
+| Chen 2025 | 60 | $K_D$, converted | 1 | n = 1 by single-site model |
+| Chi 2018 | 4 | $K_D$, converted | 1 | n fitted by binding isotherm |
+| **Fischer 2024** | 55 | **$K$ directly** | — | measured directly |
+| Gao 2019 | 14 | $K_D$, converted | 1 | n = 1 assumed |
+| Gao 2025 | 10 | $K_D$, converted | 1 | n = 1 assumed |
+| Han 2003 | 1 | $K_D$, converted | 7.2 | n fitted by binding isotherm |
+| Hebert 2010 | 11 | $K_D$, converted | 1 | n = 1 assumed |
+| Li 2021 | 25 | $K_D$, converted | 1 | n = 1 by single-site model |
+| Moro 2022 | 4 | $K_D$, converted | 0.89, 1, 1.03, 1.5 | ITC, high-affinity set of 2 sets,  |
+| Qin 2010 | 2 | $K_D$, converted | 1 | n = 1 assumed |
+| Qin 2024 | 11 | **$K$ directly** | — | measured directly |
+| Sheng 2020 | 2 | $K_D$, converted | 3.3, 3.8 | n fitted by binding isotherm |
+| Starnes 2024 | 14 | $K_D$, converted | 1 | n = 1 assumed |
+| Starnes 2025 | 19 | $K_D$, converted | 1 | n = 1 by single-site model |
+
+**Fischer and Chen are not measuring the same thing.** Fischer reports a
+partition coefficient directly — no $K_D$, no $n$, route recorded as
+"measured directly" — which is precisely the quantity equation (3) requires.
+Chen reports $K_D$ from a **single-site model with $n = 1$**, and its log $K$
+is a derived number. So is Li's.
+
+That matters in two ways:
+
+1. **The $n = 1$ assumption is mostly offset, and offset cancels.** If the
+   true site count is $n$, assuming 1 understates log $K$ by $\log n$. Where
+   studies did fit $n$ they got values well above 1 — Han 2003 gives 7.2,
+   Chen 2009 gives 5.8 and 14, Sheng 2020 3.3–3.8, Bischel 2010 1.4–4.6 — so
+   the understatement could be up to about a log. **But a site count that is
+   the same for every compound is a constant, and a constant cancels into
+   $\hat T$.** It is not a reason to reject Chen.
+2. **Variation in the true $n$ between compounds does *not* cancel.** The
+   fitted values above are not constant across compounds, so forcing $n = 1$
+   on all of them injects a compound-specific error — a *shape* error, which
+   $\hat T$ cannot absorb. This is the second mechanism, alongside loading,
+   by which a $K_D$-based scale loses shape.
+
+**Only four of the twenty studies report $K$ directly, and the two this
+analysis uses are both among them** — Fischer for the scale and Allendorf
+for the PFBA graft. That was not a selection criterion when they were
+chosen; it is a consequence of choosing on loading and dynamic range, and it
+is reassuring that the two agree.
+
+**The loading ratios also differ by about 500-fold**: Fischer at 0.0040 and
+Chen at 2, which is 2× against 1153× physiological. Within each study
+the ratio is constant across compounds, which is worth stating because a
+*constant* loading does not produce a constant error: a high-affinity
+compound saturates the strong site more than a weak one does at the same
+nominal ratio, so uniform loading still compresses the scale
+non-uniformly. That is why loading damages shape rather than offset.
+
+
+### 4. Internal consistency within homologous series
+
+Within the PFCAs and within the PFSAs, affinity should rise with chain length over this range. An inversion is a study disagreeing with itself, and needs no external reference to detect.
+
+A flat scale cannot invert much, so the count is only meaningful beside the span: the last column reports inversions per log of span, which is what separates a consistent scale from a featureless one.
+
+| study | PFCA n | PFCA inv | PFSA n | PFSA inv | total | span | inv per log span |
+|---|---|---|---|---|---|---|---|
+| Gao 2019 | 7 | 0 | 3 | 0 | 0 | 1.04 | **0.00** |
+| Starnes 2024 | 3 | 0 | 2 | 0 | 0 | 0.58 | **0.00** |
+| **Fischer 2024** | 6 | 0 | 7 | 1 | 1 | 3.33 | 0.30 |
+| Hebert 2010 | 5 | 0 | 3 | 1 | 1 | 0.98 | 1.02 |
+| Chen 2025 | 7 | 1 | 7 | 3 | 4 | 1.95 | 2.05 |
+| Starnes 2025 | 7 | 2 | 3 | 0 | 2 | 0.76 | 2.62 |
+| Li 2021 | 7 | 2 | 7 | 2 | 4 | 1.43 | 2.80 |
+
+Gao and Starnes 2024 post zero inversions on raw count, but their scales span
+only 1.04 and 0.58 log — there is barely anything to invert. Per log of span
+**Fischer is the most consistent series in the collection**, and its one
+inversion is the PFHpS→PFOS step flagged elsewhere: a real defect, and the
+only one.
+
+Chen 2025 and Li 2021, the two full-coverage candidates, post four inversions
+each. A scale that disagrees with itself four times about whether a longer
+chain binds more tightly cannot be relied on to order half-lives.
+
+
+### 5. The paired-species check, which licenses the one graft
+
+Fischer measured **both** bovine and human albumin on the same platform — the only candidate that publishes the paired comparison. Over the 27 compounds reported in both, bovine minus human is a median of +0.02 log (1.05×).
+
+**There is no systematic species difference**, and that is what licenses grafting Allendorf's bovine PFBA onto a human scale at all. Without this check the graft would rest on an assumption; with it, it rests on a paired measurement.
+
+But the agreement is not tight per compound, and the two loosest compounds in the whole set are **both in the fitted eight**:
+
+| PFAS | human | bovine | bovine − human | in the fitted set |
+|---|---|---|---|---|
+| PFBS | 3.26 | 2.28 | **-0.98** | **yes** |
+| PFHpS | 5.49 | 4.88 | **-0.61** | **yes** |
+| 5:3 FTCA | 3.48 | 2.90 | **-0.58** | — |
+
+Over the 12 in-scope compounds the paired offset has a median of -0.07 log but a spread of **1.13 log** — a 10-fold species disagreement on PFBS, inside one laboratory on one platform. Drop PFBS and the spread falls to 0.76 log.
+
+**So this check supports the graft in aggregate and warns against trusting any single cross-species value.** It is also the second independent sign that PFHpS is the weak point: PFHpS is both the one inversion in Fischer's own series and the second-largest species discrepancy in it. Two different internal tests single out the same compound.
+
+
+### 6. What the choice costs, stated plainly
+
+- **PFBA has to be borrowed.** Fischer does not report it, so its log $K$ comes from Allendorf 2019 through the graft, and the graft is only admissible once C11 is out of scope.
+
+- **Fischer's PFHpS is probably wrong.** log $K$ 5.49 exceeds every longer sulfonate and other human reports span 2.81 to 3.95. It is the compound with the largest fitted $T_i$, and those two facts are the same fact.
+
+- **A single source cannot be cross-validated per compound.** The defence is that the alternative is worse: splicing studies whose scales differ in shape, not just in offset, injects the shape difference into the predictions, and $\hat T$ cannot remove it.
+
+
+**The decision is therefore: one scale, chosen for loading and dynamic range rather than coverage, with the one missing compound grafted from the single donor that passes the constant-offset test, and the one suspect value flagged rather than adjusted.**
+
+<!-- /GENERATED:why_fischer -->
+
 ## The half-life target: observed, not modelled
 
 **Abraham 2024 is no longer the target.** His half-life is a fitted one- or
@@ -453,6 +650,736 @@ though PFHpA and PFNA also have thin targets ($N = 17$ and $N = 68$).
 Splitting $\hat T$ by head group does not help: see *Do sulfonates need their
 own $\hat T$?* below. Nor does the $FR$/$S$ split, which on eight compounds
 scores worse than the single parameter it replaces.
+
+## Every compound with a binding constant: $f_u$ in full
+
+The conversion above is applied to the eight fitted compounds. This section
+extends it to all 63 in the binding database, sets each against the measured
+human series, and sets out the scope decision for C11 and above.
+
+<!-- GENERATED:fu_all_compounds -->
+
+Generated by `scripts/build_fu_all_compounds.py`. $f_u = 1/(1 + K[\mathrm{Alb}])$ with $K$ in L kg$^{-1}$ and $[\mathrm{Alb}] = 0.0383$ kg L$^{-1}$; $\log K_D[\mu M] = 4.1774 - \log K$.
+
+
+### The headline: only one study's compounds are usable
+
+| donor study | compounds | shared with Fischer | median offset | spread | on Fischer's scale? |
+|---|---|---|---|---|---|
+| Fischer 2024 (hum) | 28 | 28 | +0.00 | 0.00 | **yes** |
+| Allendorf 2019 (bov) | 14 | 10 | -0.11 | 0.65 | no |
+| Alesio 2022 (bov) | 7 | 6 | -0.11 | 1.11 | no |
+| Fischer 2024 (bov) | 27 | 27 | +0.02 | 1.18 | no |
+| Starnes 2024 (bov) | 7 | 5 | -2.36 | 1.39 | no |
+| Starnes 2024 (hum) | 7 | 5 | -2.31 | 1.50 | no |
+| Hebert 2010 (hum) | 9 | 9 | -2.02 | 1.51 | no |
+| Qin 2024 (bov) | 11 | 9 | -0.56 | 1.61 | no |
+| Gao 2025 (bov) | 10 | 8 | -1.15 | 1.65 | no |
+| Gao 2019 (hum) | 14 | 12 | -2.18 | 2.46 | no |
+| Li 2021 (hum) | 25 | 22 | -1.39 | 2.81 | no |
+| Starnes 2025 (hum) | 19 | 13 | -3.08 | 2.85 | no |
+| Chen 2025 (hum) | 60 | 27 | -0.86 | 2.88 | no |
+| Bischel 2011 (bov) | 11 | 11 | -0.58 | 2.99 | no |
+| Bischel 2010 (bov) | 2 | 2 | — | — | too few shared |
+| Bischel 2010 (hum) | 1 | 1 | — | — | too few shared |
+| Chen 2020 (hum) | 2 | 2 | — | — | too few shared |
+| Chi 2018 (bov) | 2 | 2 | — | — | too few shared |
+| Chi 2018 (hum) | 2 | 2 | — | — | too few shared |
+| Han 2003 (hum) | 1 | 1 | — | — | too few shared |
+| Moro 2022 (hum) | 4 | 2 | — | — | too few shared |
+| Qin 2010 (bov) | 2 | 2 | — | — | too few shared |
+| Sheng 2020 (hum) | 2 | 1 | — | — | too few shared |
+
+**No study other than Fischer is on a common scale with Fischer.** Offsets
+against it spread by 0.65 to 3.08 log — up to a thousandfold on the same
+compound. A donor whose offset is not constant cannot be rescaled onto the
+host, so the 35 compounds outside Fischer's series **cannot be given an
+$f_u$ on the model's scale**, however simple the arithmetic is.
+
+This is the binding literature's problem, not this analysis's. It is the
+same finding that made a single-source binding series outperform a
+sixteen-study average, and it is why the usable set is 28 compounds and not
+63.
+
+
+### A. The 28 compounds on Fischer's scale — usable
+
+| PFAS | log $K$ | $K_D$ (µM) | $f_u$ derived | $f_u$ measured (Ryu) | ratio | other studies |
+|---|---|---|---|---|---|---|
+| 10:2 FTSA | 4.68 | 0.3144 | 0.000545211 | — | — | 2 |
+| 5:3 FTCA | 3.48 | 4.982 | 0.00857161 | — | — | 3 |
+| 6:2 FTSA | 3.35 | 6.721 | 0.0115283 | 0.0197 | 1.71× | 7 |
+| 7:3 FTCA | 3.59 | 3.867 | 0.00666648 | — | — | 2 |
+| 8:2 FTSA | 4.39 | 0.6129 | 0.00106253 | — | — | 3 |
+| ADONA | 3.98 | 1.576 | 0.00272656 | — | — | 3 |
+| FDSA | 4.64 | 0.3447 | 0.00059778 | — | — | 1 |
+| FOSAA | 4.31 | 0.7369 | 0.00127716 | — | — | 2 |
+| N-EtFOSAA | 4.23 | 0.886 | 0.00153509 | — | — | 3 |
+| N-MeFOSAA | 4.27 | 0.808 | 0.00140021 | — | — | 3 |
+| PFBS | 3.26 | 8.268 | 0.0141454 | 0.0365 | 2.58× | 12 |
+| PFDA | 4.73 | 0.2802 | 0.000485948 | 0.000618 | 1.27× | 12 |
+| PFDS | 5.05 | 0.1341 | 0.000232648 | — | — | 3 |
+| PFDoDA | 5.05 | 0.1341 | 0.000232648 | 0.000105 | 0.45× | 6 |
+| PFHpA | 4.10 | 1.195 | 0.00206967 | 0.00445 | 2.15× | 10 |
+| PFHpS | 5.49 | 0.04869 | 8.44821e-05 | — | — | 3 |
+| PFHxA | 3.20 | 9.493 | 0.0162071 | 0.038 | 2.34× | 13 |
+| PFHxS | 4.77 | 0.2555 | 0.000443209 | 0.000695 | 1.57× | 11 |
+| PFNA | 4.49 | 0.4869 | 0.000844179 | 0.00187 | 2.22× | 13 |
+| PFNS | 4.99 | 0.154 | 0.000267107 | — | — | 3 |
+| PFOA | 4.48 | 0.4982 | 0.000863825 | 0.00245 | 2.84× | 20 |
+| PFOS | 4.62 | 0.3609 | 0.000625935 | 0.000753 | 1.20× | 16 |
+| PFOSA | 4.34 | 0.6877 | 0.00119202 | 0.0019 | 1.59× | 4 |
+| PFPeA | 2.16 | 104.1 | 0.152998 | 0.0888 | 0.58× | 5 |
+| PFPeS | 3.98 | 1.576 | 0.00272656 | — | — | 3 |
+| PFTeDA | 3.87 | 2.03 | 0.00350973 | — | — | 3 |
+| PFTrDA | 4.54 | 0.4339 | 0.000752444 | — | — | 4 |
+| PFUnDA | 5.18 | 0.09941 | 0.000172475 | 0.000419 | 2.43× | 9 |
+
+#### Derived against measured, where both exist
+
+Twelve of the 28 have a measured human plasma $f_u$ (Ryu et al. 2024, Table 1). The comparison is the only direct test of the conversion at physiological albumin.
+
+| | value |
+|---|---|
+| compounds with both | 13 |
+| geometric mean measured ÷ derived | **1.57×** |
+| range | 0.45× – 2.84× |
+| SD of $\log_{10}$ ratio | 0.24 log |
+
+**The derived $f_u$ runs about 1.6× low** — it over-states binding relative
+to measured plasma — and every compound falls within a factor of 3. Two
+things follow.
+
+First, a systematic offset of this kind **cancels**. The model fits
+$\hat T$ to the same compounds it predicts, so a factor shared by all of
+them is absorbed into the fitted constant and moves no prediction. That is
+why the mechanistic model scores the same on a derived $f_u$ (1.3×) as on a
+measured one (1.4×) despite the inputs disagreeing by up to 2.8× per
+compound.
+
+Second, the residual scatter — 0.25 log, a factor of 1.8 — is **not**
+absorbed, and it is a real part of the error budget. It is of the same
+order as the disagreement between two measured human series, so neither
+derived nor measured $f_u$ can be called ground truth.
+
+
+### B. The 35 compounds with a binding constant but no Fischer value
+
+$f_u$ is shown as the **range implied by the studies that do report them**, not as a value. Where studies disagree by orders of magnitude the range is the only honest summary.
+
+| PFAS | studies | log $K$ range | $f_u$ range | fold | reporting |
+|---|---|---|---|---|---|
+| PFMBA | 2 | 0.82 – 4.83 | 0.000382 – 0.798 | **2090×** | Chen 2025 (hum) 4.83; Starnes 2025 (hum) 0.82 |
+| 6:2 Cl-PFESA | 4 | 2.35 – 5.01 | 0.000252 – 0.104 | **413×** | Allendorf 2019 (bov) 5.01; Chen 2025 (hum) 3.98; Gao 2019 (hum) 2.35;  |
+| PFEESA | 2 | 0.89 – 3.47 | 0.00885 – 0.77 | **87×** | Chen 2025 (hum) 3.47; Starnes 2025 (hum) 0.89 |
+| HFPO-DA | 9 | 0.77 – 3.36 | 0.0113 – 0.816 | **72×** | Alesio 2022 (bov) 2.99; Allendorf 2019 (bov) 2.88; Chen 2025 (hum) 3.3 |
+| 4:2 FTSA | 3 | 1.15 – 3.10 | 0.0204 – 0.651 | **32×** | Chen 2025 (hum) 2.90; Li 2021 (hum) 3.10; Starnes 2025 (hum) 1.15 |
+| PFBA | 9 | 0.48 – 2.27 | 0.122 – 0.897 | 7.4× | Allendorf 2019 (bov) 2.21; Chen 2025 (hum) 2.25; Gao 2019 (hum) 1.55;  |
+| 3:3 FTCA | 2 | 0.94 – 2.33 | 0.109 – 0.749 | 6.9× | Chen 2025 (hum) 2.33; Starnes 2025 (hum) 0.94 |
+| PFECHS | 2 | 3.97 – 4.42 | 0.00098 – 0.0028 | 2.9× | Allendorf 2019 (bov) 4.42; Chen 2025 (hum) 3.97 |
+| 10:2 FTCA | 1 | 3.22 – 3.22 | 0.0155 – 0.0155 | 1.0× | Chen 2025 (hum) 3.22 |
+| 5:3 FTB | 1 | 2.69 – 2.69 | 0.0502 – 0.0502 | 1.0× | Chen 2025 (hum) 2.69 |
+| 5:1:2 FTB | 1 | 2.48 – 2.48 | 0.0789 – 0.0789 | 1.0× | Chen 2025 (hum) 2.48 |
+| 8:2 Cl-PFESA | 1 | 3.63 – 3.63 | 0.00607 – 0.00607 | 1.0× | Chen 2025 (hum) 3.63 |
+| 8:2 FTCA | 1 | 3.88 – 3.88 | 0.00344 – 0.00344 | 1.0× | Chen 2025 (hum) 3.88 |
+| 8:2 diPAP | 1 | 3.02 – 3.02 | 0.0244 – 0.0244 | 1.0× | Chen 2025 (hum) 3.02 |
+| 8:2 FTUCA | 1 | 3.82 – 3.82 | 0.00391 – 0.00391 | 1.0× | Chen 2025 (hum) 3.82 |
+| 6:2 FTUCA | 1 | 3.55 – 3.55 | 0.00729 – 0.00729 | 1.0× | Chen 2025 (hum) 3.55 |
+| 6:2 FtSaB | 1 | 2.95 – 2.95 | 0.0286 – 0.0286 | 1.0× | Chen 2025 (hum) 2.95 |
+| 6:2 diPAP | 1 | 3.74 – 3.74 | 0.00469 – 0.00469 | 1.0× | Chen 2025 (hum) 3.74 |
+| 6:2 FTCA | 1 | 3.62 – 3.62 | 0.00628 – 0.00628 | 1.0× | Chen 2025 (hum) 3.62 |
+| FHxSA | 1 | 3.69 – 3.69 | 0.0053 – 0.0053 | 1.0× | Chen 2025 (hum) 3.69 |
+| FBSA | 1 | 3.43 – 3.43 | 0.00959 – 0.00959 | 1.0× | Chen 2025 (hum) 3.43 |
+| C6O4 | 1 | 3.62 – 3.62 | 0.00621 – 0.00621 | 1.0× | Moro 2022 (hum) 3.62 |
+| 8Cl-PFOS | 1 | 4.24 – 4.24 | 0.00151 – 0.00151 | 1.0× | Chen 2025 (hum) 4.24 |
+| N-MeFOSE | 1 | 3.41 – 3.41 | 0.0101 – 0.0101 | 1.0× | Chen 2025 (hum) 3.41 |
+| N-EtFOSA | 1 | 3.06 – 3.06 | 0.022 – 0.022 | 1.0× | Chen 2025 (hum) 3.06 |
+| N-MeFOSA | 1 | 3.09 – 3.09 | 0.0208 – 0.0208 | 1.0× | Chen 2025 (hum) 3.09 |
+| N-EtFOSE | 1 | 3.39 – 3.39 | 0.0105 – 0.0105 | 1.0× | Chen 2025 (hum) 3.39 |
+| PFDoS | 1 | 4.07 – 4.07 | 0.00223 – 0.00223 | 1.0× | Chen 2025 (hum) 4.07 |
+| NFDHA | 1 | 2.94 – 2.94 | 0.0292 – 0.0292 | 1.0× | Chen 2025 (hum) 2.94 |
+| N-TAmP-FHxSA | 1 | 2.65 – 2.65 | 0.0552 – 0.0552 | 1.0× | Chen 2025 (hum) 2.65 |
+| PFHxDA | 1 | 3.16 – 3.16 | 0.0178 – 0.0178 | 1.0× | Chen 2025 (hum) 3.16 |
+| PFHxSaAm | 1 | 3.39 – 3.39 | 0.0106 – 0.0106 | 1.0× | Chen 2025 (hum) 3.39 |
+| PFMPA | 1 | 2.50 – 2.50 | 0.0763 – 0.0763 | 1.0× | Chen 2025 (hum) 2.50 |
+| PFPrS | 1 | 2.25 – 2.25 | 0.129 – 0.129 | 1.0× | Li 2021 (hum) 2.25 |
+| diSAmPAP | 1 | 3.40 – 3.40 | 0.0102 – 0.0102 | 1.0× | Chen 2025 (hum) 3.40 |
+
+*Full per-study values are in `db/fu_all_compounds.csv`.*
+
+
+### C. The 14 straight-chain PFCAs and PFSAs, C4-C10
+
+The scope this analysis is built for: seven carboxylates and seven sulfonates. Every one has a binding constant on Fischer's scale, and **13 of 14 have at least one measured human plasma $f_u$** - because a second source, Argoul et al. (2025), covers PFPeS, PFHpS and PFNS, which Ryu does not.
+
+| PFAS | nC | log $K$ | $K_D$ (uM) | $f_u$ derived | Ryu 2024 | Argoul 2025 | Fischer 2024 | n |
+|---|---|---|---|---|---|---|---|---|
+| PFBA | 4 | 2.33 | 70.375 | 0.108833 | 0.229 | -- | -- | 1 |
+| PFPeA | 5 | 2.16 | 104.093 | 0.152998 | 0.0888 | 0.085 | -- | 2 |
+| PFHxA | 6 | 3.20 | 9.493 | 0.016207 | 0.038 | 0.02 | -- | 2 |
+| PFHpA | 7 | 4.10 | 1.195 | 0.002070 | 0.00445 | 0.0029 | -- | 2 |
+| PFOA | 8 | 4.48 | 0.498 | 0.000864 | 0.00245 | 0.0014866 | 0.00061 | 3 |
+| PFNA | 9 | 4.49 | 0.487 | 0.000844 | 0.00187 | 0.0017292 | -- | 2 |
+| PFDA | 10 | 4.73 | 0.280 | 0.000486 | 0.000618 | 0.0032404 | -- | 2 |
+| PFBS | 4 | 3.26 | 8.268 | 0.014145 | 0.0365 | 0.017 | -- | 2 |
+| PFPeS | 5 | 3.98 | 1.576 | 0.002727 | -- | 0.0026 | -- | 1 |
+| PFHxS | 6 | 4.77 | 0.256 | 0.000443 | 0.000695 | 0.00069282 | 0.00041 | 3 |
+| PFHpS | 7 | 5.49 | 0.049 | 0.000084 | -- | 0.0002 | 0.00035 | 2 |
+| PFOS | 8 | 4.62 | 0.361 | 0.000626 | 0.000753 | 0.0013856 | 0.00042 | 3 |
+| PFNS | 9 | 4.99 | 0.154 | 0.000267 | -- | 0.011 | -- | 1 |
+| PFDS | 10 | 5.05 | 0.134 | 0.000233 | -- | -- | -- | 0 |
+
+13 of 14 have a measured value; **PFDS has none**. PFBA's log $K$ is the Allendorf graft; the other 13 are Fischer's own.
+
+
+#### The two measured series disagree more than derived-vs-measured
+
+| PFAS | Ryu 2024 | Argoul 2025 | Ryu / Argoul |
+|---|---|---|---|
+| PFPeA | 0.0888 | 0.085 | 1.04x |
+| PFHxA | 0.038 | 0.02 | 1.90x |
+| PFHpA | 0.00445 | 0.0029 | 1.53x |
+| PFOA | 0.00245 | 0.0014866 | 1.65x |
+| PFNA | 0.00187 | 0.0017292 | 1.08x |
+| PFDA | 0.000618 | 0.0032404 | **0.19x** |
+| PFBS | 0.0365 | 0.017 | 2.15x |
+| PFHxS | 0.000695 | 0.00069282 | 1.00x |
+| PFOS | 0.000753 | 0.0013856 | 0.54x |
+| | | **spread** | **1.051 log** |
+
+Geometric mean 1.02x -- the two series agree *on average* -- but the spread
+is **1.051 log, an 11-fold span**, driven by PFDA (Argoul reads
+5.2x higher) and PFOS (Argoul reads 1.8x higher). For comparison,
+Fischer-derived against Ryu spans 0.80 log over the wider set and 0.37 log
+over the fitted compounds.
+
+**So "the measured unbound fraction" is not one well-defined quantity in
+this literature.** Two equilibrium-dialysis studies in human plasma, a year
+apart, disagree 5-fold on PFDA alone, and span 11-fold between their
+most and least concordant compounds. That is a stronger reason to keep the
+binding-derived $f_u$ as the primary input than the argument in Table S8,
+which compared it against a single measured series.
+
+#### Which measured series is the better comparator?
+
+**Argoul is the better-documented study.** Its first objective was to
+establish how long each of three dialysis devices needs to reach
+equilibrium; it reports $f_u$ only where equilibrium was demonstrated and
+marks the rest *nd*, which is why it has no PFDS (equilibrium not reached)
+and no PFBA (chromatographic contamination). It also publishes a direct
+methodological criticism of Ryu: those $f_u$ were "estimated after only 18 h
+of dialysis, whereas Li et al. (2021) previously showed that 108 h were
+required to reach equilibrium", and a dialysis time beyond 4.5 h "can result
+in significant dilution of plasma proteins due to an osmotic water shift".
+
+**But it is not the better comparator here.** Against the binding-derived
+values it agrees *worse* than Ryu does — 1.08 log spread excluding PFNS
+against Ryu's 0.69 — and substituted into M2 it scores 1.47× against Ryu's
+1.37×, on a fitted set of the same size. Neither passes the admission test.
+
+**One Argoul value carries the authors' own caveat, and it is not the one
+that looks wrong.** PFUnDA (their PFUdA) was admitted to the training set
+although "it was closer to equilibrium after 4 h of dialysis (ratio =
+1.27)" -- outside the 0.85-1.15 band the same paper sets as acceptable. It
+is the only such value. **PFNS is not flagged**: it sits in the paper's test
+set, among the compounds that did reach equilibrium.
+
+That matters, because PFNS is the one value that looks wrong on inspection:
+Argoul's PFNS (0.011) is *less* bound than its own PFOS (0.0014), reversing the
+chain-length trend every other series shows -- and it cannot be set aside as
+a non-equilibrium artefact. It is an unexplained reversal in a compound the
+authors judged sound, resting on a single run of two replicates.
+
+**Provenance.** The Argoul values here were checked line by line against
+Table 2 of the published paper (human columns, $f_u$ in per cent). Three
+transcription errors in the curated database were corrected in the process:
+PFOS experiment 2 (0.0016 → 0.0012), PFNA experiment 1 (0.0017 → 0.0023)
+and PFDA experiment 1 (0.0038 → 0.0042). The table above uses the corrected
+values.
+
+
+### D. Ryu and Argoul compared, on the compounds both report
+
+Nine in-scope compounds have a value in both measured series. Compounds above C10 are outside this analysis's scope and are excluded; PFUnDA, the only one of them with both values, is handled separately below. Columns follow the derived-$f_u$ workflow: $\log K \to K_D \to f_u$, then the fold difference against each measured series.
+
+| PFAS | $f_u$ Ryu | $f_u$ Argoul | Ryu/Argoul | log $K$ | $K_D$ (uM) | $f_u$ derived | fold Ryu | fold Argoul |
+|---|---|---|---|---|---|---|---|---|
+| PFPeA | 0.0888 | 0.085 | 1.04x | 2.16 | 104.09 | 0.152998 | 0.6 | 0.6 |
+| PFHxA | 0.038 | 0.02 | 1.90x | 3.20 | 9.49 | 0.016207 | 2.3 | 1.2 |
+| PFHpA | 0.00445 | 0.0029 | 1.53x | 4.10 | 1.20 | 0.002070 | 2.2 | 1.4 |
+| PFOA | 0.00245 | 0.0014866 | 1.65x | 4.48 | 0.50 | 0.000864 | 2.8 | 1.7 |
+| PFNA | 0.00187 | 0.0017292 | 1.08x | 4.49 | 0.49 | 0.000844 | 2.2 | 2.0 |
+| **PFDA** | 0.000618 | 0.0032404 | 0.19x | 4.73 | 0.28 | 0.000486 | 1.3 | **6.7** |
+| PFBS | 0.0365 | 0.017 | 2.15x | 3.26 | 8.27 | 0.014145 | 2.6 | 1.2 |
+| PFHxS | 0.000695 | 0.00069282 | 1.00x | 4.77 | 0.26 | 0.000443 | 1.6 | 1.6 |
+| PFOS | 0.000753 | 0.0013856 | 0.54x | 4.62 | 0.36 | 0.000626 | 1.2 | 2.2 |
+
+| comparison | n | geometric mean | range | spread | admission test |
+|---|---|---|---|---|---|
+| Ryu vs derived | 9 | 1.69x | 0.58-2.84x | 0.689 log | **fails** |
+| Argoul vs derived | 9 | 1.66x | 0.56-6.67x | 1.079 log | **fails** |
+| Ryu vs Argoul | 9 | 1.02x | 0.19-2.15x | 1.051 log | **fails** |
+
+#### Why C11 and above are excluded
+
+**Scope.** This analysis covers straight-chain PFCAs and PFSAs from C4 to
+C10. PFUnDA (C11) and PFDoDA (C12) are out of scope and carry no weight in
+any fit, comparison or admission test. They are retained in Table A only as
+an inventory of what the binding database holds.
+
+**The exclusion is not a convenience.** Three independent lines point the
+same way above C10:
+
+1. *The authors' own caveat.* PFUnDA is the one compound Argoul admitted
+   to its training set without full equilibrium: "it was closer to
+   equilibrium after 4 h of dialysis (ratio = 1.27)", outside the
+   0.85-1.15 band that same paper sets as acceptable. Every other reported
+   value met the band.
+2. *It is the worst value in either series.* Argoul reads PFUnDA 99x
+   higher than the derived value and 41x higher than Ryu -- larger than
+   any in-scope disagreement. Including it inflates the Argoul-vs-derived
+   spread from 1.08 to 2.25 log.
+3. *The forward model fails there.* PFUnDA and PFDoDA are the two
+   compounds M1 over-predicts worst (3.7x and 5.4x), and both errors run in
+   the direction an earlier unbound-fraction minimum would cause. Section E
+   sets out that mechanism.
+
+
+**Ryu has the tighter agreement with the derived values** (0.69 log against
+1.08 on the nine in-scope compounds), which is why it remains the M2 input
+even though Argoul is the better-documented study.
+
+
+### E. What Argoul's two experiments and predicted $f_u$ tell us
+
+#### How they predicted it: molecular weight, and nothing else
+
+Argoul fit a single empirical curve to the measured $f_u$ (their Eq. 1):
+
+$$E = \mathrm{Baseline}\cdot\exp\!\left[-\alpha\,
+e^{-\beta\,\mathrm{MW}}\right] + \gamma\,(\mathrm{MW}-\mathrm{MW}_1)$$
+
+An **inverse Gompertz** decline in $f_u$ with molecular weight, plus a
+**linear term** that is negative below $\mathrm{MW}_1$ and positive above
+it. Fitted in Phoenix WinNonlin 8.5. For human plasma (their Eq. 3) the
+parameters are
+$$f_u(\%) = 100\,e^{-1.2969\,e^{0.002506\,\mathrm{MW}}} + 0.02004\,(\mathrm{MW} - 536.83)$$
+
+**Molecular weight is the only predictor.** Not chain length as such,
+not head group, not log $K$, not any measure of binding. PFCAs and PFSAs lie
+on one curve; a sulfonate and the carboxylate one carbon longer have nearly
+the same MW and so are given nearly the same $f_u$.
+
+That is the first thing to notice about it. Our own derived $f_u$ comes from
+a *measured* albumin affinity for each compound, one number per compound.
+Argoul's prediction comes from a two-parameter shape plus a line through
+molecular weight. They are not the same kind of object: one is an
+interpolation of binding measurements, the other a regression on size.
+
+#### The fit reproduces exactly, and the curve has two regimes
+
+Decomposing the human equation shows where the U comes from:
+
+| PFAS | MW | Gompertz term | linear term | predicted $f_u$ (%) |
+|---|---|---|---|---|
+| PFPeA *(test)* | 264.05 | 8.098 | -5.467 | 2.632 |
+| PFBS | 300.10 | 6.385 | -4.744 | 1.641 |
+| PFHxA | 314.05 | 5.790 | -4.465 | 1.325 |
+| PFPeS *(test)* | 350.11 | 4.422 | -3.742 | 0.680 |
+| PFHpA *(test)* | 364.06 | 3.958 | -3.462 | 0.496 |
+| PFHxS | 400.12 | 2.916 | -2.740 | 0.177 |
+| PFOA | 414.07 | 2.572 | -2.460 | 0.112 |
+| PFHpS *(test)* | 450.12 | 1.819 | -1.738 | 0.082 |
+| PFNA | 464.08 | 1.577 | -1.458 | 0.119 |
+| PFOS | 500.13 | 1.066 | -0.735 | 0.330 |
+| PFDA | 514.08 | 0.907 | -0.456 | 0.451 |
+| PFNS *(test)* | 550.14 | 0.581 | +0.267 | 0.848 |
+| PFUnDA | 564.09 | 0.484 | +0.546 | 1.030 |
+
+The Gompertz term falls monotonically across the whole range. The linear
+term is what bends the curve back up: it subtracts from the prediction
+below $\mathrm{MW}_1 = 536.8$ and adds above it. So the minimum is not a
+mechanism in the equation -- it is the crossing point of a decaying
+exponential and a straight line, placed by the fit.
+
+**Which compounds place that line?** The slope $\gamma$ is informed mostly
+by the heaviest training compounds, and in the human training set those are
+PFDA (MW 514) and PFUdA (MW 564). PFUdA is the one compound Argoul admitted
+without full equilibrium (peak-area ratio 1.27, outside its own 0.85-1.15
+band), and it is out of scope here at C11. So **of the two training points
+that set the upturn, one is flagged and out of scope and the other is
+PFDA** -- which is also the compound where Argoul and Ryu disagree most.
+
+The one test-set point above $\mathrm{MW}_1$, PFNS (MW 550), is *not*
+flagged; it met the equilibrium band. It cannot be dismissed, and it is
+also the value that reverses the chain-length order (less bound than
+Argoul's own PFOS). Both readings are uncomfortable: either the upturn is
+real and steep, or a sound-looking measurement is wrong.
+
+
+#### Training and test performance
+
+| set | n | geomean predicted/observed | range |
+|---|---|---|---|
+| training | 8 | 1.07x | 0.61-2.55x |
+| held-out test | 5 | 1.34x | 0.31-4.08x |
+
+Eight compounds trained the human curve; five were held out. Two further
+compounds, HFPO-DA (GenX) and PFO2OA, were measured but not modelled -- the
+paper reports no predicted $f_u$ for either, and they are excluded here.
+
+The training fit is good on average (1.07x) and ranges 4.2-fold. On the
+five held-out compounds it is biased **1.34x high** and misses by up to
+**4.1x** (PFHpS). For a model whose stated purpose is to fill gaps where no
+measurement exists, that held-out performance is the number that matters,
+and it is of the same order as the error of our own forward model on
+half-lives -- for a quantity that is one input to it, not the endpoint.
+
+**The worst-predicted compound is one we depend on.** PFHpS is Argoul's
+largest held-out miss (4.1x) and its $f_u$ rests on a single run of two
+replicates reported as 0.02% -- two significant figures at the bottom of
+the scale. It is also the compound with this analysis's largest fitted
+$T_i$, 3.6x the pooled value. Nothing in our fit uses Argoul's PFHpS, but
+the coincidence is worth stating: the one compound where an independent
+$f_u$ model does worst is the one where our own residual is largest.
+
+**It is not a validated substitute for a measurement.** The paper says so:
+"the human model does not precisely predict $f_u$ for each PFAS", and
+attributes the residual to inter-individual variability. Their Fig. 3
+overlays the curve on an independent 77-donor pool with visible scatter.
+
+
+#### The two experiments: the disagreement is systematic, not random
+
+| PFAS | MW | experiment 1 (N=3) | experiment 2 (N=2) | exp1/exp2 |
+|---|---|---|---|---|
+| PFBS | 300.10 | 0.017 | 0.017 | 1.00x |
+| PFHxA | 314.05 | 0.02 | 0.02 | 1.00x |
+| PFOA | 414.07 | 0.0017 | 0.0013 | 1.31x |
+| PFHxS | 400.12 | 0.0008 | 0.0006 | 1.33x |
+| PFOS | 500.13 | 0.0016 | 0.0012 | 1.33x |
+| PFDA | 514.08 | 0.0042 | 0.0025 | 1.68x |
+| PFNA | 464.08 | 0.0023 | 0.0013 | 1.77x |
+
+Seven compounds were run twice, same laboratory, same pooled plasma from the
+same 77 donors, same device. **5 of the 5 that differ at all are higher in
+experiment 1**, by a geometric mean of 1.47x. A one-sided sign test on 5 of
+5 gives p = 0.031; it is not decisive on its own, but a random assay error
+would not pick a direction 5 times out of 5.
+
+The two that agree exactly, PFBS and PFHxA, are the two with $f_u$ above 1%. That is
+the signature of a *method* difference rather than noise: where the unbound
+fraction is large the measurement is easy and both runs land on it, and
+where it is small -- below 1%, which is every compound this analysis cares
+about -- the two runs separate, with experiment 1 reading systematically
+higher.
+
+**What that means for using these numbers.** The paper reports N=3 for
+experiment 1 and N=2 for experiment 2, so the replicate standard deviations
+within each run are smaller than the 1.47x gap between runs. **The quoted
+precision understates the real uncertainty**: a between-run term of about
+1.5x sits on top of it, in one direction, and it is unresolved. Taking the
+geometric mean of the two runs, as this analysis does, is the least-bad
+choice, but it does not remove the term -- it splits it.
+
+1.47x between runs of one assay is the same order as the entire
+derived-against-measured difference that a measured $f_u$ series would be
+invoked to correct. **A quantity cannot arbitrate a 12.0-fold question when
+it cannot reproduce itself to better than 1.5-fold.**
+
+
+#### The U-shape is real; where its minimum sits is not settled
+
+Argoul's headline claim is a U-shaped relation between $f_u$ and
+molecular weight, with binding strongest around MW 400-500 (6-8
+perfluorinated carbons) and weakening again above it. **This is corroborated
+independently**: Smeltz et al. (2023), using ultracentrifugation rather than
+dialysis, reported the same pattern and the same location for the strongest
+binding. Two different separation methods agreeing is a much better argument
+than either study alone, and it is the reason to take the U seriously
+despite the one flagged point above $\mathrm{MW}_1$.
+
+**But the binding data we use are U-shaped too.** Fischer's human log $K$
+does not rise without limit:
+
+| PFAS | nC | Fischer log $K$ | $f_u$ derived | note |
+|---|---|---|---|---|
+| PFPeA | 5 | 2.16 | 0.152998 |  |
+| PFHxA | 6 | 3.20 | 0.016207 |  |
+| PFHpA | 7 | 4.10 | 0.002070 |  |
+| PFOA | 8 | 4.48 | 0.000864 |  |
+| PFNA | 9 | 4.49 | 0.000844 |  |
+| PFDA | 10 | 4.73 | 0.000486 |  |
+| PFUnDA | 11 | 5.18 | 0.000172 | **strongest binding** |
+| PFDoDA | 12 | 5.05 | 0.000233 | out of scope |
+| PFTrDA | 13 | 4.54 | 0.000752 | out of scope |
+| PFTeDA | 14 | 3.87 | 0.003510 | out of scope |
+
+Binding peaks at PFUnDA (C11) and falls away above it, so the derived $f_u$
+has a minimum there and turns up afterwards. **Both series are U-shaped**,
+and the live question is where the minimum sits.
+
+**The carboxylates and the sulfonates give different answers, and this is
+the correction that matters.** Checking monotonicity series by series,
+inside scope:
+
+
+**Carboxylates, C5-C10.**
+
+| PFAS | MW | $f_u$ derived | Ryu | Argoul | Argoul predicted |
+|---|---|---|---|---|---|
+| PFPeA | 264.05 | 0.152998 | 0.088800 | 0.085000 | 0.026317 |
+| PFHxA | 314.05 | 0.016207 | 0.038000 | 0.020000 | 0.013254 |
+| PFHpA | 364.06 | 0.002070 | 0.004450 | 0.002900 | 0.004956 |
+| PFOA | 414.07 | 0.000864 | 0.002450 | 0.001487 | 0.001115 |
+| PFNA | 464.08 | 0.000844 | 0.001870 | 0.001729 | 0.001195 |
+| PFDA | 514.08 | 0.000486 | 0.000618 | 0.003240 | 0.004506 |
+
+- **derived**: monotone decreasing, no minimum inside scope
+- **Ryu**: monotone decreasing, no minimum inside scope
+- **Argoul**: turns up at PFNA (1.2x above PFOA), PFDA (1.9x above PFNA)
+- **Argoul predicted**: turns up at PFNA (1.1x above PFOA), PFDA (3.8x above PFNA)
+
+
+**Sulfonates, C4-C9.**
+
+| PFAS | MW | $f_u$ derived | Ryu | Argoul | Argoul predicted |
+|---|---|---|---|---|---|
+| PFBS | 300.10 | 0.014145 | 0.036500 | 0.017000 | 0.016412 |
+| PFPeS | 350.11 | 0.002727 | -- | 0.002600 | 0.006805 |
+| PFHxS | 400.12 | 0.000443 | 0.000695 | 0.000693 | 0.001766 |
+| PFHpS | 450.12 | 0.000084 | -- | 0.000200 | 0.000816 |
+| PFOS | 500.13 | 0.000626 | 0.000753 | 0.001386 | 0.003301 |
+| PFNS | 550.14 | 0.000267 | -- | 0.011000 | 0.008478 |
+
+- **derived**: turns up at PFOS (7.4x above PFHpS)
+- **Ryu**: turns up at PFOS (1.1x above PFHxS)
+- **Argoul**: turns up at PFOS (6.9x above PFHpS), PFNS (7.9x above PFOS)
+- **Argoul predicted**: turns up at PFOS (4.0x above PFHpS), PFNS (2.6x above PFOS)
+
+
+So the earlier summary of this was wrong in one direction and right in the
+other, and the correction cuts both ways:
+
+**Carboxylates: the dispute is inside scope, and it is PFDA.** Argoul's
+measured carboxylates turn up at PFNA and again at PFDA; the derived values
+and Ryu's both fall monotonically to C10. Argoul's PFDA is 6.7x the derived
+value and 5.2x Ryu's -- the single largest in-scope disagreement between
+the two measured series. So the minimum-location question is **not**
+confined to C11 and above: it bites at PFDA, which is in scope.
+
+**Sulfonates: the two agree on the minimum, and it is PFHpS.** The derived
+values and Argoul's measurements both bottom out at PFHpS and turn up at
+PFOS, by 7.4x and 6.9x respectively. Two independent routes to $f_u$ --
+one from Fischer's albumin affinities, one from Argoul's dialysis -- put the
+sulfonate minimum at the same compound. That is a real point of agreement
+that neither the earlier text nor the published comparison brings out.
+
+**But PFNS then disagrees by 41x**, and it is in scope at C9. Argoul reads
+1.1% against a derived 0.0267%. Neither the equilibrium caveat nor the scope
+cut removes it.
+
+**Net effect on this analysis: none of it reaches the fit.** PFDA, PFNS and
+PFDS carry no human half-life, so none is in the fitted set; they appear
+only in the comparison. What the correction changes is the claim we may
+make: not "the dispute is all above C10" (false), but "the dispute is
+confined to compounds with no half-life data, so it cannot move a
+prediction -- and it is a standing reason to distrust any extrapolation past
+C10, where it does reach."
+
+
+#### The scope limit has a mechanism, not just an observation
+
+The forward model's two worst over-predictions are the two compounds just
+above the scope boundary:
+
+| PFAS | nC | observed $t_{1/2}$ | M1 predicted | fold |
+|---|---|---|---|---|
+| PFUnDA | 11 | 584 d | 2153 d | **3.7x too long** |
+| PFDoDA | 12 | 295 d | 1596 d | **5.4x too long** |
+
+Both errors run the same way, and an earlier $f_u$ minimum is exactly what
+would cause it. If the unbound fraction turns up at C9 rather than C11, then
+above C9 the true $f_u$ is **higher** than the derived value, renal clearance
+is **faster** than modelled, and the true half-life is **shorter** than
+predicted. Which is what is observed, for both compounds, in the right
+direction and roughly the right size.
+
+**So the C10 domain limit is not an empirical shrug.** It is where two
+independent accounts of albumin binding stop agreeing about the sign of the
+chain-length trend, and the forward model fails on the far side of it in the
+direction that disagreement predicts. A model is more trustworthy for
+knowing where it ends and why.
+
+#### Can Argoul be "trusted more"?
+
+Three things are true at once, and they do not point the same way.
+
+**For Argoul.** It is the better-documented study, and it has a specific,
+published, mechanistic criticism of Ryu's long-chain values: equilibrium
+dialysis of PFDA on a closely related device needed up to 120 h in Argoul's
+hands, against Ryu's 18 h, so Ryu's PFDA and PFUdA may never have
+equilibrated -- which "masked the U-shaped character of the relationship".
+That is a real argument with a measurement behind it, not a preference.
+Argoul also agrees with Ryu for everything below nine perfluorinated
+carbons, so the dispute is confined to the long-chain end.
+
+**Against.** Its between-run bias is systematic at 1.47x, one-directional,
+and concentrated exactly where $f_u$ is small -- which is every compound in
+scope. Its highest-MW training point is the one it admits without full
+equilibrium, and that point sets the upturn. And its PFNS (0.011) reads
+*less* bound than its own PFOS (0.0014), reversing the chain-length order
+every other series shows -- a compound it did *not* flag, so the reversal
+has no stated explanation.
+
+**Closeness to our derived values is not a trust criterion -- but constancy
+of offset is.** Ryu sits closer to the derived $f_u$ over this nine-compound
+set (0.69 log against 1.08). That is not evidence Ryu is right: the derived
+values come from Fischer's binding constants, so closeness to them measures
+agreement with Fischer, not with the truth, and using it to rank the two
+would be circular.
+
+The admission test asks a different and non-circular question -- is the
+offset *constant*? -- because a constant offset cancels into $\hat{T}$ and
+moves no prediction, whatever its size. **On the eight fitted compounds
+Argoul wins that test**: offset spread 0.294 log against Ryu's 0.372. Both
+are still outside the 0.25 threshold, so neither is admissible as an input,
+but the ordering reverses once the comparison is restricted to the
+compounds the model is actually fitted on. Section F sets this out.
+
+**What the scope decision settles.** Restricting to C4-C10 removes PFUnDA,
+the single worst disagreement in either direction, and removes every
+compound above $\mathrm{MW}_1$ where the two accounts of binding differ in
+sign. Inside C4-C10 the question "which measured series is better" stops
+being load-bearing: both are falling monotonically, both agree with each
+other to a geometric mean of 1.02x, and neither is admissible as an input.
+
+
+### F. The binding side: Fischer only, or Fischer plus Allendorf?
+
+Argoul and Ryu are the *measured* $f_u$ comparators. The question on
+the *derived* side is which binding studies feed log $K$. Fischer 2024
+(human) is the scale. The only other study the model touches is Allendorf
+2019, and it is worth being explicit about why.
+
+**Allendorf 2019 is bovine serum albumin, not human**, and it reports 14
+compounds. Of those, 10 are also in Fischer, so it can be grafted onto
+Fischer's scale; 4 are not.
+
+| compound | Allendorf (bovine) | Fischer (human) | offset | |
+|---|---|---|---|---|
+| PFUnDA | 4.66 | 5.18 | -0.52 | **out of scope (C11)** |
+| PFBS | 2.92 | 3.26 | -0.33 |  |
+| PFOA | 4.19 | 4.48 | -0.29 |  |
+| PFHpA | 3.90 | 4.10 | -0.19 |  |
+| PFHxS | 4.65 | 4.77 | -0.12 |  |
+| ADONA | 3.87 | 3.98 | -0.11 |  |
+| PFNA | 4.40 | 4.49 | -0.09 |  |
+| PFHxA | 3.23 | 3.20 | +0.02 |  |
+| PFDA | 4.79 | 4.73 | +0.05 |  |
+| PFOS | 4.75 | 4.62 | +0.13 |  |
+
+| graft set | n | median offset | spread | admission test |
+|---|---|---|---|---|
+| all shared, as published | 10 | -0.12 | 0.65 log | fails |
+| minus PFUnDA (C11, out of scope) | 9 | -0.11 | 0.46 log | **PASSES** |
+| straight-chain C4-C10 only | 8 | -0.10 | 0.46 log | **PASSES** |
+
+**The scope decision is what makes this graft legitimate.** As published the
+offset spans 0.65 log and **fails** the 0.60 threshold, because PFUnDA runs
+-0.52 against a median of -0.11. Drop PFUnDA as out of scope and the spread
+falls to 0.46 log, which **passes**. The C4-C10 restriction is therefore not
+only a limit on what is predicted -- it is what admits the one graft the
+model relies on.
+
+**What Allendorf contributes is exactly one compound.** Of the 4 compounds
+it has that Fischer lacks (6:2 Cl-PFESA, HFPO-DA, PFBA, PFECHS), only **PFBA** is a straight-chain PFCA or
+PFSA with 4-10 carbons. The rest are out of scope. And PFBA is in the
+fitted set, so **the model already depends on Allendorf** -- "Fischer only"
+is not a neutral option, it is a decision to drop PFBA and fit on seven
+compounds instead of eight.
+
+#### Could a human study supply PFBA instead?
+
+Nine studies in the database report PFBA. Applying the same graft test to
+each:
+
+| donor | species | n shared | median offset | spread | admissible | grafted PFBA log $K$ |
+|---|---|---|---|---|---|---|
+| **Allendorf 2019** | bovine | 9 | -0.11 | 0.46 log | **yes** | 2.32 |
+| Starnes 2024 | bovine | 5 | -2.36 | 1.39 log | no | 3.05 |
+| Starnes 2024 | human | 5 | -2.31 | 1.50 log | no | 3.06 |
+| Qin 2024 | bovine | 8 | -0.43 | 1.61 log | no | 2.24 |
+| Gao 2025 | bovine | 8 | -1.39 | 1.65 log | no | 1.87 |
+| Gao 2019 | human | 11 | -2.18 | 2.45 log | no | 3.73 |
+| Li 2021 | human | 21 | -1.39 | 2.81 log | no | 3.67 |
+| Starnes 2025 | human | 12 | -2.82 | 2.85 log | no | 3.59 |
+| Chen 2025 | human | 26 | -0.84 | 2.88 log | no | 3.09 |
+
+**Only Allendorf 2019 passes.** 8 of the 9 donors that can be grafted at all fail, by
+margins of 1.4 to 2.9 log -- and **5 of those 8 are human**. Species is
+not the discriminator; constancy of offset is. A human study whose offset
+from Fischer swings by 2.9 log is useless for transferring a single
+compound, while a bovine study whose offset is flat to 0.46 log transfers it
+cleanly.
+
+That inverts the obvious intuition, which is why it is worth stating. The
+grafted PFBA log $K$ the various donors would give runs from 1.87 to 3.73 --
+a 73-fold spread in $K$ -- so the choice of donor is not a detail. Taking
+a human donor because it is human would change PFBA's $f_u$ by up to 73
+times.
+
+**Answer: Fischer plus Allendorf, with Allendorf confined to PFBA.** No
+other binding study in the database is admissible onto Fischer's scale, and
+no other in-scope compound needs one.
+
+#### One number on the Fischer side deserves a flag: PFHpS
+
+Fischer's human log $K$ for PFHpS is out of line with its own homologous
+series:
+
+| sulfonate | nC | Fischer log $K$ | step from the previous | $f_u$ derived |
+|---|---|---|---|---|
+| PFBS | 4 | 3.26 |  | 0.014145 |
+| PFPeS | 5 | 3.98 | +0.72 | 0.002727 |
+| PFHxS | 6 | 4.77 | +0.79 | 0.000443 |
+| **PFHpS** | 7 | 5.49 | +0.72 | 0.000084 |
+| PFOS | 8 | 4.62 | -0.87 | 0.000626 |
+| PFNS | 9 | 4.99 | +0.37 | 0.000267 |
+| PFDS | 10 | 5.05 | +0.06 | 0.000233 |
+
+Every other study that reports PFHpS:
+
+| study | species | log $K$ | vs Fischer human |
+|---|---|---|---|
+| Li 2021 | human | 2.81 | -2.68 |
+| Chen 2025 | human | 3.95 | -1.54 |
+| Fischer 2024 | bovine | 4.88 | -0.61 |
+
+**Three clean steps of +0.72, +0.79, +0.72 per CF2, then a step of -0.87.**
+PFHpS (C7) is given a stronger affinity than PFOS, PFNS and PFDS -- every
+longer sulfonate. The cross-study range is 2.81 to 5.49, a 2.68 log span,
+and Fischer's is the extreme high end.
+
+**PFHpS is fragile on every axis at once:**
+
+- its log $K$ is the one value that breaks Fischer's own series, and is
+  0.61 log above the next-highest report
+- its half-life is the set's only `target_weak` entry
+- it is Argoul's largest held-out prediction error (4.1x)
+- it carries the largest fitted $T_i$ in this analysis, 3.6x the pooled
+  value
+
+Those are not four independent problems. A log $K$ that is too high gives an
+$f_u$ that is too low, which forces $T_i = CL\,s/(f_u\,\mathrm{GFR})$ too
+high to reproduce the observed half-life -- so the anomalous binding
+constant and the outlying $T_i$ are the same fact seen twice. **The
+sulfonate minimum at PFHpS that section E reports as agreement between
+Fischer and Argoul should be read with that in mind**: both routes put a
+minimum there, but Fischer's depth at that point rests on a log $K$ its own
+series does not support.
+
+<!-- /GENERATED:fu_all_compounds -->
 
 ## Equation (4), and where the clearance comes from
 
@@ -892,6 +1819,169 @@ carboxylate) happened to cancel the PFDoDA problem; with PFDoDA out of
 scope that advantage is gone.*
 
 
+## The three candidate sources, head to head
+
+The table above scores each source on its own coverage. This section runs the
+three serious candidates through the identical model on identical compounds,
+so the only difference is the binding scale.
+
+<!-- GENERATED:headtohead -->
+
+One model, one set of targets, one set of volumes. **The only thing that changes between the three columns is which study supplies log $K$.** Model M1: $f_u = 1/(1+K[\mathrm{Alb}])$, then $t_{1/2} = \ln 2\,V_d/(f_u\,\mathrm{GFR}\,\hat T)$ with a single $\hat T$ fitted on the other compounds (leave-one-out), so no compound helps predict itself.
+
+Because $\hat T$ is one shared number, the fold error of this model is exactly $T_i/(s_i\hat T)$ — the ratio of a compound's own tubular term to the pooled one. $V_d$, GFR and the absolute scale of $f_u$ all cancel. **So these columns measure one thing: how nearly constant each study's log $K$ makes $T_i$ across compounds.**
+
+
+### Set A — only the compounds all three studies report
+
+PFBA is excluded: Fischer does not report it.
+
+Observed half-lives over this set span **45-fold** (44 d to 1969 d), which is what the $f_u$ series has to encode.
+
+
+**The input: log $K$ and the $f_u$ it implies.**
+
+| PFAS | log $K$ F | log $K$ C | log $K$ L | $f_u$ Fischer | $f_u$ Chen | $f_u$ Li |
+|---|---|---|---|---|---|---|
+| PFBS | 3.26 | 2.98 | 2.78 | 0.014145 | 0.026375 | 0.041532 |
+| PFHxS | 4.77 | 4.06 | 3.17 | 0.000443 | 0.002269 | 0.017543 |
+| PFHpA | 4.10 | 3.38 | 3.71 | 0.002070 | 0.010645 | 0.005124 |
+| PFHpS | 5.49 | 3.95 | 2.81 | 0.000084 | 0.002908 | 0.038867 |
+| PFOA | 4.48 | 3.77 | 3.22 | 0.000864 | 0.004445 | 0.015384 |
+| PFOS | 4.62 | 4.20 | 2.92 | 0.000626 | 0.001630 | 0.030367 |
+| PFNA | 4.49 | 3.60 | 3.54 | 0.000844 | 0.006471 | 0.007440 |
+| **span** | | | | **167×** | **16×** | **8×** |
+
+**The output: predicted half-life, per compound.**
+
+| PFAS | observed | Fischer | Chen | Li |
+|---|---|---|---|---|
+| PFBS | 44 d | 39 d | 139 d | 348 d |
+| PFHxS | 1969 d | 1384 d | 1538 d | 600 d |
+| PFHpA | 62 d | 219 d | 242 d | 2405 d |
+| PFHpS | 1662 d | 7513 d | 904 d | 186 d |
+| PFOA | 986 d | 1095 d | 1210 d | 1205 d |
+| PFOS | 1242 d | 1121 d | 2741 d | 383 d |
+| PFNA | 1286 d | 370 d | 257 d | 926 d |
+
+**Fold error, per compound.** Best of the three starred.
+
+| PFAS | observed | Fischer 2024 | Chen 2025 | Li 2021 |
+|---|---|---|---|---|
+| PFBS | 44 d | **1.1×** \* | 3.2× | 7.9× |
+| PFHxS | 1969 d | 1.4× | **1.3×** \* | 3.3× |
+| PFHpA | 62 d | **3.5×** \* | 3.9× | 38.7× |
+| PFHpS | 1662 d | 4.5× | **1.8×** \* | 8.9× |
+| PFOA | 986 d | **1.1×** \* | 1.2× | 1.2× |
+| PFOS | 1242 d | **1.1×** \* | 2.2× | 3.2× |
+| PFNA | 1286 d | 3.5× | 5.0× | **1.4×** \* |
+| | | | | |
+| **median** | | 1.4× | 2.2× | 3.3× |
+| **worst** | | 4.5× | 5.0× | 38.7× |
+| **geometric mean** | | 2.0× | 2.3× | 4.7× |
+| **$\hat T$** | | 0.1561 | 0.0278 | 0.0081 |
+| **$T_i$ spread** | | 1.35 log | 1.43 log | 2.18 log |
+
+Fischer is the best of the three on **4 of the 7 compounds**, Chen on 2, Li on 1.
+
+
+### Set B — all eight fitted compounds, each study using its own PFBA
+
+Fischer's PFBA comes from the Allendorf graft (log $K$ 2.33); Chen and Li report their own (2.25 and 2.27). This is the comparison that matters for the paper, since the model is fitted on eight.
+
+Observed half-lives over this set span **656-fold** (3 d to 1969 d), which is what the $f_u$ series has to encode.
+
+
+**The input: log $K$ and the $f_u$ it implies.**
+
+| PFAS | log $K$ F | log $K$ C | log $K$ L | $f_u$ Fischer | $f_u$ Chen | $f_u$ Li |
+|---|---|---|---|---|---|---|
+| PFBA | 2.33 | 2.25 | 2.27 | 0.108833 | 0.128285 | 0.121984 |
+| PFBS | 3.26 | 2.98 | 2.78 | 0.014145 | 0.026375 | 0.041532 |
+| PFHxS | 4.77 | 4.06 | 3.17 | 0.000443 | 0.002269 | 0.017543 |
+| PFHpA | 4.10 | 3.38 | 3.71 | 0.002070 | 0.010645 | 0.005124 |
+| PFHpS | 5.49 | 3.95 | 2.81 | 0.000084 | 0.002908 | 0.038867 |
+| PFOA | 4.48 | 3.77 | 3.22 | 0.000864 | 0.004445 | 0.015384 |
+| PFOS | 4.62 | 4.20 | 2.92 | 0.000626 | 0.001630 | 0.030367 |
+| PFNA | 4.49 | 3.60 | 3.54 | 0.000844 | 0.006471 | 0.007440 |
+| **span** | | | | **1288×** | **79×** | **24×** |
+
+**The output: predicted half-life, per compound.**
+
+| PFAS | observed | Fischer | Chen | Li |
+|---|---|---|---|---|
+| PFBA | 3 d | 3 d | 17 d | 60 d |
+| PFBS | 44 d | 38 d | 107 d | 217 d |
+| PFHxS | 1969 d | 1365 d | 1212 d | 401 d |
+| PFHpA | 62 d | 209 d | 184 d | 1455 d |
+| PFHpS | 1662 d | 7134 d | 717 d | 127 d |
+| PFOA | 986 d | 1074 d | 948 d | 785 d |
+| PFOS | 1242 d | 1100 d | 2114 d | 256 d |
+| PFNA | 1286 d | 379 d | 212 d | 619 d |
+
+**Fold error, per compound.** Best of the three starred.
+
+| PFAS | observed | Fischer 2024 | Chen 2025 | Li 2021 |
+|---|---|---|---|---|
+| PFBA | 3 d | **1.2×** \* | 5.5× | 20.0× |
+| PFBS | 44 d | **1.2×** \* | 2.4× | 5.0× |
+| PFHxS | 1969 d | **1.4×** \* | 1.6× | 4.9× |
+| PFHpA | 62 d | 3.4× | **3.0×** \* | 23.4× |
+| PFHpS | 1662 d | 4.3× | **2.3×** \* | 13.1× |
+| PFOA | 986 d | 1.1× | **1.0×** \* | 1.3× |
+| PFOS | 1242 d | **1.1×** \* | 1.7× | 4.9× |
+| PFNA | 1286 d | 3.4× | 6.1× | **2.1×** \* |
+| | | | | |
+| **median** | | 1.3× | 2.4× | 4.9× |
+| **worst** | | 4.3× | 6.1× | 23.4× |
+| **geometric mean** | | 1.8× | 2.5× | 6.1× |
+| **$\hat T$** | | 0.1589 | 0.0345 | 0.0117 |
+| **$T_i$ spread** | | 1.35 log | 1.66 log | 2.18 log |
+
+Fischer is the best of the three on **4 of the 8 compounds**, Chen on 3, Li on 1.
+
+
+### Reading it
+
+
+**1. Fischer wins, but Chen is closer than the dynamic-range argument
+predicts.** On set A the medians are 1.4×, 2.2× and 3.3×, and the worst
+cases 4.5×, 5.0× and 38.7×. Chen's worst case is within 11% of
+Fischer's. The earlier claim that Chen's scale is "short by 8×" describes
+its *span*, and a short span is not the same thing as a bad prediction when
+the compounds being predicted do not use the full span.
+
+**2. The gap widens once PFBA is in.** On set B, Fischer 1.3×/4.3× against
+Chen 2.4×/6.1× and Li 4.9×/23.4×. PFBA alone goes from 1.2× (Fischer) to
+5.5× (Chen) and 20.0× (Li). PFBA is the shortest half-life in the set by a
+factor of 15, so it is the compound that needs the far end of the scale, and
+it is exactly where a compressed scale fails. **The dynamic-range argument is
+really an argument about PFBA**, and it should be stated that way rather than
+as a general claim.
+
+**3. Li fails in a way that is not about scale at all.** Its PFHpA error
+(39×) comes from giving PFHpA a *higher* log $K$ than PFHxS, PFOS and
+PFHpS — a chain-length inversion. An inverted scale cannot be rescued by any
+$\hat T$, and Li's $T_i$ spread (2.18 log against Fischer's 1.35) is the
+direct measure of that.
+
+**4. Chen beats Fischer on PFHpS, and that is informative rather than
+embarrassing.** Chen gives PFHpS log $K$ 3.95 against Fischer's 5.49, and
+predicts it to 1.8× against Fischer's 4.5×. This is the fourth independent
+sign that **Fischer's PFHpS is the wrong number**: it breaks Fischer's own
+chain-length progression, it is Fischer's second-largest bovine/human
+discrepancy, it carries the largest fitted $T_i$, and a competing study with
+a lower value predicts the half-life better. Fischer is the better scale and
+PFHpS is its worst entry; both things are true.
+
+**5. What this does not show.** All three columns are fitted and scored on
+the same compounds, so this compares scale *shape*, not out-of-sample skill.
+A study can only be judged this way where half-lives exist, which is seven or
+eight compounds — the same small-$n$ limit that governs everything else in
+this analysis.
+
+<!-- /GENERATED:headtohead -->
+
 ## Do sulfonates need their own $\hat T$?
 
 PFOS binds hardest of the seven and moved most when the $V_d$ source changed,
@@ -924,6 +2014,171 @@ sit with the carboxylates, so there is no sulfonate effect for PFOS to be an
 instance of. Its behaviour under OEHHA's 693 mL/kg was about that one number,
 not about sulfonate chemistry — which removes the last argument for adopting
 it.
+
+## One source or the pooled database?
+
+If a single source is used, what was the point of collecting twenty? This
+section answers that, and it is where the cancellation argument gets its
+empirical footing.
+
+<!-- GENERATED:pooling -->
+
+Three questions, answered in order: does pooling beat the best single source; what does collecting twenty studies buy if only one is used; and is the distribution of values useful for anything.
+
+
+### 1. Pooling is worse than the best single source — every way of doing it
+
+Same model throughout (M1, leave-one-out, one fitted $\hat T$); only the log $K$ scale changes.
+
+| scale | n | median | worst | geomean | $f_u$ span |
+|---|---|---|---|---|---|
+| **Fischer only** (PFBA grafted) | 8 | 1.30× | 4.29× | 1.81× | 1288× |
+| mean of log $K$, every study | 8 | 3.36× | 8.03× | 3.42× | 205× |
+| median of log $K$, every study | 8 | 3.42× | 9.16× | 3.62× | 145× |
+| mean of $K$ itself (linear) | 8 | 2.00× | 5.27× | 2.09× | 978× |
+| mean of log $K$, study offsets removed first | 8 | 3.21× | 15.53× | 3.50× | 25× |
+
+**Per compound.**
+
+| PFAS | observed | Fischer | mean log $K$ | median log $K$ | mean $K$ linear | mean log $K$, offsets out |
+|---|---|---|---|---|---|---|
+| PFBA | 3 d | **1.2×** | 8.0× | 9.2× | 1.9× | 15.5× |
+| PFBS | 44 d | 1.2× | 2.0× | 2.8× | **1.1×** | 3.1× |
+| PFHxS | 1969 d | **1.4×** | 4.5× | 7.9× | 2.1× | 3.3× |
+| PFHpA | 62 d | 3.4× | 4.0× | 4.0× | **3.1×** | 5.3× |
+| PFHpS | 1662 d | 4.3× | 3.6× | 2.8× | 5.3× | **1.6×** |
+| PFOA | 986 d | **1.1×** | 2.2× | 4.6× | 1.2× | 1.8× |
+| PFOS | 1242 d | **1.1×** | 3.1× | 2.6× | 2.0× | 2.5× |
+| PFNA | 1286 d | 3.4× | 2.7× | **1.1×** | 1.9× | 3.9× |
+
+**Why pooling fails, and it is the same reason throughout.** Averaging a
+scale that spans 1288-fold with six that span 2–80-fold gives a scale that
+spans 205-fold. The average of one good scale and several flat ones is a
+flat scale, and $\hat T$ cannot stretch it back out.
+
+**The most principled pooling is the worst.** Removing each study's offset
+before averaging is the statistically correct way to combine scales that
+differ by a constant — and it collapses the span to 25-fold and the worst
+case to 15.5×, because once the offsets are gone what remains to be averaged
+is precisely the differences in *shape*. Offset removal cannot help: the
+offsets were never the problem.
+
+**Linear averaging of $K$ scores better than it deserves** (2.00× median).
+Averaging in linear space is dominated by the largest value, so it behaves
+like a maximum in log space and accidentally preserves the span (978-fold).
+It is still worse than Fischer and it is not a defensible estimator: the
+arithmetic mean of equilibrium constants weights studies by magnitude, which
+is to say it weights them by how strongly they bind, not by how well they
+measured.
+
+
+### 2. What the spread is made of
+
+85 measurements, 13 studies × 14 in-scope compounds. Decomposing $\log K_{sc} = \mu + a_s + b_c + e$:
+
+| component | variance | share | what it does to a prediction |
+|---|---|---|---|
+| between COMPOUNDS | 0.144 | 12% | **the signal** — this is what the model uses |
+| between STUDIES | 0.970 | **80%** | a scale offset — **cancels into $\hat T$** |
+| residual | 0.094 | 8% | irreducible per-value uncertainty |
+
+**80 per cent of all the disagreement in this database is between-study
+scale offset**, and that is the one component the model is provably immune
+to. Only 12 per cent is the between-compound signal the model runs on, and
+8 per cent is residual.
+
+That single number reframes the whole collection. The database looks
+alarmingly inconsistent — log $K$ for PFOS ranges across more than three
+log units — and four-fifths of that inconsistency is irrelevant to any
+prediction this model makes.
+
+
+The fitted study offsets, which are what cancels:
+
+| study | offset (log $K$) | n |
+|---|---|---|
+| Bischel 2010 | +1.78 | 1 |
+| **Fischer 2024** | +1.43 | 13 |
+| Moro 2022 | +1.34 | 2 |
+| Chen 2025 | +0.65 | 14 |
+| Chi 2018 | +0.42 | 2 |
+| Sheng 2020 | +0.26 | 1 |
+| Li 2021 | +0.19 | 14 |
+| Han 2003 | -0.47 | 1 |
+| Hebert 2010 | -0.49 | 10 |
+| Gao 2019 | -0.60 | 10 |
+| Chen 2020 | -0.91 | 2 |
+| Starnes 2024 | -1.50 | 5 |
+| Starnes 2025 | -1.52 | 10 |
+
+Fischer sits +1.43 log above the grand mean, second only to a single-compound study. On the cancellation argument that position costs nothing; what matters is that its *shape* is right.
+
+
+### 3. Yes — the distribution is useful, for one specific thing
+
+Not for the point estimate: section 1 settles that. For the **uncertainty** on it, which is what a risk assessment actually needs.
+
+The residual SD is **0.307 log, a 2.0-fold uncertainty** on any single compound-study value after study scale is removed. In the strong-binding regime $f_u \approx 1/(K[\mathrm{Alb}])$, so $t_{1/2} \propto K$ and that SD carries straight through to the predicted half-life.
+
+| $\sigma$ used in $t_{n-1}\sigma\sqrt{1+1/n}$ | log | interval |
+|---|---|---|
+| $T$ scatter alone — **as published** | 0.3484 | ×/÷ 7.5 |
+| binding residual alone, all studies | 0.3072 | ×/÷ 5.9 |
+| binding residual alone, the three serious studies | 0.3619 | ×/÷ 8.1 |
+| both, in quadrature (all studies) | 0.4645 | ×/÷ 14.6 |
+| both, in quadrature (three studies) | 0.5023 | ×/÷ 18.2 |
+
+**Binding-measurement uncertainty is comparable to the model's own error,
+not negligible beside it** — 0.307 log against 0.3484. Propagating it would
+widen the published interval from ×/÷ 7.5 to roughly ×/÷ 15. The paper's
+interval covers only the scatter in $T$; it does not include uncertainty in
+log $K$, and that is a real omission the database makes visible.
+
+**It is an upper bound, not a correction.** The residual is the scatter of
+single values *across* studies, so it carries method heterogeneity —
+loading, matrix, technique — that we have argued is systematic bias in the
+compressed studies rather than noise in Fischer's value. Fischer's own
+replicate SD is not in the collection, so the defensible statement is that
+the true interval lies between ×/÷ 7.5 and ×/÷ 18, and that narrowing it
+requires replicate measurements rather than more studies.
+
+**Note which way the restriction runs.** Limiting the residual to the three
+best-covering studies makes it **larger** (0.362 against 0.307), not smaller.
+Those three disagree in shape, and offset removal cannot absorb a shape
+difference. The many small studies look more concordant only because their
+few values happen to sit near the consensus.
+
+
+### 4. So was collecting it necessary? Six things it did
+
+Each of these is impossible with one study, and each is load-bearing somewhere in this analysis.
+
+1. **It is the only way to know that 80% of the spread cancels.** With one study there is no offset-versus-shape decomposition and no way to tell whether cross-study disagreement threatens the model. The cancellation argument is the backbone of this paper and it is an empirical claim, not a theoretical one.
+
+2. **It selected the source.** Fischer was chosen on loading and dynamic range against twenty alternatives. The loading relationship (Spearman −0.86) needs six studies to establish. You cannot pick the best of twenty while holding one.
+
+3. **It supplied the one compound Fischer lacks.** PFBA comes from Allendorf, the only one of nine PFBA-reporting donors that passes the constant-offset test. Finding it required testing all nine.
+
+4. **It identified the bad value inside the chosen source.** Fischer's PFHpS log $K$ of 5.49 against 2.81–3.95 elsewhere. A single-source analysis would have carried that error silently; instead it is flagged, and a competing study predicts PFHpS better.
+
+5. **It bounds the uncertainty on the value used.** Section 3. This is the quantitative contribution a regulatory assessment most needs and the one a single study cannot provide at all.
+
+6. **It is what makes the negative results credible.** That measured $f_u$ does not beat derived, that pooling does not beat one source, that species scaling fails — each is a claim about alternatives, and each needs the alternatives in hand.
+
+
+**The honest summary.** The database does not improve the central estimate
+and was never going to: pooling is strictly worse, for a reason that is now
+understood. Its value is in *selection, diagnosis and uncertainty* — it
+tells us which source to use, which of that source's values to distrust, and
+how wrong the answer might be. Those are not secondary; the first two are
+why the model works and the third is what a risk assessment is for.
+
+A fair criticism of the earlier framing is that the database was presented
+as a consensus-building exercise, which is not what it turned out to be good
+for. The right framing is **an instrument for choosing and auditing a single
+scale**, and on that framing every row of it has earned its place.
+
+<!-- /GENERATED:pooling -->
 
 ## The two remaining misses: PFHpA and PFNA
 

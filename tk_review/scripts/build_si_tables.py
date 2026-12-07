@@ -592,7 +592,7 @@ thousandfold above it is a different and flatter quantity.
 
 Per log of span Fischer is also the most internally consistent series: its
 single chain-length inversion is the PFHpS→PFOS step, against four each for
-the two full-coverage candidates. The `WHY_FISCHER` memo carries the full
+the two full-coverage candidates. The section *Why Fischer, out of twenty studies* carries the full
 derivation, including the paired bovine/human comparison that licenses the
 Allendorf graft for PFBA.
 """ % (", ".join(r[0] for r in _ok9), _ok9[0][3], _NEED9,
@@ -779,7 +779,7 @@ way to combine scales differing by a constant — is the *worst* option,
 because what then remains to be averaged is precisely the differences in
 shape. The residual SD of %.3f log is comparable to the %.4f log scatter in
 $T$, so binding-measurement uncertainty is not negligible beside the model's
-own; see the `POOLING_AND_DATABASE` memo.
+own; see the section *One source or the pooled database?*.
 """ % (len(_rows11), 100 * _fs / _dn, 100 * _fc / _dn, 100 * _vr / _dn,
        _m9.sqrt(_vr), 0.3484))
 
