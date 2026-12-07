@@ -1071,11 +1071,45 @@ eight, and the apparent out-of-sample hits rest on yardsticks that fail our
 admission tests. We report this rather than presenting those agreements as
 validation.
 
-**The binding constants come from one laboratory.** This is deliberate — the
-alternative performs worse — but it means a systematic error in Fischer's
-method would propagate undetected into every prediction. The bovine/human
-check and the agreement of M1 and M2 across two independent $f_u$ series are
-partial mitigations, not proof.
+**The binding constants come from one laboratory.** This is deliberate, and
+not for want of alternatives: the curated collection holds 288 rows from 20
+studies, and **two of them — Chen et al. (2025) and Li et al. (2021) — cover
+all fourteen in-scope compounds where Fischer covers thirteen**. Fischer was
+chosen on two grounds that have nothing to do with coverage.
+
+*Dynamic range.* Because $\hat T$ is a single shared number, it multiplies
+every compound equally and cannot stretch a compressed scale. The in-scope
+half-lives span 656-fold, so the $f_u$ series must span at least that or no
+value of $\hat T$ reaches both ends. Fischer's log $K$ implies an $f_u$ span
+of 1811-fold; Chen's implies 79-fold and Li's 24-fold. Those two scales are
+short by 8× and 28× before any parameter is fitted. This is the mirror image
+of the cancellation property that makes a constant offset harmless: $\hat T$
+absorbs any uniform error in the scale and for that same reason can repair no
+error in its *shape*.
+
+*Loading.* Albumin has one high-affinity PFAS site and several weaker ones;
+loaded at or above 1:1 the strong site saturates and the fitted constant
+becomes a less structure-selective average. Across the six candidate studies
+that state a ligand:protein ratio, log loading and log $K$ span correlate at
+Spearman −0.86, a slope of −0.55 log of span lost per decade of loading.
+Fischer measured at a ratio of 0.004, about twice the physiological value for
+a highly exposed population; the next closest candidate is 58× physiological
+and the furthest is 3×10⁴×. A constant measured a thousandfold above
+physiological loading is not the quantity equation (3) requires.
+
+Fischer is also the most internally consistent series per log of span (one
+chain-length inversion, the PFHpS→PFOS step, against four each for Chen and
+Li), and the only candidate publishing a paired bovine/human comparison —
+median +0.02 log over 27 compounds, which is what licenses grafting
+Allendorf's bovine PFBA onto a human scale.
+
+The cost is real and we state it: a systematic error in Fischer's method
+would propagate undetected into every prediction; PFBA must be borrowed; and
+Fischer's PFHpS log $K$ is probably wrong, being both the one inversion in
+its own series and the second-largest species discrepancy in it. The
+bovine/human check and the agreement of M1 and M2 across two independent
+$f_u$ series are partial mitigations, not proof. Table S9 and the
+`WHY_FISCHER` memo give every number.
 
 ---
 

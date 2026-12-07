@@ -518,6 +518,90 @@ work.
        len(bo), 10 ** _s8.mean(ra), max(ra) - min(ra),
        10 ** (max(ra) - min(ra))))
 
+    # ---- Table S9: why one binding source, generated from the workbook --
+    import math as _m9
+    import statistics as _s9
+    sys.path.insert(0, str(HERE))
+    import build_source_choice as _bsc
+    _d9, _h9 = _bsc.load()
+    _SC9, _LC9 = _bsc.SCOPE, _bsc.LCOL
+    _PH9 = _bsc.PHYS_RATIO
+    _fu9 = _bsc.fu_of
+    _obs9 = {c: PHG.loc[c, "t_half_d"] for c in PHG.index
+             if c in _SC9 and pd.notna(PHG.loc[c, "t_half_d"])}
+    _NEED9 = max(_obs9.values()) / min(_obs9.values())
+
+    w("\n## Table S9. Why a single binding source, and why Fischer 2024\n")
+    w("The curated albumin collection holds %d rows from %d studies. Two of "
+      "them cover all 14 in-scope compounds where Fischer covers 13, so the "
+      "choice is not made on coverage. Every column below is intrinsic to "
+      "the candidate study: none asks whether it agrees with Fischer.\n"
+      % (len(_d9), _d9["study"].nunique()))
+    w("In-scope observed half-lives span %.0f d to %.0f d, a **%.0f-fold "
+      "range**. Because $\\hat T$ is one shared number it multiplies every "
+      "compound equally, so the $f_u$ series must span at least that much "
+      "or no value of $\\hat T$ reaches both ends.\n"
+      % (min(_obs9.values()), max(_obs9.values()), _NEED9))
+    w("| study | in scope | log $K$ span | implied $f_u$ span | reaches "
+      "%.0f×? | ligand:protein | × physiological | chain inversions |"
+      % _NEED9)
+    w("|---|---|---|---|---|---|---|---|")
+    _rows9 = []
+    for _s, _g in _h9.groupby("study"):
+        _m = _g.groupby("PFAS")[_LC9].mean()
+        _ins = [c for c in _SC9 if c in _m.index]
+        if len(_ins) < 5:
+            continue
+        _sp = max(_m[c] for c in _ins) - min(_m[c] for c in _ins)
+        _fs = _fu9(min(_m[c] for c in _ins)) / _fu9(max(_m[c] for c in _ins))
+        _r = _g["ligand:protein ratio"].dropna()
+        _iv = 0
+        for _ser in (_SC9[:7], _SC9[7:]):
+            _v = [_m[c] for c in _ser if c in _m.index]
+            _iv += sum(1 for _i in range(len(_v) - 1) if _v[_i + 1] < _v[_i])
+        _rows9.append((_s, len(_ins), _sp, _fs,
+                       _s9.median(_r) if len(_r) else None, _iv))
+    for _s, _n, _sp, _fs, _r, _iv in sorted(_rows9, key=lambda t: -t[3]):
+        _em = "**" if _fs >= _NEED9 else ""
+        w("| %s%s%s | %d | %.2f | %s%.0f×%s | %s | %s | %s | %d |"
+          % (_em, _s, _em, _n, _sp, _em, _fs, _em,
+             "**yes**" if _fs >= _NEED9 else "no",
+             "%.4g" % _r if _r else "—",
+             "%.0f×" % (_r / _PH9) if _r else "—", _iv))
+    _ok9 = [r for r in _rows9 if r[3] >= _NEED9]
+    _ld9 = [r for r in _rows9 if r[4]]
+    _xs = [_m9.log10(r[4]) for r in _ld9]
+    _ys = [r[2] for r in _ld9]
+    _mx, _my = _s9.mean(_xs), _s9.mean(_ys)
+    _rk = lambda v: [sorted(v).index(x) + 1 for x in v]
+    _rx, _ry = _rk(_xs), _rk(_ys)
+    _nn = len(_rx)
+    _rho = 1 - 6 * sum((a - b) ** 2 for a, b in zip(_rx, _ry)) / (_nn * (_nn ** 2 - 1))
+    w("""
+**Only %s clears the arithmetic requirement** (%.0f× against the %.0f×
+needed). The next best candidates are short by %.0f× and %.0f× before any
+parameter is fitted.
+
+**Loading explains why.** Albumin has one high-affinity PFAS site and several
+weaker ones; at or above 1:1 the strong site saturates and the fitted
+constant becomes a less structure-selective average. Across the %d studies
+reporting a ligand:protein ratio, log loading against log $K$ span gives
+Spearman %+.2f, a slope of %.2f log of span lost per decade. Fischer is the
+only candidate near physiological loading; a constant measured a
+thousandfold above it is a different and flatter quantity.
+
+Per log of span Fischer is also the most internally consistent series: its
+single chain-length inversion is the PFHpS→PFOS step, against four each for
+the two full-coverage candidates. The `WHY_FISCHER` memo carries the full
+derivation, including the paired bovine/human comparison that licenses the
+Allendorf graft for PFBA.
+""" % (", ".join(r[0] for r in _ok9), _ok9[0][3], _NEED9,
+       _NEED9 / sorted((r[3] for r in _rows9), reverse=True)[1],
+       _NEED9 / sorted((r[3] for r in _rows9), reverse=True)[2],
+       _nn, _rho,
+       sum((a - _mx) * (b - _my) for a, b in zip(_xs, _ys))
+       / sum((a - _mx) ** 2 for a in _xs)))
+
     OUT.write_text("\n".join(L) + "\n")
     print("wrote %s  (%d lines)" % (OUT.relative_to(HERE.parent), len(L)))
 

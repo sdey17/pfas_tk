@@ -262,7 +262,7 @@ is known to break.
 
 **The two measured series agree with each other worse than either agrees
 with the derived values**: over the 10 compounds both report, geometric mean
-0.70× but a spread of 1.940 log, a 87-fold range. There is no settled
+0.70× but a spread of 1.940 log, an 87-fold range. There is no settled
 measured quantity here to defer to.
 
 **The binding-derived $f_u$ therefore remains the primary input on all eight
@@ -270,4 +270,39 @@ compounds**, with Argoul as model M2 and Ryu as a second external check.
 That M1 and M2 score within 0.2× of one another on two mutually inconsistent
 $f_u$ series is evidence that the chain rather than the input is doing the
 work.
+
+
+## Table S9. Why a single binding source, and why Fischer 2024
+
+The curated albumin collection holds 288 rows from 20 studies. Two of them cover all 14 in-scope compounds where Fischer covers 13, so the choice is not made on coverage. Every column below is intrinsic to the candidate study: none asks whether it agrees with Fischer.
+
+In-scope observed half-lives span 3 d to 1969 d, a **656-fold range**. Because $\hat T$ is one shared number it multiplies every compound equally, so the $f_u$ series must span at least that much or no value of $\hat T$ reaches both ends.
+
+| study | in scope | log $K$ span | implied $f_u$ span | reaches 656×? | ligand:protein | × physiological | chain inversions |
+|---|---|---|---|---|---|---|---|
+| **Fischer 2024** | 13 | 3.33 | **1811×** | **yes** | 0.004 | 2× | 1 |
+| Chen 2025 | 14 | 1.95 | 79× | no | 2 | 1153× | 4 |
+| Li 2021 | 14 | 1.43 | 24× | no | 0.1 | 58× | 4 |
+| Hebert 2010 | 8 | 0.98 | 8× | no | 60 | 34576× | 1 |
+| Gao 2019 | 10 | 1.04 | 7× | no | 2 | 1153× | 0 |
+| Starnes 2025 | 10 | 0.76 | 2× | no | — | — | 2 |
+| Starnes 2024 | 5 | 0.58 | 2× | no | 23.08 | 13298× | 0 |
+
+**Only Fischer 2024 clears the arithmetic requirement** (1811× against the 656×
+needed). The next best candidates are short by 8× and 28× before any
+parameter is fitted.
+
+**Loading explains why.** Albumin has one high-affinity PFAS site and several
+weaker ones; at or above 1:1 the strong site saturates and the fitted
+constant becomes a less structure-selective average. Across the 6 studies
+reporting a ligand:protein ratio, log loading against log $K$ span gives
+Spearman -0.86, a slope of -0.55 log of span lost per decade. Fischer is the
+only candidate near physiological loading; a constant measured a
+thousandfold above it is a different and flatter quantity.
+
+Per log of span Fischer is also the most internally consistent series: its
+single chain-length inversion is the PFHpS→PFOS step, against four each for
+the two full-coverage candidates. The `WHY_FISCHER` memo carries the full
+derivation, including the paired bovine/human comparison that licenses the
+Allendorf graft for PFBA.
 
