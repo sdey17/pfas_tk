@@ -602,6 +602,187 @@ Allendorf graft for PFBA.
        sum((a - _mx) * (b - _my) for a, b in zip(_xs, _ys))
        / sum((a - _mx) ** 2 for a in _xs)))
 
+    # ---- Table S10: the three-way head-to-head, per compound -----------
+    import build_source_headtohead as _hh
+    _, _h10 = _bsc.load()
+    _K10 = {_s: dict(_gg.groupby("PFAS")[_bsc.LCOL].mean())
+            for _s, _gg in _h10.groupby("study")}
+    _CA = _hh.CAND
+    _COM = [c for c in FIT if all(c in _K10[_s] for _s in _CA)]
+    _K10["Fischer 2024"] = dict(_K10["Fischer 2024"])
+    _K10["Fischer 2024"]["PFBA"] = LOGK["PFBA"]
+    _KGL = g["C_ALB_KG_L"]
+    _fu10 = lambda lk: 1.0 / (1.0 + 10 ** lk * _KGL)
+    _URS, _clt, _vd10 = g["URINARY_SHARE"], g["cl_total"], g["vd"]
+
+    def _sc10(pool):
+        _R = {}
+        for _s in _CA:
+            _f = lambda c: _fu10(_K10[_s][c])
+            _Ti = {c: _clt(c) * _URS.get(c, 1.0) / (_f(c) * g["GFR_HUMAN"])
+                   for c in pool}
+            _R[_s] = {"Ti": _Ti, "That": g["gmean"](_Ti.values()), "rows": {}}
+            for c in pool:
+                _Tl = g["gmean"](_Ti[x] for x in pool if x != c)
+                _p = (g["LN2"] * _vd10(c)
+                      / (_f(c) * g["GFR_HUMAN"] * _Tl))
+                _R[_s]["rows"][c] = (_p, g["fold"](_p, PHG.loc[c, "t_half_d"]))
+        return _R
+
+    w("\n## Table S10. The same model on three binding sources, per compound\n")
+    w("One model, one set of targets, one set of volumes; the only thing "
+      "that changes is which study supplies log $K$. Because $\\hat T$ is a "
+      "single shared number, the fold error of this model is exactly "
+      "$T_i/(s_i\\hat T)$ — $V_d$, GFR and the absolute scale of $f_u$ all "
+      "cancel — so these columns measure one thing: how nearly constant each "
+      "study's log $K$ makes $T_i$ across compounds.\n")
+    for _tag, _pool, _ttl in (
+            ("A", _COM, "only the %d compounds all three report" % len(_COM)),
+            ("B", FIT, "all %d fitted, each study using its own PFBA "
+                       "(Fischer's is the Allendorf graft)" % len(FIT))):
+        _R = _sc10(_pool)
+        _sp = (max(PHG.loc[c, "t_half_d"] for c in _pool)
+               / min(PHG.loc[c, "t_half_d"] for c in _pool))
+        w("\n**Set %s — %s.** Observed half-lives span %.0f-fold.\n"
+          % (_tag, _ttl, _sp))
+        w("| PFAS | observed | Fischer 2024 | Chen 2025 | Li 2021 |")
+        w("|---|---|---|---|---|")
+        for c in _pool:
+            _v = [_R[_s]["rows"][c][1] for _s in _CA]
+            _b = min(_v)
+            w("| %s | %.0f d | %s |"
+              % (c, PHG.loc[c, "t_half_d"],
+                 " | ".join("%s%.1f×%s" % ("**" if x == _b else "", x,
+                                           "**" if x == _b else "")
+                            for x in _v)))
+        for _lab, _fn in (("median", _s9.median), ("worst", max),
+                          ("geometric mean", g["gmean"])):
+            w("| **%s** | | %s |" % (_lab, " | ".join(
+                "%.1f×" % _fn([_R[_s]["rows"][c][1] for c in _pool])
+                for _s in _CA)))
+        w("| **$T_i$ spread** | | %s |" % " | ".join(
+            "%.2f log" % _m9.log10(max(_R[_s]["Ti"][c] for c in _pool)
+                                   / min(_R[_s]["Ti"][c] for c in _pool))
+            for _s in _CA))
+    _RA, _RB = _sc10(_COM), _sc10(FIT)
+    w("""
+**The ranking holds on both sets, but the margin over Chen is narrower than
+the span comparison in Table S9 implies**, and it is concentrated in PFBA.
+On set A, Chen's worst case is within %.0f%% of Fischer's; on set B, PFBA
+alone runs %.1f× (Fischer), %.1f× (Chen) and %.1f× (Li). PFBA's half-life is
+15× shorter than anything else in the set, so it is the only compound that
+needs the far end of the scale — which is where a compressed scale fails.
+A short span is a necessary condition for failure, not a sufficient one.
+
+**Li fails for a second and independent reason.** It assigns PFHpA a higher
+log $K$ (%.2f) than PFHxS (%.2f), PFOS (%.2f) and PFHpS (%.2f) — a
+chain-length inversion that no value of $\\hat T$ can rescue — and misses
+PFHpA by %.0f×.
+
+**Chen predicts PFHpS better than Fischer does** (%.1f× against %.1f×, from
+log $K$ %.2f against %.2f). That is the fourth independent indication that
+Fischer's PFHpS is the wrong entry, alongside its breaking Fischer's own
+chain-length progression, its being Fischer's second-largest bovine/human
+discrepancy, and its carrying the largest fitted $T_i$. Fischer is the better
+scale and PFHpS is its worst value; both hold.
+""" % (100 * (max(_RA["Chen 2025"]["rows"][c][1] for c in _COM)
+              / max(_RA["Fischer 2024"]["rows"][c][1] for c in _COM) - 1),
+       _RB["Fischer 2024"]["rows"]["PFBA"][1],
+       _RB["Chen 2025"]["rows"]["PFBA"][1],
+       _RB["Li 2021"]["rows"]["PFBA"][1],
+       _K10["Li 2021"]["PFHpA"], _K10["Li 2021"]["PFHxS"],
+       _K10["Li 2021"]["PFOS"], _K10["Li 2021"]["PFHpS"],
+       _RB["Li 2021"]["rows"]["PFHpA"][1],
+       _RA["Chen 2025"]["rows"]["PFHpS"][1],
+       _RA["Fischer 2024"]["rows"]["PFHpS"][1],
+       _K10["Chen 2025"]["PFHpS"], _K10["Fischer 2024"]["PFHpS"]))
+
+    # ---- Table S11: pooling vs the single source ------------------------
+    import build_pooling_and_database as _pd11
+    _per11 = {_s: dict(_gg.groupby("PFAS")[_bsc.LCOL].mean())
+              for _s, _gg in _bsc.load()[1].groupby("study")}
+    _fis11 = _per11["Fischer 2024"]
+    _KGL11 = g["C_ALB_KG_L"]
+    _fu11 = lambda lk: 1.0 / (1.0 + 10 ** lk * _KGL11)
+
+    def _pool11(kind, rescale=False):
+        _o = {}
+        for c in FIT:
+            _v = []
+            for _s, _m in _per11.items():
+                if c not in _m:
+                    continue
+                if rescale:
+                    _sh = [x for x in _m if x in _fis11 and x != "PFUnDA"]
+                    if len(_sh) < 3:
+                        continue
+                    _v.append(_m[c] - _s9.median([_m[x] - _fis11[x]
+                                                  for x in _sh]))
+                else:
+                    _v.append(_m[c])
+            if _v:
+                _o[c] = _s9.mean(_v) if kind == "mean" else _s9.median(_v)
+        return _o
+
+    _SC11 = [("**Fischer only**", dict(_fis11, PFBA=LOGK["PFBA"])),
+             ("mean log $K$, all", _pool11("mean")),
+             ("median log $K$, all", _pool11("median")),
+             ("mean $K$, linear",
+              {c: _m9.log10(_s9.mean([10 ** _m[c] for _m in _per11.values()
+                                      if c in _m])) for c in FIT}),
+             ("mean log $K$, offsets removed", _pool11("mean", True))]
+    w("\n## Table S11. Pooling the collection against the single source\n")
+    w("Same model throughout (M1, leave-one-out, one fitted $\\hat T$); only "
+      "the log $K$ scale changes. Every pooling rule is worse than the best "
+      "single source.\n")
+    w("| scale | median | worst | geomean | $f_u$ span |")
+    w("|---|---|---|---|---|")
+    _R11 = {}
+    for _lab, _K in _SC11:
+        _p = [c for c in FIT if c in _K]
+        _f = lambda c: _fu11(_K[c])
+        _Ti = {c: g["cl_total"](c) * g["URINARY_SHARE"].get(c, 1.0)
+               / (_f(c) * g["GFR_HUMAN"]) for c in _p}
+        _r = {}
+        for c in _p:
+            _Tl = g["gmean"](_Ti[x] for x in _p if x != c)
+            _r[c] = g["fold"](g["LN2"] * g["vd"](c)
+                              / (_f(c) * g["GFR_HUMAN"] * _Tl),
+                              PHG.loc[c, "t_half_d"])
+        _R11[_lab] = _r
+        w("| %s | %.2f× | %.2f× | %.2f× | %.0f× |"
+          % (_lab, _s9.median(list(_r.values())), max(_r.values()),
+             g["gmean"](_r.values()),
+             max(_fu11(_K[c]) for c in _p) / min(_fu11(_K[c]) for c in _p)))
+    w("\n| PFAS | observed | " + " | ".join(l.replace("**", "")
+                                             for l, _ in _SC11) + " |")
+    w("|---" * (len(_SC11) + 2) + "|")
+    for c in FIT:
+        w("| %s | %.0f d | %s |"
+          % (c, PHG.loc[c, "t_half_d"],
+             " | ".join("%.1f×" % _R11[l][c] for l, _ in _SC11)))
+    _rows11 = [(r["study"], r["PFAS"], r[_bsc.LCOL])
+               for _, r in _bsc.load()[1].iterrows() if r["PFAS"] in _bsc.SCOPE]
+    _mu, _a, _b, _res = _pd11.decompose(_rows11)
+    _fs = _s9.pvariance([_a[s] for s, _, _ in _rows11])
+    _fc = _s9.pvariance([_b[c] for _, c, _ in _rows11])
+    _vr = _s9.pvariance(_res)
+    _dn = _fs + _fc + _vr
+    w("""
+**Why.** Decomposing the %d in-scope measurements as
+$\\log K_{sc} = \\mu + a_s + b_c + e$: **%.0f%% of the variance is
+between-study offset**, which cancels into $\\hat T$; %.0f%% is the
+between-compound signal the model uses; %.0f%% is residual. Averaging a
+scale with the required dynamic range into six compressed ones produces a
+compressed scale, and removing the offsets first — the statistically correct
+way to combine scales differing by a constant — is the *worst* option,
+because what then remains to be averaged is precisely the differences in
+shape. The residual SD of %.3f log is comparable to the %.4f log scatter in
+$T$, so binding-measurement uncertainty is not negligible beside the model's
+own; see the `POOLING_AND_DATABASE` memo.
+""" % (len(_rows11), 100 * _fs / _dn, 100 * _fc / _dn, 100 * _vr / _dn,
+       _m9.sqrt(_vr), 0.3484))
+
     OUT.write_text("\n".join(L) + "\n")
     print("wrote %s  (%d lines)" % (OUT.relative_to(HERE.parent), len(L)))
 

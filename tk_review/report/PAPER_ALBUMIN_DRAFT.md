@@ -1071,6 +1071,36 @@ eight, and the apparent out-of-sample hits rest on yardsticks that fail our
 admission tests. We report this rather than presenting those agreements as
 validation.
 
+**The prediction interval omits uncertainty in log $K$.** The ×/÷ 7.5
+interval propagates only the between-compound scatter in $T$. Decomposing
+the 85 in-scope measurements in the curated collection as
+$\log K_{sc} = \mu + a_s + b_c + e$ gives a residual SD of 0.31 log —
+comparable to the 0.348 log scatter in $T$ that the interval does carry.
+Added in quadrature these give ×/÷ 15, and restricting the residual to the
+three best-covering studies gives ×/÷ 18. We report ×/÷ 7.5 as the interval
+on the model and state the wider figure as a bound on the total, because the
+cross-study residual carries method heterogeneity — loading, matrix,
+technique — that we argue is systematic bias in the compressed studies
+rather than noise in Fischer's values, and Fischer's replicate precision is
+not published. Narrowing this requires replicate binding measurements, not
+more studies. **A user of these predictions should treat ×/÷ 15 as the
+honest outer bound.**
+
+**Pooling the collection is worse than using the best single source.** We
+tested this rather than assuming it (Table S11). Against Fischer's 1.3×
+median and 4.3× worst case, the mean of log $K$ across every study gives
+3.4×/8.0×, the median 3.4×/9.2×, and — counter-intuitively — removing each
+study's offset before averaging, the statistically correct way to combine
+scales differing by a constant, is the worst at 3.2×/15.5×. Offset removal
+collapses the $f_u$ span from 1288-fold to 25-fold, because once the offsets
+are gone what remains to be averaged is the differences in *shape*. The
+average of one scale with the required dynamic range and six compressed ones
+is a compressed scale, and $\hat T$ cannot stretch it back. **80% of the
+variance in the collection is between-study offset, which cancels; 12% is
+the between-compound signal.** That decomposition is itself a result the
+collection was needed to obtain: it is the empirical basis for the
+cancellation argument this paper rests on.
+
 **The binding constants come from one laboratory.** This is deliberate, and
 not for want of alternatives: the curated collection holds 288 rows from 20
 studies, and **two of them — Chen et al. (2025) and Li et al. (2021) — cover
@@ -1081,11 +1111,22 @@ chosen on two grounds that have nothing to do with coverage.
 every compound equally and cannot stretch a compressed scale. The in-scope
 half-lives span 656-fold, so the $f_u$ series must span at least that or no
 value of $\hat T$ reaches both ends. Fischer's log $K$ implies an $f_u$ span
-of 1811-fold; Chen's implies 79-fold and Li's 24-fold. Those two scales are
-short by 8× and 28× before any parameter is fitted. This is the mirror image
-of the cancellation property that makes a constant offset harmless: $\hat T$
-absorbs any uniform error in the scale and for that same reason can repair no
-error in its *shape*.
+of 1811-fold; Chen's implies 79-fold and Li's 24-fold. This is the mirror
+image of the cancellation property that makes a constant offset harmless:
+$\hat T$ absorbs any uniform error in the scale and for that same reason can
+repair no error in its *shape*.
+
+We tested this directly rather than resting on the span, fitting all three
+scales through the identical model on the compounds all three report (Table
+S10). The ranking holds — median fold error 1.3×, 2.4× and 4.9× on the eight
+fitted compounds — but the margin over Chen is narrower than the span
+suggests, and it is concentrated in one compound: PFBA, whose half-life is
+15× shorter than anything else in the set and which is therefore the only
+compound needing the far end of the scale. PFBA alone goes from 1.2×
+(Fischer) to 5.5× (Chen) and 20× (Li). Li additionally fails for a reason
+that is not about span at all — it gives PFHpA a higher log $K$ than PFHxS,
+PFOS and PFHpS, an inversion no $\hat T$ can rescue, and it misses PFHpA by
+23×.
 
 *Loading.* Albumin has one high-affinity PFAS site and several weaker ones;
 loaded at or above 1:1 the strong site saturates and the fitted constant

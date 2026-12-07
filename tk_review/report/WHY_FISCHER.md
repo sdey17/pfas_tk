@@ -40,6 +40,8 @@ In-scope observed half-lives run 3 d (PFBA) to 1969 d (PFHxS), a **656-fold rang
 
 That is the same cancellation property that makes a constant offset harmless. It cuts both ways: $\hat T$ absorbs any uniform error in the scale, and for exactly that reason it can repair no error in the scale's *shape*.
 
+**A caveat on this test, established by running it.** A short span is a *necessary* condition for failure, not a sufficient one: a compressed scale only costs accuracy on the compounds that need the far end of it. The direct head-to-head in `SOURCE_HEADTOHEAD` fits all three scales through the identical model and finds Chen's worst case within 11 per cent of Fischer's on the seven compounds all three report — much closer than the 8× span shortfall implies. The gap opens only when PFBA is included, because PFBA's half-life is 15× shorter than anything else in the set and is the one compound that uses the far end of the scale. **The dynamic-range argument is therefore largely an argument about PFBA, and is stated that way here.**
+
 
 ## 3. Why the other scales are compressed: loading
 

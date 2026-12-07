@@ -306,3 +306,98 @@ the two full-coverage candidates. The `WHY_FISCHER` memo carries the full
 derivation, including the paired bovine/human comparison that licenses the
 Allendorf graft for PFBA.
 
+
+## Table S10. The same model on three binding sources, per compound
+
+One model, one set of targets, one set of volumes; the only thing that changes is which study supplies log $K$. Because $\hat T$ is a single shared number, the fold error of this model is exactly $T_i/(s_i\hat T)$ — $V_d$, GFR and the absolute scale of $f_u$ all cancel — so these columns measure one thing: how nearly constant each study's log $K$ makes $T_i$ across compounds.
+
+
+**Set A — only the 7 compounds all three report.** Observed half-lives span 45-fold.
+
+| PFAS | observed | Fischer 2024 | Chen 2025 | Li 2021 |
+|---|---|---|---|---|
+| PFBS | 44 d | **1.1×** | 3.2× | 7.9× |
+| PFHxS | 1969 d | 1.4× | **1.3×** | 3.3× |
+| PFHpA | 62 d | **3.5×** | 3.9× | 38.7× |
+| PFHpS | 1662 d | 4.5× | **1.8×** | 8.9× |
+| PFOA | 986 d | **1.1×** | 1.2× | 1.2× |
+| PFOS | 1242 d | **1.1×** | 2.2× | 3.2× |
+| PFNA | 1286 d | 3.5× | 5.0× | **1.4×** |
+| **median** | | 1.4× | 2.2× | 3.3× |
+| **worst** | | 4.5× | 5.0× | 38.7× |
+| **geometric mean** | | 2.0× | 2.3× | 4.7× |
+| **$T_i$ spread** | | 1.35 log | 1.43 log | 2.18 log |
+
+**Set B — all 8 fitted, each study using its own PFBA (Fischer's is the Allendorf graft).** Observed half-lives span 656-fold.
+
+| PFAS | observed | Fischer 2024 | Chen 2025 | Li 2021 |
+|---|---|---|---|---|
+| PFBA | 3 d | **1.2×** | 5.5× | 20.0× |
+| PFBS | 44 d | **1.2×** | 2.4× | 5.0× |
+| PFHxS | 1969 d | **1.4×** | 1.6× | 4.9× |
+| PFHpA | 62 d | 3.4× | **3.0×** | 23.4× |
+| PFHpS | 1662 d | 4.3× | **2.3×** | 13.1× |
+| PFOA | 986 d | 1.1× | **1.0×** | 1.3× |
+| PFOS | 1242 d | **1.1×** | 1.7× | 4.9× |
+| PFNA | 1286 d | 3.4× | 6.1× | **2.1×** |
+| **median** | | 1.3× | 2.4× | 4.9× |
+| **worst** | | 4.3× | 6.1× | 23.4× |
+| **geometric mean** | | 1.8× | 2.5× | 6.1× |
+| **$T_i$ spread** | | 1.35 log | 1.66 log | 2.18 log |
+
+**The ranking holds on both sets, but the margin over Chen is narrower than
+the span comparison in Table S9 implies**, and it is concentrated in PFBA.
+On set A, Chen's worst case is within 11% of Fischer's; on set B, PFBA
+alone runs 1.2× (Fischer), 5.5× (Chen) and 20.0× (Li). PFBA's half-life is
+15× shorter than anything else in the set, so it is the only compound that
+needs the far end of the scale — which is where a compressed scale fails.
+A short span is a necessary condition for failure, not a sufficient one.
+
+**Li fails for a second and independent reason.** It assigns PFHpA a higher
+log $K$ (3.71) than PFHxS (3.17), PFOS (2.92) and PFHpS (2.81) — a
+chain-length inversion that no value of $\hat T$ can rescue — and misses
+PFHpA by 23×.
+
+**Chen predicts PFHpS better than Fischer does** (1.8× against 4.5×, from
+log $K$ 3.95 against 5.49). That is the fourth independent indication that
+Fischer's PFHpS is the wrong entry, alongside its breaking Fischer's own
+chain-length progression, its being Fischer's second-largest bovine/human
+discrepancy, and its carrying the largest fitted $T_i$. Fischer is the better
+scale and PFHpS is its worst value; both hold.
+
+
+## Table S11. Pooling the collection against the single source
+
+Same model throughout (M1, leave-one-out, one fitted $\hat T$); only the log $K$ scale changes. Every pooling rule is worse than the best single source.
+
+| scale | median | worst | geomean | $f_u$ span |
+|---|---|---|---|---|
+| **Fischer only** | 1.30× | 4.29× | 1.81× | 1288× |
+| mean log $K$, all | 3.36× | 8.03× | 3.42× | 205× |
+| median log $K$, all | 3.42× | 9.16× | 3.62× | 145× |
+| mean $K$, linear | 2.00× | 5.27× | 2.09× | 978× |
+| mean log $K$, offsets removed | 3.21× | 15.53× | 3.50× | 25× |
+
+| PFAS | observed | Fischer only | mean log $K$, all | median log $K$, all | mean $K$, linear | mean log $K$, offsets removed |
+|---|---|---|---|---|---|---|
+| PFBA | 3 d | 1.2× | 8.0× | 9.2× | 1.9× | 15.5× |
+| PFBS | 44 d | 1.2× | 2.0× | 2.8× | 1.1× | 3.1× |
+| PFHxS | 1969 d | 1.4× | 4.5× | 7.9× | 2.1× | 3.3× |
+| PFHpA | 62 d | 3.4× | 4.0× | 4.0× | 3.1× | 5.3× |
+| PFHpS | 1662 d | 4.3× | 3.6× | 2.8× | 5.3× | 1.6× |
+| PFOA | 986 d | 1.1× | 2.2× | 4.6× | 1.2× | 1.8× |
+| PFOS | 1242 d | 1.1× | 3.1× | 2.6× | 2.0× | 2.5× |
+| PFNA | 1286 d | 3.4× | 2.7× | 1.1× | 1.9× | 3.9× |
+
+**Why.** Decomposing the 85 in-scope measurements as
+$\log K_{sc} = \mu + a_s + b_c + e$: **80% of the variance is
+between-study offset**, which cancels into $\hat T$; 12% is the
+between-compound signal the model uses; 8% is residual. Averaging a
+scale with the required dynamic range into six compressed ones produces a
+compressed scale, and removing the offsets first — the statistically correct
+way to combine scales differing by a constant — is the *worst* option,
+because what then remains to be averaged is precisely the differences in
+shape. The residual SD of 0.307 log is comparable to the 0.3484 log scatter in
+$T$, so binding-measurement uncertainty is not negligible beside the model's
+own; see the `POOLING_AND_DATABASE` memo.
+
