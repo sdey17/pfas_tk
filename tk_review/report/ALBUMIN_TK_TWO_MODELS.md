@@ -640,7 +640,8 @@ its 152 d covers only 0.29 of a PFHpS half-life — an 18% decline.
 1. Its two available half-lives are **5.1× apart**. Its own fold error (2.6×)
    therefore carries almost no information — on Xu's value instead it would
    score 13.4×.
-2. It has **no Ryu measured $f_u$**, so it is absent from M2 and from the
+2. It has **no Ryu measured $f_u$** (Argoul 2025 does cover it), so it was
+   absent from M2 while Ryu was the input, and from the
    cross-study comparison. Those run on seven compounds while M1 and M3 run
    on eight, and the ladder reports $n$ per row for that reason.
 3. It has no Abraham $V_d$ either, so it drops out of the rows of the $V_d$
@@ -735,60 +736,161 @@ accurate where the data is best, which is the pattern you want to see.
 
 ## M2 — the same model on a measured $f_u$
 
-**$\hat T = 0.0655$.** Median 1.4×, worst 4.0×, on **seven** compounds —
-Ryu 2024 does not cover PFHpS. Scored on the same seven, M1 gives 1.2× /
-3.6×, so the binding route still leads on a like-for-like comparison.
+**$\hat T = 0.0896$.** Median 1.5×, worst 4.5×, on **seven** compounds —
+Argoul 2025 excludes PFBA for chromatographic contamination. Scored on the
+same seven, M1 gives 1.4× / 4.5× — the two are now within 0.05× of each
+other, so on a like-for-like comparison the choice of $f_u$ route barely
+registers.
 
 | PFAS | $T_i$ | observed | M2 | fold |
+|---|---|---|---|---|
+| PFBS | 0.1166 | 44 d | 60 d | 1.4 |
+| PFHxS | 0.0738 | 1969 d | 1570 d | 1.3 |
+| PFHpA | 0.3277 | 62 d | 282 d | **4.5** |
+| PFHpS | 0.2402 | 1662 d | 5252 d | 3.2 |
+| PFOA | 0.0848 | 986 d | 1111 d | 1.1 |
+| PFOS | 0.0646 | 1242 d | 847 d | 1.5 |
+| PFNA | 0.0125 | 1286 d | 307 d | **4.2** |
+
+The same compounds miss under both $f_u$ routes, by almost the same
+amounts. Neither route is the limiting factor on PFHpA or PFNA.
+
+**The second measured series, for comparison.** Ryu 2024 misses PFHpS
+rather than PFBA, so it reaches a different seven; the two series are
+never spliced, because a combined series has no single provenance and
+the admission test could not be applied to it.
+
+| PFAS | $T_i$ | observed | M2 (Ryu) | fold |
 |---|---|---|---|---|
 | PFBA | 0.0859 | 3 d | 4 d | 1.4 |
 | PFBS | 0.0543 | 44 d | 35 d | 1.2 |
 | PFHxS | 0.0736 | 1969 d | 2254 d | 1.1 |
-| PFHpA | 0.2136 | 62 d | 247 d | **4.0** |
+| PFHpA | 0.2136 | 62 d | 247 d | 4.0 |
 | PFOA | 0.0515 | 986 d | 893 d | 1.1 |
 | PFOS | 0.1188 | 1242 d | 2487 d | 2.0 |
 | PFNA | 0.0116 | 1286 d | 403 d | 3.2 |
 
-The same two compounds miss under both $f_u$ routes, by almost the same
-amounts. Neither route is the limiting factor on PFHpA or PFNA.
+**$\hat T = 0.0655$, median 1.4×, worst 4.0×**, against M1's 1.3× / 4.3×
+on the same seven. Both measured series land within 0.2× of the binding
+route on the median. Two mutually inconsistent inputs giving the same
+answer is evidence that the chain is doing the work, not the input.
 
-Same three compounds miss, by almost the same amounts. Neither $f_u$ route is
-the limiting factor on PFBA, PFHpA or PFNA — the half-life target is.
+
+
+### How long does equilibrium dialysis actually take?
+
+This is not a side issue: it is the single methodological fact that separates
+the two measured $f_u$ series, and it decides which of them to believe at the
+long-chain end.
+
+Argoul's first objective was not to report $f_u$ but to establish how long
+each device needs. Three were tested, with equilibrium defined as a
+normalised peak-area ratio of 1 between the two compartments within ±15%
+(i.e. 0.85–1.15):
+
+| device | membrane cut-off | times tested | outcome |
+|---|---|---|---|
+| Rapid Equilibrium Dialysis (RED) | 8 kDa | 0.1–24 h | Smeltz 2023 found 7 PFAS not equilibrated at 4 h |
+| 96-well equilibrium dialyser | 10 kDa | 4–120 h | **PFDA needed up to 120 h** |
+| Dianorm system | 12–14 kDa | 1–24 h | **< 4.5 h for 10 of 10**, except PFDS |
+
+Three consequences:
+
+1. **Argoul adopted a 4-h protocol on the Dianorm system** because that
+   device reached equilibrium inside 4.5 h for every compound tested bar
+   PFDS, for which no device or duration sufficed at all — which is why
+   neither series reports PFDS.
+2. **Ryu's values were taken at 18 h on a 96-well micro device** — the slow
+   device class. Li et al. (2021) had already reported 108 h to equilibrium
+   for PFAS binding to human albumin at physiological concentrations on a
+   96-well dialyser, and Argoul's own 96-well data put PFDA at up to 120 h.
+   Argoul therefore argues Ryu's long-chain values are too low, and
+   specifically that Ryu's PFDA and PFUdA are 4–6× and 30× below its own.
+3. **But dialysing for longer is not a fix.** A dialysis time beyond 4.5 h
+   is known to dilute plasma protein through osmotic water shift. The slow
+   devices are therefore caught: the duration needed for equilibrium is long
+   enough to corrupt the matrix. Argoul's resolution is to use a device fast
+   enough that the two requirements do not conflict — which is a better
+   argument than running the slow device for longer.
+
+**What weakens the case.** Argoul concedes that Ryu's pre-saturation step may
+have shortened the time required, so "not equilibrated" is a possibility
+rather than a finding. Argoul reports agreement with Ryu for every compound
+below nine perfluorinated carbons, so the dispute is confined to the
+long-chain end — which is outside this analysis's C4–C10 scope for the
+carboxylates, though PFNS at C9 is inside it. And Argoul's own highest-MW
+training point, PFUdA, is the one value it admits at a ratio of 1.27, outside
+its own acceptance band.
+
+**Why it matters here.** Argoul's criticism, if right, says a measured $f_u$
+series can be systematically wrong by an order of magnitude at the long-chain
+end for a reason that has nothing to do with binding chemistry. That is a
+direct argument for not making any single measured series the primary input,
+and it is the same argument the admission test reaches numerically.
 
 ## Was a single-study source the right call?
 
-Every human albumin series reaching at least six of the seven, through the
-identical model. Each is scored on **its own coverage only** — the $n$ column
-says how many compounds it reaches — and Fischer's row is its six alone,
-before the Allendorf graft:
+Every human albumin series reaching at least six of the eight fitted
+compounds, through the identical model. Each is scored on **its own
+coverage only** — the $n$ column says how many compounds it reaches — so
+the medians are not comparable across rows: a study missing PFBA is
+scored without the hardest compound in the set.
 
 | $f_u$ source | n | median | worst |
 |---|---|---|---|
-| Gao 2019 | 7 | 2.5× | 284.3× |
-| Muensterman | 7 | 2.5× | 40.4× |
-| Hebert 2010 | 6 | 2.6× | 50.0× |
-| Li 2021 | 7 | 2.9× | 108.1× |
-| measured (Ryu) | 7 | 2.9× | **10.2×** |
-| **Fischer 2024** | 6 | 3.1× | 11.7× |
-| Starnes 2025 | 7 | 3.3× | 581.7× |
-| Chen 2025 | 7 | 3.9× | 37.4× |
+| MEASURED (Ryu) | 7 | 1.4× | **4.0×** |
+| **Fischer 2024** | 7 | 1.4× | 4.5× |
+| MEASURED (Argoul) | 7 | 1.5× | 4.5× |
+| Chen 2025 | 8 | 2.4× | 6.1× |
+| Muensterman | 8 | 4.6× | 6.0× |
+| Li 2021 | 8 | 5.0× | 23.4× |
+| Gao 2019 | 7 | 5.4× | 38.4× |
+| Starnes 2025 | 7 | 6.1× | 78.6× |
 
-Read this table for the **worst** column, not the median. Every one of these
-is a single study scored on its own coverage, so the medians are not
-comparable across rows — a study missing PFBA is scored without its hardest
-compound. The worst column is where they separate, and it separates them by
-more than a decade: Ryu (10.2×) and Fischer (11.7×) against Starnes (582×)
-and Gao (284×). That ordering is the censoring effect, not noise.
+Read this table for the **worst** column, not the median. That is where
+the sources separate, and they separate by a factor of 20: MEASURED (Ryu) (4.0×)
+and Fischer 2024 (4.5×) against Starnes 2025 (79×) and Gao 2019 (38×). That ordering is the
+censoring effect, not noise: the series with wide worst-case errors are
+the ones whose $\log K$ scale is not constant against Fischer's, which is
+what the admission test detects directly.
 
-Chen 2025 led the previous nine-compound version of this table only because
-its PFDoDA $\log K$ (2.98 — equal to its own PFBS and *below* its PFOS, which
-is impossible for a C12 carboxylate) happened to cancel the PFDoDA problem.
-With PFDoDA out of scope that advantage disappears and Chen falls to last.
+**Both measured series sit at the top of this table**, alongside Fischer
+itself, and the three are within 1.1× of one another on the worst case.
+That is the point of the comparison: the answer does not depend on which
+of the three well-behaved $f_u$ sources is used, and it depends a great
+deal on not using one of the others.
 
-**Every full-coverage series carries PFBA as its worst compound** — 11.8× for
-Allendorf, 37.4× for Chen. That is what made a graft preferable to adopting a
-full-coverage series outright: Fischer's six are the best six available, and
-PFBA is better borrowed than inherited.
+**Which compound breaks each series is as informative as the score.**
+
+| $f_u$ source | covers PFBA | worst compound | fold |
+|---|---|---|---|
+| MEASURED (Ryu) | yes | PFHpA | 4.0× |
+| Fischer 2024 | — | PFHpS | 4.5× |
+| MEASURED (Argoul) | — | PFHpA | 4.5× |
+| Muensterman | yes | PFBA | 6.0× |
+| Chen 2025 | yes | PFNA | 6.1× |
+| Li 2021 | yes | PFHpA | 23.4× |
+| Gao 2019 | yes | PFBA | 38.4× |
+| Starnes 2025 | yes | PFBA | 78.6× |
+
+PFBA is the worst compound for **3 of the 6 series that cover it** — Starnes
+2025 at 79×, Gao 2019 at 38×, Muensterman at 6× — and it is the only
+compound on which any series misses by more than 40×. It is a C4 carboxylate
+with a 3-day half-life, so it sits at the far end of every scale in the model
+and an error in its binding constant shows up undamped. That is the case for *borrowing* PFBA
+through an admissible graft rather than adopting a full-coverage series
+outright: Fischer's seven are the best seven available, and PFBA is better
+borrowed than inherited. The one series that covers PFBA and does not
+break on it is Ryu's measured one (worst PFHpA, 4.0×) — but Ryu is not
+admissible as an input for the reasons in the $f_u$-basis test above.
+
+*Hebert 2010 appears in earlier versions of this table and no longer
+reaches six of the eight fitted compounds, so it drops out. Chen 2025 led
+an earlier nine-compound version only because its PFDoDA $\log K$ (2.98,
+equal to its own PFBS and below its PFOS, which is impossible for a C12
+carboxylate) happened to cancel the PFDoDA problem; with PFDoDA out of
+scope that advantage is gone.*
+
 
 ## Do sulfonates need their own $\hat T$?
 
@@ -878,7 +980,7 @@ both. Correcting only PFHpA would have been fitting, not correcting.
 |---|---|---|---|
 | $t_{1/2}$ | 1286 d (Yu 2021, $N=68$) | **1305 d** (Abraham) — 1.01× | 448 d |
 | $V_d$ | 190 (Chiu) | **200** (ATSDR) — 1.05× | 545 |
-| $f_u$ | 0.00084 (Fischer) | 0.00187 (Ryu, measured) | 0.00029 |
+| $f_u$ | 0.00084 (Fischer) | 0.00173 (Argoul), 0.00187 (Ryu) | 0.00029 |
 
 Two independent half-lives agreeing to **1%**, a corroborated volume, and an
 $f_u$ whose measured counterpart moves in the *wrong* direction. Nothing the
@@ -1858,7 +1960,8 @@ series without anyone needing to know the answer first.
 | $V_d$, PFHxS / PFNA / PFOA / PFOS | **Chiu WA, Lynch MT, Lay CR, Antezana A, Malek P, Sokolinski S, Rogers RD.** *Environ Health Perspect* 2022;130(12):127001. doi:10.1289/EHP10103 — Bayesian hierarchical fit to 13 serum-decay studies |
 | $V_d$, PFBA and PFHpA | **Thompson J, Lorber M, Toms LL, Kato K, Calafat AM, Mueller JF.** *Environ Int* 2010;36(4):390–7. doi:10.1016/j.envint.2010.02.008 — 0.17 L/kg, **calibrated for PFOA** against assumed drinking-water intake, carried to other PFCAs by Zhang 2013. Not used: **US EPA** *IRIS Review of PFBA*, EPA/635/R-22/277F, Table 3-2 (human *NV*, monkey 0.485 L/kg adopted) |
 | $V_d$, PFBS | **US EPA.** *Human Health Toxicity Values for Perfluorobutane Sulfonic Acid*, EPA/600/R-20/345F — cynomolgus macaque 0.25 L/kg (Olsen 2009); no human row |
-| measured $f_u$ | **Ryu S, Burchett W, Zhang S, Modaresi SMS, Agudelo Areiza J, Kaye E, Fischer FC, Slitt AL.** *Toxics* 2024;12(4):253. doi:10.3390/toxics12040253 — Table 1, human plasma |
+| measured $f_u$, primary | **Argoul CML** et al. *Environ Toxicol Pharmacol* 2025;120:104879. doi:10.1016/j.etap.2025.104879 — Table 2, human columns; equilibrium dialysis on the Dianorm system, plasma pooled from 77 donors |
+| measured $f_u$, second check | **Ryu S, Burchett W, Zhang S, Modaresi SMS, Agudelo Areiza J, Kaye E, Fischer FC, Slitt AL.** *Toxics* 2024;12(4):253. doi:10.3390/toxics12040253 — Table 1, human plasma; 96-well micro equilibrium dialysis, 18 h |
 | binding-derived $f_u$ | **Fischer FC** et al. 2024, albumin log D by C18 solid-phase microextraction, human |
 | cross-study comparison | curated albumin table, 288 rows / 20 studies (`db/albumin_logK_Kd.xlsx`) |
 

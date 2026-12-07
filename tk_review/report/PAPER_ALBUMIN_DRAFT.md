@@ -358,7 +358,7 @@ what the model requires:
   second letter marks what separates them.
 - **M0–M3** — the mechanistic chain. M0 fits nothing ($T = 1$, pure
   filtration). M1 fits $\hat T$ on a binding-derived $f_u$. M2 is the same
-  model on a *measured* $f_u$ (Ryu et al. 2024; seven compounds, PFHpS not
+  model on a *measured* $f_u$ (Argoul et al. 2025; seven compounds, PFBA not
   covered). M3 splits $T$ into a reabsorbed fraction and a secretion term.
 
 A null model (one geometric-mean half-life for all compounds) sets the floor.
@@ -467,45 +467,106 @@ reabsorption the fitted models absorb.
 
 ### Measuring $f_u$ directly does not help
 
-M2 replaces the binding-derived $f_u$ with a measured one (Ryu et al. 2024)
-and scores 1.4× against M1's 1.3× on the seven compounds both cover. The
-harder input does not pay, and we tested the stronger version of the idea —
-making the measured value the primary input wherever one exists — rather
-than inferring it from this one comparison. It is worse on both counts
-(Table S8): the interval widens from ×/÷ 6.1 to ×/÷ 6.8, and on the five
-compounds with a published half-life that entered no fit, the worst-case
-prediction error goes from 5.4× to 29×. The cause is that the measured and
-derived series fail the admission test of §*Admitting a source* when
-extended beyond the fitted compounds — spread 0.37 log on the fitted six,
-0.80 log on all eleven, because PFPeA and PFDoDA run opposite to the rest.
-The two bases differ by a 2.4× systematic offset in $\hat T$ that cancels
-inside the fitted set and does not cancel outside it.
+M2 replaces the binding-derived $f_u$ with a measured one and scores 1.5×
+against M1's 1.3×. The harder input does not pay, and we tested the stronger
+version of the idea — making the measured value the primary input wherever
+one exists — rather than inferring it from one comparison. Two independent
+measured series are available and we ran the test on both.
 
-**A second measured series settles the question.** Argoul et al. (2025) report
-equilibrium-dialysis unbound fractions in human plasma for twelve of the
-fourteen in-scope compounds, including PFPeS, PFHpS and PFNS, which Ryu does
-not cover. Across the nine compounds both series report, they agree on average
-(geometric mean 1.03×) but **span 1.03 log — an elevenfold range — disagreeing
-fivefold on PFDA alone**. That is wider than the disagreement between the
-binding-derived and measured values it would be invoked to correct.
-*The measured unbound fraction is therefore not a single well-defined quantity
-in this literature*, and a model built on one measured series inherits that
-series' idiosyncrasies. The binding-derived value has the advantage of being
-one laboratory's internally consistent scale, which is the same argument that
+**There is no single measured unbound fraction to defer to.** Ryu et al.
+(2024) and Argoul et al. (2025) both report equilibrium-dialysis $f_u$ in
+human plasma. Across the ten compounds both cover they agree on average
+(geometric mean 0.70×) but span **1.94 log, an 87-fold range**, disagreeing
+fivefold on PFDA alone. *That is wider than the disagreement between the
+binding-derived and measured values that a measured series would be invoked
+to correct.* The two measured series agree with each other worse than either
+agrees with the derived values, so the derived value is not being checked
+against a settled quantity. The binding-derived $f_u$ has the advantage of
+being one laboratory's internally consistent scale — the same argument that
 selected a single binding source in the first place.
 
-Argoul is the better-documented of the two measured studies — it establishes
-the equilibrium time of each dialysis device, reports $f_u$ only where
-equilibrium was demonstrated, and notes that Ryu's values were taken at 18 h
-where 108 h has been shown to be required — but it is not the better
-comparator. Against the binding-derived values it agrees *worse* than Ryu
-(1.08 log spread against 0.69), and substituted into M2 it scores 1.47×
-against Ryu's 1.37× on a fitted set of the same size. We therefore retain Ryu
-as the M2 input, use Argoul for the three compounds Ryu does not cover, and
-treat its PFNS and PFUnDA with the caution its own authors state. The binding-derived and measured unbound fractions
-disagree by up to 2.8× per compound, but two *measured* human series disagree
-by up to 4× on PFOA alone, so neither is ground truth and the agreement of the
-model with both is the more informative observation.
+**Neither series covers the fitted set, and they miss different compounds.**
+Ryu has no PFHpS; Argoul excludes PFBA for chromatographic contamination.
+Each therefore reaches seven of the eight fitted compounds, and their union
+reaches all eight. We do not combine them: a spliced series has no single
+provenance, and the admission test of §*Admitting a source* could not be
+applied to it.
+
+**Why the equilibration time is the crux.** Argoul's first objective was not
+to report $f_u$ but to establish how long each device needs to reach it,
+across three: a Rapid Equilibrium Dialysis (RED) device, a 96-well
+equilibrium dialyser, and the Dianorm system, tested over 0.1–24 h, 4–120 h
+and 1–24 h respectively. Equilibrium was defined as a normalised peak-area
+ratio of 1 between compartments within ±15% (0.85–1.15). The results bear
+directly on the older series:
+
+- On the Dianorm system equilibrium was reached in under 4.5 h for ten of
+  ten compounds tested, excepting PFDS, for which no device or duration
+  sufficed. This is why Argoul adopted a 4-h protocol.
+- On the 96-well dialyser — the device class Ryu used — **PFDA required up
+  to 120 h**. Ryu's values were taken at 18 h. Li et al. (2021) had already
+  reported 108 h to equilibrium for PFAS binding to human albumin at
+  physiological concentrations on a 96-well dialyser.
+- Smeltz et al. (2023) independently found the RED device had not
+  equilibrated at 4 h for seven of the PFAS examined, and preferred
+  ultracentrifugation on that ground.
+- Yet a dialysis time beyond 4.5 h is itself known to dilute plasma protein
+  through osmotic water shift, so the slow devices face a genuine dilemma:
+  the duration needed for equilibrium is long enough to corrupt the matrix.
+  Argoul's resolution is to use a device fast enough that the two
+  requirements do not conflict.
+
+On that basis Argoul argues Ryu's long-chain values are too low — Ryu's PFDA
+and PFUdA are 4–6× and 30× below Argoul's in human plasma — and that this
+masked a U-shaped relation between $f_u$ and molecular weight. The argument
+is partly conceded in advance: Ryu used a pre-saturation step that may have
+shortened the time required. Argoul also reports agreement with Ryu for
+every compound below nine perfluorinated carbons, so the dispute is confined
+to the long-chain end.
+
+**We therefore use Argoul as the primary comparator, and state its limits.**
+Argoul is the better-documented study, it reports $f_u$ only where
+equilibrium was demonstrated, and it covers PFHpS. Critically, on the fitted
+set its offset from the derived values is the more nearly *constant* of the
+two — 0.29 log against Ryu's 0.37. Constancy, not closeness, is the
+admission criterion, because a constant offset cancels into $\hat T$ and
+moves no prediction; closeness to the derived values would be a circular
+criterion, since those come from Fischer. The fitted set is also the only
+pool on which M2 ever runs.
+
+Three caveats are material. (i) On every wider pool Ryu is the better
+behaved — 0.69 log against 1.87 in scope, 0.80 against 2.25 overall — and
+Argoul's in-scope failure is a single compound, PFNS, whose offset is +1.61
+log against a median of +0.21. PFNS is a C9 sulfonate, so it is in scope;
+Argoul does *not* flag it, and reads it as *less* bound than its own PFOS,
+reversing the chain-length order every other series shows. It has no
+half-life and so cannot enter any fit, but it is the reason not to call
+Argoul simply the more reliable series: it is the more reliable one where
+the model is fitted and the less reliable one elsewhere. (ii) Argoul's two
+experiments, same laboratory and same 77-donor pool, differ on five of the
+seven compounds run twice, and **all five differ in the same direction**,
+by a geometric mean of 1.47×; the two that agree exactly are the two with
+$f_u$ above 1%. The between-run term is therefore systematic, one-directional
+and concentrated where $f_u$ is small — which is every compound in scope —
+and it is larger than the within-run replicate spread the paper reports.
+(iii) PFUnDA, the one value Argoul admits without full equilibrium (ratio
+1.27), is out of scope here at C11, but it is the training point that sets
+the upturn in Argoul's own regression.
+
+**Neither series is admissible as an input, and both fail in the same
+place.** The offset spreads above exceed the 0.25 log threshold for both
+series on every pool, and over the wider pools both fail on the long-chain
+compounds — precisely those a measured-$f_u$ basis would be extended to.
+Substituting a measured series also costs accuracy out of sample: on the
+compounds with a published half-life that entered no fit, the worst-case
+prediction error rises from 4.9× (derived) to 15.5× (Argoul) and from 5.4×
+to 29.1× (Ryu). The two bases differ by systematic offsets in $\hat T$ of
+1.8× (Argoul) and 2.4× (Ryu) that cancel inside the fitted set and do not
+cancel outside it. The binding-derived $f_u$ therefore remains the primary
+input on all eight compounds, with both measured series retained as external
+checks. That M1 and M2 score within 0.2× of each other on two mutually
+inconsistent $f_u$ series is evidence that the chain is doing the work
+rather than the input.
 
 *(Figure 3, at end.)*
 

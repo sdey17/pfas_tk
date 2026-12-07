@@ -12,18 +12,18 @@ Souvik Dey — Office of Environmental Health Hazard Assessment, California EPA
 
 ## Table S1. The eight fitted compounds: every input and its source
 
-$f_u^{\mathrm{bind}}$ is derived from the albumin partition coefficient by $f_u = 1/(1+K[\mathrm{Alb}])$, with $K$ in L kg$^{-1}$ and $[\mathrm{Alb}] = 0.0383$ kg L$^{-1}$ (equivalently $1/(1+[\mathrm{Alb}]/K_D)$ with both in µM, $\log K_D[\mu M] = 4.1774 - \log K$). $f_u^{\mathrm{meas}}$ is the directly measured plasma unbound fraction (Ryu et al. 2024), used only in model M2. $T_i$ is the compound-specific tubular term of equation (5); the fold error is leave-one-out under M1.
+$f_u^{\mathrm{bind}}$ is derived from the albumin partition coefficient by $f_u = 1/(1+K[\mathrm{Alb}])$, with $K$ in L kg$^{-1}$ and $[\mathrm{Alb}] = 0.0383$ kg L$^{-1}$ (equivalently $1/(1+[\mathrm{Alb}]/K_D)$ with both in µM, $\log K_D[\mu M] = 4.1774 - \log K$). $f_u^{\mathrm{meas}}$ is the directly measured plasma unbound fraction (Argoul et al. 2025), used only in model M2; it is reported for seven of the eight -- Argoul excludes PFBA for chromatographic contamination. $T_i$ is the compound-specific tubular term of equation (5); the fold error is leave-one-out under M1.
 
 | PFAS | nC | class | $t_{1/2}$ (d) | half-life source | $V_d$ (mL/kg) | $V_d$ basis | log $K$ | $f_u^{\mathrm{bind}}$ | $f_u^{\mathrm{meas}}$ | $CL$ (mL/kg·d) | $s_i$ | $T_i$ | M1 fold |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| PFBA | 4 | PFCA | 3.0 | Chang 2008 PFBA workers | 170 | PFCA class default (C8-calibrated) | 2.33 | 0.108833 | 0.229000 | 39.2783 | 1.00 | 0.1808 | 1.16× |
-| PFBS | 4 | PFSA | 43.8 | Xu 2020 Arvidsjaur airport | 250 | primate surrogate | 3.26 | 0.014145 | 0.036500 | 3.9563 | 1.00 | 0.1401 | 1.16× |
-| PFHxS | 6 | PFSA | 1968.7 | Batzella 2024 Veneto | 290 | fitted, human population | 4.77 | 0.000443 | 0.000695 | 0.1021 | 1.00 | 0.1154 | 1.44× |
-| PFHpA | 7 | PFCA | 62.1 | Xu 2020 Arvidsjaur airport | 170 | calibrated for PFOA, applied to PFHpA by convention | 4.10 | 0.002070 | 0.004450 | 1.8975 | 1.00 | 0.4592 | 3.36× |
-| PFHpS | 7 | PFSA | 1661.9 **(weak)** | Li 2022 Ronneby | 230 | PFSA class default | 5.49 | 0.000084 | — | 0.0959 | 1.00 | 0.5687 | 4.29× |
-| PFOA | 8 | PFCA | 986.2 | Li 2017e / Li 2018c | 430 | fitted, human population | 4.48 | 0.000864 | 0.002450 | 0.3022 | 0.83 | 0.1460 | 1.09× |
-| PFOS | 8 | PFSA | 1241.8 | Li 2018c | 320 | fitted, human population | 4.62 | 0.000626 | 0.000753 | 0.1786 | 1.00 | 0.1429 | 1.13× |
-| PFNA | 9 | PFCA | 1285.7 | Yu 2021 New Jersey | 190 | fitted, human population | 4.49 | 0.000844 | 0.001870 | 0.1024 | 0.42 | 0.0256 | 3.40× |
+| PFBA | 4 | PFCA | 3.0 | Chang 2008 PFBA workers | 170 | PFCA class default (C8-calibrated) | 2.33 | 0.108833 | — | 39.2783 | 1.00 | 0.1808 | 1.16× |
+| PFBS | 4 | PFSA | 43.8 | Xu 2020 Arvidsjaur airport | 250 | primate surrogate | 3.26 | 0.014145 | 0.017000 | 3.9563 | 1.00 | 0.1401 | 1.16× |
+| PFHxS | 6 | PFSA | 1968.7 | Batzella 2024 Veneto | 290 | fitted, human population | 4.77 | 0.000443 | 0.000693 | 0.1021 | 1.00 | 0.1154 | 1.44× |
+| PFHpA | 7 | PFCA | 62.1 | Xu 2020 Arvidsjaur airport | 170 | calibrated for PFOA, applied to PFHpA by convention | 4.10 | 0.002070 | 0.002900 | 1.8975 | 1.00 | 0.4592 | 3.36× |
+| PFHpS | 7 | PFSA | 1661.9 **(weak)** | Li 2022 Ronneby | 230 | PFSA class default | 5.49 | 0.000084 | 0.000200 | 0.0959 | 1.00 | 0.5687 | 4.29× |
+| PFOA | 8 | PFCA | 986.2 | Li 2017e / Li 2018c | 430 | fitted, human population | 4.48 | 0.000864 | 0.001487 | 0.3022 | 0.83 | 0.1460 | 1.09× |
+| PFOS | 8 | PFSA | 1241.8 | Li 2018c | 320 | fitted, human population | 4.62 | 0.000626 | 0.001386 | 0.1786 | 1.00 | 0.1429 | 1.13× |
+| PFNA | 9 | PFCA | 1285.7 | Yu 2021 New Jersey | 190 | fitted, human population | 4.49 | 0.000844 | 0.001729 | 0.1024 | 0.42 | 0.0256 | 3.40× |
 
 $\hat T$ = 0.1589 (95% CI 0.081–0.311). $\sigma$ = 0.3484. Median leave-one-out fold error 1.30×, worst 4.29×; 95% prediction interval ×/÷ 7.5.
 
@@ -53,7 +53,7 @@ The full version of Figure 1. Ordered by number of fitted parameters, then by me
 | M0 | 0 | 6.4× | 16.5× | log $K$, $V_d$ |
 | NULL | 0 | 6.6× | 181.2× | nothing |
 | **M1** | 1 | **1.3×** | 4.3× | log $K$, $V_d$ |
-| M2 | 1 | 1.4× | 4.0× | measured $f_u$, $V_d$ |
+| M2 | 1 | 1.5× | 4.5× | measured $f_u$, $V_d$ |
 | M3 | 2 | 1.6× | 3.7× | log $K$, $V_d$ |
 | QK1 | 2 | 2.3× | 6.5× | log $K$ |
 | QS1 | 2 | 4.2× | 31.0× | structure |
@@ -194,52 +194,80 @@ Human half-lives are this paper's adopted targets (Table S1); human $V_d$ and th
 Rat GFR is taken as 5.60× the human value per kg. Rat half-lives are sex- and strain-dependent in ways this table does not resolve, and rat unbound fractions are from one laboratory. The within-rat sex comparison discussed in the main text is the stronger leg of the argument, because it holds albumin constant by construction and needs no cross-species $f_u$ at all.
 
 
-## Table S8. Why the measured $f_u$ is not the primary input
+## Table S8. Why a measured $f_u$ is not the primary input
 
-Preferring an experimentally measured unbound fraction wherever one exists, and falling back on the binding-derived value elsewhere, is the obvious construction. It was tested and rejected. The notebook cell *Should the measured $f_u$ be the primary input?* reproduces all of this.
+Preferring an experimentally measured unbound fraction wherever one exists, and falling back on the binding-derived value elsewhere, is the obvious construction. It was tested against **both** published measured series and rejected for both. The notebook cell *Should a measured $f_u$ be the primary input?* reproduces all of this.
 
-
-**Fitting — same seven compounds, only the input differs.**
-
-| basis | $\hat T$ | median | worst | 95% interval |
-|---|---|---|---|---|
-| derived $f_u$, all 8 | 0.1589 | 1.30× | 4.29× | ×/÷ 7.5 |
-| derived $f_u$, same 7 | 0.1325 | **1.34×** | 4.26× | **×/÷ 6.1** |
-| measured $f_u$, same 7 | 0.0655 | 1.37× | **3.97×** | ×/÷ 6.8 |
-
-The harder input does not pay: the median is unchanged and the interval is wider.
+Neither series covers the fitted set: Ryu has no PFHpS, Argoul excludes PFBA for chromatographic contamination. Each reaches seven of the eight; their union reaches all eight. They are never combined, because a spliced series has no single provenance and the admission test could not be applied to it.
 
 
-**Predicting — the five compounds with a measured $f_u$, a class volume and a published half-life that entered no fit.**
+**Fitting — within each pair the input is the only thing that changes.**
 
-| PFAS | predicted, measured basis | predicted, derived basis | published | measured | derived |
+| basis | n | $\hat T$ | median | worst | 95% interval |
 |---|---|---|---|---|---|
-| PFPeA | 10 d | 2 d | 0.5 d | 20.3× | **4.9×** |
-| PFHxA | 24 d | 23 d | 32.0 d | 1.3× | **1.4×** |
-| PFDA | 1458 d | 764 d | 862.0 d | 1.7× | **1.1×** |
-| PFUnDA | 2150 d | 2153 d | 584.0 d | 3.7× | **3.7×** |
-| PFDoDA | 8580 d | 1596 d | 295.0 d | 29.1× | **5.4×** |
-| **median** | | | | 3.68× | 3.69× |
-| **worst** | | | | **29.1×** | **5.4×** |
+| **derived $f_u$, all 8** | 8 | 0.1589 | **1.30×** | 4.29× | ×/÷ 7.5 |
+| derived $f_u$, Argoul's 7 | 7 | 0.1561 | 1.42× | 4.52× | ×/÷ 10.0 |
+| measured, Argoul 2025 | 7 | 0.0896 | 1.47× | 4.54× | ×/÷ 10.9 |
+| derived $f_u$, Ryu's 7 | 7 | 0.1325 | 1.34× | 4.26× | ×/÷ 6.0 |
+| measured, Ryu 2024 | 7 | 0.0655 | 1.37× | 3.97× | ×/÷ 6.8 |
 
-**Why — the project's own admission test, applied to the two $f_u$ series.**
+Compare each measured row with the derived row above it, on the same compounds. The harder input does not pay in either case: the median does not improve and the interval does not narrow.
 
-| subset | n | spread of $\log_{10}$(measured ÷ derived) | verdict |
-|---|---|---|---|
-| fitted set only | 6 | 0.372 | borderline |
-| every compound with both | 11 | **0.798** | **fails** |
 
-The offset is near-constant across the compounds that are fitted and fails
-across the wider set, because **PFPeA (−0.24) and PFDoDA (−0.35) run the
-opposite way to the other nine**. Those are precisely the compounds a
-measured-$f_u$ basis would be extended to, so adopting it would graft a
-relationship across the one place it is known to break. The two bases differ
-by $\hat T$ = 0.0655 against 0.1589, a 2.4× systematic offset that cancels
-within the fitted set and does not cancel outside it.
+**Predicting — compounds with a measured $f_u$, a class volume and a published half-life that entered no fit.**
+
+| series | PFAS | pred, measured | pred, derived | published | measured | derived |
+|---|---|---|---|---|---|---|
+| Argoul | PFPeA | 8 d | 2 d | 0.5 d | 15.5× | **4.9×** |
+| Argoul | PFHxA | 33 d | 23 d | 32.0 d | 1.0× | **1.4×** |
+| Argoul | PFDA | 203 d | 764 d | 862.0 d | 4.2× | **1.1×** |
+| Argoul | PFUnDA | 39 d | 2153 d | 584.0 d | 15.1× | **3.7×** |
+| Argoul | **median / worst** | | | | 9.66× / **15.5×** | 2.54× / **4.9×** |
+| Ryu | PFPeA | 10 d | 2 d | 0.5 d | 20.3× | **4.9×** |
+| Ryu | PFHxA | 24 d | 23 d | 32.0 d | 1.3× | **1.4×** |
+| Ryu | PFDA | 1458 d | 764 d | 862.0 d | 1.7× | **1.1×** |
+| Ryu | PFUnDA | 2150 d | 2153 d | 584.0 d | 3.7× | **3.7×** |
+| Ryu | PFDoDA | 8580 d | 1596 d | 295.0 d | 29.1× | **5.4×** |
+| Ryu | **median / worst** | | | | 3.68× / **29.1×** | 3.69× / **5.4×** |
+
+A measured basis is worse out of sample for both series, and the two fail on different compounds.
+
+
+**Why — the admission test, which asks whether the offset is *constant*, not whether it is small.**
+
+A constant offset cancels into $\hat T$ and moves no prediction, however large it is. Closeness to the derived values is *not* a criterion: those come from Fischer, so closeness to them measures agreement with Fischer rather than with the truth.
+
+| series | pool | n | median | spread | verdict | driven by |
+|---|---|---|---|---|---|---|
+| Argoul 2025 | fitted set | 7 | +0.236 | 0.294 | borderline | PFBS (+0.08) to PFHpS (+0.37) |
+| Argoul 2025 | in-scope C4–C10 | 12 | +0.215 | **1.870** | **fails** | PFPeA (-0.26) to PFNS (+1.61) |
+| Argoul 2025 | every compound with both | 13 | +0.236 | **2.249** | **fails** | PFPeA (-0.26) to PFUnDA (+1.99) |
+| Ryu 2024 | fitted set | 7 | +0.332 | 0.372 | borderline | PFOS (+0.08) to PFOA (+0.45) |
+| Ryu 2024 | in-scope C4–C10 | 10 | +0.328 | **0.689** | **fails** | PFPeA (-0.24) to PFOA (+0.45) |
+| Ryu 2024 | every compound with both | 14 | +0.278 | **0.798** | **fails** | PFDoDA (-0.35) to PFOA (+0.45) |
+
+**Argoul wins on the fitted set and only there** — 0.294 log against 0.372 —
+which is why it is the primary comparator: that is the pool M2 runs on. On
+every wider pool Ryu is the better behaved (0.689 against 1.870 in scope,
+0.798 against 2.249 overall), and Argoul's in-scope failure is one compound,
+PFNS, at +1.61 log against a median of +0.21. PFNS is a C9 sulfonate, so it
+is in scope; Argoul does not flag it, and reads it as less bound than its own
+PFOS. It has no half-life and cannot enter any fit.
+
+**Both series exceed the 0.25 log threshold on every pool, so neither is
+admissible as an input**, and over the wider pools both fail on the
+long-chain compounds — precisely those a measured-$f_u$ basis would be
+extended to. Adopting one would graft a relationship across the one place it
+is known to break.
+
+**The two measured series agree with each other worse than either agrees
+with the derived values**: over the 10 compounds both report, geometric mean
+0.70× but a spread of 1.940 log, a 87-fold range. There is no settled
+measured quantity here to defer to.
 
 **The binding-derived $f_u$ therefore remains the primary input on all eight
-compounds, and the measured series remains model M2 — an independent check.**
-That check is a strong one: two inputs disagreeing by up to 2.8× per compound
-give 1.3× and 1.4×, which is evidence that the chain rather than the input is
-doing the work.
+compounds**, with Argoul as model M2 and Ryu as a second external check.
+That M1 and M2 score within 0.2× of one another on two mutually inconsistent
+$f_u$ series is evidence that the chain rather than the input is doing the
+work.
 

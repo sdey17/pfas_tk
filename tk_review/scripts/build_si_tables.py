@@ -73,7 +73,9 @@ def main():
       "$1/(1+[\\mathrm{Alb}]/K_D)$ with both in µM, "
       "$\\log K_D[\\mu M] = 4.1774 - \\log K$). "
       "$f_u^{\\mathrm{meas}}$ is the directly measured plasma unbound fraction "
-      "(Ryu et al. 2024), used only in model M2. $T_i$ is the "
+      "(Argoul et al. 2025), used only in model M2; it is reported for "
+      "seven of the eight -- Argoul excludes PFBA for chromatographic "
+      "contamination. $T_i$ is the "
       "compound-specific tubular term of equation (5); the fold error is "
       "leave-one-out under M1.\n")
     w("| PFAS | nC | class | $t_{1/2}$ (d) | half-life source | $V_d$ "
@@ -373,53 +375,148 @@ def main():
         w("*(species decomposition table unavailable: %s)*\n" % e)
 
     # ---- S8 --------------------------------------------------------------
-    w("\n## Table S8. Why the measured $f_u$ is not the primary input\n")
+    # ---- Table S8, generated from the notebook namespace ---------------
+    import math as _m
+    import statistics as _s8
+    LN2, GFR = g["LN2"], g["GFR_HUMAN"]
+    gmean, median, foldf = g["gmean"], g["median"], g["fold"]
+    tubular, fitT = g["tubular"], g["fitted_T_model"]
+    th, OBS8 = g["t_half"], g["OBS"]
+    WIDE, SCOPE14 = g["_WIDE"], g["SCOPE14"]
+    FIT_M8, FIT_RYU8 = g["FIT_M"], g["FIT_RYU"]
+    der8 = g["_derived"]
+    SER8 = (("Argoul 2025", g["fu_measured"], FIT_M8),
+            ("Ryu 2024", g["fu_ryu"], FIT_RYU8))
+
+    w("\n## Table S8. Why a measured $f_u$ is not the primary input\n")
     w("Preferring an experimentally measured unbound fraction wherever one "
       "exists, and falling back on the binding-derived value elsewhere, is "
-      "the obvious construction. It was tested and rejected. The notebook "
-      "cell *Should the measured $f_u$ be the primary input?* reproduces "
-      "all of this.\n")
-    w("\n**Fitting — same seven compounds, only the input differs.**\n")
-    w("| basis | $\\hat T$ | median | worst | 95% interval |")
-    w("|---|---|---|---|---|")
-    w("| derived $f_u$, all 8 | 0.1589 | 1.30× | 4.29× | ×/÷ 7.5 |")
-    w("| derived $f_u$, same 7 | 0.1325 | **1.34×** | 4.26× | **×/÷ 6.1** |")
-    w("| measured $f_u$, same 7 | 0.0655 | 1.37× | **3.97×** | ×/÷ 6.8 |")
-    w("\nThe harder input does not pay: the median is unchanged and the "
-      "interval is wider.\n")
-    w("\n**Predicting — the five compounds with a measured $f_u$, a class "
-      "volume and a published half-life that entered no fit.**\n")
-    w("| PFAS | predicted, measured basis | predicted, derived basis | "
-      "published | measured | derived |")
+      "the obvious construction. It was tested against **both** published "
+      "measured series and rejected for both. The notebook cell *Should a "
+      "measured $f_u$ be the primary input?* reproduces all of this.\n")
+    w("Neither series covers the fitted set: Ryu has no PFHpS, Argoul "
+      "excludes PFBA for chromatographic contamination. Each reaches seven "
+      "of the eight; their union reaches all eight. They are never "
+      "combined, because a spliced series has no single provenance and the "
+      "admission test could not be applied to it.\n")
+
+    w("\n**Fitting — within each pair the input is the only thing that "
+      "changes.**\n")
+    w("| basis | n | $\\hat T$ | median | worst | 95% interval |")
     w("|---|---|---|---|---|---|")
-    for r in (("PFPeA", 10, 2, 0.5, 20.3, 4.9), ("PFHxA", 24, 23, 32.0, 1.3, 1.4),
-              ("PFDA", 1458, 764, 862.0, 1.7, 1.1),
-              ("PFUnDA", 2150, 2153, 584.0, 3.7, 3.7),
-              ("PFDoDA", 8580, 1596, 295.0, 29.1, 5.4)):
-        w("| %s | %d d | %d d | %.1f d | %.1f× | **%.1f×** |" % r)
-    w("| **median** | | | | 3.68× | 3.69× |")
-    w("| **worst** | | | | **29.1×** | **5.4×** |")
-    w("\n**Why — the project's own admission test, applied to the two "
-      "$f_u$ series.**\n")
-    w("| subset | n | spread of $\\log_{10}$(measured ÷ derived) | verdict |")
-    w("|---|---|---|---|")
-    w("| fitted set only | 6 | 0.372 | borderline |")
-    w("| every compound with both | 11 | **0.798** | **fails** |")
+
+    def _s8row(lab, fu, pool, bold=False):
+        f = [foldf(fitT(c, fu, pool), th(c)) for c in pool]
+        r = [_m.log10(fitT(c, fu, pool) / th(c)) for c in pool]
+        tt = {6: 2.5706, 7: 2.4469, 8: 2.3646}[len(pool)]
+        iv = 10 ** (tt * _s8.pstdev(r) * _m.sqrt(1 + 1.0 / len(pool)))
+        em = "**" if bold else ""
+        w("| %s%s%s | %d | %.4f | %s%.2f×%s | %.2f× | ×/÷ %.1f |"
+          % (em, lab, em, len(pool), gmean(tubular(c, fu) for c in pool),
+             em, median(f), em, max(f), iv))
+
+    _s8row("derived $f_u$, all 8", g["fu_binding"], FIT, bold=True)
+    for lab, fu, pool in SER8:
+        _s8row("derived $f_u$, %s's %d" % (lab.split()[0], len(pool)),
+               g["fu_binding"], pool)
+        _s8row("measured, %s" % lab, fu, pool)
+    w("\nCompare each measured row with the derived row above it, on the "
+      "same compounds. The harder input does not pay in either case: the "
+      "median does not improve and the interval does not narrow.\n")
+
+    w("\n**Predicting — compounds with a measured $f_u$, a class volume and "
+      "a published half-life that entered no fit.**\n")
+    w("| series | PFAS | pred, measured | pred, derived | published | "
+      "measured | derived |")
+    w("|---|---|---|---|---|---|---|")
+    _Td8 = gmean(tubular(c, g["fu_binding"]) for c in FIT)
+    for lab, fu, pool in SER8:
+        _Tm8 = gmean(tubular(c, fu) for c in pool)
+        fm, fd = [], []
+        for c in ("PFPeA", "PFHxA", "PFDA", "PFUnDA", "PFDoDA"):
+            mv = WIDE[lab.split()[0]].get(c)
+            dv = der8(c)
+            if mv is None or dv is None or c not in OBS8:
+                continue
+            pm = LN2 * g["VD_PFCA"] / (mv * GFR * _Tm8)
+            pd_ = LN2 * g["VD_PFCA"] / (dv * GFR * _Td8)
+            ob = OBS8[c][1]
+            fm.append(foldf(pm, ob))
+            fd.append(foldf(pd_, ob))
+            w("| %s | %s | %.0f d | %.0f d | %.1f d | %.1f× | **%.1f×** |"
+              % (lab.split()[0], c, pm, pd_, ob, foldf(pm, ob),
+                 foldf(pd_, ob)))
+        w("| %s | **median / worst** | | | | %.2f× / **%.1f×** | "
+          "%.2f× / **%.1f×** |"
+          % (lab.split()[0], median(fm), max(fm), median(fd), max(fd)))
+    w("\nA measured basis is worse out of sample for both series, and the "
+      "two fail on different compounds.\n")
+
+    w("\n**Why — the admission test, which asks whether the offset is "
+      "*constant*, not whether it is small.**\n")
+    w("A constant offset cancels into $\\hat T$ and moves no prediction, "
+      "however large it is. Closeness to the derived values is *not* a "
+      "criterion: those come from Fischer, so closeness to them measures "
+      "agreement with Fischer rather than with the truth.\n")
+    w("| series | pool | n | median | spread | verdict | driven by |")
+    w("|---|---|---|---|---|---|---|")
+    SP8 = {}
+    for lab, fu, pool in SER8:
+        wm = WIDE[lab.split()[0]]
+        for pl, keys in (("fitted set", pool),
+                         ("in-scope C4–C10",
+                          [c for c in SCOPE14 if der8(c) is not None]),
+                         ("every compound with both",
+                          sorted(c for c in wm if der8(c) is not None))):
+            o = sorted((_m.log10(wm[c] / der8(c)), c) for c in keys
+                       if c in wm and der8(c) is not None)
+            sp = o[-1][0] - o[0][0]
+            SP8[(lab, pl)] = sp
+            w("| %s | %s | %d | %+.3f | %s%.3f%s | %s | %s (%+.2f) to "
+              "%s (%+.2f) |"
+              % (lab, pl, len(o), _s8.median([x for x, _ in o]),
+                 "**" if sp >= 0.6 else "", sp, "**" if sp >= 0.6 else "",
+                 "pass" if sp < 0.25 else
+                 "borderline" if sp < 0.6 else "**fails**",
+                 o[0][1], o[0][0], o[-1][1], o[-1][0]))
+    bo = sorted(c for c in set(WIDE["Argoul"]) & set(WIDE["Ryu"])
+                if der8(c) is not None)
+    ra = [_m.log10(WIDE["Ryu"][c] / WIDE["Argoul"][c]) for c in bo]
     w("""
-The offset is near-constant across the compounds that are fitted and fails
-across the wider set, because **PFPeA (−0.24) and PFDoDA (−0.35) run the
-opposite way to the other nine**. Those are precisely the compounds a
-measured-$f_u$ basis would be extended to, so adopting it would graft a
-relationship across the one place it is known to break. The two bases differ
-by $\\hat T$ = 0.0655 against 0.1589, a 2.4× systematic offset that cancels
-within the fitted set and does not cancel outside it.
+**Argoul wins on the fitted set and only there** — %.3f log against %.3f —
+which is why it is the primary comparator: that is the pool M2 runs on. On
+every wider pool Ryu is the better behaved (%.3f against %.3f in scope,
+%.3f against %.3f overall), and Argoul's in-scope failure is one compound,
+PFNS, at %+.2f log against a median of %+.2f. PFNS is a C9 sulfonate, so it
+is in scope; Argoul does not flag it, and reads it as less bound than its own
+PFOS. It has no half-life and cannot enter any fit.
+
+**Both series exceed the 0.25 log threshold on every pool, so neither is
+admissible as an input**, and over the wider pools both fail on the
+long-chain compounds — precisely those a measured-$f_u$ basis would be
+extended to. Adopting one would graft a relationship across the one place it
+is known to break.
+
+**The two measured series agree with each other worse than either agrees
+with the derived values**: over the %d compounds both report, geometric mean
+%.2f× but a spread of %.3f log, an %.0f-fold range. There is no settled
+measured quantity here to defer to.
 
 **The binding-derived $f_u$ therefore remains the primary input on all eight
-compounds, and the measured series remains model M2 — an independent check.**
-That check is a strong one: two inputs disagreeing by up to 2.8× per compound
-give 1.3× and 1.4×, which is evidence that the chain rather than the input is
-doing the work.
-""")
+compounds**, with Argoul as model M2 and Ryu as a second external check.
+That M1 and M2 score within 0.2× of one another on two mutually inconsistent
+$f_u$ series is evidence that the chain rather than the input is doing the
+work.
+""" % (SP8[("Argoul 2025", "fitted set")], SP8[("Ryu 2024", "fitted set")],
+       SP8[("Ryu 2024", "in-scope C4–C10")],
+       SP8[("Argoul 2025", "in-scope C4–C10")],
+       SP8[("Ryu 2024", "every compound with both")],
+       SP8[("Argoul 2025", "every compound with both")],
+       _m.log10(WIDE["Argoul"]["PFNS"] / der8("PFNS")),
+       _s8.median([_m.log10(WIDE["Argoul"][c] / der8(c)) for c in SCOPE14
+                   if c in WIDE["Argoul"] and der8(c) is not None]),
+       len(bo), 10 ** _s8.mean(ra), max(ra) - min(ra),
+       10 ** (max(ra) - min(ra))))
 
     OUT.write_text("\n".join(L) + "\n")
     print("wrote %s  (%d lines)" % (OUT.relative_to(HERE.parent), len(L)))
