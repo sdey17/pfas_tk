@@ -73,12 +73,22 @@ img { display: block; margin: 0 auto; max-width: 100%;
 .figpage p { text-align: left; }
 .figpage .cap { font-size: 9.5pt; color: #403e3b; margin: 10pt 0 0; }
 .figpage .cap em { font-style: normal; }
+/* table of contents, for the long working report */
+nav#TOC { page-break-after: always; }
+nav#TOC::before { content: "Contents"; display: block;
+  font-size: 15pt; font-weight: 600; margin: 0 0 10pt; }
+nav#TOC ul { list-style: none; padding-left: 0; margin: 0; }
+nav#TOC ul ul { padding-left: 14pt; }
+nav#TOC > ul > li { margin-top: 9pt; font-weight: 600; }
+nav#TOC > ul > li > ul > li { margin-top: 1pt; font-weight: 400;
+  font-size: 10pt; }
+nav#TOC a { text-decoration: none; color: #1a1a18; }
 /* the first figure page follows the figure-legend list, so it still breaks */
 h2#figures + p { margin-top: 4pt; }
 """
 
 
-def main(src, out):
+def main(src, out, toc=False):
     src, out = pathlib.Path(src), pathlib.Path(out)
     if not src.is_file():
         sys.exit(f"no such file: {src}")
@@ -118,6 +128,10 @@ def main(src, out):
     # pandoc prints the filename above the real heading, which reads as a
     # duplicate.
     cmd = ["pandoc", "--standalone", f"--mathjax={MATHJAX}", "--css", css.name]
+    if toc:
+        # depth 2 lists the parts and their sections but not the subsections,
+        # which is the level a reader navigates by in a document this long.
+        cmd += ["--toc", "--toc-depth=2"]
     if not any(l.startswith("# ") for l in body.splitlines()):
         cmd += ["--metadata", f"title={src.stem.replace('_', ' ')}"]
     cmd += [str(md.resolve()), "-o", str(html.resolve())]
@@ -138,6 +152,7 @@ def main(src, out):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    args = [a for a in sys.argv[1:] if a != "--toc"]
+    if len(args) != 2:
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    main(args[0], args[1], toc="--toc" in sys.argv[1:])
