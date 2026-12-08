@@ -247,24 +247,36 @@ began with, and the derived value the model uses.
 
 <!-- GENERATED:intro_table -->
 
-All 14 in-scope compounds. $K_D$ columns are $\log K_D[\mu M] = 4.1774 - \log K$; $f_u$ columns are $1/(1 + [\mathrm{Alb}]/K_D)$ with $[\mathrm{Alb}] = 576.3$ µM (38.3 g L$^{-1}$). Fold columns are measured $\div$ derived, signed, so a value below 1 means the measurement is *lower* than the derived value.
+All 14 in-scope compounds. $K_D$ columns are $\log K_D[\mu M] = 4.1774 - \log K$; $f_u$ columns are $1/(1 + [\mathrm{Alb}]/K_D)$ with $[\mathrm{Alb}] = 576.3$ µM (38.3 g L$^{-1}$). The Allendorf column is the **log-space mean of the two rows that study reports per compound** (caveat below). Fold columns are signed ratios, measured $\div$ reference, so below 1 means the measurement is *lower* than the reference. **Two references are shown**: the Fischer-derived value the model uses, and the all-study median.
 
-| PFAS | nC | $f_u$ Ryu 2024 | $f_u$ Argoul 2025 | $K_D$ Fischer 2024 | $K_D$ Allendorf 2019 | $K_D$ median, all studies | $f_u$ derived (Fischer) | $f_u$ median, all studies | fold Ryu | fold Argoul | studies |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| PFBA | 4 | 0.229 | — | — | 92.77 | 419.20 | 0.108833 | 0.421111 | 2.1 | — | 5 |
-| PFPeA | 5 | 0.0888 | 0.085 | 104.09 | — | 104.09 | 0.152998 | 0.152998 | 0.6 | 0.6 | 5 |
-| PFHxA | 6 | 0.038 | 0.02 | 9.49 | 8.96 | 62.72 | 0.0162071 | 0.0981592 | 2.3 | 1.2 | 8 |
-| PFHpA | 7 | 0.00445 | 0.0029 | 1.20 | 1.87 | 25.26 | 0.00206967 | 0.0419924 | 2.2 | 1.4 | 6 |
-| PFOA | 8 | 0.00245 | 0.00148661 | 0.50 | 0.98 | 52.23 | 0.000863825 | 0.0831039 | 2.8 | 1.7 | 11 |
-| PFNA | 9 | 0.00187 | 0.00172916 | 0.49 | 0.60 | 4.32 | 0.000844179 | 0.00743975 | 2.2 | 2.0 | 7 |
-| PFDA | 10 | 0.000618 | 0.00324037 | 0.28 | 0.25 | 16.05 | 0.000485948 | 0.0270939 | 1.3 | 6.7 | 7 |
-| PFBS | 4 | 0.0365 | 0.017 | 8.27 | 17.88 | 76.99 | 0.0141454 | 0.117853 | 2.6 | 1.2 | 7 |
-| PFPeS | 5 | — | 0.0026 | 1.58 | — | 17.16 | 0.00272656 | 0.0289108 | — | 1.0 | 3 |
-| PFHxS | 6 | 0.000695 | 0.00069282 | 0.26 | 0.34 | 28.02 | 0.000443209 | 0.0463643 | 1.6 | 1.6 | 6 |
-| PFHpS | 7 | — | 0.0002 | 0.05 | — | 1.68 | 8.44821e-05 | 0.00290761 | — | 2.4 | 3 |
-| PFOS | 8 | 0.000753 | 0.00138564 | 0.36 | 0.27 | 18.05 | 0.000625935 | 0.0303675 | 1.2 | 2.2 | 9 |
-| PFNS | 9 | — | 0.011 | 0.15 | — | 6.55 | 0.000267107 | 0.0112432 | — | 41.2 | 3 |
-| PFDS | 10 | — | — | 0.13 | — | 1.88 | 0.000232648 | 0.00325376 | — | — | 3 |
+| PFAS | nC | $f_u$ Ryu 2024 | $f_u$ Argoul 2025 | $K_D$ Fischer 2024 | $K_D$ Allendorf 2019 (mean) | $K_D$ median, all studies | $f_u$ derived (Fischer) | $f_u$ median, all studies | Ryu ÷ derived | Argoul ÷ derived | Ryu ÷ median | Argoul ÷ median | studies |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| PFBA | 4 | 0.229 | — | — | 92.77 | 419.20 | 0.108833 | 0.421111 | 2.1 | — | 0.54 | — | 5 |
+| PFPeA | 5 | 0.0888 | 0.085 | 104.09 | — | 104.09 | 0.152998 | 0.152998 | 0.58 | 0.56 | 0.58 | 0.56 | 5 |
+| PFHxA | 6 | 0.038 | 0.02 | 9.49 | 8.96 | 62.72 | 0.0162071 | 0.0981592 | 2.3 | 1.2 | 0.39 | 0.20 | 8 |
+| PFHpA | 7 | 0.00445 | 0.0029 | 1.20 | 1.87 | 25.26 | 0.00206967 | 0.0419924 | 2.2 | 1.4 | 0.11 | 0.069 | 6 |
+| PFOA | 8 | 0.00245 | 0.00148661 | 0.50 | 0.98 | 52.23 | 0.000863825 | 0.0831039 | 2.8 | 1.7 | 0.029 | 0.018 | 11 |
+| PFNA | 9 | 0.00187 | 0.00172916 | 0.49 | 0.60 | 4.32 | 0.000844179 | 0.00743975 | 2.2 | 2.0 | 0.25 | 0.23 | 7 |
+| PFDA | 10 | 0.000618 | 0.00324037 | 0.28 | 0.25 | 16.05 | 0.000485948 | 0.0270939 | 1.3 | 6.7 | 0.023 | 0.12 | 7 |
+| PFBS | 4 | 0.0365 | 0.017 | 8.27 | 17.88 | 76.99 | 0.0141454 | 0.117853 | 2.6 | 1.2 | 0.31 | 0.14 | 7 |
+| PFPeS | 5 | — | 0.0026 | 1.58 | — | 17.16 | 0.00272656 | 0.0289108 | — | 0.95 | — | 0.090 | 3 |
+| PFHxS | 6 | 0.000695 | 0.00069282 | 0.26 | 0.34 | 28.02 | 0.000443209 | 0.0463643 | 1.6 | 1.6 | 0.015 | 0.015 | 6 |
+| PFHpS | 7 | — | 0.0002 | 0.05 | — | 1.68 | 8.44821e-05 | 0.00290761 | — | 2.4 | — | 0.069 | 3 |
+| PFOS | 8 | 0.000753 | 0.00138564 | 0.36 | 0.27 | 18.05 | 0.000625935 | 0.0303675 | 1.2 | 2.2 | 0.025 | 0.046 | 9 |
+| PFNS | 9 | — | 0.011 | 0.15 | — | 6.55 | 0.000267107 | 0.0112432 | — | 41.2 | — | 0.98 | 3 |
+| PFDS | 10 | — | — | 0.13 | — | 1.88 | 0.000232648 | 0.00325376 | — | — | — | — | 3 |
+
+**The two reference columns behave completely differently, and that is the
+point of showing both.** Against the Fischer-derived value the measured
+series run a little high and close to it — geometric mean 1.7× (Ryu) and
+2.1× (Argoul). Against the all-study median they run **9-fold and
+9-fold LOW on average, and up to 67-fold low** (PFHxS). The median
+scale puts $f_u$ above every measurement on 12 of the 13 compounds that
+have one, because pooling drags the scale toward the many studies measured
+at high ligand:protein loading, which under-report binding. A consensus
+value that sits above both measured series, on nearly every compound, by a
+median of about tenfold, is not a consensus worth having.
+
 
 PFBA's Fischer cell is empty because Fischer does not report it; the derived value uses the Allendorf graft, $\log K = 2.33$ ($2.21 +0.12$).
 

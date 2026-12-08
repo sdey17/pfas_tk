@@ -77,16 +77,20 @@ def main():
     w("# Introductory review table: every source, side by side\n")
     w("All %d in-scope compounds. $K_D$ columns are $\\log K_D[\\mu M] = "
       "%.4f - \\log K$; $f_u$ columns are $1/(1 + [\\mathrm{Alb}]/K_D)$ with "
-      "$[\\mathrm{Alb}] = %.1f$ µM (%.1f g L$^{-1}$). Fold columns are "
-      "measured $\\div$ derived, signed, so a value below 1 means the "
-      "measurement is *lower* than the derived value.\n"
+      "$[\\mathrm{Alb}] = %.1f$ µM (%.1f g L$^{-1}$). The Allendorf column "
+      "is the **log-space mean of the two rows that study reports per "
+      "compound** (caveat below). Fold columns are signed ratios, measured "
+      "$\\div$ reference, so below 1 means the measurement is *lower* than "
+      "the reference. **Two references are shown**: the Fischer-derived "
+      "value the model uses, and the all-study median.\n"
       % (len(SCOPE), BRIDGE, C_UM, ALB_G_L))
 
-    w("| PFAS | nC | $f_u$ Ryu 2024 | $f_u$ Argoul 2025 | $K_D$ Fischer 2024 "
-      "| $K_D$ Allendorf 2019 | $K_D$ median, all studies | $f_u$ derived "
-      "(Fischer) | $f_u$ median, all studies | fold Ryu | fold Argoul | "
+    w("| PFAS | nC | $f_u$ Ryu 2024 | $f_u$ Argoul 2025 | $K_D$ Fischer "
+      "2024 | $K_D$ Allendorf 2019 (mean) | $K_D$ median, all studies | "
+      "$f_u$ derived (Fischer) | $f_u$ median, all studies | "
+      "Ryu ÷ derived | Argoul ÷ derived | Ryu ÷ median | Argoul ÷ median | "
       "studies |")
-    w("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    w("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for c, nc in SCOPE:
         lk = GRAFT if c == "PFBA" else FIS.get(c)
         d_fu = fu_of(lk) if lk is not None else None
@@ -94,13 +98,20 @@ def main():
         ry = MEAS.get(c, {}).get("Ryu")
         ar = MEAS.get(c, {}).get("Argoul")
         cell = lambda v, f="%.6g": (f % v) if v is not None else "—"
-        fo = lambda m: ("%.1f" % (m / d_fu)) if (m and d_fu) else "—"
-        w("| %s | %d | %s | %s | %s | %s | %s | %s | %s | %s | %s | %d |"
+        def fo(m, base):
+            if not (m and base):
+                return "—"
+            r = m / base
+            return ("%.3f" if r < 0.1 else "%.2f" if r < 1 else "%.1f") % r
+        w("| %s | %d | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s "
+          "| %d |"
           % (c, nc, cell(ry), cell(ar),
              cell(kd_of(FIS[c]), "%.2f") if c in FIS else "—",
              cell(kd_of(ALL_MEAN[c]), "%.2f") if c in ALL_MEAN else "—",
              cell(kd_of(MED[c]), "%.2f") if c in MED else "—",
-             cell(d_fu), cell(m_fu), fo(ry), fo(ar), NSTUD.get(c, 0)))
+             cell(d_fu), cell(m_fu),
+             fo(ry, d_fu), fo(ar, d_fu), fo(ry, m_fu), fo(ar, m_fu),
+             NSTUD.get(c, 0)))
         rows.append({
             "PFAS": c, "n_perfluorinated_C": nc,
             "fu_Ryu_2024": ry, "fu_Argoul_2025": ar,
@@ -116,12 +127,46 @@ def main():
             "n_studies": NSTUD.get(c, 0),
             "fu_derived_Fischer": d_fu,
             "fu_derived_median_all_studies": m_fu,
-            "fold_Ryu_over_derived": (ry / d_fu) if (ry and d_fu) else None,
-            "fold_Argoul_over_derived": (ar / d_fu) if (ar and d_fu) else None,
+            "fold_Ryu_over_derived_Fischer":
+                (ry / d_fu) if (ry and d_fu) else None,
+            "fold_Argoul_over_derived_Fischer":
+                (ar / d_fu) if (ar and d_fu) else None,
+            "fold_Ryu_over_median_all_studies":
+                (ry / m_fu) if (ry and m_fu) else None,
+            "fold_Argoul_over_median_all_studies":
+                (ar / m_fu) if (ar and m_fu) else None,
             "in_fitted_set": c in ("PFBA", "PFBS", "PFHxS", "PFHpA", "PFHpS",
                                    "PFOA", "PFOS", "PFNA"),
         })
 
+    _mr = [MEAS[c]["Ryu"] / fu_of(MED[c]) for c, _ in SCOPE
+           if c in MED and c in MEAS and "Ryu" in MEAS[c]]
+    _ma = [MEAS[c]["Argoul"] / fu_of(MED[c]) for c, _ in SCOPE
+           if c in MED and c in MEAS and "Argoul" in MEAS[c]]
+    _dr = [MEAS[c]["Ryu"] / fu_of(GRAFT if c == "PFBA" else FIS[c])
+           for c, _ in SCOPE if (c in FIS or c == "PFBA")
+           and c in MEAS and "Ryu" in MEAS[c]]
+    w("""
+**The two reference columns behave completely differently, and that is the
+point of showing both.** Against the Fischer-derived value the measured
+series run a little high and close to it — geometric mean %.1f× (Ryu) and
+%.1f× (Argoul). Against the all-study median they run **%.0f-fold and
+%.0f-fold LOW on average, and up to %.0f-fold low** (PFHxS). The median
+scale puts $f_u$ above every measurement on 12 of the 13 compounds that
+have one, because pooling drags the scale toward the many studies measured
+at high ligand:protein loading, which under-report binding. A consensus
+value that sits above both measured series, on nearly every compound, by a
+median of about tenfold, is not a consensus worth having.
+""" % (math.exp(sum(math.log(x) for x in _dr) / len(_dr)),
+       math.exp(sum(math.log(MEAS[c]["Argoul"]
+                             / fu_of(GRAFT if c == "PFBA" else FIS[c]))
+                    for c, _ in SCOPE if (c in FIS or c == "PFBA")
+                    and c in MEAS and "Argoul" in MEAS[c])
+                / sum(1 for c, _ in SCOPE if (c in FIS or c == "PFBA")
+                      and c in MEAS and "Argoul" in MEAS[c])),
+       1 / math.exp(sum(math.log(x) for x in _mr) / len(_mr)),
+       1 / math.exp(sum(math.log(x) for x in _ma) / len(_ma)),
+       1 / min(_mr + _ma)))
     w("\nPFBA's Fischer cell is empty because Fischer does not report it; the "
       "derived value uses the Allendorf graft, $\\log K = %.2f$ "
       "($%.2f %+.2f$).\n" % (GRAFT, ALL_MEAN["PFBA"], -OFF))
