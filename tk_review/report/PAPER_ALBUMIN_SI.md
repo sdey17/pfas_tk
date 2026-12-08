@@ -16,17 +16,17 @@ $f_u^{\mathrm{bind}}$ is derived from the albumin partition coefficient by $f_u 
 
 | PFAS | nC | class | $t_{1/2}$ (d) | half-life source | $V_d$ (mL/kg) | $V_d$ basis | log $K$ | $f_u^{\mathrm{bind}}$ | $f_u^{\mathrm{meas}}$ | $CL$ (mL/kg·d) | $s_i$ | $T_i$ | M1 fold |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| PFBA | 4 | PFCA | 3.0 | Chang 2008 PFBA workers | 170 | PFCA class default (C8-calibrated) | 2.52 | 0.073087 | — | 39.2783 | 1.00 | 0.2692 | 1.77× |
-| PFBS | 4 | PFSA | 43.8 | Xu 2020 Arvidsjaur airport | 250 | primate surrogate | 3.26 | 0.014145 | 0.017000 | 3.9563 | 1.00 | 0.1401 | 1.18× |
-| PFPeS | 5 | PFCA | 230.1 | Xu 2020 Arvidsjaur airport | 230 | PFSA class default | 3.98 | 0.002727 | 0.002600 | 0.6928 | 1.00 | 0.1273 | 1.31× |
-| PFHxS | 6 | PFSA | 1968.7 | Batzella 2024 Veneto | 290 | fitted, human population | 4.77 | 0.000443 | 0.000693 | 0.1021 | 1.00 | 0.1154 | 1.47× |
-| PFHpA | 7 | PFCA | 62.1 | Xu 2020 Arvidsjaur airport | 170 | calibrated for PFOA, applied to PFHpA by convention | 4.10 | 0.002070 | 0.002900 | 1.8975 | 1.00 | 0.4592 | 3.23× |
-| PFHpS | 7 | PFSA | 1661.9 **(weak)** | Li 2022 Ronneby | 230 | PFSA class default | 5.49 | 0.000084 | 0.000200 | 0.0959 | 1.00 | 0.5687 | 4.10× |
-| PFOA | 8 | PFCA | 986.2 | Li 2017e / Li 2018c | 430 | fitted, human population | 4.48 | 0.000864 | 0.001487 | 0.3022 | 0.83 | 0.1460 | 1.07× |
-| PFOS | 8 | PFSA | 1241.8 | Li 2018c | 320 | fitted, human population | 4.62 | 0.000626 | 0.001386 | 0.1786 | 1.00 | 0.1429 | 1.15× |
-| PFNA | 9 | PFCA | 1285.7 | Yu 2021 New Jersey | 190 | fitted, human population | 4.49 | 0.000844 | 0.001729 | 0.1024 | 0.42 | 0.0256 | 3.36× |
+| PFBA | 4 | PFCA | 3.0 | Chang 2008 PFBA workers | 132 | human, Vd = D_abs/C0 from a known oral dose, n=1; replaces the PFCA class default of 170 | 2.52 | 0.073087 | — | 30.4985 | 1.00 | 0.2090 | 1.53× |
+| PFBS | 4 | PFSA | 43.8 | Xu 2020 Arvidsjaur airport | 137 | human, Vd = D_abs/C0, n=1; replaces the cynomolgus macaque value of 250 (Olsen 2009) | 3.26 | 0.014145 | 0.017000 | 2.1681 | 1.00 | 0.0768 | 2.01× |
+| PFPeS | 5 | PFCA | 230.1 | Xu 2020 Arvidsjaur airport | 230 | PFSA class default | 3.98 | 0.002727 | 0.002600 | 0.6928 | 1.00 | 0.1273 | 1.14× |
+| PFHxS | 6 | PFSA | 1968.7 | Batzella 2024 Veneto | 290 | fitted, human population | 4.77 | 0.000443 | 0.000693 | 0.1021 | 1.00 | 0.1154 | 1.27× |
+| PFHpA | 7 | PFCA | 62.1 | Xu 2020 Arvidsjaur airport | 128 | human, Vd = D_abs/C0, n=1; replaces PFOA's Thompson value of 170 applied by convention | 4.10 | 0.002070 | 0.002900 | 1.4287 | 1.00 | 0.3457 | 2.70× |
+| PFHpS | 7 | PFSA | 1661.9 **(weak)** | Li 2022 Ronneby | 230 | PFSA class default | 5.49 | 0.000084 | 0.000200 | 0.0959 | 1.00 | 0.5687 | 4.73× |
+| PFOA | 8 | PFCA | 986.2 | Li 2017e / Li 2018c | 430 | fitted, human population | 4.48 | 0.000864 | 0.001487 | 0.3022 | 0.83 | 0.1460 | 1.23× |
+| PFOS | 8 | PFSA | 1241.8 | Li 2018c | 320 | fitted, human population | 4.62 | 0.000626 | 0.001386 | 0.1786 | 1.00 | 0.1429 | 1.00× |
+| PFNA | 9 | PFCA | 1285.7 | Yu 2021 New Jersey | 190 | fitted, human population | 4.49 | 0.000844 | 0.001729 | 0.1024 | 0.42 | 0.0256 | 2.91× |
 
-$\hat T$ = 0.1621 (95% CI 0.090–0.293). $\sigma$ = 0.3336. Median leave-one-out fold error 1.47×, worst 4.10×; 95% prediction interval ×/÷ 6.5.
+$\hat T$ = 0.1428 (95% CI 0.080–0.256). $\sigma$ = 0.3306. Median leave-one-out fold error 1.53×, worst 4.73×; 95% prediction interval ×/÷ 6.4.
 
 
 ## Table S2. Unbound fractions for compounds with binding data but no applicable class volume
@@ -53,9 +53,9 @@ The full version of Figure 1. Ordered by number of fitted parameters, then by me
 |---|---|---|---|---|
 | NULL | 0 | 5.6× | 162.7× | nothing |
 | M0 | 0 | 7.0× | 16.5× | log $K$, $V_d$ |
-| **M1** | 1 | **1.5×** | 4.1× | log $K$, $V_d$ |
-| M2 | 1 | 1.5× | 4.2× | measured $f_u$, $V_d$ |
-| M3 | 2 | 1.8× | 3.6× | log $K$, $V_d$ |
+| M2 | 1 | 1.5× | 3.7× | measured $f_u$, $V_d$ |
+| **M1** | 1 | **1.5×** | 4.7× | log $K$, $V_d$ |
+| M3 | 2 | 1.8× | 4.1× | log $K$, $V_d$ |
 | QK1 | 2 | 2.0× | 8.1× | log $K$ |
 | QS1 | 2 | 3.9× | 34.9× | structure |
 | QK2 | 3 | 2.3× | 9.6× | log $K$ |
@@ -121,7 +121,7 @@ A donor source may contribute values to the target series only if its offset fro
 | renal $CL$, 4 compounds | 0.029–0.088 mL/kg·d | OEHHA, EPA, EFSA, NHDES | from paired urine and serum: needs no dose, $V_d$ or half-life |
 | selected $CL$, PFOA/PFOS | 0.28 / 0.39 mL/kg·d | OEHHA PHG Table 4.9.3 | an external **check**, not an input |
 | chain-length scope | C4–C10 | scope decision | straight-chain PFCA and PFSA; 14 compounds, 8 with a half-life |
-| $\sigma$ of $\log_{10} T$ | 0.334 log | leave-one-out | with $t_7$ and $(1+1/n)$ gives the 95% interval, a factor of 6.5 |
+| $\sigma$ of $\log_{10} T$ | 0.331 log | leave-one-out | with $t_7$ and $(1+1/n)$ gives the 95% interval, a factor of 6.4 |
 
 **Three quantities are deliberately *not* inputs.** Abraham's half-lives and his $V_d$ (his series fails the scale test at 0.47 and 0.37 log; only his GFR and route split are used, and the route split is a ratio so his scale cancels from it). OEHHA's selected clearances (held back as an external check: PFOA corroborates at 1.08×, PFOS disagrees at 2.18×, both reported). Any animal value, except where an agency adopted one for humans and said so — PFBS, macaque — which is flagged in Table S1.
 
@@ -206,11 +206,11 @@ Neither series covers the fitted set: Ryu has no PFHpS, Argoul excludes PFBA for
 
 | basis | n | $\hat T$ | median | worst | 95% interval |
 |---|---|---|---|---|---|
-| **derived $f_u$, all 9** | 9 | 0.1621 | **1.47×** | 4.10× | ×/÷ 6.5 |
-| derived $f_u$, Argoul's 8 | 8 | 0.1521 | 1.30× | 4.51× | ×/÷ 7.7 |
-| measured, Argoul 2025 | 8 | 0.0942 | 1.51× | 4.24× | ×/÷ 8.2 |
-| derived $f_u$, Ryu's 7 | 7 | 0.1402 | 1.26× | 3.99× | ×/÷ 6.7 |
-| measured, Ryu 2024 | 7 | 0.0655 | 1.37× | 3.97× | ×/÷ 6.8 |
+| **derived $f_u$, all 9** | 9 | 0.1428 | **1.53×** | 4.73× | ×/÷ 6.4 |
+| derived $f_u$, Argoul's 8 | 8 | 0.1362 | 1.61× | 5.12× | ×/÷ 7.7 |
+| measured, Argoul 2025 | 8 | 0.0843 | 1.53× | 3.73× | ×/÷ 7.4 |
+| derived $f_u$, Ryu's 7 | 7 | 0.1192 | 1.67× | 3.46× | ×/÷ 5.8 |
+| measured, Ryu 2024 | 7 | 0.0557 | 2.08× | 3.45× | ×/÷ 6.9 |
 
 Compare each measured row with the derived row above it, on the same compounds. The harder input does not pay in either case: the median does not improve and the interval does not narrow.
 
@@ -219,17 +219,17 @@ Compare each measured row with the derived row above it, on the same compounds. 
 
 | series | PFAS | pred, measured | pred, derived | published | measured | derived |
 |---|---|---|---|---|---|---|
-| Argoul | PFPeA | 7 d | 2 d | 0.5 d | 14.7× | **4.8×** |
-| Argoul | PFHxA | 31 d | 22 d | 32.0 d | 1.0× | **1.4×** |
-| Argoul | PFDA | 203 d | 749 d | 862.0 d | 4.2× | **1.2×** |
-| Argoul | PFUnDA | 37 d | 2111 d | 584.0 d | 15.8× | **3.6×** |
-| Argoul | **median / worst** | | | | 9.49× / **15.8×** | 2.52× / **4.8×** |
-| Ryu | PFPeA | 10 d | 2 d | 0.5 d | 20.3× | **4.8×** |
-| Ryu | PFHxA | 24 d | 22 d | 32.0 d | 1.3× | **1.4×** |
-| Ryu | PFDA | 1458 d | 749 d | 862.0 d | 1.7× | **1.2×** |
-| Ryu | PFUnDA | 2150 d | 2111 d | 584.0 d | 3.7× | **3.6×** |
-| Ryu | PFDoDA | 8580 d | 1565 d | 295.0 d | 29.1× | **5.3×** |
-| Ryu | **median / worst** | | | | 3.68× / **29.1×** | 3.61× / **5.3×** |
+| Argoul | PFPeA | 8 d | 3 d | 0.5 d | 16.5× | **5.4×** |
+| Argoul | PFHxA | 35 d | 25 d | 32.0 d | 1.1× | **1.3×** |
+| Argoul | PFDA | 227 d | 850 d | 862.0 d | 3.8× | **1.0×** |
+| Argoul | PFUnDA | 41 d | 2396 d | 584.0 d | 14.2× | **4.1×** |
+| Argoul | **median / worst** | | | | 8.99× / **16.5×** | 2.68× / **5.4×** |
+| Ryu | PFPeA | 12 d | 3 d | 0.5 d | 23.9× | **5.4×** |
+| Ryu | PFHxA | 28 d | 25 d | 32.0 d | 1.1× | **1.3×** |
+| Ryu | PFDA | 1715 d | 850 d | 862.0 d | 2.0× | **1.0×** |
+| Ryu | PFUnDA | 2530 d | 2396 d | 584.0 d | 4.3× | **4.1×** |
+| Ryu | PFDoDA | 10095 d | 1776 d | 295.0 d | 34.2× | **6.0×** |
+| Ryu | **median / worst** | | | | 4.33× / **34.2×** | 4.10× / **6.0×** |
 
 A measured basis is worse out of sample for both series, and the two fail on different compounds.
 
@@ -277,9 +277,9 @@ work.
 
 The curated albumin collection holds 288 rows from 20 studies. Two of them cover all 14 in-scope compounds where Fischer covers 13, so the choice is not made on coverage. Every column below is intrinsic to the candidate study: none asks whether it agrees with Fischer.
 
-In-scope observed half-lives span 3 d to 1969 d, a **656-fold range**. Because $\hat T$ is one shared number it multiplies every compound equally and cannot stretch a compressed scale, so the inputs must supply that spread — but $f_u$ need not supply all of it. $V_d$ spans 2.5× and the route split 2.4×, so the requirement is $\mathrm{range}(t_{1/2})/[\mathrm{range}(V_d)\cdot\mathrm{range}(1/s)] = $ **109×**, not 656×. (An earlier version used the raw half-life range, which overstated the requirement about sixfold.)
+In-scope observed half-lives span 3 d to 1969 d, a **656-fold range**. Because $\hat T$ is one shared number it multiplies every compound equally and cannot stretch a compressed scale, so the inputs must supply that spread — but $f_u$ need not supply all of it. $V_d$ spans 3.4× and the route split 2.4×, so the requirement is $\mathrm{range}(t_{1/2})/[\mathrm{range}(V_d)\cdot\mathrm{range}(1/s)] = $ **82×**, not 656×. (An earlier version used the raw half-life range, which overstated the requirement about sixfold.)
 
-| study | in scope | log $K$ span | implied $f_u$ span | reaches 109×? | ligand:protein | × physiological | chain inversions |
+| study | in scope | log $K$ span | implied $f_u$ span | reaches 82×? | ligand:protein | × physiological | chain inversions |
 |---|---|---|---|---|---|---|---|
 | **Fischer 2024** | 13 | 3.33 | **1811×** | **yes** | 0.004 | 60× | 1 |
 | Chen 2025 | 14 | 1.95 | 79× | no | 2 | 29827× | 4 |
@@ -289,8 +289,8 @@ In-scope observed half-lives span 3 d to 1969 d, a **656-fold range**. Because $
 | Starnes 2025 | 10 | 0.76 | 2× | no | — | — | 2 |
 | Starnes 2024 | 5 | 0.58 | 2× | no | 23.08 | 344152× | 0 |
 
-**Only Fischer 2024 clears the arithmetic requirement** (1811× against the 109×
-needed). Chen and Li are short by 1.4× and 4.6× before any parameter is
+**Only Fischer 2024 clears the arithmetic requirement** (1811× against the 82×
+needed). Chen and Li are short by 1.0× and 3.5× before any parameter is
 fitted — narrower margins than the raw half-life range would suggest, and
 consistent with the head-to-head in Table S10, where Chen's worst case
 lands within 11 per cent of Fischer's.
@@ -319,41 +319,41 @@ One model, one set of targets, one set of volumes; the only thing that changes i
 
 | PFAS | observed | Fischer 2024 | Chen 2025 | Li 2021 |
 |---|---|---|---|---|
-| PFBS | 44 d | **1.1×** | 3.5× | 7.2× |
-| PFPeS | 230 d | **1.2×** | 2.3× | 1.4× |
-| PFHxS | 1969 d | 1.4× | **1.1×** | 3.4× |
-| PFHpA | 62 d | **3.5×** | 4.3× | 34.1× |
-| PFHpS | 1662 d | 4.5× | **1.6×** | 9.0× |
-| PFOA | 986 d | **1.1×** | 1.4× | 1.2× |
-| PFOS | 1242 d | **1.1×** | 2.4× | 3.3× |
-| PFNA | 1286 d | 3.2× | 4.2× | **1.4×** |
-| **median** | | 1.3× | 2.4× | 3.4× |
-| **worst** | | 4.5× | 4.3× | 34.1× |
-| **geometric mean** | | 1.8× | 2.3× | 4.0× |
-| **$T_i$ spread** | | 1.35 log | 1.43 log | 2.18 log |
+| PFBS | 44 d | **1.9×** | 2.0× | 4.1× |
+| PFPeS | 230 d | **1.1×** | 2.0× | 1.6× |
+| PFHxS | 1969 d | 1.2× | **1.0×** | 3.0× |
+| PFHpA | 62 d | **2.9×** | 3.5× | 28.0× |
+| PFHpS | 1662 d | 5.1× | **1.4×** | 7.9× |
+| PFOA | 986 d | **1.3×** | 1.6× | 1.3× |
+| PFOS | 1242 d | **1.1×** | 2.8× | 2.9× |
+| PFNA | 1286 d | 2.8× | 3.7× | **1.3×** |
+| **median** | | 1.6× | 2.0× | 3.0× |
+| **worst** | | 5.1× | 3.7× | 28.0× |
+| **geometric mean** | | 1.9× | 2.1× | 3.5× |
+| **$T_i$ spread** | | 1.35 log | 1.30 log | 2.05 log |
 
 **Set B — all 9 fitted, each study using its own PFBA (Fischer's is the Allendorf graft).** Observed half-lives span 656-fold.
 
 | PFAS | observed | Fischer 2024 | Chen 2025 | Li 2021 |
 |---|---|---|---|---|
-| PFBA | 3 d | **1.8×** | 6.1× | 19.1× |
-| PFBS | 44 d | **1.2×** | 2.7× | 4.8× |
-| PFPeS | 230 d | 1.3× | 2.9× | **1.0×** |
-| PFHxS | 1969 d | 1.5× | **1.4×** | 4.8× |
-| PFHpA | 62 d | **3.2×** | 3.3× | 22.3× |
-| PFHpS | 1662 d | 4.1× | **2.0×** | 12.6× |
-| PFOA | 986 d | **1.1×** | 1.1× | 1.2× |
-| PFOS | 1242 d | **1.2×** | 1.9× | 4.7× |
-| PFNA | 1286 d | 3.4× | 5.1× | **2.0×** |
-| **median** | | 1.5× | 2.7× | 4.8× |
-| **worst** | | 4.1× | 6.1× | 22.3× |
-| **geometric mean** | | 1.8× | 2.6× | 4.9× |
-| **$T_i$ spread** | | 1.35 log | 1.66 log | 2.18 log |
+| PFBA | 3 d | **1.5×** | 5.3× | 16.6× |
+| PFBS | 44 d | 2.0× | **1.6×** | 2.8× |
+| PFPeS | 230 d | **1.1×** | 2.5× | 1.1× |
+| PFHxS | 1969 d | 1.3× | **1.2×** | 4.2× |
+| PFHpA | 62 d | **2.7×** | 2.8× | 18.7× |
+| PFHpS | 1662 d | 4.7× | **1.7×** | 10.9× |
+| PFOA | 986 d | 1.2× | 1.3× | **1.1×** |
+| PFOS | 1242 d | **1.0×** | 2.2× | 4.1× |
+| PFNA | 1286 d | 2.9× | 4.4× | **1.8×** |
+| **median** | | 1.5× | 2.2× | 4.1× |
+| **worst** | | 4.7× | 5.3× | 18.7× |
+| **geometric mean** | | 1.8× | 2.3× | 4.1× |
+| **$T_i$ spread** | | 1.35 log | 1.55 log | 2.05 log |
 
 **The ranking holds on both sets, but the margin over Chen is narrower than
 the span comparison in Table S9 implies**, and it is concentrated in PFBA.
-On set A, Chen's worst case is within -5% of Fischer's; on set B, PFBA
-alone runs 1.8× (Fischer), 6.1× (Chen) and 19.1× (Li). PFBA's half-life is
+On set A, Chen's worst case is within -27% of Fischer's; on set B, PFBA
+alone runs 1.5× (Fischer), 5.3× (Chen) and 16.6× (Li). PFBA's half-life is
 15× shorter than anything else in the set, so it is the only compound that
 needs the far end of the scale — which is where a compressed scale fails.
 A short span is a necessary condition for failure, not a sufficient one.
@@ -361,9 +361,9 @@ A short span is a necessary condition for failure, not a sufficient one.
 **Li fails for a second and independent reason.** It assigns PFHpA a higher
 log $K$ (3.71) than PFHxS (3.17), PFOS (2.92) and PFHpS (2.81) — a
 chain-length inversion that no value of $\hat T$ can rescue — and misses
-PFHpA by 22×.
+PFHpA by 19×.
 
-**Chen predicts PFHpS better than Fischer does** (1.6× against 4.5×, from
+**Chen predicts PFHpS better than Fischer does** (1.4× against 5.1×, from
 log $K$ 3.95 against 5.49). That is the fourth independent indication that
 Fischer's PFHpS is the wrong entry, alongside its breaking Fischer's own
 chain-length progression, its being Fischer's second-largest bovine/human
@@ -377,23 +377,23 @@ Same model throughout (M1, leave-one-out, one fitted $\hat T$); only the log $K$
 
 | scale | median | worst | geomean | $f_u$ span |
 |---|---|---|---|---|
-| **Fischer only** | 1.47× | 4.10× | 1.82× | 865× |
-| mean log $K$, all | 3.32× | 6.62× | 3.38× | 205× |
-| median log $K$, all | 2.72× | 8.23× | 3.28× | 145× |
-| mean $K$, linear | 1.92× | 5.07× | 1.93× | 978× |
-| mean log $K$, offsets removed | 3.14× | 15.38× | 3.06× | 25× |
+| **Fischer only** | 1.53× | 4.73× | 1.81× | 865× |
+| mean log $K$, all | 3.08× | 5.74× | 2.99× | 205× |
+| median log $K$, all | 2.95× | 7.14× | 2.89× | 145× |
+| mean $K$, linear | 1.77× | 5.85× | 1.91× | 978× |
+| mean log $K$, offsets removed | 2.06× | 13.34× | 2.53× | 25× |
 
 | PFAS | observed | Fischer only | mean log $K$, all | median log $K$, all | mean $K$, linear | mean log $K$, offsets removed |
 |---|---|---|---|---|---|---|
-| PFBA | 3 d | 1.8× | 6.6× | 8.2× | 1.9× | 15.4× |
-| PFBS | 44 d | 1.2× | 1.7× | 2.6× | 1.1× | 3.1× |
-| PFPeS | 230 d | 1.3× | 3.6× | 1.8× | 1.1× | 1.3× |
-| PFHxS | 1969 d | 1.5× | 5.2× | 8.2× | 2.1× | 3.2× |
-| PFHpA | 62 d | 3.2× | 3.3× | 3.6× | 3.1× | 5.3× |
-| PFHpS | 1662 d | 4.1× | 3.0× | 2.6× | 5.1× | 1.5× |
-| PFOA | 986 d | 1.1× | 2.5× | 4.8× | 1.2× | 1.7× |
-| PFOS | 1242 d | 1.2× | 3.6× | 2.7× | 2.0× | 2.4× |
-| PFNA | 1286 d | 3.4× | 3.0× | 1.2× | 1.9× | 3.6× |
+| PFBA | 3 d | 1.5× | 5.7× | 7.1× | 1.7× | 13.3× |
+| PFBS | 44 d | 2.0× | 1.0× | 1.5× | 1.9× | 1.8× |
+| PFPeS | 230 d | 1.1× | 4.1× | 2.1× | 1.3× | 1.1× |
+| PFHxS | 1969 d | 1.3× | 4.5× | 7.1× | 1.8× | 2.7× |
+| PFHpA | 62 d | 2.7× | 2.8× | 3.1× | 2.6× | 4.5× |
+| PFHpS | 1662 d | 4.7× | 3.5× | 2.9× | 5.8× | 1.3× |
+| PFOA | 986 d | 1.2× | 2.2× | 4.1× | 1.1× | 1.5× |
+| PFOS | 1242 d | 1.0× | 3.1× | 2.4× | 1.8× | 2.1× |
+| PFNA | 1286 d | 2.9× | 2.6× | 1.0× | 1.7× | 3.1× |
 
 **Why.** Decomposing the 85 in-scope measurements as
 $\log K_{sc} = \mu + a_s + b_c + e$: **80% of the variance is

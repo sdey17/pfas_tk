@@ -74,6 +74,7 @@ PARTS = [
      "$T$ is a residual. These sections ask what physiology sits inside it, "
      "using routes of elimination and species comparison.",
      ["Reabsorption, cord blood and breast milk",
+      "Maternal transfer: a lactation scenario, and a descriptor that fails",
       "Faecal elimination, from human bile: PFOS is 5% renal",
       "Species: binding is conserved, half-lives are not"]),
     ("Part VII — Conclusions, corrections and what is next",

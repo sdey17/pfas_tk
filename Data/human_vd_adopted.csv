@@ -1,7 +1,7 @@
 chemical,vd_mL_kg,study,provenance
-PFBA,170,Thompson 2010,PFCA class default (C8-calibrated)
-PFBS,250,EPA 2021,primate surrogate
-PFHpA,170,Thompson 2010,"calibrated for PFOA, applied to PFHpA by convention"
+PFBA,132,Abraham 2024,"human, Vd = D_abs/C0 from a known oral dose, n=1; replaces the PFCA class default of 170"
+PFBS,137,Abraham 2024,"human, Vd = D_abs/C0, n=1; replaces the cynomolgus macaque value of 250 (Olsen 2009)"
+PFHpA,128,Abraham 2024,"human, Vd = D_abs/C0, n=1; replaces PFOA's Thompson value of 170 applied by convention"
 PFHpS,230,Thompson 2010,PFSA class default
 PFHxS,290,Chiu 2022,"fitted, human population"
 PFNA,190,Chiu 2022,"fitted, human population"
