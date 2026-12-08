@@ -1,0 +1,17 @@
+PFAS,n_perfluorinated_C,t_half_d,t_half_source,n_subjects,target_weak,oehha_selected,vd_mL_kg,vd_source,vd_basis,CL_mL_kg_d_reconstructed,urinary_share_s,role
+PFBA,4.0,3.0,Chang 2008 PFBA workers,9.0,False,False,170.0,Thompson 2010,PFCA class default (C8-calibrated),39.27834023173023,,fitted
+PFPeA,5.0,0.5,Abraham n=1,,False,False,170.0,class default,PFCA class default,235.67004139038139,,validation
+PFHxA,6.0,32.0,Russell 2013 n=5,,False,False,170.0,class default,PFCA class default,3.682344396724709,,validation
+PFHpA,7.0,62.1,Xu 2020 Arvidsjaur airport,17.0,False,False,170.0,Thompson 2010,"calibrated for PFOA, applied to PFHpA by convention",1.897504359020784,,fitted
+PFOA,8.0,986.2,Li 2017e / Li 2018c,455.0,False,True,430.0,Chiu 2022,"fitted, human population",0.30222397854469324,0.8333333333333334,fitted
+PFNA,9.0,1285.7,Yu 2021 New Jersey,68.0,False,False,190.0,Chiu 2022,"fitted, human population",0.10243288815928256,0.4210526315789474,fitted
+PFDA,10.0,862.0,Abraham n=1,,False,False,170.0,class default,PFCA class default,0.1366995599712189,0.3928571428571429,validation
+PFBS,4.0,43.8,Xu 2020 Arvidsjaur airport,17.0,False,False,250.0,EPA 2021,primate surrogate,3.95631952374398,,fitted
+PFPeS,5.0,230.0,Xu 2020 n=17,,False,False,230.0,class default,PFSA class default,0.6931471805599453,,validation
+PFHxS,6.0,1968.7,Batzella 2024 Veneto,5757.0,False,False,290.0,Chiu 2022,"fitted, human population",0.10210427305449492,,fitted
+PFHpS,7.0,1661.9,Li 2022 Ronneby,114.0,True,False,230.0,Thompson 2010,PFSA class default,0.09592866690461967,,fitted
+PFOS,8.0,1241.8,Li 2018c,106.0,False,True,320.0,Chiu 2022,"fitted, human population",0.17861740842259824,,fitted
+PFNS,9.0,,,,False,False,230.0,class default,PFSA class default,,,predicted
+PFDS,10.0,,,,False,False,230.0,class default,PFSA class default,,,predicted
+PFDoDA,,295.0,Abraham n=1,,False,False,170.0,class default,PFCA class default,0.3994407481192905,0.3966244725738397,validation
+PFUnDA,,584.0,Abraham n=1,,False,False,170.0,class default,PFCA class default,0.20177229571094296,,validation

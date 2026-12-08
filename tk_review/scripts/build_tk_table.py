@@ -1,0 +1,159 @@
+"""Half-life, volume of distribution and clearance for every PFAS we hold.
+
+Writes build/TK_TABLE.md and db/tk_parameters_table.csv. One row per
+compound, with the source of each quantity named, and a clear mark of which
+rows are fitted, which are predicted, and which carry no half-life at all.
+
+Clearance is NOT an independent input anywhere in this analysis: it is
+reconstructed as CL = ln2 * Vd / t_half for every compound, so one method
+runs throughout and the triple closes by construction. OEHHA's selected
+clearances are held back as an external check and shown here beside it.
+
+Run from tk_review/ :  python3 -I scripts/build_tk_table.py
+"""
+import math
+import pathlib
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+OUT_MD = HERE.parent / "build" / "TK_TABLE.md"
+OUT_CSV = HERE.parent / "db" / "tk_parameters_table.csv"
+
+
+def main():
+    import pandas as pd
+    from build_si_tables import namespace
+    g = namespace()
+    LN2 = g["LN2"]
+    PHG, VD, OBS = g["PHG"], g["VD"], g["OBS"]
+    HUM_ALL, CL_OE = g["HUM_ALL"], g["CL_OE"]
+    FIT, URS = g["FIT"], g["URINARY_SHARE"]
+    VD_PFCA, VD_PFSA = g["VD_PFCA"], g["VD_PFSA"]
+    LOGK_ALL, LOGK = g["LOGK_ALL"], g["LOGK"]
+
+    SCOPE = [("PFBA", 4), ("PFPeA", 5), ("PFHxA", 6), ("PFHpA", 7),
+             ("PFOA", 8), ("PFNA", 9), ("PFDA", 10), ("PFBS", 4),
+             ("PFPeS", 5), ("PFHxS", 6), ("PFHpS", 7), ("PFOS", 8),
+             ("PFNS", 9), ("PFDS", 10)]
+    EXTRA = [c for c in sorted(set(list(OBS) + list(PHG.index)
+                                   + list(HUM_ALL.index)))
+             if c not in dict(SCOPE)]
+
+    L, rows = [], []
+    w = L.append
+    w("# Half-life, volume of distribution and clearance\n")
+    w("Every compound this analysis holds a human toxicokinetic value for, "
+      "with the source of each. **Clearance is never an independent input**: "
+      "it is reconstructed as $CL = \\ln 2\\,V_d/t_{1/2}$ for every compound "
+      "so that one method runs throughout and the triple closes by "
+      "construction. OEHHA's own selected clearances are held back as an "
+      "external check and shown in the last column.\n")
+    w("The **role** column says what each compound does here: *fitted* "
+      "compounds have a half-life and enter $\\hat T$; *predicted* ones have "
+      "binding but no half-life, so the model predicts them; *validation* "
+      "ones have a half-life that never entered any fit.\n")
+
+    def row_for(c):
+        th = PHG.loc[c, "t_half_d"] if c in PHG.index else None
+        if th is not None and pd.isna(th):
+            th = None
+        src = PHG.loc[c, "study"] if c in PHG.index else None
+        n = PHG.loc[c, "n_subjects"] if c in PHG.index else None
+        weak = bool(PHG.loc[c, "target_weak"]) if c in PHG.index else False
+        oe = bool(PHG.loc[c, "oehha_selected"]) if c in PHG.index else False
+        if th is None and c in OBS:
+            src, th = OBS[c][0], OBS[c][1]
+        if c in VD.index:
+            vd, vsrc, vprov = (VD.loc[c, "vd_mL_kg"], VD.loc[c, "study"],
+                               VD.loc[c, "provenance"])
+        else:
+            vd = VD_PFSA if c.endswith("S") else VD_PFCA
+            vsrc, vprov = "class default", (
+                "PFSA class default" if c.endswith("S")
+                else "PFCA class default")
+        cl = LN2 * vd / th if th else None
+        return th, src, n, weak, oe, vd, vsrc, vprov, cl
+
+    def emit(title, names, note):
+        w("\n## %s\n" % title)
+        if note:
+            w("%s\n" % note)
+        w("| PFAS | nC | $t_{1/2}$ (d) | half-life source | n | $V_d$ "
+          "(mL/kg) | $V_d$ source | $V_d$ basis | $CL$ (mL/kg·d) | role |")
+        w("|---|---|---|---|---|---|---|---|---|---|")
+        for c, nc in names:
+            th, src, n, weak, oe, vd, vsrc, vprov, cl = row_for(c)
+            role = ("**fitted**" if c in FIT else
+                    "validation" if th else
+                    "predicted" if c in LOGK_ALL or c in LOGK else "—")
+            w("| %s | %s | %s | %s | %s | %.0f | %s | %s | %s | %s |"
+              % (c, nc if nc else "—",
+                 (("%.1f" % th if th < 10 else "%.0f" % th)
+                  + (" **(weak)**" if weak else "")) if th else "—",
+                 src if src else "—",
+                 ("%.0f" % n) if (n is not None and pd.notna(n)) else "—",
+                 vd, vsrc, vprov,
+                 ("%.4f" % cl) if cl else "—", role))
+            rows.append({
+                "PFAS": c, "n_perfluorinated_C": nc,
+                "t_half_d": th, "t_half_source": src, "n_subjects": n,
+                "target_weak": weak, "oehha_selected": oe,
+                "vd_mL_kg": vd, "vd_source": vsrc, "vd_basis": vprov,
+                "CL_mL_kg_d_reconstructed": cl,
+                "urinary_share_s": URS.get(c),
+                "role": role.replace("*", ""),
+            })
+
+    emit("In scope: straight-chain PFCAs and PFSAs, C4–C10",
+         SCOPE,
+         "The 14 compounds the analysis is built for. Eight carry a target "
+         "half-life and are fitted; the rest are predicted.")
+    if EXTRA:
+        emit("Other compounds with a human half-life or volume",
+             [(c, None) for c in EXTRA],
+             "Outside the C4–C10 straight-chain scope. Shown for "
+             "completeness; none enters a fit.")
+
+    # ---- the clearance check ---------------------------------------------
+    w("\n## Clearance: reconstructed against OEHHA's selected values\n")
+    w("OEHHA derived clearances directly from intake and serum, bypassing "
+      "$V_d$ and $t_{1/2}$. They are **not** used as inputs here, which "
+      "makes them a genuine external check rather than a circular one.\n")
+    w("| PFAS | $CL$ reconstructed | $CL$ OEHHA | ratio | OEHHA basis |")
+    w("|---|---|---|---|---|")
+    for c in CL_OE.index:
+        th, src, n, weak, oe, vd, vsrc, vprov, cl = row_for(c)
+        if cl is None:
+            continue
+        o = CL_OE.loc[c, "cl_mL_kg_day"]
+        w("| %s | %.4f | %.4f | **%.2f×** | %s |"
+          % (c, cl, o, max(cl / o, o / cl), CL_OE.loc[c, "basis"]))
+    w("\nPFOA corroborates; PFOS does not, and the disagreement is reported "
+      "rather than absorbed. Both are left as they are.\n")
+
+    # ---- what the route split is -----------------------------------------
+    w("\n## The urinary share $s_i$\n")
+    w("$CL$ above is *total* clearance. The renal part is $CL\\cdot s_i$, "
+      "and only four compounds have a measured route split; the rest are "
+      "taken as wholly renal, $s_i = 1$. $s_i$ is a ratio, so the scale of "
+      "the study it comes from cancels out of it.\n")
+    w("| PFAS | $s_i$ | meaning |")
+    w("|---|---|---|")
+    for c in sorted(URS):
+        w("| %s | %.3f | %.0f%% of elimination is urinary |"
+          % (c, URS[c], 100 * URS[c]))
+    w("| all others | 1.000 | assumed wholly renal |")
+    w("\nAbraham 2024's route split is used; his half-lives and $V_d$ are "
+      "not, because his series fails this document's scale test. A ratio "
+      "survives that rejection where an absolute value does not.\n")
+
+    OUT_MD.parent.mkdir(exist_ok=True)
+    OUT_MD.write_text("\n".join(L) + "\n")
+    pd.DataFrame(rows).to_csv(OUT_CSV, index=False)
+    print("wrote %s and %s (%d rows)"
+          % (OUT_MD.name, OUT_CSV.name, len(rows)))
+
+
+if __name__ == "__main__":
+    main()

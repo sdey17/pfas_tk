@@ -34,8 +34,18 @@ PFCA, PFSA = SCOPE[:7], SCOPE[7:]
 #   TYPIC 1.4 ng/mL            -- US general population (NHANES)
 # The RANKING is anchor-independent, and the argument only uses the ranking.
 MW_PFOA = 414.07
-PHYS_RATIO = 1.0 / C_UM                       # high-exposure anchor
-PHYS_RATIO_GP = (1.4 / MW_PFOA) / C_UM        # general-population anchor
+# Serum PFOA anchors, both now SOURCED. An earlier version used 1 uM
+# (414 ng/mL) labelled "Ronneby / occupational", which was a round number
+# chosen for the arithmetic, not a measurement: Ronneby's PFOA is 20-26x
+# lower than that. 372 ng/mL, which may be what that was reaching for, is
+# Ronneby's PFOS.
+PFOA_RONNEBY = 16.0    # ng/mL, geometric mean at the start of the Li 2018
+                       # Ronneby half-life panel (curated in this project's
+                       # clearance tables from OEHHA 2024 PHG / Li 2018c)
+PFOA_NHANES = 1.42     # ng/mL, NHANES 2017-2018 geometric mean, ATSDR PFAS
+                       # clinician factsheet citing the CDC National Report
+PHYS_RATIO = (PFOA_RONNEBY / MW_PFOA) / C_UM       # high-exposure anchor
+PHYS_RATIO_GP = (PFOA_NHANES / MW_PFOA) / C_UM     # general-population
 fu_of = lambda lk: 1.0 / (1.0 + 10 ** lk * C_KG_L)
 
 
@@ -184,15 +194,17 @@ argument about PFBA and is stated that way here.
       "many PFAS molecules there are per albumin molecule relative to a real "
       "person. Two anchors are given, because the choice matters and the "
       "generous one flatters every study:\n")
-    w("| anchor | serum PFOA | µM | ligand:protein |")
-    w("|---|---|---|---|")
-    w("| Ronneby / occupational high end | 414 ng/mL | %.2f | %.2e |"
-      % (1.0, PHYS_RATIO))
-    w("| US general population (NHANES) | 1.4 ng/mL | %.4f | %.2e |"
-      % (1.4 / MW_PFOA, PHYS_RATIO_GP))
+    w("| anchor | serum PFOA | µM | ligand:protein | source |")
+    w("|---|---|---|---|---|")
+    w("| Ronneby, highly exposed cohort | %.0f ng/mL | %.4f | %.2e | "
+      "geometric mean at the start of the Li 2018 half-life panel |"
+      % (PFOA_RONNEBY, PFOA_RONNEBY / MW_PFOA, PHYS_RATIO))
+    w("| US general population | %.2f ng/mL | %.5f | %.2e | NHANES "
+      "2017–2018 geometric mean (ATSDR, citing the CDC National Report) |"
+      % (PFOA_NHANES, PFOA_NHANES / MW_PFOA, PHYS_RATIO_GP))
     w("\nAlbumin is %.0f µM throughout (%.1f g/L). The two anchors differ by "
       "%.0f-fold.\n" % (C_UM, ALB_G_L, PHYS_RATIO / PHYS_RATIO_GP))
-    w("| study | median ligand:protein | × occupational | × general pop. | "
+    w("| study | median ligand:protein | × Ronneby | × general pop. | "
       "log $K$ span | implied $f_u$ span |")
     w("|---|---|---|---|---|---|")
     pts = []
@@ -230,7 +242,7 @@ and it is still above it.** At %.0f× the occupational anchor and %.0f× the
 general-population one, Fischer is not *at* physiological loading — no
 candidate is, and it would be wrong to claim otherwise. What is true is the
 margin: the next closest (%s) is %.0f-fold further out, and %s is %.0f
-thousand-fold further out. A binding constant measured at %s million times
+thousand-fold beyond that. A binding constant measured at %s million times
 general-population loading is not the quantity equation (3) needs; it is a different, flatter
 quantity that happens to share a name.
 
@@ -238,8 +250,11 @@ quantity that happens to share a name.
 same reference cannot reorder them, so the choice of anchor changes the
 multiples but not the conclusion, and the conclusion is all the argument
 uses. The anchors are reported because the *absolute* numbers are often
-quoted, and quoting %.0f× when the honest general-population figure is %.0f×
-would overstate the case.\n"""
+quoted: **Fischer is %.0f× the ratio in a highly exposed cohort and %.0f×
+the general-population one**, and an earlier version of this section said
+2×, which came from a round 1 µM (414 ng/mL) chosen for the arithmetic and
+labelled as occupational. It was not a measurement; Ronneby's PFOA is
+16 ng/mL, and 372 ng/mL — the number 414 was near — is Ronneby's *PFOS*.\n"""
       % (lo[0][1] / PHYS_RATIO, lo[0][1] / PHYS_RATIO_GP, lo[1][0],
          lo[1][1] / lo[0][1], lo[-1][0], lo[-1][1] / lo[0][1],
          "%.0f" % (lo[-1][1] / PHYS_RATIO_GP / 1e6),

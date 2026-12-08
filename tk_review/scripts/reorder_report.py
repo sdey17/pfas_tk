@@ -37,6 +37,7 @@ PARTS = [
       "Assay conditions in the binding literature",
       "Equation (4), and where the clearance comes from",
       "The half-life target: observed, not modelled",
+      "Half-life, volume and clearance for every compound",
       "Every input that is not a binding conversion",
       "What is excluded, and why"]),
     ("Part III — The models, in order of complexity",

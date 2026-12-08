@@ -47,9 +47,15 @@ def main():
     ALL_LO = dict(ALL_ROWS.groupby("PFAS")[LC].min())
     ALL_HI = dict(ALL_ROWS.groupby("PFAS")[LC].max())
 
-    # median log K across EVERY human study reporting the compound -- the
-    # consensus approach this project started from, kept here for contrast
-    PER = {s: dict(g.groupby("PFAS")[LC].mean()) for s, g in h.groupby("study")}
+    # Median log K across EVERY study reporting the compound, human AND
+    # bovine, one vote per paper. Bovine is included because Fischer's own
+    # paired comparison shows no systematic species offset (median +0.02 log
+    # over 27 compounds); papers are counted individually rather than per
+    # laboratory. This is the consensus approach the project started from,
+    # kept for contrast, not used as an input.
+    ALLSTUDY = d[d[LC].notna()]
+    PER = {s: dict(g.groupby("PFAS")[LC].mean())
+           for s, g in ALLSTUDY.groupby("study")}
     MED, NSTUD = {}, {}
     for c, _ in SCOPE:
         v = [m[c] for m in PER.values() if c in m]

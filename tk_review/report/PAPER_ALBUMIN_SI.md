@@ -280,13 +280,13 @@ In-scope observed half-lives span 3 d to 1969 d, a **656-fold range**. Because $
 
 | study | in scope | log $K$ span | implied $f_u$ span | reaches 109×? | ligand:protein | × physiological | chain inversions |
 |---|---|---|---|---|---|---|---|
-| **Fischer 2024** | 13 | 3.33 | **1811×** | **yes** | 0.004 | 2× | 1 |
-| Chen 2025 | 14 | 1.95 | 79× | no | 2 | 1153× | 4 |
-| Li 2021 | 14 | 1.43 | 24× | no | 0.1 | 58× | 4 |
-| Hebert 2010 | 8 | 0.98 | 8× | no | 60 | 34576× | 1 |
-| Gao 2019 | 10 | 1.04 | 7× | no | 2 | 1153× | 0 |
+| **Fischer 2024** | 13 | 3.33 | **1811×** | **yes** | 0.004 | 60× | 1 |
+| Chen 2025 | 14 | 1.95 | 79× | no | 2 | 29827× | 4 |
+| Li 2021 | 14 | 1.43 | 24× | no | 0.1 | 1491× | 4 |
+| Hebert 2010 | 8 | 0.98 | 8× | no | 60 | 894796× | 1 |
+| Gao 2019 | 10 | 1.04 | 7× | no | 2 | 29827× | 0 |
 | Starnes 2025 | 10 | 0.76 | 2× | no | — | — | 2 |
-| Starnes 2024 | 5 | 0.58 | 2× | no | 23.08 | 13298× | 0 |
+| Starnes 2024 | 5 | 0.58 | 2× | no | 23.08 | 344152× | 0 |
 
 **Only Fischer 2024 clears the arithmetic requirement** (1811× against the 109×
 needed). Chen and Li are short by 1.4× and 4.6× before any parameter is

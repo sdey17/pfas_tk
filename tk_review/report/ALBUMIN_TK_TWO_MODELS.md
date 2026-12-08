@@ -251,26 +251,26 @@ All 14 in-scope compounds. $K_D$ columns are $\log K_D[\mu M] = 4.1774 - \log K$
 
 | PFAS | nC | $f_u$ Ryu 2024 | $f_u$ Argoul 2025 | $K_D$ Fischer 2024 | $K_D$ Allendorf 2019 (mean) | $K_D$ median, all studies | $f_u$ derived (Fischer) | $f_u$ median, all studies | Ryu ÷ derived | Argoul ÷ derived | Ryu ÷ median | Argoul ÷ median | studies |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| PFBA | 4 | 0.229 | — | — | 92.77 | 419.20 | 0.108833 | 0.421111 | 2.1 | — | 0.54 | — | 5 |
-| PFPeA | 5 | 0.0888 | 0.085 | 104.09 | — | 104.09 | 0.152998 | 0.152998 | 0.58 | 0.56 | 0.58 | 0.56 | 5 |
-| PFHxA | 6 | 0.038 | 0.02 | 9.49 | 8.96 | 62.72 | 0.0162071 | 0.0981592 | 2.3 | 1.2 | 0.39 | 0.20 | 8 |
-| PFHpA | 7 | 0.00445 | 0.0029 | 1.20 | 1.87 | 25.26 | 0.00206967 | 0.0419924 | 2.2 | 1.4 | 0.11 | 0.069 | 6 |
-| PFOA | 8 | 0.00245 | 0.00148661 | 0.50 | 0.98 | 52.23 | 0.000863825 | 0.0831039 | 2.8 | 1.7 | 0.029 | 0.018 | 11 |
-| PFNA | 9 | 0.00187 | 0.00148661 | 0.49 | 0.60 | 4.32 | 0.000844179 | 0.00743975 | 2.2 | 1.8 | 0.25 | 0.20 | 7 |
-| PFDA | 10 | 0.000618 | 0.00308221 | 0.28 | 0.25 | 16.05 | 0.000485948 | 0.0270939 | 1.3 | 6.3 | 0.023 | 0.11 | 7 |
-| PFBS | 4 | 0.0365 | 0.017 | 8.27 | 17.88 | 76.99 | 0.0141454 | 0.117853 | 2.6 | 1.2 | 0.31 | 0.14 | 7 |
+| PFBA | 4 | 0.229 | — | — | 92.77 | 313.99 | 0.108833 | 0.352701 | 2.1 | — | 0.65 | — | 8 |
+| PFPeA | 5 | 0.0888 | 0.085 | 104.09 | — | 89.52 | 0.152998 | 0.134459 | 0.58 | 0.56 | 0.66 | 0.63 | 6 |
+| PFHxA | 6 | 0.038 | 0.02 | 9.49 | 8.96 | 32.20 | 0.0162071 | 0.0529279 | 2.3 | 1.2 | 0.72 | 0.38 | 12 |
+| PFHpA | 7 | 0.00445 | 0.0029 | 1.20 | 1.87 | 7.11 | 0.00206967 | 0.0121892 | 2.2 | 1.4 | 0.37 | 0.24 | 10 |
+| PFOA | 8 | 0.00245 | 0.00148661 | 0.50 | 0.98 | 3.05 | 0.000863825 | 0.0052603 | 2.8 | 1.7 | 0.47 | 0.28 | 19 |
+| PFNA | 9 | 0.00187 | 0.00148661 | 0.49 | 0.60 | 1.79 | 0.000844179 | 0.00309354 | 2.2 | 1.8 | 0.60 | 0.48 | 12 |
+| PFDA | 10 | 0.000618 | 0.00308221 | 0.28 | 0.25 | 3.21 | 0.000485948 | 0.00554481 | 1.3 | 6.3 | 0.11 | 0.56 | 12 |
+| PFBS | 4 | 0.0365 | 0.017 | 8.27 | 17.88 | 25.55 | 0.0141454 | 0.042458 | 2.6 | 1.2 | 0.86 | 0.40 | 11 |
 | PFPeS | 5 | — | 0.0026 | 1.58 | — | 17.16 | 0.00272656 | 0.0289108 | — | 0.95 | — | 0.090 | 3 |
-| PFHxS | 6 | 0.000695 | 0.00069282 | 0.26 | 0.34 | 28.02 | 0.000443209 | 0.0463643 | 1.6 | 1.6 | 0.015 | 0.015 | 6 |
+| PFHxS | 6 | 0.000695 | 0.00069282 | 0.26 | 0.34 | 6.19 | 0.000443209 | 0.010621 | 1.6 | 1.6 | 0.065 | 0.065 | 11 |
 | PFHpS | 7 | — | 0.0002 | 0.05 | — | 1.68 | 8.44821e-05 | 0.00290761 | — | 2.4 | — | 0.069 | 3 |
-| PFOS | 8 | 0.000753 | 0.0016 | 0.36 | 0.27 | 18.05 | 0.000625935 | 0.0303675 | 1.2 | 2.6 | 0.025 | 0.053 | 9 |
+| PFOS | 8 | 0.000753 | 0.0016 | 0.36 | 0.27 | 2.25 | 0.000625935 | 0.00388696 | 1.2 | 2.6 | 0.19 | 0.41 | 15 |
 | PFNS | 9 | — | 0.011 | 0.15 | — | 6.55 | 0.000267107 | 0.0112432 | — | 41.2 | — | 0.98 | 3 |
 | PFDS | 10 | — | — | 0.13 | — | 1.88 | 0.000232648 | 0.00325376 | — | — | — | — | 3 |
 
 **The two reference columns behave completely differently, and that is the
 point of showing both.** Against the Fischer-derived value the measured
 series run a little high and close to it — geometric mean 1.7× (Ryu) and
-2.1× (Argoul). Against the all-study median they run **9-fold and
-9-fold LOW on average, and up to 67-fold low** (PFHxS). The median
+2.1× (Argoul). Against the all-study median they run **3-fold and
+4-fold LOW on average, and up to 15-fold low** (PFHxS). The median
 scale puts $f_u$ above every measurement on 12 of the 13 compounds that
 have one, because pooling drags the scale toward the many studies measured
 at high ligand:protein loading, which under-report binding. A consensus
@@ -287,7 +287,7 @@ It is the consensus approach this project began with: the median $\log K$
 over every human study reporting the compound, rather than one study's
 scale. It is kept in the table for contrast, not as an input.
 
-Its $f_u$ spans **145-fold** across the scope against Fischer's
+Its $f_u$ spans **121-fold** across the scope against Fischer's
 **1811-fold** — the averaging flattens the scale, because most studies in
 the collection were measured at far higher ligand:protein loading and are
 compressed. Substituted into the model it scores a median fold error of
@@ -549,30 +549,30 @@ Albumin carries one high-affinity PFAS site and several weaker ones. Load it nea
 
 **What the reference ratio is.** The column below divides each study's ligand:protein molar ratio by the same ratio in serum, so it asks how many PFAS molecules there are per albumin molecule relative to a real person. Two anchors are given, because the choice matters and the generous one flatters every study:
 
-| anchor | serum PFOA | µM | ligand:protein |
-|---|---|---|---|
-| Ronneby / occupational high end | 414 ng/mL | 1.00 | 1.74e-03 |
-| US general population (NHANES) | 1.4 ng/mL | 0.0034 | 5.87e-06 |
+| anchor | serum PFOA | µM | ligand:protein | source |
+|---|---|---|---|---|
+| Ronneby, highly exposed cohort | 16 ng/mL | 0.0386 | 6.71e-05 | geometric mean at the start of the Li 2018 half-life panel |
+| US general population | 1.42 ng/mL | 0.00343 | 5.95e-06 | NHANES 2017–2018 geometric mean (ATSDR, citing the CDC National Report) |
 
-Albumin is 576 µM throughout (38.3 g/L). The two anchors differ by 296-fold.
+Albumin is 576 µM throughout (38.3 g/L). The two anchors differ by 11-fold.
 
-| study | median ligand:protein | × occupational | × general pop. | log $K$ span | implied $f_u$ span |
+| study | median ligand:protein | × Ronneby | × general pop. | log $K$ span | implied $f_u$ span |
 |---|---|---|---|---|---|
-| **Fischer 2024** | 0.004 | 2× | 682× | 3.33 | 1811× |
-| Li 2021 | 0.1 | 58× | 17044× | 1.43 | 24× |
-| Chen 2025 | 2 | 1153× | 340875× | 1.95 | 79× |
-| Gao 2019 | 2 | 1153× | 340875× | 1.04 | 7× |
-| Starnes 2024 | 23.08 | 13298× | 3933168× | 0.58 | 2× |
-| Hebert 2010 | 60 | 34576× | 10226236× | 0.98 | 8× |
+| **Fischer 2024** | 0.004 | 60× | 672× | 3.33 | 1811× |
+| Li 2021 | 0.1 | 1491× | 16804× | 1.43 | 24× |
+| Chen 2025 | 2 | 29827× | 336073× | 1.95 | 79× |
+| Gao 2019 | 2 | 29827× | 336073× | 1.04 | 7× |
+| Starnes 2024 | 23.08 | 344152× | 3877771× | 0.58 | 2× |
+| Hebert 2010 | 60 | 894796× | 10082205× | 0.98 | 8× |
 
 Across the 6 studies that state a loading ratio, the correlation between log loading and log $K$ span is **Pearson -0.85, Spearman -0.86**, a slope of **-0.55 log of span lost per decade of loading**. The mechanism predicts the sign and the data give it.
 
 **Fischer is by a wide margin the closest to physiological loading,
-and it is still above it.** At 2× the occupational anchor and 682× the
+and it is still above it.** At 60× the occupational anchor and 672× the
 general-population one, Fischer is not *at* physiological loading — no
 candidate is, and it would be wrong to claim otherwise. What is true is the
 margin: the next closest (Li 2021) is 25-fold further out, and Hebert 2010 is 15000
-thousand-fold further out. A binding constant measured at 10 million times
+thousand-fold beyond that. A binding constant measured at 10 million times
 general-population loading is not the quantity equation (3) needs; it is a different, flatter
 quantity that happens to share a name.
 
@@ -580,8 +580,11 @@ quantity that happens to share a name.
 same reference cannot reorder them, so the choice of anchor changes the
 multiples but not the conclusion, and the conclusion is all the argument
 uses. The anchors are reported because the *absolute* numbers are often
-quoted, and quoting 2× when the honest general-population figure is 682×
-would overstate the case.
+quoted: **Fischer is 60× the ratio in a highly exposed cohort and 672×
+the general-population one**, and an earlier version of this section said
+2×, which came from a round 1 µM (414 ng/mL) chosen for the arithmetic and
+labelled as occupational. It was not a measurement; Ronneby's PFOA is
+16 ng/mL, and 372 ng/mL — the number 414 was near — is Ronneby's *PFOS*.
 
 
 ### 3b. Do the candidates even measure the same quantity? No
@@ -643,8 +646,8 @@ chosen; it is a consequence of choosing on loading and dynamic range, and it
 is reassuring that the two agree.
 
 **The loading ratios also differ by about 500-fold**: Fischer at 0.0040 and
-Chen at 2, which is 2× against 1153× the occupational anchor (and
-682× against 340875× the general-population one). Within each study
+Chen at 2, which is 60× against 29827× the occupational anchor (and
+672× against 336073× the general-population one). Within each study
 the ratio is constant across compounds, which is worth stating because a
 *constant* loading does not produce a constant error: a high-affinity
 compound saturates the strong site more than a weak one does at the same
@@ -1149,6 +1152,75 @@ though PFHpA and PFNA also have thin targets ($N = 17$ and $N = 68$).
 Splitting $\hat T$ by head group does not help: see *Do sulfonates need their
 own $\hat T$?* below. Nor does the $FR$/$S$ split, which on eight compounds
 scores worse than the single parameter it replaces.
+
+## Half-life, volume and clearance for every compound
+
+The three toxicokinetic quantities, per compound, each with its source.
+
+<!-- GENERATED:tk_table -->
+
+Every compound this analysis holds a human toxicokinetic value for, with the source of each. **Clearance is never an independent input**: it is reconstructed as $CL = \ln 2\,V_d/t_{1/2}$ for every compound so that one method runs throughout and the triple closes by construction. OEHHA's own selected clearances are held back as an external check and shown in the last column.
+
+The **role** column says what each compound does here: *fitted* compounds have a half-life and enter $\hat T$; *predicted* ones have binding but no half-life, so the model predicts them; *validation* ones have a half-life that never entered any fit.
+
+
+### In scope: straight-chain PFCAs and PFSAs, C4–C10
+
+The 14 compounds the analysis is built for. Eight carry a target half-life and are fitted; the rest are predicted.
+
+| PFAS | nC | $t_{1/2}$ (d) | half-life source | n | $V_d$ (mL/kg) | $V_d$ source | $V_d$ basis | $CL$ (mL/kg·d) | role |
+|---|---|---|---|---|---|---|---|---|---|
+| PFBA | 4 | 3.0 | Chang 2008 PFBA workers | 9 | 170 | Thompson 2010 | PFCA class default (C8-calibrated) | 39.2783 | **fitted** |
+| PFPeA | 5 | 0.5 | Abraham n=1 | — | 170 | class default | PFCA class default | 235.6700 | validation |
+| PFHxA | 6 | 32 | Russell 2013 n=5 | — | 170 | class default | PFCA class default | 3.6823 | validation |
+| PFHpA | 7 | 62 | Xu 2020 Arvidsjaur airport | 17 | 170 | Thompson 2010 | calibrated for PFOA, applied to PFHpA by convention | 1.8975 | **fitted** |
+| PFOA | 8 | 986 | Li 2017e / Li 2018c | 455 | 430 | Chiu 2022 | fitted, human population | 0.3022 | **fitted** |
+| PFNA | 9 | 1286 | Yu 2021 New Jersey | 68 | 190 | Chiu 2022 | fitted, human population | 0.1024 | **fitted** |
+| PFDA | 10 | 862 | Abraham n=1 | — | 170 | class default | PFCA class default | 0.1367 | validation |
+| PFBS | 4 | 44 | Xu 2020 Arvidsjaur airport | 17 | 250 | EPA 2021 | primate surrogate | 3.9563 | **fitted** |
+| PFPeS | 5 | 230 | Xu 2020 n=17 | — | 230 | class default | PFSA class default | 0.6931 | validation |
+| PFHxS | 6 | 1969 | Batzella 2024 Veneto | 5757 | 290 | Chiu 2022 | fitted, human population | 0.1021 | **fitted** |
+| PFHpS | 7 | 1662 **(weak)** | Li 2022 Ronneby | 114 | 230 | Thompson 2010 | PFSA class default | 0.0959 | **fitted** |
+| PFOS | 8 | 1242 | Li 2018c | 106 | 320 | Chiu 2022 | fitted, human population | 0.1786 | **fitted** |
+| PFNS | 9 | — | — | — | 230 | class default | PFSA class default | — | predicted |
+| PFDS | 10 | — | — | — | 230 | class default | PFSA class default | — | predicted |
+
+### Other compounds with a human half-life or volume
+
+Outside the C4–C10 straight-chain scope. Shown for completeness; none enters a fit.
+
+| PFAS | nC | $t_{1/2}$ (d) | half-life source | n | $V_d$ (mL/kg) | $V_d$ source | $V_d$ basis | $CL$ (mL/kg·d) | role |
+|---|---|---|---|---|---|---|---|---|---|
+| PFDoDA | — | 295 | Abraham n=1 | — | 170 | class default | PFCA class default | 0.3994 | validation |
+| PFUnDA | — | 584 | Abraham n=1 | — | 170 | class default | PFCA class default | 0.2018 | validation |
+
+### Clearance: reconstructed against OEHHA's selected values
+
+OEHHA derived clearances directly from intake and serum, bypassing $V_d$ and $t_{1/2}$. They are **not** used as inputs here, which makes them a genuine external check rather than a circular one.
+
+| PFAS | $CL$ reconstructed | $CL$ OEHHA | ratio | OEHHA basis |
+|---|---|---|---|---|
+| PFOA | 0.3022 | 0.2800 | **1.08×** | regression of intake on serum, 8 exposure studies |
+| PFOS | 0.1786 | 0.3900 | **2.18×** | intake over steady-state serum, Ronneby Sweden |
+
+PFOA corroborates; PFOS does not, and the disagreement is reported rather than absorbed. Both are left as they are.
+
+
+### The urinary share $s_i$
+
+$CL$ above is *total* clearance. The renal part is $CL\cdot s_i$, and only four compounds have a measured route split; the rest are taken as wholly renal, $s_i = 1$. $s_i$ is a ratio, so the scale of the study it comes from cancels out of it.
+
+| PFAS | $s_i$ | meaning |
+|---|---|---|
+| PFDA | 0.393 | 39% of elimination is urinary |
+| PFDoDA | 0.397 | 40% of elimination is urinary |
+| PFNA | 0.421 | 42% of elimination is urinary |
+| PFOA | 0.833 | 83% of elimination is urinary |
+| all others | 1.000 | assumed wholly renal |
+
+Abraham 2024's route split is used; his half-lives and $V_d$ are not, because his series fails this document's scale test. A ratio survives that rejection where an absolute value does not.
+
+<!-- /GENERATED:tk_table -->
 
 ## Every input that is not a binding conversion
 
