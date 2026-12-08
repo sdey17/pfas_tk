@@ -238,6 +238,133 @@ The two largest derived-against-measured gaps are **PFDA (Argoul 7×) and PFNS (
 
 <!-- /GENERATED:fu_table -->
 
+## Every source for every compound, side by side
+
+Before the argument about which source to use, the sources themselves. This
+table is the whole in-scope evidence base on one page: both measured $f_u$
+series, both direct-$K$ binding studies, the all-study median this project
+began with, and the derived value the model uses.
+
+<!-- GENERATED:intro_table -->
+
+All 14 in-scope compounds. $K_D$ columns are $\log K_D[\mu M] = 4.1774 - \log K$; $f_u$ columns are $1/(1 + [\mathrm{Alb}]/K_D)$ with $[\mathrm{Alb}] = 576.3$ µM (38.3 g L$^{-1}$). Fold columns are measured $\div$ derived, signed, so a value below 1 means the measurement is *lower* than the derived value.
+
+| PFAS | nC | $f_u$ Ryu 2024 | $f_u$ Argoul 2025 | $K_D$ Fischer 2024 | $K_D$ Allendorf 2019 | $K_D$ median, all studies | $f_u$ derived (Fischer) | $f_u$ median, all studies | fold Ryu | fold Argoul | studies |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| PFBA | 4 | 0.229 | — | — | 92.77 | 419.20 | 0.108833 | 0.421111 | 2.1 | — | 5 |
+| PFPeA | 5 | 0.0888 | 0.085 | 104.09 | — | 104.09 | 0.152998 | 0.152998 | 0.6 | 0.6 | 5 |
+| PFHxA | 6 | 0.038 | 0.02 | 9.49 | 8.96 | 62.72 | 0.0162071 | 0.0981592 | 2.3 | 1.2 | 8 |
+| PFHpA | 7 | 0.00445 | 0.0029 | 1.20 | 1.87 | 25.26 | 0.00206967 | 0.0419924 | 2.2 | 1.4 | 6 |
+| PFOA | 8 | 0.00245 | 0.00148661 | 0.50 | 0.98 | 52.23 | 0.000863825 | 0.0831039 | 2.8 | 1.7 | 11 |
+| PFNA | 9 | 0.00187 | 0.00172916 | 0.49 | 0.60 | 4.32 | 0.000844179 | 0.00743975 | 2.2 | 2.0 | 7 |
+| PFDA | 10 | 0.000618 | 0.00324037 | 0.28 | 0.25 | 16.05 | 0.000485948 | 0.0270939 | 1.3 | 6.7 | 7 |
+| PFBS | 4 | 0.0365 | 0.017 | 8.27 | 17.88 | 76.99 | 0.0141454 | 0.117853 | 2.6 | 1.2 | 7 |
+| PFPeS | 5 | — | 0.0026 | 1.58 | — | 17.16 | 0.00272656 | 0.0289108 | — | 1.0 | 3 |
+| PFHxS | 6 | 0.000695 | 0.00069282 | 0.26 | 0.34 | 28.02 | 0.000443209 | 0.0463643 | 1.6 | 1.6 | 6 |
+| PFHpS | 7 | — | 0.0002 | 0.05 | — | 1.68 | 8.44821e-05 | 0.00290761 | — | 2.4 | 3 |
+| PFOS | 8 | 0.000753 | 0.00138564 | 0.36 | 0.27 | 18.05 | 0.000625935 | 0.0303675 | 1.2 | 2.2 | 9 |
+| PFNS | 9 | — | 0.011 | 0.15 | — | 6.55 | 0.000267107 | 0.0112432 | — | 41.2 | 3 |
+| PFDS | 10 | — | — | 0.13 | — | 1.88 | 0.000232648 | 0.00325376 | — | — | 3 |
+
+PFBA's Fischer cell is empty because Fischer does not report it; the derived value uses the Allendorf graft, $\log K = 2.33$ ($2.21 +0.12$).
+
+
+#### What the median column is for
+
+It is the consensus approach this project began with: the median $\log K$
+over every human study reporting the compound, rather than one study's
+scale. It is kept in the table for contrast, not as an input.
+
+Its $f_u$ spans **145-fold** across the scope against Fischer's
+**1811-fold** — the averaging flattens the scale, because most studies in
+the collection were measured at far higher ligand:protein loading and are
+compressed. Substituted into the model it scores a median fold error of
+3.4× against 1.3×. That test is in *One source or the pooled database?*
+
+
+#### A caveat on the Allendorf column
+
+Allendorf reports each compound **twice, at two albumin concentrations**, and for the short-chain compounds the two disagree. The column above is the mean of the pair in log space; the spread is worth seeing, because PFBA is the compound this analysis grafts:
+
+| PFAS | lower [albumin] | higher [albumin] | gap | $K_D$ from the mean |
+|---|---|---|---|---|
+| **PFBA** | 2.52 | 1.90 | **0.62 log** | 92.77 |
+| PFHxA | 3.43 | 3.02 | **0.41 log** | 8.96 |
+| PFHpA | 4.02 | 3.79 | 0.23 log | 1.87 |
+| PFOA | 4.20 | 4.17 | 0.03 log | 0.98 |
+| PFNA | 4.48 | 4.32 | 0.16 log | 0.60 |
+| PFDA | 4.84 | 4.73 | 0.11 log | 0.25 |
+| PFBS | 3.20 | 2.65 | **0.55 log** | 17.88 |
+| PFHxS | 4.81 | 4.49 | 0.32 log | 0.34 |
+| PFOS | 4.83 | 4.67 | 0.16 log | 0.27 |
+
+In every short-chain case the **lower** albumin concentration gives the
+higher $\log K$, while PFOA, PFNA, PFDA and PFOS agree to under 0.2 log.
+**PFBA's two rows differ by 0.62 log — a 4-fold spread in $K$ — and PFBA
+is the one compound the model takes from Allendorf.** Taking the higher row
+instead of the mean would move its grafted $\log K$ from 2.33 to 2.64 and
+its $f_u$ from 0.1088 to 0.0564.
+
+That is a real soft spot and it is not hidden anywhere else in this
+analysis: the graft passes the constant-offset test on the *other* nine
+shared compounds, but the value it transfers is Allendorf's least
+reproducible one.
+
+
+#### Why is $T$ shared, rather than fitted per compound?
+
+Because it already *is* per compound, and that is the problem. $T_i = CL_i s_i/(f_{u,i}\,\mathrm{GFR})$ is defined for every compound, and the eight values span 22-fold:
+
+| PFAS | nC | class | $T_i$ | $T_i/\hat T$ |
+|---|---|---|---|---|
+| PFBA | 4 | PFCA | 0.1808 | 1.14× |
+| PFBS | 4 | PFSA | 0.1401 | 0.88× |
+| PFHxS | 6 | PFSA | 0.1154 | 0.73× |
+| PFHpA | 7 | PFCA | 0.4592 | 2.89× |
+| PFHpS | 7 | PFSA | 0.5687 | 3.58× |
+| PFOA | 8 | PFCA | 0.1460 | 0.92× |
+| PFOS | 8 | PFSA | 0.1429 | 0.90× |
+| PFNA | 9 | PFCA | 0.0256 | 0.16× |
+
+**But $T_i$ is a residual, not a measurement.** It is computed from
+$CL_i = \ln 2\,V_{d,i}/t_{1/2,i}$ — that is, *from the half-life the model
+is trying to predict*. Give each compound its own $T_i$ and equation (4)
+returns the observed half-life exactly, to 1.0000× for all eight: zero
+error and zero information, because it only restates its input. **The
+shared $\hat T$ is what turns the chain into a prediction**, and the
+22-fold spread in $T_i$ is not a nuisance to be fitted away — it *is* the
+model's error, honestly displayed.
+
+A per-compound $T$ would be legitimate only if it could be predicted from
+something other than the half-life. So the real question is whether $T_i$
+has any structure worth fitting. It has very little:
+
+| how $T$ is fitted | parameters | median | worst |
+|---|---|---|---|
+| **one shared $\hat T$ — as used** | 1 | 1.30× | 4.29× |
+| per head group (PFCA / PFSA) | 2 | 1.73× | 5.23× |
+| per chain length (C4–6 / C7–9) | 2 | 1.40× | 4.54× |
+| per class × chain, four cells | 4 | 2.80× | 7.51× |
+| one $T$ per compound | 8 | 1.00× | 1.00× *(degenerate)* |
+
+**Every split makes it worse out of sample.** Splitting by head group
+costs more than it buys, and four cells on eight compounds is pure
+overfitting. The reason is in the correlations: $\log T_i$ against chain
+length gives $r = -0.272$ ($r^2 = 0.07$) and against the sulfonate flag
+$r = +0.204$ ($r^2 = 0.04$). With an SD of 0.384 log, **the 22-fold spread
+in $T_i$ is essentially unexplained by the descriptors available**, so
+there is nothing for extra parameters to latch onto except noise — and with
+$n = 8$ there is very little room to try.
+
+M3, elsewhere in this report, is the one split that is not arbitrary: it
+divides $T$ into a reabsorbed fraction and a secretion term on mechanistic
+grounds rather than by grouping compounds, and it uses two parameters to do
+it. **Finding a predictable structure in $T_i$ is the open problem of this
+work**, and it is why the tubular term, not the binding, is where the next
+gain has to come from.
+
+<!-- /GENERATED:intro_table -->
+
 ## Where the binding data comes from
 
 **Fischer 2024** (human albumin, C18 solid-phase microextraction) supplies

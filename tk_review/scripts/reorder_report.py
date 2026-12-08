@@ -31,6 +31,7 @@ PARTS = [
      "clearance and a target half-life. Each section says where the number "
      "comes from and what was rejected.",
      ["The two unbound fractions",
+      "Every source for every compound, side by side",
       "Where the binding data comes from",
       "Why Fischer, out of twenty studies",
       "Assay conditions in the binding literature",
