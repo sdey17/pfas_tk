@@ -1194,6 +1194,63 @@ Outside the C4–C10 straight-chain scope. Shown for completeness; none enters a
 | PFDoDA | — | 295 | Abraham n=1 | — | 170 | class default | PFCA class default | 0.3994 | validation |
 | PFUnDA | — | 584 | Abraham n=1 | — | 170 | class default | PFCA class default | 0.2018 | validation |
 
+### Where each $V_d$ comes from
+
+$V_d$ is the weakest input in the chain, and **there is no measured human $V_d$ for PFBA, PFBS or PFHpA at all** — EPA's IRIS review of PFBA records the human value as *not available*. Three kinds of number are therefore in use, and the data files say which is which on every row.
+
+| basis | compounds | value | source |
+|---|---|---|---|
+| **Fitted, human population** | PFOA 430, PFOS 320, PFHxS 290, PFNA 190 mL/kg | as fitted | **Chiu WA, Lynch MT, Lay CR, Antezana A, Malek P, Sokolinski S, Rogers RD.** *Environ Health Perspect* 2022;130(12):127001. doi:10.1289/EHP10103 — Bayesian hierarchical fit to 13 serum-decay studies, human Table 3 |
+| **Primate surrogate** | PFBS 250 mL/kg | cynomolgus macaque | **Olsen GW, Chang SC, Noker PE, Gorman GS, Ehresman DJ, Lieder PH, Butenhoff JL.** *Toxicology* 2009;256(1–2):65–74. doi:10.1016/j.tox.2008.11.008, PMID 19059455 — PFBS pharmacokinetics in rats, monkeys and humans; routed through the US EPA 2021 PFBS assessment, whose PDF this project could not retrieve (404/403), so the macaque value is cited to Olsen directly |
+| **PFCA class default** | PFBA, PFHpA 170 mL/kg | 0.17 L/kg | **Thompson J, Lorber M, Toms L-ML, Kato K, Calafat AM, Mueller JF.** *Environ Int* 2010;36(4):390–397. doi:10.1016/j.envint.2010.02.008, PMID 20236705 — **calibrated for PFOA** against assumed drinking-water intake, carried to other PFCAs by Zhang 2013 |
+| **PFSA class default** | PFHpS 230 mL/kg | 0.23 L/kg | Thompson et al. 2010 as above, the PFOS value; adopted by US EPA and several state agencies |
+
+**Read the class defaults for what they are.** Thompson's 0.17 L/kg was
+calibrated for PFOA and is applied to PFBA and PFHpA by convention, not by
+measurement; 0.23 L/kg is the PFOS value applied to PFHpS the same way. The
+$V_d$ range across the whole fitted set is only 2.5-fold, against a
+656-fold range in half-life, so $V_d$ is not what separates these
+compounds — but an error in one compound's $V_d$ does not cancel, and that
+is the exposure.
+
+**$V_d$ is also not identifiable from serum decay alone.** A decay curve
+fixes $t_{1/2}$, and clearance follows from dose and steady-state serum,
+but $V_d$ needs an absolute dose and an absolute concentration in the same
+subject. That is why so few human values exist and why Chiu's hierarchical
+fit is the best available for the four it reaches.
+
+**Abraham 2024 is deliberately not used for $V_d$**, although he reports
+values, because his series fails this document's scale test (0.37 log
+spread against Chiu). His *route split* is used, because a ratio survives
+that rejection where an absolute value does not.
+
+
+### What the **(weak)** flag on PFHpS means
+
+It marks a half-life **target** whose published values disagree so much that the compound's own fold error carries little evidence either way. PFHpS is the only one in the set. Three human estimates exist:
+
+| source | $t_{1/2}$ | follow-up | status |
+|---|---|---|---|
+| Xu 2020, Arvidsjaur airport | 1.46 y | 152 d | **rejected** — the follow-up spans only 0.29 of a half-life, an 18% decline, which cannot resolve a half-life of this length |
+| Nilsson 2022a | 7.4 y | adequate | candidate; used in an earlier version of this analysis |
+| **Li 2022, Ronneby** (n=114) | **4.55 y** | adequate | **adopted** — same cohort and method as the PFOS and PFHxS targets, so the three are internally consistent |
+
+Xu against Nilsson is a **5.1-fold disagreement**, the widest for any
+compound here; the adopted Li 2022 value sits between them. The flag is
+kept for two reasons. First, a compound whose literature spans fivefold
+cannot discriminate between models, so its fold error should not be read as
+evidence. Second, PFHpS pulls $\hat T$ for every other compound, so the
+model ladder is reported both with and without it, and the whole analysis
+is re-run under each candidate target.
+
+PFHpS is also the compound with the largest fitted $T_i$ (3.6× the pooled
+value) and with Fischer's one out-of-series binding constant. **Those are
+not three independent problems**: a $\log K$ that is too high forces
+$f_u$ too low and $T_i$ too high to reproduce whatever half-life is
+adopted. The weak flag is about the target; the $T_i$ outlier is probably
+about the binding.
+
+
 ### Clearance: reconstructed against OEHHA's selected values
 
 OEHHA derived clearances directly from intake and serum, bypassing $V_d$ and $t_{1/2}$. They are **not** used as inputs here, which makes them a genuine external check rather than a circular one.

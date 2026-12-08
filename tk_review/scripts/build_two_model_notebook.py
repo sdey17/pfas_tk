@@ -366,12 +366,21 @@ FIT = [c for c in CS if c in LOGK]
 FIT_M = [c for c in FIT if pd.notna(fu_measured(c))]
 FIT_RYU = [c for c in FIT if pd.notna(fu_ryu(c))]
 
-# WEAK TARGETS. PFHpS is in the set at the user's direction, flagged because
-# its two half-lives are 5.1x apart: Xu 2020 1.46 y against Nilsson 2022a
-# 7.4 y. Xu's is rejected -- its 152 d follow-up covers 0.29 of a PFHpS
-# half-life, an 18 per cent decline -- so Nilsson is used. Its own fold error
-# therefore carries almost no information, and it pulls T-hat for everyone
-# else. The ladder cell reports the set both with and without it.
+# WEAK TARGETS. PFHpS is flagged target_weak, and "weak" means one specific
+# thing: the published half-lives for it disagree far more than for any other
+# compound in the set, so whichever value is adopted, the compound's own fold
+# error says little about the model.
+#   Xu 2020          1.46 y   REJECTED: its 152 d follow-up spans only 0.29 of
+#                             a PFHpS half-life, an 18 per cent decline, which
+#                             cannot resolve a half-life of this length
+#   Nilsson 2022a    7.4 y    adequate follow-up, used in an earlier version
+#   Li 2022 Ronneby  4.55 y   ADOPTED (n=114), same cohort and method as the
+#                             PFOS and PFHxS targets
+# Xu against Nilsson is a 5.1x disagreement. The adopted Li 2022 value sits
+# between them. The flag stays because a compound whose literature spans 5x
+# contributes little evidence either way, and because it pulls T-hat for
+# everyone else. The ladder cell reports the set with and without it, and the
+# target-sensitivity cell reports the model under each candidate.
 WEAK = set(PHG.index[PHG["target_weak"].astype(bool)])
 if WEAK:
     print()
@@ -628,10 +637,11 @@ for c, n, k, t, why in EXCLUDED:
               " -- NOT RESOLVABLE" % (_hl, 100 * (1 - 0.5 ** _hl)))
     print("     %s" % why)
 print()
-print("PFHpS (C7, PFSA) IS IN THE SET, flagged weak. Nilsson 2022a is")
-print("independent of Xu and has adequate follow-up, so it supplies the")
-print("target; Xu's 1.46 y is rejected because its 152 d follow-up covers")
-print("0.29 of a PFHpS half-life, an 18 per cent decline. The two sources")
+print("PFHpS (C7, PFSA) IS IN THE SET, flagged weak. The adopted target is")
+print("Li 2022 Ronneby, 4.55 y (n=114), the same cohort and method as the")
+print("PFOS and PFHxS targets; Xu's 1.46 y is rejected because its 152 d")
+print("follow-up covers 0.29 of a PFHpS half-life, an 18 per cent decline,")
+print("and Nilsson 2022a's 7.4 y is the third candidate. Xu and Nilsson")
 print("are 5.1x apart, so PFHpS's own fold error carries little information")
 print("and it pulls T-hat for everyone else. Argoul 2025 covers it (Ryu 2024")
 print("does not), so it IS in the primary measured-f_u model. Revisit if a")
