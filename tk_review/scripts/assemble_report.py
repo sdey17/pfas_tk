@@ -20,9 +20,11 @@ HERE = pathlib.Path(__file__).resolve().parent
 BUILD = HERE.parent / "build"
 REPORT = HERE.parent / "report" / "ALBUMIN_TK_TWO_MODELS.md"
 
-BLOCKS = [("fu_table", "build_fu_table.py", "FU_TABLE.md"),
+BLOCKS = [("model_defs", "build_model_defs.py", "MODEL_DEFS.md"),
+          ("fu_table", "build_fu_table.py", "FU_TABLE.md"),
           ("intro_table", "build_intro_table.py", "INTRO_TABLE.md"),
           ("tk_table", "build_tk_table.py", "TK_TABLE.md"),
+          ("percompound", "build_percompound.py", "PERCOMPOUND.md"),
           ("fu_all_compounds", "build_fu_all_compounds.py",
            "FU_ALL_COMPOUNDS.md"),
           ("why_fischer", "build_source_choice.py", "WHY_FISCHER.md"),
