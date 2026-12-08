@@ -191,6 +191,56 @@ compressed. Substituted into the model it scores a median fold error of
 3.4× against 1.3×. That test is in *One source or the pooled database?*
 """ % (sp_m, sp_f))
 
+    # ---- how robust is the median column? --------------------------------
+    import pandas as _pd
+    _lab = h["study"].str.replace(r"\s*\d{4}$", "", regex=True)
+
+    def _med(frame, key):
+        _P = {k: dict(gg.groupby("PFAS")[LC].mean())
+              for k, gg in frame.groupby(key)}
+        return {c: st.median([m[c] for m in _P.values() if c in m])
+                for c, _ in SCOPE
+                if any(c in m for m in _P.values())}
+    _A = _med(h, "study")
+    _B = _med(d[d[LC].notna()], "study")              # human + bovine
+    _C = _med(h.assign(lab=_lab), "lab")              # one vote per laboratory
+    _shift = {c: max(x[c] for x in (_A, _B, _C) if c in x)
+                 - min(x[c] for x in (_A, _B, _C) if c in x)
+              for c in _A}
+    w("\n### How robust is the median column?\n")
+    w("The median is over human studies, one vote each. Two other defensible "
+      "choices are to include the bovine studies, since Fischer's own paired "
+      "comparison shows no systematic species offset, and to give one vote "
+      "per *laboratory* rather than per paper, since Starnes and Chen each "
+      "appear twice.\n")
+    w("| PFAS | as used | + bovine | per laboratory | shift |")
+    w("|---|---|---|---|---|")
+    for c, _ in SCOPE:
+        if c not in _A:
+            continue
+        w("| %s | %.2f | %s | %s | %s%.2f log%s |"
+          % (c, _A[c], "%.2f" % _B[c] if c in _B else "—",
+             "%.2f" % _C[c] if c in _C else "—",
+             "**" if _shift[c] > 0.5 else "", _shift[c],
+             "**" if _shift[c] > 0.5 else ""))
+    _sp = lambda M: (max(fu_of(M[c]) for c in M) / min(fu_of(M[c]) for c in M))
+    w("""
+**Individual medians are fragile; the conclusion drawn from them is not.**
+Per compound the three constructions differ by a median of %.2f log and by
+as much as %.2f log (PFOA), so no single cell of the median column should be
+quoted as a consensus value. But the property the column is in the table to
+show survives all three: the $f_u$ span over the scope is %.0f-fold as used,
+%.0f-fold including bovine studies and %.0f-fold per laboratory, against
+Fischer's %.0f-fold. **Pooling compresses the scale by roughly an order of
+magnitude however the pooling is done**, which is the point, and it is the
+reason the median is shown for contrast rather than used as an input.
+""" % (st.median(list(_shift.values())), max(_shift.values()),
+       _sp(_A), _sp(_B), _sp(_C),
+       max(fu_of(GRAFT if c == "PFBA" else FIS[c])
+           for c, _ in SCOPE if c in FIS or c == "PFBA")
+       / min(fu_of(GRAFT if c == "PFBA" else FIS[c])
+             for c, _ in SCOPE if c in FIS or c == "PFBA")))
+
     # ---- the Allendorf two-row problem -----------------------------------
     w("\n### A caveat on the Allendorf column\n")
     w("Allendorf reports each compound **twice, at two albumin "

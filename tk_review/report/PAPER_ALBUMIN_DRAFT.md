@@ -553,12 +553,14 @@ reversing the chain-length order every other series shows. It has no
 half-life and so cannot enter any fit, but it is the reason not to call
 Argoul simply the more reliable series: it is the more reliable one where
 the model is fitted and the less reliable one elsewhere. (ii) Argoul's two
-experiments, same laboratory and same 77-donor pool, differ on five of the
-seven compounds run twice, and **all five differ in the same direction**,
-by a geometric mean of 1.47×; the two that agree exactly are the two with
-$f_u$ above 1%. The between-run term is therefore systematic, one-directional
-and concentrated where $f_u$ is small — which is every compound in scope —
-and it is larger than the within-run replicate spread the paper reports.
+experiments, same laboratory and same 77-donor pool, differ on four of the
+seven compounds run twice, and **all four differ in the same direction**,
+by a geometric mean of 1.36×; the three that agree exactly include the two
+with $f_u$ above 1%. A one-sided sign test on 4 of 4 gives $p = 0.06$, so
+the direction is suggestive rather than established. The between-run term
+is nonetheless one-directional and concentrated where $f_u$ is small —
+which is every compound in scope — and it is larger than the within-run
+replicate spread the paper reports.
 (iii) PFUnDA, the one value Argoul admits without full equilibrium (ratio
 1.27), is out of scope here at C11, but it is the training point that sets
 the upturn in Argoul's own regression.

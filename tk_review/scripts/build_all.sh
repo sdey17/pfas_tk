@@ -2,6 +2,7 @@
 # Rebuild everything, in dependency order. Run from tk_review/.
 set -e
 P="/usr/bin/python3 -I"
+$P scripts/check_fu_consistency.py     # fails the build on a bad f_u row
 $P scripts/build_two_model_notebook.py
 $P scripts/reorder_report.py        # reading order first
 $P scripts/assemble_report.py       # then splice the generated blocks

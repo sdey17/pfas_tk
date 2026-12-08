@@ -218,13 +218,13 @@ All 14 in-scope compounds. **A half-life is needed to *fit*, not to compare an u
 | PFHxA | 6 | 0.016207 | 9.493 | 0.020000 | 0.038000 | 1.2 | 2.3 | Fischer | — |
 | PFHpA | 7 | 0.002070 | 1.195 | 0.002900 | 0.004450 | 1.4 | 2.2 | Fischer | **yes** |
 | PFOA | 8 | 0.000864 | 0.498 | 0.001487 | 0.002450 | 1.7 | 2.8 | Fischer | **yes** |
-| PFNA | 9 | 0.000844 | 0.487 | 0.001729 | 0.001870 | 2.0 | 2.2 | Fischer | **yes** |
-| PFDA | 10 | 0.000486 | 0.280 | 0.003240 | 0.000618 | 6.7 | 1.3 | Fischer | — |
+| PFNA | 9 | 0.000844 | 0.487 | 0.001487 | 0.001870 | 1.8 | 2.2 | Fischer | **yes** |
+| PFDA | 10 | 0.000486 | 0.280 | 0.003082 | 0.000618 | 6.3 | 1.3 | Fischer | — |
 | PFBS | 4 | 0.014145 | 8.268 | 0.017000 | 0.036500 | 1.2 | 2.6 | Fischer | **yes** |
 | PFPeS | 5 | 0.002727 | 1.576 | 0.002600 | — | 1.0 | — | Fischer | — |
 | PFHxS | 6 | 0.000443 | 0.256 | 0.000693 | 0.000695 | 1.6 | 1.6 | Fischer | **yes** |
 | PFHpS | 7 | 0.000084 | 0.049 | 0.000200 | — | 2.4 | — | Fischer | **yes** |
-| PFOS | 8 | 0.000626 | 0.361 | 0.001386 | 0.000753 | 2.2 | 1.2 | Fischer | **yes** |
+| PFOS | 8 | 0.000626 | 0.361 | 0.001600 | 0.000753 | 2.6 | 1.2 | Fischer | **yes** |
 | PFNS | 9 | 0.000267 | 0.154 | 0.011000 | — | 41.2 | — | Fischer | — |
 | PFDS | 10 | 0.000233 | 0.134 | — | — | — | — | Fischer | — |
 
@@ -232,7 +232,7 @@ Coverage over the scope: Argoul reaches 12 of 14, Ryu 10 of 14, and between them
 
 Binding-derived spread **1811-fold across the scope** against 1288-fold across the fitted eight, so the fitted set sees only part of the range the model is asked to cover. On the 9 compounds both measured series reach, they disagree with each other by up to 5×, so neither is ground truth.
 
-The two largest derived-against-measured gaps are **PFDA (Argoul 7×) and PFNS (Argoul 41×)** — and neither carries a half-life, so neither can move a fitted parameter. Both are taken up in *Every compound with a binding constant* in Part IV. The widest gap among the *fitted* compounds is only 2.4× (PFHpS).
+The two largest derived-against-measured gaps are **PFDA (Argoul 6×) and PFNS (Argoul 41×)** — and neither carries a half-life, so neither can move a fitted parameter. Both are taken up in *Every compound with a binding constant* in Part IV. The widest gap among the *fitted* compounds is only 2.6× (PFOS).
 
 **Equation (3) itself was never at fault.** In the three studies reporting a constant, an unbound fraction *and* an albumin concentration together, it closes to **1.17×** (Alesio 2022), **1.45×** (Allendorf 2019) and **1.22×** (Bischel 2011). Every failure traced to how constants were aggregated, not to the equation.
 
@@ -256,13 +256,13 @@ All 14 in-scope compounds. $K_D$ columns are $\log K_D[\mu M] = 4.1774 - \log K$
 | PFHxA | 6 | 0.038 | 0.02 | 9.49 | 8.96 | 62.72 | 0.0162071 | 0.0981592 | 2.3 | 1.2 | 0.39 | 0.20 | 8 |
 | PFHpA | 7 | 0.00445 | 0.0029 | 1.20 | 1.87 | 25.26 | 0.00206967 | 0.0419924 | 2.2 | 1.4 | 0.11 | 0.069 | 6 |
 | PFOA | 8 | 0.00245 | 0.00148661 | 0.50 | 0.98 | 52.23 | 0.000863825 | 0.0831039 | 2.8 | 1.7 | 0.029 | 0.018 | 11 |
-| PFNA | 9 | 0.00187 | 0.00172916 | 0.49 | 0.60 | 4.32 | 0.000844179 | 0.00743975 | 2.2 | 2.0 | 0.25 | 0.23 | 7 |
-| PFDA | 10 | 0.000618 | 0.00324037 | 0.28 | 0.25 | 16.05 | 0.000485948 | 0.0270939 | 1.3 | 6.7 | 0.023 | 0.12 | 7 |
+| PFNA | 9 | 0.00187 | 0.00148661 | 0.49 | 0.60 | 4.32 | 0.000844179 | 0.00743975 | 2.2 | 1.8 | 0.25 | 0.20 | 7 |
+| PFDA | 10 | 0.000618 | 0.00308221 | 0.28 | 0.25 | 16.05 | 0.000485948 | 0.0270939 | 1.3 | 6.3 | 0.023 | 0.11 | 7 |
 | PFBS | 4 | 0.0365 | 0.017 | 8.27 | 17.88 | 76.99 | 0.0141454 | 0.117853 | 2.6 | 1.2 | 0.31 | 0.14 | 7 |
 | PFPeS | 5 | — | 0.0026 | 1.58 | — | 17.16 | 0.00272656 | 0.0289108 | — | 0.95 | — | 0.090 | 3 |
 | PFHxS | 6 | 0.000695 | 0.00069282 | 0.26 | 0.34 | 28.02 | 0.000443209 | 0.0463643 | 1.6 | 1.6 | 0.015 | 0.015 | 6 |
 | PFHpS | 7 | — | 0.0002 | 0.05 | — | 1.68 | 8.44821e-05 | 0.00290761 | — | 2.4 | — | 0.069 | 3 |
-| PFOS | 8 | 0.000753 | 0.00138564 | 0.36 | 0.27 | 18.05 | 0.000625935 | 0.0303675 | 1.2 | 2.2 | 0.025 | 0.046 | 9 |
+| PFOS | 8 | 0.000753 | 0.0016 | 0.36 | 0.27 | 18.05 | 0.000625935 | 0.0303675 | 1.2 | 2.6 | 0.025 | 0.053 | 9 |
 | PFNS | 9 | — | 0.011 | 0.15 | — | 6.55 | 0.000267107 | 0.0112432 | — | 41.2 | — | 0.98 | 3 |
 | PFDS | 10 | — | — | 0.13 | — | 1.88 | 0.000232648 | 0.00325376 | — | — | — | — | 3 |
 
@@ -292,6 +292,38 @@ Its $f_u$ spans **145-fold** across the scope against Fischer's
 the collection were measured at far higher ligand:protein loading and are
 compressed. Substituted into the model it scores a median fold error of
 3.4× against 1.3×. That test is in *One source or the pooled database?*
+
+
+#### How robust is the median column?
+
+The median is over human studies, one vote each. Two other defensible choices are to include the bovine studies, since Fischer's own paired comparison shows no systematic species offset, and to give one vote per *laboratory* rather than per paper, since Starnes and Chen each appear twice.
+
+| PFAS | as used | + bovine | per laboratory | shift |
+|---|---|---|---|---|
+| PFBA | 1.55 | 1.68 | 1.90 | 0.35 log |
+| PFPeA | 2.16 | 2.23 | 2.16 | 0.07 log |
+| PFHxA | 2.38 | 2.67 | 2.77 | 0.39 log |
+| PFHpA | 2.77 | 3.33 | 2.77 | **0.55 log** |
+| PFOA | 2.46 | 3.69 | 2.80 | **1.23 log** |
+| PFNA | 3.54 | 3.92 | 3.54 | 0.38 log |
+| PFDA | 2.97 | 3.67 | 2.97 | **0.70 log** |
+| PFBS | 2.29 | 2.77 | 2.54 | 0.48 log |
+| PFPeS | 2.94 | 2.94 | 2.94 | 0.00 log |
+| PFHxS | 2.73 | 3.39 | 2.73 | **0.66 log** |
+| PFHpS | 3.95 | 3.95 | 3.95 | 0.00 log |
+| PFOS | 2.92 | 3.83 | 3.10 | **0.90 log** |
+| PFNS | 3.36 | 3.36 | 3.36 | 0.00 log |
+| PFDS | 3.90 | 3.90 | 3.90 | 0.00 log |
+
+**Individual medians are fragile; the conclusion drawn from them is not.**
+Per compound the three constructions differ by a median of 0.39 log and by
+as much as 1.23 log (PFOA), so no single cell of the median column should be
+quoted as a consensus value. But the property the column is in the table to
+show survives all three: the $f_u$ span over the scope is 145-fold as used,
+121-fold including bovine studies and 85-fold per laboratory, against
+Fischer's 1811-fold. **Pooling compresses the scale by roughly an order of
+magnitude however the pooling is done**, which is the point, and it is the
+reason the median is shown for contrast rather than used as an input.
 
 
 #### A caveat on the Allendorf column
@@ -2132,13 +2164,13 @@ The scope this analysis is built for: seven carboxylates and seven sulfonates. E
 | PFHxA | 6 | 3.20 | 9.493 | 0.016207 | 0.038 | 0.02 | -- | 2 |
 | PFHpA | 7 | 4.10 | 1.195 | 0.002070 | 0.00445 | 0.0029 | -- | 2 |
 | PFOA | 8 | 4.48 | 0.498 | 0.000864 | 0.00245 | 0.0014866 | 0.00061 | 3 |
-| PFNA | 9 | 4.49 | 0.487 | 0.000844 | 0.00187 | 0.0017292 | -- | 2 |
-| PFDA | 10 | 4.73 | 0.280 | 0.000486 | 0.000618 | 0.0032404 | -- | 2 |
+| PFNA | 9 | 4.49 | 0.487 | 0.000844 | 0.00187 | 0.0014866 | -- | 2 |
+| PFDA | 10 | 4.73 | 0.280 | 0.000486 | 0.000618 | 0.0030822 | -- | 2 |
 | PFBS | 4 | 3.26 | 8.268 | 0.014145 | 0.0365 | 0.017 | -- | 2 |
 | PFPeS | 5 | 3.98 | 1.576 | 0.002727 | -- | 0.0026 | -- | 1 |
 | PFHxS | 6 | 4.77 | 0.256 | 0.000443 | 0.000695 | 0.00069282 | 0.00041 | 3 |
 | PFHpS | 7 | 5.49 | 0.049 | 0.000084 | -- | 0.0002 | 0.00035 | 2 |
-| PFOS | 8 | 4.62 | 0.361 | 0.000626 | 0.000753 | 0.0013856 | 0.00042 | 3 |
+| PFOS | 8 | 4.62 | 0.361 | 0.000626 | 0.000753 | 0.0016 | 0.00042 | 3 |
 | PFNS | 9 | 4.99 | 0.154 | 0.000267 | -- | 0.011 | -- | 1 |
 | PFDS | 10 | 5.05 | 0.134 | 0.000233 | -- | -- | -- | 0 |
 
@@ -2153,16 +2185,16 @@ The scope this analysis is built for: seven carboxylates and seven sulfonates. E
 | PFHxA | 0.038 | 0.02 | 1.90x |
 | PFHpA | 0.00445 | 0.0029 | 1.53x |
 | PFOA | 0.00245 | 0.0014866 | 1.65x |
-| PFNA | 0.00187 | 0.0017292 | 1.08x |
-| PFDA | 0.000618 | 0.0032404 | **0.19x** |
+| PFNA | 0.00187 | 0.0014866 | 1.26x |
+| PFDA | 0.000618 | 0.0030822 | **0.20x** |
 | PFBS | 0.0365 | 0.017 | 2.15x |
 | PFHxS | 0.000695 | 0.00069282 | 1.00x |
-| PFOS | 0.000753 | 0.0013856 | 0.54x |
-| | | **spread** | **1.051 log** |
+| PFOS | 0.000753 | 0.0016 | 0.47x |
+| | | **spread** | **1.030 log** |
 
-Geometric mean 1.02x -- the two series agree *on average* -- but the spread
-is **1.051 log, an 11-fold span**, driven by PFDA (Argoul reads
-5.2x higher) and PFOS (Argoul reads 1.8x higher). For comparison,
+Geometric mean 1.03x -- the two series agree *on average* -- but the spread
+is **1.030 log, an 11-fold span**, driven by PFDA (Argoul reads
+5.0x higher) and PFOS (Argoul reads 2.1x higher). For comparison,
 Fischer-derived against Ryu spans 0.80 log over the wider set and 0.37 log
 over the fitted compounds.
 
@@ -2198,7 +2230,7 @@ is the only such value. **PFNS is not flagged**: it sits in the paper's test
 set, among the compounds that did reach equilibrium.
 
 That matters, because PFNS is the one value that looks wrong on inspection:
-Argoul's PFNS (0.011) is *less* bound than its own PFOS (0.0014), reversing the
+Argoul's PFNS (0.011) is *less* bound than its own PFOS (0.0016), reversing the
 chain-length trend every other series shows -- and it cannot be set aside as
 a non-equilibrium artefact. It is an unexplained reversal in a compound the
 authors judged sound, resting on a single run of two replicates.
@@ -2221,17 +2253,17 @@ Nine in-scope compounds have a value in both measured series. Compounds above C1
 | PFHxA | 0.038 | 0.02 | 1.90x | 3.20 | 9.49 | 0.016207 | 2.3 | 1.2 |
 | PFHpA | 0.00445 | 0.0029 | 1.53x | 4.10 | 1.20 | 0.002070 | 2.2 | 1.4 |
 | PFOA | 0.00245 | 0.0014866 | 1.65x | 4.48 | 0.50 | 0.000864 | 2.8 | 1.7 |
-| PFNA | 0.00187 | 0.0017292 | 1.08x | 4.49 | 0.49 | 0.000844 | 2.2 | 2.0 |
-| **PFDA** | 0.000618 | 0.0032404 | 0.19x | 4.73 | 0.28 | 0.000486 | 1.3 | **6.7** |
+| PFNA | 0.00187 | 0.0014866 | 1.26x | 4.49 | 0.49 | 0.000844 | 2.2 | 1.8 |
+| **PFDA** | 0.000618 | 0.0030822 | 0.20x | 4.73 | 0.28 | 0.000486 | 1.3 | **6.3** |
 | PFBS | 0.0365 | 0.017 | 2.15x | 3.26 | 8.27 | 0.014145 | 2.6 | 1.2 |
 | PFHxS | 0.000695 | 0.00069282 | 1.00x | 4.77 | 0.26 | 0.000443 | 1.6 | 1.6 |
-| PFOS | 0.000753 | 0.0013856 | 0.54x | 4.62 | 0.36 | 0.000626 | 1.2 | 2.2 |
+| PFOS | 0.000753 | 0.0016 | 0.47x | 4.62 | 0.36 | 0.000626 | 1.2 | 2.6 |
 
 | comparison | n | geometric mean | range | spread | admission test |
 |---|---|---|---|---|---|
 | Ryu vs derived | 9 | 1.69x | 0.58-2.84x | 0.689 log | **fails** |
-| Argoul vs derived | 9 | 1.66x | 0.56-6.67x | 1.079 log | **fails** |
-| Ryu vs Argoul | 9 | 1.02x | 0.19-2.15x | 1.051 log | **fails** |
+| Argoul vs derived | 9 | 1.65x | 0.56-6.34x | 1.058 log | **fails** |
+| Ryu vs Argoul | 9 | 1.03x | 0.20-2.15x | 1.030 log | **fails** |
 
 #### Why C11 and above are excluded
 
@@ -2251,7 +2283,7 @@ same way above C10:
 2. *It is the worst value in either series.* Argoul reads PFUnDA 99x
    higher than the derived value and 41x higher than Ryu -- larger than
    any in-scope disagreement. Including it inflates the Argoul-vs-derived
-   spread from 1.08 to 2.25 log.
+   spread from 1.06 to 2.25 log.
 3. *The forward model fails there.* PFUnDA and PFDoDA are the two
    compounds M1 over-predicts worst (3.7x and 5.4x), and both errors run in
    the direction an earlier unbound-fraction minimum would cause. Section C
@@ -2259,7 +2291,7 @@ same way above C10:
 
 
 **Ryu has the tighter agreement with the derived values** (0.69 log against
-1.08 on the nine in-scope compounds), which is why it remains the M2 input
+1.06 on the nine in-scope compounds), which is why it remains the M2 input
 even though Argoul is the better-documented study.
 
 
@@ -2334,14 +2366,14 @@ real and steep, or a sound-looking measurement is wrong.
 
 | set | n | geomean predicted/observed | range |
 |---|---|---|---|
-| training | 8 | 1.07x | 0.61-2.55x |
+| training | 8 | 1.08x | 0.61-2.55x |
 | held-out test | 5 | 1.34x | 0.31-4.08x |
 
 Eight compounds trained the human curve; five were held out. Two further
 compounds, HFPO-DA (GenX) and PFO2OA, were measured but not modelled -- the
 paper reports no predicted $f_u$ for either, and they are excluded here.
 
-The training fit is good on average (1.07x) and ranges 4.2-fold. On the
+The training fit is good on average (1.08x) and ranges 4.2-fold. On the
 five held-out compounds it is biased **1.34x high** and misses by up to
 **4.1x** (PFHpS). For a model whose stated purpose is to fill gaps where no
 measurement exists, that held-out performance is the number that matters,
@@ -2368,19 +2400,19 @@ overlays the curve on an independent 77-donor pool with visible scatter.
 |---|---|---|---|---|
 | PFBS | 300.10 | 0.017 | 0.017 | 1.00x |
 | PFHxA | 314.05 | 0.02 | 0.02 | 1.00x |
+| PFOS | 500.13 | 0.0016 | 0.0016 | 1.00x |
+| PFNA | 464.08 | 0.0017 | 0.0013 | 1.31x |
 | PFOA | 414.07 | 0.0017 | 0.0013 | 1.31x |
 | PFHxS | 400.12 | 0.0008 | 0.0006 | 1.33x |
-| PFOS | 500.13 | 0.0016 | 0.0012 | 1.33x |
-| PFDA | 514.08 | 0.0042 | 0.0025 | 1.68x |
-| PFNA | 464.08 | 0.0023 | 0.0013 | 1.77x |
+| PFDA | 514.08 | 0.0038 | 0.0025 | 1.52x |
 
 Seven compounds were run twice, same laboratory, same pooled plasma from the
-same 77 donors, same device. **5 of the 5 that differ at all are higher in
-experiment 1**, by a geometric mean of 1.47x. A one-sided sign test on 5 of
-5 gives p = 0.031; it is not decisive on its own, but a random assay error
-would not pick a direction 5 times out of 5.
+same 77 donors, same device. **4 of the 4 that differ at all are higher in
+experiment 1**, by a geometric mean of 1.36x. A one-sided sign test on 4 of
+4 gives p = 0.062; it is not decisive on its own, but a random assay error
+would not pick a direction 4 times out of 4.
 
-The two that agree exactly, PFBS and PFHxA, are the two with $f_u$ above 1%. That is
+The two that agree exactly, PFBS and PFHxA and PFOS, are the two with $f_u$ above 1%. That is
 the signature of a *method* difference rather than noise: where the unbound
 fraction is large the measurement is easy and both runs land on it, and
 where it is small -- below 1%, which is every compound this analysis cares
@@ -2389,16 +2421,16 @@ higher.
 
 **What that means for using these numbers.** The paper reports N=3 for
 experiment 1 and N=2 for experiment 2, so the replicate standard deviations
-within each run are smaller than the 1.47x gap between runs. **The quoted
+within each run are smaller than the 1.36x gap between runs. **The quoted
 precision understates the real uncertainty**: a between-run term of about
 1.5x sits on top of it, in one direction, and it is unresolved. Taking the
 geometric mean of the two runs, as this analysis does, is the least-bad
 choice, but it does not remove the term -- it splits it.
 
-1.47x between runs of one assay is the same order as the entire
+1.36x between runs of one assay is the same order as the entire
 derived-against-measured difference that a measured $f_u$ series would be
-invoked to correct. **A quantity cannot arbitrate a 12.0-fold question when
-it cannot reproduce itself to better than 1.5-fold.**
+invoked to correct. **A quantity cannot arbitrate a 11.4-fold question when
+it cannot reproduce itself to better than 1.4-fold.**
 
 
 #### The U-shape is real; where its minimum sits is not settled
@@ -2445,12 +2477,12 @@ inside scope:
 | PFHxA | 314.05 | 0.016207 | 0.038000 | 0.020000 | 0.013254 |
 | PFHpA | 364.06 | 0.002070 | 0.004450 | 0.002900 | 0.004956 |
 | PFOA | 414.07 | 0.000864 | 0.002450 | 0.001487 | 0.001115 |
-| PFNA | 464.08 | 0.000844 | 0.001870 | 0.001729 | 0.001195 |
-| PFDA | 514.08 | 0.000486 | 0.000618 | 0.003240 | 0.004506 |
+| PFNA | 464.08 | 0.000844 | 0.001870 | 0.001487 | 0.001195 |
+| PFDA | 514.08 | 0.000486 | 0.000618 | 0.003082 | 0.004506 |
 
 - **derived**: monotone decreasing, no minimum inside scope
 - **Ryu**: monotone decreasing, no minimum inside scope
-- **Argoul**: turns up at PFNA (1.2x above PFOA), PFDA (1.9x above PFNA)
+- **Argoul**: turns up at PFDA (2.1x above PFNA)
 - **Argoul predicted**: turns up at PFNA (1.1x above PFOA), PFDA (3.8x above PFNA)
 
 
@@ -2462,12 +2494,12 @@ inside scope:
 | PFPeS | 350.11 | 0.002727 | -- | 0.002600 | 0.006805 |
 | PFHxS | 400.12 | 0.000443 | 0.000695 | 0.000693 | 0.001766 |
 | PFHpS | 450.12 | 0.000084 | -- | 0.000200 | 0.000816 |
-| PFOS | 500.13 | 0.000626 | 0.000753 | 0.001386 | 0.003301 |
+| PFOS | 500.13 | 0.000626 | 0.000753 | 0.001600 | 0.003301 |
 | PFNS | 550.14 | 0.000267 | -- | 0.011000 | 0.008478 |
 
 - **derived**: turns up at PFOS (7.4x above PFHpS)
 - **Ryu**: turns up at PFOS (1.1x above PFHxS)
-- **Argoul**: turns up at PFOS (6.9x above PFHpS), PFNS (7.9x above PFOS)
+- **Argoul**: turns up at PFOS (8.0x above PFHpS), PFNS (6.9x above PFOS)
 - **Argoul predicted**: turns up at PFOS (4.0x above PFHpS), PFNS (2.6x above PFOS)
 
 
@@ -2476,14 +2508,14 @@ other, and the correction cuts both ways:
 
 **Carboxylates: the dispute is inside scope, and it is PFDA.** Argoul's
 measured carboxylates turn up at PFNA and again at PFDA; the derived values
-and Ryu's both fall monotonically to C10. Argoul's PFDA is 6.7x the derived
-value and 5.2x Ryu's -- the single largest in-scope disagreement between
+and Ryu's both fall monotonically to C10. Argoul's PFDA is 6.3x the derived
+value and 5.0x Ryu's -- the single largest in-scope disagreement between
 the two measured series. So the minimum-location question is **not**
 confined to C11 and above: it bites at PFDA, which is in scope.
 
 **Sulfonates: the two agree on the minimum, and it is PFHpS.** The derived
 values and Argoul's measurements both bottom out at PFHpS and turn up at
-PFOS, by 7.4x and 6.9x respectively. Two independent routes to $f_u$ --
+PFOS, by 7.4x and 8.0x respectively. Two independent routes to $f_u$ --
 one from Fischer's albumin affinities, one from Argoul's dialysis -- put the
 sulfonate minimum at the same compound. That is a real point of agreement
 that neither the earlier text nor the published comparison brings out.
@@ -2537,17 +2569,17 @@ That is a real argument with a measurement behind it, not a preference.
 Argoul also agrees with Ryu for everything below nine perfluorinated
 carbons, so the dispute is confined to the long-chain end.
 
-**Against.** Its between-run bias is systematic at 1.47x, one-directional,
+**Against.** Its between-run bias is systematic at 1.36x, one-directional,
 and concentrated exactly where $f_u$ is small -- which is every compound in
 scope. Its highest-MW training point is the one it admits without full
 equilibrium, and that point sets the upturn. And its PFNS (0.011) reads
-*less* bound than its own PFOS (0.0014), reversing the chain-length order
+*less* bound than its own PFOS (0.0016), reversing the chain-length order
 every other series shows -- a compound it did *not* flag, so the reversal
 has no stated explanation.
 
 **Closeness to our derived values is not a trust criterion -- but constancy
 of offset is.** Ryu sits closer to the derived $f_u$ over this nine-compound
-set (0.69 log against 1.08). That is not evidence Ryu is right: the derived
+set (0.69 log against 1.06). That is not evidence Ryu is right: the derived
 values come from Fischer's binding constants, so closeness to them measures
 agreement with Fischer, not with the truth, and using it to rank the two
 would be circular.
@@ -2565,7 +2597,7 @@ the single worst disagreement in either direction, and removes every
 compound above $\mathrm{MW}_1$ where the two accounts of binding differ in
 sign. Inside C4-C10 the question "which measured series is better" stops
 being load-bearing: both are falling monotonically, both agree with each
-other to a geometric mean of 1.02x, and neither is admissible as an input.
+other to a geometric mean of 1.03x, and neither is admissible as an input.
 
 
 ### D. The binding side: Fischer only, or Fischer plus Allendorf?

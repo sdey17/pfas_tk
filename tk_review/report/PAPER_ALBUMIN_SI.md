@@ -220,9 +220,9 @@ Compare each measured row with the derived row above it, on the same compounds. 
 |---|---|---|---|---|---|---|
 | Argoul | PFPeA | 8 d | 2 d | 0.5 d | 15.5× | **4.9×** |
 | Argoul | PFHxA | 33 d | 23 d | 32.0 d | 1.0× | **1.4×** |
-| Argoul | PFDA | 203 d | 764 d | 862.0 d | 4.2× | **1.1×** |
+| Argoul | PFDA | 214 d | 764 d | 862.0 d | 4.0× | **1.1×** |
 | Argoul | PFUnDA | 39 d | 2153 d | 584.0 d | 15.1× | **3.7×** |
-| Argoul | **median / worst** | | | | 9.66× / **15.5×** | 2.54× / **4.9×** |
+| Argoul | **median / worst** | | | | 9.55× / **15.5×** | 2.54× / **4.9×** |
 | Ryu | PFPeA | 10 d | 2 d | 0.5 d | 20.3× | **4.9×** |
 | Ryu | PFHxA | 24 d | 23 d | 32.0 d | 1.3× | **1.4×** |
 | Ryu | PFDA | 1458 d | 764 d | 862.0 d | 1.7× | **1.1×** |
@@ -239,14 +239,14 @@ A constant offset cancels into $\hat T$ and moves no prediction, however large i
 
 | series | pool | n | median | spread | verdict | driven by |
 |---|---|---|---|---|---|---|
-| Argoul 2025 | fitted set | 7 | +0.236 | 0.294 | borderline | PFBS (+0.08) to PFHpS (+0.37) |
+| Argoul 2025 | fitted set | 7 | +0.236 | 0.328 | borderline | PFBS (+0.08) to PFOS (+0.41) |
 | Argoul 2025 | in-scope C4–C10 | 12 | +0.215 | **1.870** | **fails** | PFPeA (-0.26) to PFNS (+1.61) |
 | Argoul 2025 | every compound with both | 13 | +0.236 | **2.249** | **fails** | PFPeA (-0.26) to PFUnDA (+1.99) |
 | Ryu 2024 | fitted set | 7 | +0.332 | 0.372 | borderline | PFOS (+0.08) to PFOA (+0.45) |
 | Ryu 2024 | in-scope C4–C10 | 10 | +0.328 | **0.689** | **fails** | PFPeA (-0.24) to PFOA (+0.45) |
 | Ryu 2024 | every compound with both | 14 | +0.278 | **0.798** | **fails** | PFDoDA (-0.35) to PFOA (+0.45) |
 
-**Argoul wins on the fitted set and only there** — 0.294 log against 0.372 —
+**Argoul wins on the fitted set and only there** — 0.328 log against 0.372 —
 which is why it is the primary comparator: that is the pool M2 runs on. On
 every wider pool Ryu is the better behaved (0.689 against 1.870 in scope,
 0.798 against 2.249 overall), and Argoul's in-scope failure is one compound,
@@ -262,7 +262,7 @@ is known to break.
 
 **The two measured series agree with each other worse than either agrees
 with the derived values**: over the 10 compounds both report, geometric mean
-0.70× but a spread of 1.940 log, an 87-fold range. There is no settled
+0.71× but a spread of 1.940 log, an 87-fold range. There is no settled
 measured quantity here to defer to.
 
 **The binding-derived $f_u$ therefore remains the primary input on all eight
