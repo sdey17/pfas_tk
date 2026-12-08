@@ -3070,6 +3070,142 @@ measured value is 2.15×, so part of that gap may be binding — but not all.
 
 Neither is fixed by choosing a different study, and both were left alone.
 
+<!-- GENERATED:pfhps_logk -->
+
+Every model that reads a measured $\log K$ misses PFHpS by 3.2–7.6×, while QS2 — chain length plus a head-group indicator, no binding constant anywhere — gets it to 1.1×. That points at the constant rather than at the compound. This section substitutes every other PFHpS constant in the collection and re-scores.
+
+### 1. What is available for PFHpS, which answers half the question
+
+**Allendorf 2019 does not measure PFHpS.** Its series covers fourteen compounds — PFBA, PFHxA, PFHpA, PFOA, PFNA, PFDA, PFUnDA, PFBS, PFHxS, PFOS and four branched or ether species — and PFHpS is not among them, so the substitution cannot be made from Allendorf at all. That is settled by the coverage matrix, not by any arithmetic.
+
+Across the whole collection PFHpS has **three** convertible constants besides Fischer's:
+
+| study | as reported | on Fischer's basis | basis |
+|---|---|---|---|
+| **Fischer 2024** | $\log D_{p/w}$ 5.49 | **5.490** | adopted; direct, needs no conversion |
+| Chen | converted | 3.952 | $\log K = \log n - \log K_D[\mu\mathrm{M}] + 6 - \log 66.463$ |
+| Li | converted | 2.810 | $\log K = \log n - \log K_D[\mu\mathrm{M}] + 6 - \log 66.463$ |
+| Muensterman | converted | 4.900 | $\log K = \log n - \log K_D[\mu\mathrm{M}] + 6 - \log 66.463$ |
+
+So the “pooled median” over PFHpS is a median of **four numbers**, not of a twenty-study database. Muensterman's is a biomimetic retention index and the paper reports no phase ratio, so its absolute value is the authors' own stated caveat; it is carried here because it is independent, not because it is trusted.
+
+### 2. Is a substitution even legal? The admission test
+
+A donor sits on its own scale, so what must be constant is the **offset** to the adopted scale, not its size — a constant offset cancels into $\hat T$ and moves no prediction, however large. Spread under 0.25 log passes, under 0.6 is borderline, 0.6 and above fails. Narrowing the pool to the compounds that matter here is the fair test, so all three pools are reported.
+
+| donor | pool | $n$ | median offset | spread | verdict | driven by |
+|---|---|---|---|---|---|---|
+| Allendorf | everything shared | 10 | -0.05 | 0.81 | **FAIL** | PFUnDA -0.58 … PFHxA +0.23 |
+| Allendorf | in-scope C4–C10 | 8 | -0.03 | 0.51 | borderline | PFOA -0.28 … PFHxA +0.23 |
+| Allendorf | sulfonates only | 3 | +0.04 | 0.11 | PASS | PFBS -0.06 … PFOS +0.05 |
+| Bischel | everything shared | 11 | -0.44 | 2.99 | **FAIL** | PFDoDA -1.75 … PFPeA +1.24 |
+| Bischel | in-scope C4–C10 | 9 | -0.34 | 2.11 | **FAIL** | PFDA -0.87 … PFPeA +1.24 |
+| Bischel | sulfonates only | 3 | -0.47 | 1.12 | **FAIL** | PFOS -0.52 … PFBS +0.60 |
+| Chen ★ | everything shared | 26 | -0.84 | 4.38 | **FAIL** | PFOA -2.65 … PFBS +1.73 |
+| Chen ★ | in-scope C4–C10 | 12 | -0.80 | 4.38 | **FAIL** | PFOA -2.65 … PFBS +1.73 |
+| Chen ★ | sulfonates only | 6 | -0.87 | 3.36 | **FAIL** | PFNS -1.63 … PFBS +1.73 |
+| Chi | everything shared | 2 | -1.17 | 0.05 | PASS | PFOA -1.19 … PFOS -1.14 |
+| Chi | in-scope C4–C10 | 2 | -1.17 | 0.05 | PASS | PFOA -1.19 … PFOS -1.14 |
+| Gao | everything shared | 12 | -2.27 | 2.46 | **FAIL** | PFUnDA -2.90 … PFPeA -0.44 |
+| Gao | in-scope C4–C10 | 9 | -2.16 | 2.05 | **FAIL** | PFHxS -2.49 … PFPeA -0.44 |
+| Gao | sulfonates only | 3 | -2.02 | 1.18 | **FAIL** | PFHxS -2.49 … PFBS -1.31 |
+| Hebert | everything shared | 9 | -2.13 | 1.51 | **FAIL** | PFHxS -2.47 … PFBS -0.97 |
+| Hebert | in-scope C4–C10 | 8 | -2.03 | 1.51 | **FAIL** | PFHxS -2.47 … PFBS -0.97 |
+| Hebert | sulfonates only | 3 | -2.47 | 1.51 | **FAIL** | PFHxS -2.47 … PFBS -0.97 |
+| Li ★ | everything shared | 21 | -1.39 | 2.88 | **FAIL** | PFOS -2.74 … PFPeA +0.13 |
+| Li ★ | in-scope C4–C10 | 12 | -1.15 | 2.88 | **FAIL** | PFOS -2.74 … PFPeA +0.13 |
+| Li ★ | sulfonates only | 6 | -1.66 | 2.26 | **FAIL** | PFOS -2.74 … PFBS -0.48 |
+| Moro | everything shared | 2 | -0.38 | 1.21 | **FAIL** | PFOA -0.99 … PFHxA +0.22 |
+| Moro | in-scope C4–C10 | 2 | -0.38 | 1.21 | **FAIL** | PFOA -0.99 … PFHxA +0.22 |
+| Muensterman ★ | everything shared | 21 | +0.29 | 2.69 | **FAIL** | PFDS -0.75 … PFPeA +1.94 |
+| Muensterman ★ | in-scope C4–C10 | 12 | +0.27 | 2.69 | **FAIL** | PFDS -0.75 … PFPeA +1.94 |
+| Muensterman ★ | sulfonates only | 6 | +0.15 | 1.69 | **FAIL** | PFDS -0.75 … PFBS +0.94 |
+| Peng | everything shared | 3 | -0.19 | 1.05 | **FAIL** | PFNA -1.01 … PFOA +0.05 |
+| Peng | in-scope C4–C10 | 3 | -0.19 | 1.05 | **FAIL** | PFNA -1.01 … PFOA +0.05 |
+| Qin | everything shared | 9 | +0.10 | 1.08 | **FAIL** | PFUnDA -0.43 … PFOS +0.65 |
+| Qin | in-scope C4–C10 | 6 | +0.11 | 0.63 | **FAIL** | PFHpA +0.02 … PFOS +0.65 |
+| Qin | sulfonates only | 2 | +0.45 | 0.40 | borderline | PFHxS +0.25 … PFOS +0.65 |
+| Starnes | everything shared | 13 | -3.08 | 2.85 | **FAIL** | PFDoDA -4.15 … PFPeA -1.30 |
+| Starnes | in-scope C4–C10 | 9 | -3.08 | 2.33 | **FAIL** | PFDA -3.63 … PFPeA -1.30 |
+| Starnes | sulfonates only | 3 | -3.27 | 1.15 | **FAIL** | PFHxS -3.44 … PFBS -2.30 |
+| Wu | everything shared | 5 | -3.85 | 1.38 | **FAIL** | PFHxS -4.39 … PFBS -3.02 |
+| Wu | in-scope C4–C10 | 4 | -4.07 | 1.38 | **FAIL** | PFHxS -4.39 … PFBS -3.02 |
+| Wu | sulfonates only | 3 | -3.85 | 1.38 | **FAIL** | PFHxS -4.39 … PFBS -3.02 |
+
+★ marks the three donors that have a PFHpS value at all.
+
+**All three fail, on every pool.** On the sulfonates alone the spreads are Chen 3.36, Li 2.26, Muensterman 1.69 log. None of them is an admissible donor for PFHpS by the rule this report applies everywhere else.
+
+**And the one donor that passes is the one that does not measure PFHpS.** Allendorf's offset over the sulfonates has a spread of 0.11 log over 3 compounds — the best-behaved donor in the collection by an order of magnitude, and useless here. That is the shape of the problem: the scale we can trust has a hole exactly where the miss is.
+
+### 3. What every substitution gives
+
+Rescaled anyway, as a sensitivity rather than a graft. Six rescalings (three donors × two pools) and they agree far better with each other than any of them does with Fischer:
+
+| donor | offset pool | rescaled $\log K$ | vs Fischer |
+|---|---|---|---|
+| Li | in-scope C4–C10 | **3.96** | 33.6× lower |
+| Li | sulfonates only | **4.47** | 10.4× lower |
+| Muensterman | in-scope C4–C10 | **4.62** | 7.3× lower |
+| Muensterman | sulfonates only | **4.75** | 5.6× lower |
+| Chen | in-scope C4–C10 | **4.75** | 5.5× lower |
+| Chen | sulfonates only | **4.83** | 4.6× lower |
+| | | | |
+| **consensus (median)** | | **4.69** | **6.4× lower** |
+
+All six land **below Fischer's 5.49**, by 0.66 to 1.53 log (4.6–33.6×). Five of the six sit in a 0.35-log band, 4.47–4.83, and the sixth — Li rescaled on the in-scope pool, 3.96 — is the low outlier. For those five the agreement among them (0.35 log) is tighter than their distance from Fischer (0.66–1.02 log). Three laboratories, three methods, two offset pools: they disagree with each other about PFHpS far less than any of them disagrees with Fischer.
+
+**Fischer's value is not an outlier inside Fischer.** His own C4–C6 sulfonate trend extrapolates to **5.51** at C7 against the measured 5.49 — agreement to 0.02 log. What the donors dispute is not one typed number but the *shape* of Fischer's sulfonate series around C7–C8, where it peaks at PFHpS 5.49 and then falls to PFOS 4.62 before recovering at PFNS 4.99 and PFDS 5.05.
+
+#### Scored, model by model
+
+| PFHpS $\log K$ | value | $f_u$ | M1 | M2 | M3 | QK1 | QK2 | QK3 | QK4 | QS3 | QS4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Fischer 2024 (adopted) | 5.49 | 8.448e-05 | 4.3× | 3.2× | 3.7× | 6.5× | 7.6× | 6.8× | 4.9× | 5.0× | 1.4× |
+| Chen raw | 3.95 | 2.908e-03 | 8.0× | 3.2× | 9.4× | 8.7× | 6.9× | 8.8× | 4.5× | 5.0× | 1.4× |
+| Chen rescaled on in-scope C4–C10 | 4.75 | 4.609e-04 | 1.3× | 3.2× | 1.5× | 1.1× | 1.1× | 1.0× | 1.1× | 5.0× | 1.4× |
+| Chen rescaled on sulfonates only | 4.83 | 3.901e-04 | 1.1× | 3.2× | 1.3× | 1.1× | 1.4× | 1.2× | 1.3× | 5.0× | 1.4× |
+| Li raw | 2.81 | 3.887e-02 | 107.2× | 3.2× | 125.3× | 174.7× | 130.6× | 184.2× | 45.6× | 5.0× | 1.4× |
+| Li rescaled on in-scope C4–C10 | 3.96 | 2.829e-03 | 7.8× | 3.2× | 9.1× | 8.4× | 6.7× | 8.5× | 4.4× | 5.0× | 1.4× |
+| Li rescaled on sulfonates only | 4.47 | 8.789e-04 | 2.4× | 3.2× | 2.8× | 2.2× | 1.8× | 2.2× | 1.6× | 5.0× | 1.4× |
+| Muensterman raw | 4.90 | 3.286e-04 | 1.1× | 3.2× | 1.1× | 1.4× | 1.7× | 1.4× | 1.5× | 5.0× | 1.4× |
+| Muensterman rescaled on in-scope C4–C10 | 4.62 | 6.188e-04 | 1.7× | 3.2× | 2.0× | 1.5× | 1.2× | 1.5× | 1.2× | 5.0× | 1.4× |
+| Muensterman rescaled on sulfonates only | 4.75 | 4.695e-04 | 1.3× | 3.2× | 1.5× | 1.1× | 1.1× | 1.1× | 1.1× | 5.0× | 1.4× |
+| **consensus: median of the six rescalings** | 4.68 | 5.390e-04 | 1.5× | 3.2× | 1.7× | 1.3× | 1.1× | 1.2× | 1.0× | 5.0× | 1.4× |
+| Fischer's own C4–C6 trend to C7 | 5.51 | 8.006e-05 | 4.5× | 3.2× | 3.9× | 6.9× | 8.0× | 7.2× | 5.2× | 5.0× | 1.4× |
+
+### 4. What it does to the models, and the result that matters
+
+| model | PFHpS now | PFHpS at consensus | median now | median at consensus | worst now | worst at consensus |
+|---|---|---|---|---|---|---|
+| M1 | 4.3× | **1.5×** | 1.3× | 1.5× | 4.3× (PFHpS) | 4.4× (PFHpA) |
+| M2 | 3.2× | **3.2×** | 1.5× | 1.5× | 4.5× (PFHpA) | 4.5× (PFHpA) |
+| M3 | 3.7× | **1.7×** | 1.6× | 1.3× | 3.7× (PFHpA) | 3.7× (PFHpA) |
+| QK1 | 6.5× | **1.3×** | 2.3× | 1.4× | 6.5× (PFHpS) | 5.8× (PFHpA) |
+| QK2 | 7.6× | **1.0×** | 2.6× | 1.6× | 7.6× (PFHpS) | 6.1× (PFHpA) |
+| QK3 | 6.8× | **1.3×** | 2.4× | 1.5× | 6.8× (PFHpS) | 5.9× (PFHpA) |
+| QK4 | 4.9× | **1.0×** | 3.5× | 2.3× | 7.4× (PFOS) | 6.1× (PFHpA) |
+| QS3 | 5.0× | **5.0×** | 4.1× | 4.6× | 48.0× (PFBA) | 28.3× (PFBA) |
+| QS4 | 1.5× | **1.5×** | 3.0× | 2.6× | 7.1× (PFBA) | 8.0× (PFHxS) |
+
+**The QK family is transformed.** PFHpS goes from 4.9–7.6× to 1.0–1.3×, every QK median falls, and the worst compound stops being PFHpS for all four of them. QK1's median goes 2.3× → 1.4×.
+
+**The mechanistic chain barely moves, and that is the more interesting half.** M1's median goes 1.3× → 1.5× — very slightly *worse* — even though PFHpS's own error falls from 4.3× to 1.5×. The reason is the cancellation that runs through this whole report: $\hat T$ is the geometric mean of the per-compound $T_i$, so changing PFHpS's $f_u$ by 6.4× moves $\hat T$ as well, and most of the correction is absorbed rather than delivered. **M1 is robust to a 6.4× error in one compound's binding constant.** A regression on the same constant is not. That is an argument for the mechanistic chain that no fold error in the ladder makes.
+
+**M2 is unchanged at 1.5×, exactly as it must be**, since it reads Argoul's measured $f_u$ and never touches a binding constant. That is the control: it confirms the movement in the other rows is the substitution and not a re-fit artefact.
+
+**M3 improves**, 1.6× → 1.3× on the median, because its two-parameter split has more freedom to keep the correction instead of averaging it away.
+
+### 5. Recommendation: flag it, do not adopt it
+
+The adopted $\log K$ for PFHpS **stays at Fischer's 5.49**, for the reason the admission test gives: not one of the three donors has a constant offset to the adopted scale on any pool, so substituting one would import that donor's scale distortion along with its PFHpS value. The report does not make an exception to its own graft rule for a compound where the exception would flatter the model.
+
+What goes in instead is a stated sensitivity, which is the honest form of this result:
+
+> PFHpS's binding constant is the least certain input in the fitted set. Fischer's 5.49 is internally consistent with his own C4–C6 sulfonate trend, and three independent laboratories, rescaled onto his basis, agree on a value about 6.4× lower. At the lower value PFHpS's half-life prediction improves from 4.3× to 1.5× under M1 and from 6.5× to 1.3× under QK1, while M1's median over the eight fitted compounds is unchanged at 1.3–1.5×. PFHpS predictions should therefore carry the wider of the two intervals, and a direct re-measurement of PFHpS albumin binding at sub-saturating loading is the single highest-value experiment this analysis points to.
+
+<!-- /GENERATED:pfhps_logk -->
+
 ## How well is $\hat T$ pinned down?
 
 The whole model is one fitted number. This section asks what its uncertainty

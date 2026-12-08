@@ -65,6 +65,7 @@ PARTS = [
      "parameter is then pinned down three ways and the domain of validity "
      "is established.",
      ["The two remaining misses: PFHpA and PFNA",
+      "Is the PFHpS miss Fischer's binding constant?",
       "How well is $\\hat T$ pinned down?",
       "Robustness, and the prediction interval",
       "External check, and the search for a held-out compound",
