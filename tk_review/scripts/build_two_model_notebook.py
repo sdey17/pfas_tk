@@ -1934,6 +1934,7 @@ _m = [fold(fitted_T_model(c, fu_binding, FIT), t_half(c)) for c in FIT]
 print("  %-44s %3d %7.1fx %8.1fx" % ("M1  mechanistic chain", 1, median(_m), max(_m)))
 print()
 print("HOW WELL CAN STRUCTURE PREDICT logK? leave-one-out absolute error")
+_KERR = {}
 for nm, ds in (("chain length", [_nC]), ("chain length + head group", [_nC, _SG])):
     e = []
     for c in FIT:
@@ -1941,22 +1942,37 @@ for nm, ds in (("chain length", [_nC]), ("chain length + head group", [_nC, _SG]
         b = _mlr([[d(x) for d in ds] for x in pool], [_lk(x) for x in pool])
         e.append(abs(b[0] + sum(bi * d(c) for bi, d in zip(b[1:], ds)) - _lk(c)))
     e.sort()
+    _KERR[nm] = (e[len(e) // 2], e[-1])
     print("   %-28s median %.2f log, worst %.2f log" % (nm, e[len(e) // 2], e[-1]))
+
+# Every number in the prose below is read back out of SCORES, which the
+# _loo calls above filled. It used to be typed by hand and had gone stale
+# against the table printed three lines up.
+_md = lambda t: median(sorted(SCORES[t]))
+_wt = lambda t: max(SCORES[t])
+_m1md, _m1wt = median(sorted(_m)), max(_m)
 print()
 print("THREE CONCLUSIONS, two of which correct earlier cells.")
 print()
 print("1. HEAD GROUP IS THE DESCRIPTOR THAT MATTERS, not chain length alone.")
-print("   Adding it takes a structure-only QSAR from 6.0x to 2.4x, and halves")
-print("   the error in predicting logK from structure (0.95 -> 0.51 log).")
+print("   Adding it takes a structure-only QSAR from %.1fx to %.1fx, and cuts"
+      % (_md("QS1"), _md("QS2")))
+print("   the error in predicting logK from structure %.2f -> %.2f log."
+      % (_KERR["chain length"][0], _KERR["chain length + head group"][0]))
 print("   An earlier cell said a QSAR routed through binding 'recovers")
 print("   nothing'. That was an artefact of using chain length by itself.")
 print()
-print("2. BUT ROUTING THROUGH logK STILL BUYS NOTHING. QS4 (2.9x) is no")
-print("   better than QS2 (2.4x) using the same descriptors directly. If you")
+print("2. BUT ROUTING THROUGH logK STILL BUYS NOTHING. QS4 (%.1fx) is no"
+      % _md("QS4"))
+print("   better than QS2 (%.1fx) using the same descriptors directly. If you"
+      % _md("QS2"))
 print("   must predict binding, predict the half-life instead.")
 print()
-print("3. ADDING STRUCTURE TO A MEASURED logK MAKES IT WORSE, every time:")
-print("   1.9x -> 2.1x -> 2.3x -> 2.8x as descriptors are added. At n=8 that")
+_qk = [_md(t) for t in ("QK1", "QK2", "QK3", "QK4")]
+print("3. ADDING STRUCTURE TO A MEASURED logK MAKES IT WORSE%s:"
+      % (", every time" if _qk == sorted(_qk) else " on balance"))
+print("   %s as descriptors are added. At n=8 that"
+      % " -> ".join("%.1fx" % v for v in _qk))
 print("   is partly overfitting, but the direction is consistent and it is")
 print("   the mechanistically interesting result: log K already CONTAINS the")
 print("   structural information that matters. Binding is not one descriptor")
@@ -1965,9 +1981,11 @@ print()
 print("WHAT THIS DOES TO THE RECOMMENDATION. A previous cell claimed the")
 print("binding assay buys a threefold improvement. Against chain length")
 print("alone it does; against the best STRUCTURE-ONLY model it buys")
-print("2.4x -> 1.3x on the median and 10.8x -> 3.6x on the worst case.")
+print("%.1fx -> %.1fx on the median and %.1fx -> %.1fx on the worst case."
+      % (_md("QS2"), _m1md, _wt("QS2"), _m1wt))
 print("Still worth doing, and worth most where it matters -- the tail --")
-print("but not 3x on the median.")'''
+print("but %s on the median."
+      % ("not 3x" if _md("QS2") / _m1md < 2.5 else "by %.1fx" % (_md("QS2") / _m1md)))'''
 
 CMP = '''# ---- the ladder, ordered by increasing complexity --------------------------
 # Complexity = number of FITTED parameters, fewest first. Families:
@@ -2070,7 +2088,12 @@ plt.tight_layout()
 
 # The report embeds this file, so write it from here -- never by hand, or the
 # figure and the numbers above it drift apart.
-OUT = pathlib.Path.cwd() / "figures"
+# build_si_tables.namespace() chdirs into notebooks/ before running these
+# cells, so a bare cwd/"figures" lands in the wrong place inside the repo.
+# Use the repo's figures folder when the repo layout is there, and cwd
+# otherwise, so the standalone bundle still works.
+_fig = DATA.parent / "tk_review" / "figures"
+OUT = _fig if _fig.parent.is_dir() else pathlib.Path.cwd() / "figures"
 OUT.mkdir(parents=True, exist_ok=True)
 fig.savefig(OUT / "two_models_scatter.png", dpi=200, bbox_inches="tight")
 print("wrote", (OUT / "two_models_scatter.png").resolve())

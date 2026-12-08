@@ -336,22 +336,22 @@ began with, and the derived value the model uses.
 
 <!-- GENERATED:intro_table -->
 
-All 14 in-scope compounds. $K_D$ columns are $\log K_D[\mu M] = 4.1774 - \log K$; $f_u$ columns are $1/(1 + [\mathrm{Alb}]/K_D)$ with $[\mathrm{Alb}] = 576.3$ µM (38.3 g L$^{-1}$). The Allendorf column is the **log-space mean of the two rows that study reports per compound** (caveat below). Fold columns are signed ratios, measured $\div$ reference, so below 1 means the measurement is *lower* than the reference. **Two references are shown**: the Fischer-derived value the model uses, and the all-study median.
+All 14 in-scope compounds. $K_D$ columns are $\log K_D[\mu M] = 4.1774 - \log K$; $f_u$ columns are $1/(1 + [\mathrm{Alb}]/K_D)$ with $[\mathrm{Alb}] = 576.3$ µM (38.3 g L$^{-1}$). The Allendorf column is **Table 1 of the main text, batch A3803, as reported** (caveat below). Fold columns are signed ratios, measured $\div$ reference, so below 1 means the measurement is *lower* than the reference. **Two references are shown**: the Fischer-derived value the model uses, and the all-study median.
 
-| PFAS | nC | $f_u$ Ryu 2024 | $f_u$ Argoul 2025 | $K_D$ Fischer 2024 | $K_D$ Allendorf 2019 (mean) | $K_D$ median, all studies | $f_u$ derived (Fischer) | $f_u$ median, all studies | Ryu ÷ derived | Argoul ÷ derived | Ryu ÷ median | Argoul ÷ median | studies |
+| PFAS | nC | $f_u$ Ryu 2024 | $f_u$ Argoul 2025 | $K_D$ Fischer 2024 | $K_D$ Allendorf 2019 (Table 1) | $K_D$ median, all studies | $f_u$ derived (Fischer) | $f_u$ median, all studies | Ryu ÷ derived | Argoul ÷ derived | Ryu ÷ median | Argoul ÷ median | studies |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| PFBA | 4 | 0.229 | — | — | 92.77 | 313.99 | 0.073087 | 0.352701 | 3.1 | — | 0.65 | — | 8 |
+| PFBA | 4 | 0.229 | — | — | 45.44 | 313.99 | 0.073087 | 0.352701 | 3.1 | — | 0.65 | — | 8 |
 | PFPeA | 5 | 0.0888 | 0.085 | 104.09 | — | 89.52 | 0.152998 | 0.134459 | 0.58 | 0.56 | 0.66 | 0.63 | 6 |
-| PFHxA | 6 | 0.038 | 0.02 | 9.49 | 8.96 | 32.20 | 0.0162071 | 0.0529279 | 2.3 | 1.2 | 0.72 | 0.38 | 12 |
-| PFHpA | 7 | 0.00445 | 0.0029 | 1.20 | 1.87 | 7.11 | 0.00206967 | 0.0121892 | 2.2 | 1.4 | 0.37 | 0.24 | 10 |
-| PFOA | 8 | 0.00245 | 0.00148661 | 0.50 | 0.98 | 3.05 | 0.000863825 | 0.0052603 | 2.8 | 1.7 | 0.47 | 0.28 | 19 |
-| PFNA | 9 | 0.00187 | 0.00148661 | 0.49 | 0.60 | 1.79 | 0.000844179 | 0.00309354 | 2.2 | 1.8 | 0.60 | 0.48 | 12 |
-| PFDA | 10 | 0.000618 | 0.00308221 | 0.28 | 0.25 | 3.21 | 0.000485948 | 0.00554481 | 1.3 | 6.3 | 0.11 | 0.56 | 12 |
-| PFBS | 4 | 0.0365 | 0.017 | 8.27 | 17.88 | 25.55 | 0.0141454 | 0.042458 | 2.6 | 1.2 | 0.86 | 0.40 | 11 |
+| PFHxA | 6 | 0.038 | 0.02 | 9.49 | 5.59 | 32.20 | 0.0162071 | 0.0529279 | 2.3 | 1.2 | 0.72 | 0.38 | 12 |
+| PFHpA | 7 | 0.00445 | 0.0029 | 1.20 | 1.44 | 7.11 | 0.00206967 | 0.0121892 | 2.2 | 1.4 | 0.37 | 0.24 | 10 |
+| PFOA | 8 | 0.00245 | 0.00148661 | 0.50 | 0.95 | 3.05 | 0.000863825 | 0.0052603 | 2.8 | 1.7 | 0.47 | 0.28 | 19 |
+| PFNA | 9 | 0.00187 | 0.00148661 | 0.49 | 0.72 | 1.79 | 0.000844179 | 0.00309354 | 2.2 | 1.8 | 0.60 | 0.48 | 12 |
+| PFDA | 10 | 0.000618 | 0.00308221 | 0.28 | 0.28 | 3.21 | 0.000485948 | 0.00554481 | 1.3 | 6.3 | 0.11 | 0.56 | 12 |
+| PFBS | 4 | 0.0365 | 0.017 | 8.27 | 9.49 | 25.55 | 0.0141454 | 0.042458 | 2.6 | 1.2 | 0.86 | 0.40 | 11 |
 | PFPeS | 5 | — | 0.0026 | 1.58 | — | 17.16 | 0.00272656 | 0.0289108 | — | 0.95 | — | 0.090 | 3 |
-| PFHxS | 6 | 0.000695 | 0.00069282 | 0.26 | 0.34 | 6.19 | 0.000443209 | 0.010621 | 1.6 | 1.6 | 0.065 | 0.065 | 11 |
+| PFHxS | 6 | 0.000695 | 0.00069282 | 0.26 | 0.23 | 6.19 | 0.000443209 | 0.010621 | 1.6 | 1.6 | 0.065 | 0.065 | 11 |
 | PFHpS | 7 | — | 0.0002 | 0.05 | — | 1.68 | 8.44821e-05 | 0.00290761 | — | 2.4 | — | 0.069 | 3 |
-| PFOS | 8 | 0.000753 | 0.0016 | 0.36 | 0.27 | 2.25 | 0.000625935 | 0.00388696 | 1.2 | 2.6 | 0.19 | 0.41 | 15 |
+| PFOS | 8 | 0.000753 | 0.0016 | 0.36 | 0.32 | 2.25 | 0.000625935 | 0.00388696 | 1.2 | 2.6 | 0.19 | 0.41 | 15 |
 | PFNS | 9 | — | 0.011 | 0.15 | — | 6.55 | 0.000267107 | 0.0112432 | — | 41.2 | — | 0.98 | 3 |
 | PFDS | 10 | — | — | 0.13 | — | 1.88 | 0.000232648 | 0.00325376 | — | — | — | — | 3 |
 
@@ -367,7 +367,7 @@ value that sits above both measured series, on nearly every compound, by a
 median of about tenfold, is not a consensus worth having.
 
 
-PFBA's Fischer cell is empty because Fischer does not report it; the derived value uses the Allendorf graft, $\log K = 2.52$ ($2.21 +0.31$).
+PFBA's Fischer cell is empty because Fischer does not report it. Its derived value is Allendorf's Table 1 figure **as reported**, $\log K = 2.52$, with no rescaling onto Fischer's scale. For reference, Allendorf sits -0.03 log from Fischer across the 8 in-scope compounds both measured, so that is the size of the scale difference PFBA carries; rescaling would give 2.55 instead.
 
 
 #### What the median column is for
@@ -417,31 +417,31 @@ reason the median is shown for contrast rather than used as an input.
 
 #### A caveat on the Allendorf column
 
-Allendorf reports each compound **twice, at two albumin concentrations**, and for the short-chain compounds the two disagree. The column above is the mean of the pair in log space; the spread is worth seeing, because PFBA is the compound this analysis grafts:
+Allendorf reports each compound **twice**. Table 1 of the main text is BSA batch A3803; the second value is batch A7906 from ESI-2.4, which the paper describes as a test of *whether the determined albumin/water partition coefficients are dependent on the albumin selected for the experiments*. That is a robustness check **on** Table 1, not a replicate **of** it, so the two are not averaged. **The column above is Table 1 alone.** The batch spread is still worth seeing, because PFBA is the one compound the model takes from Allendorf:
 
-| PFAS | lower [albumin] | higher [albumin] | gap | $K_D$ from the mean |
+| PFAS | A3803, Table 1 | A7906, ESI-2.4 | gap | $K_D$ used |
 |---|---|---|---|---|
-| **PFBA** | 2.52 | 1.90 | **0.62 log** | 92.77 |
-| PFHxA | 3.43 | 3.02 | **0.41 log** | 8.96 |
-| PFHpA | 4.02 | 3.79 | 0.23 log | 1.87 |
-| PFOA | 4.20 | 4.17 | 0.03 log | 0.98 |
-| PFNA | 4.48 | 4.32 | 0.16 log | 0.60 |
-| PFDA | 4.84 | 4.73 | 0.11 log | 0.25 |
-| PFBS | 3.20 | 2.65 | **0.55 log** | 17.88 |
-| PFHxS | 4.81 | 4.49 | 0.32 log | 0.34 |
-| PFOS | 4.83 | 4.67 | 0.16 log | 0.27 |
+| **PFBA** | 2.52 | 1.90 | **0.62 log** | 45.44 |
+| PFHxA | 3.43 | 3.02 | **0.41 log** | 5.59 |
+| PFHpA | 4.02 | 3.79 | 0.23 log | 1.44 |
+| PFOA | 4.20 | 4.17 | 0.03 log | 0.95 |
+| PFNA | 4.32 | 4.48 | 0.16 log | 0.72 |
+| PFDA | 4.73 | 4.84 | 0.11 log | 0.28 |
+| PFBS | 3.20 | 2.65 | **0.55 log** | 9.49 |
+| PFHxS | 4.81 | 4.49 | 0.32 log | 0.23 |
+| PFOS | 4.67 | 4.83 | 0.16 log | 0.32 |
 
-In every short-chain case the **lower** albumin concentration gives the
-higher $\log K$, while PFOA, PFNA, PFDA and PFOS agree to under 0.2 log.
-**PFBA's two rows differ by 0.62 log — a 4-fold spread in $K$ — and PFBA
-is the one compound the model takes from Allendorf.** Taking the higher row
-instead of the mean would move its grafted $\log K$ from 2.52 to 2.83 and
-its $f_u$ from 0.0731 to 0.0372.
+The paper itself states the batch differences reach **0.3 log**, "especially
+for shorter-chain PFAAs". **PFBA's pair differs by 0.62 log — a 4-fold
+spread in $K$, twice what the paper reports — and PFBA is the one compound
+the model takes from Allendorf.** Had the ESI batch been adopted instead,
+its $\log K$ would be 1.90 rather than 2.52 and its $f_u$ 0.2474 rather
+than 0.0731.
 
-That is a real soft spot and it is not hidden anywhere else in this
-analysis: the graft passes the constant-offset test on the *other* nine
-shared compounds, but the value it transfers is Allendorf's least
-reproducible one.
+That is a real soft spot, and it is the largest single uncertainty in the
+fitted set after PFHpS's binding constant. What it is *not* is a choice
+made here: the main text says which batch Table 1 reports, and Table 1 is
+what is used.
 
 
 #### Why is $T$ shared, rather than fitted per compound?

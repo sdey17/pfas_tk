@@ -42,8 +42,11 @@ def main():
     LC = bsc.LCOL
 
     FIS = dict(h[h["study"] == "Fischer 2024"].groupby("PFAS")[LC].mean())
+    # Table 1 of the main text (batch A3803) only. The second Allendorf row
+    # per compound is the ESI-2.4 batch check, not a replicate, so the two
+    # are no longer averaged. See build_source_choice.ALLENDORF_T1.
     ALL_ROWS = d[d["Source"].astype(str).str.contains("Allendorf", na=False)]
-    ALL_MEAN = dict(ALL_ROWS.groupby("PFAS")[LC].mean())
+    ALL_MEAN = dict(bsc.allendorf_main_text(d).groupby("PFAS")[LC].mean())
     ALL_LO = dict(ALL_ROWS.groupby("PFAS")[LC].min())
     ALL_HI = dict(ALL_ROWS.groupby("PFAS")[LC].max())
 
@@ -53,7 +56,9 @@ def main():
     # over 27 compounds); papers are counted individually rather than per
     # laboratory. This is the consensus approach the project started from,
     # kept for contrast, not used as an input.
-    ALLSTUDY = d[d[LC].notna()]
+    # Allendorf votes once, with its main-text value: the ESI-2.4 batch rows
+    # are dropped rather than averaged into Allendorf's contribution.
+    ALLSTUDY = d[d[LC].notna() & (d["batch"] != "A7906 (ESI-2.4)")]
     PER = {s: dict(g.groupby("PFAS")[LC].mean())
            for s, g in ALLSTUDY.groupby("study")}
     MED, NSTUD = {}, {}
@@ -76,7 +81,14 @@ def main():
     # notebook, not recomputed, so this table cannot drift from the model.
     from build_si_tables import namespace
     GRAFT = namespace()["LOGK"]["PFBA"]
-    OFF = ALL_MEAN["PFBA"] - GRAFT
+    # Allendorf's scale offset to Fischer, over the in-scope compounds both
+    # measure. It is NO LONGER APPLIED -- PFBA is taken as reported -- but it
+    # is the size of the scale difference the raw value carries, so it is
+    # reported. (Real median, not the upper-middle value.)
+    _sh = sorted(ALL_MEAN[c] - FIS[c] for c, _ in SCOPE
+                 if c in ALL_MEAN and c in FIS)
+    NSHARED = len(_sh)
+    OFF = st.median(_sh)
 
     rows, L = [], []
     w = L.append
@@ -84,15 +96,15 @@ def main():
     w("All %d in-scope compounds. $K_D$ columns are $\\log K_D[\\mu M] = "
       "%.4f - \\log K$; $f_u$ columns are $1/(1 + [\\mathrm{Alb}]/K_D)$ with "
       "$[\\mathrm{Alb}] = %.1f$ µM (%.1f g L$^{-1}$). The Allendorf column "
-      "is the **log-space mean of the two rows that study reports per "
-      "compound** (caveat below). Fold columns are signed ratios, measured "
+      "is **Table 1 of the main text, batch A3803, as reported** "
+      "(caveat below). Fold columns are signed ratios, measured "
       "$\\div$ reference, so below 1 means the measurement is *lower* than "
       "the reference. **Two references are shown**: the Fischer-derived "
       "value the model uses, and the all-study median.\n"
       % (len(SCOPE), BRIDGE, C_UM, ALB_G_L))
 
     w("| PFAS | nC | $f_u$ Ryu 2024 | $f_u$ Argoul 2025 | $K_D$ Fischer "
-      "2024 | $K_D$ Allendorf 2019 (mean) | $K_D$ median, all studies | "
+      "2024 | $K_D$ Allendorf 2019 (Table 1) | $K_D$ median, all studies | "
       "$f_u$ derived (Fischer) | $f_u$ median, all studies | "
       "Ryu ÷ derived | Argoul ÷ derived | Ryu ÷ median | Argoul ÷ median | "
       "studies |")
@@ -123,8 +135,8 @@ def main():
             "fu_Ryu_2024": ry, "fu_Argoul_2025": ar,
             "logK_Fischer_2024": FIS.get(c),
             "KD_uM_Fischer_2024": kd_of(FIS[c]) if c in FIS else None,
-            "logK_Allendorf_2019_mean": ALL_MEAN.get(c),
-            "KD_uM_Allendorf_2019_mean":
+            "logK_Allendorf_2019_Table1": ALL_MEAN.get(c),
+            "KD_uM_Allendorf_2019_Table1":
                 kd_of(ALL_MEAN[c]) if c in ALL_MEAN else None,
             "logK_Allendorf_low_albumin_row": ALL_HI.get(c),
             "logK_Allendorf_high_albumin_row": ALL_LO.get(c),
@@ -173,9 +185,13 @@ median of about tenfold, is not a consensus worth having.
        1 / math.exp(sum(math.log(x) for x in _mr) / len(_mr)),
        1 / math.exp(sum(math.log(x) for x in _ma) / len(_ma)),
        1 / min(_mr + _ma)))
-    w("\nPFBA's Fischer cell is empty because Fischer does not report it; the "
-      "derived value uses the Allendorf graft, $\\log K = %.2f$ "
-      "($%.2f %+.2f$).\n" % (GRAFT, ALL_MEAN["PFBA"], -OFF))
+    w("\nPFBA's Fischer cell is empty because Fischer does not report it. "
+      "Its derived value is Allendorf's Table 1 figure **as reported**, "
+      "$\\log K = %.2f$, with no rescaling onto Fischer's scale. For "
+      "reference, Allendorf sits %+.2f log from Fischer across the %d "
+      "in-scope compounds both measured, so that is the size of the scale "
+      "difference PFBA carries; rescaling would give %.2f instead.\n"
+      % (GRAFT, OFF, NSHARED, GRAFT - OFF))
 
     # ---- what the median column shows ------------------------------------
     inboth = [c for c, _ in SCOPE if c in MED and (c in FIS or c == "PFBA")]
@@ -249,37 +265,44 @@ reason the median is shown for contrast rather than used as an input.
 
     # ---- the Allendorf two-row problem -----------------------------------
     w("\n### A caveat on the Allendorf column\n")
-    w("Allendorf reports each compound **twice, at two albumin "
-      "concentrations**, and for the short-chain compounds the two disagree. "
-      "The column above is the mean of the pair in log space; the spread is "
-      "worth seeing, because PFBA is the compound this analysis grafts:\n")
-    w("| PFAS | lower [albumin] | higher [albumin] | gap | $K_D$ from the "
-      "mean |")
+    w("Allendorf reports each compound **twice**. Table 1 of the main text "
+      "is BSA batch A3803; the second value is batch A7906 from ESI-2.4, "
+      "which the paper describes as a test of *whether the determined "
+      "albumin/water partition coefficients are dependent on the albumin "
+      "selected for the experiments*. That is a robustness check **on** "
+      "Table 1, not a replicate **of** it, so the two are not averaged. "
+      "**The column above is Table 1 alone.** The batch spread is still "
+      "worth seeing, because PFBA is the one compound the model takes "
+      "from Allendorf:\n")
+    w("| PFAS | A3803, Table 1 | A7906, ESI-2.4 | gap | $K_D$ used |")
     w("|---|---|---|---|---|")
     for c, _ in SCOPE:
         if c not in ALL_MEAN or ALL_HI[c] == ALL_LO[c]:
             continue
-        gap = ALL_HI[c] - ALL_LO[c]
+        other = ALL_LO[c] if abs(ALL_HI[c] - ALL_MEAN[c]) < 1e-9 else ALL_HI[c]
+        gap = abs(ALL_MEAN[c] - other)
         w("| %s%s%s | %.2f | %.2f | %s%.2f log%s | %.2f |"
           % ("**" if c == "PFBA" else "", c, "**" if c == "PFBA" else "",
-             ALL_HI[c], ALL_LO[c], "**" if gap > 0.4 else "", gap,
+             ALL_MEAN[c], other, "**" if gap > 0.4 else "", gap,
              "**" if gap > 0.4 else "", kd_of(ALL_MEAN[c])))
+    _pfba_other = (ALL_LO["PFBA"]
+                   if abs(ALL_HI["PFBA"] - ALL_MEAN["PFBA"]) < 1e-9
+                   else ALL_HI["PFBA"])
+    _gap = abs(ALL_MEAN["PFBA"] - _pfba_other)
     w("""
-In every short-chain case the **lower** albumin concentration gives the
-higher $\\log K$, while PFOA, PFNA, PFDA and PFOS agree to under 0.2 log.
-**PFBA's two rows differ by %.2f log — a %.0f-fold spread in $K$ — and PFBA
-is the one compound the model takes from Allendorf.** Taking the higher row
-instead of the mean would move its grafted $\\log K$ from %.2f to %.2f and
-its $f_u$ from %.4f to %.4f.
+The paper itself states the batch differences reach **0.3 log**, "especially
+for shorter-chain PFAAs". **PFBA's pair differs by %.2f log — a %.0f-fold
+spread in $K$, twice what the paper reports — and PFBA is the one compound
+the model takes from Allendorf.** Had the ESI batch been adopted instead,
+its $\\log K$ would be %.2f rather than %.2f and its $f_u$ %.4f rather
+than %.4f.
 
-That is a real soft spot and it is not hidden anywhere else in this
-analysis: the graft passes the constant-offset test on the *other* nine
-shared compounds, but the value it transfers is Allendorf's least
-reproducible one.
-""" % (ALL_HI["PFBA"] - ALL_LO["PFBA"],
-       10 ** (ALL_HI["PFBA"] - ALL_LO["PFBA"]),
-       GRAFT, ALL_HI["PFBA"] - OFF,
-       fu_of(GRAFT), fu_of(ALL_HI["PFBA"] - OFF)))
+That is a real soft spot, and it is the largest single uncertainty in the
+fitted set after PFHpS's binding constant. What it is *not* is a choice
+made here: the main text says which batch Table 1 reports, and Table 1 is
+what is used.
+""" % (_gap, 10 ** _gap, _pfba_other, ALL_MEAN["PFBA"],
+       fu_of(_pfba_other), fu_of(ALL_MEAN["PFBA"])))
 
     # ---- why T is shared --------------------------------------------
     from build_si_tables import namespace as _ns

@@ -49,6 +49,40 @@ PHYS_RATIO_GP = (PFOA_NHANES / MW_PFOA) / C_UM     # general-population
 fu_of = lambda lk: 1.0 / (1.0 + 10 ** lk * C_KG_L)
 
 
+# Allendorf 2019 reports every compound TWICE. Table 1 of the main text is
+# batch A3803; the second value is batch A7906 from ESI-2.4, which the paper
+# describes as a test of "whether the determined albumin/water partition
+# coefficients are dependent on the albumin selected for the experiments".
+# That is a robustness check ON Table 1, not a replicate OF it, so the two
+# must not be averaged. The source sheet carries no batch label and the
+# main-text row is the first filed row for some compounds and the second for
+# others, so the batch is identified by matching Table 1's published values.
+ALLENDORF_T1 = {"PFBA": 2.52, "PFHxA": 3.43, "PFHpA": 4.02, "PFOA": 4.20,
+                "PFNA": 4.32, "PFDA": 4.73, "PFUnDA": 4.60, "HFPO-DA": 3.06,
+                "ADONA": 3.93, "PFBS": 3.20, "PFHxS": 4.81, "PFOS": 4.67,
+                "6:2 Cl-PFESA": 5.01, "PFECHS": 4.55}
+
+
+def _tag_allendorf(d):
+    """Label each Allendorf row with its BSA batch; blank for other studies."""
+    is_all = d["Source"].astype(str).str.contains("Allendorf", na=False)
+    tgt = d["PFAS"].map(ALLENDORF_T1)
+    main = is_all & (d[LCOL] - tgt).abs().lt(5e-3)
+    d["batch"] = ""
+    d.loc[is_all, "batch"] = "A7906 (ESI-2.4)"
+    d.loc[main, "batch"] = "A3803 (Table 1)"
+    n = int(main.sum())
+    assert n == len(ALLENDORF_T1), (
+        "expected one Table 1 row per Allendorf compound, matched %d of %d"
+        % (n, len(ALLENDORF_T1)))
+    return d
+
+
+def allendorf_main_text(d):
+    """Allendorf rows restricted to Table 1, batch A3803."""
+    return d[d["batch"] == "A3803 (Table 1)"]
+
+
 def load():
     d = pd.ExcelFile(XLSX).parse("Coefficients")
     d = d[[c for c in d.columns
@@ -60,6 +94,7 @@ def load():
     for c in (LCOL, "ligand:protein ratio", "PFAS conc (uM)",
               "Protein conc (uM)", "Kd (uM)", "n used"):
         d[c] = pd.to_numeric(d[c], errors="coerce")
+    d = _tag_allendorf(d)
     h = d[d["Species"].astype(str).str.contains("human", case=False, na=False)
           & d[LCOL].notna()
           & ~d["Route"].astype(str).str.contains("quench", case=False,
