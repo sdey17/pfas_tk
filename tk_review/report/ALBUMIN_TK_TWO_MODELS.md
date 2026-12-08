@@ -127,7 +127,7 @@ with GFR = 1997 mL/d/kg throughout. $T$ is the **tubular term**: the share of th
 
 The per-compound tubular term, from which $\hat T$ is formed, is
 
-$$T_i = \frac{CL_i \cdot s_i}{f_{u,i} \cdot \mathrm{GFR}}, \qquad \hat T = \left(\prod_i T_i\right)^{1/n} = 0.1589$$
+$$T_i = \frac{CL_i \cdot s_i}{f_{u,i} \cdot \mathrm{GFR}}, \qquad \hat T = \left(\prod_i T_i\right)^{1/n} = 0.1671$$
 
 where $s_i$ is the urinary share of total clearance. **M0 is the only column that tests the chain as pure physics**, with nothing fitted; M1 is the model the paper leads with; M2 asks whether a measured unbound fraction does better than a derived one; M3 asks whether splitting the kidney term in two earns its second parameter.
 
@@ -168,16 +168,16 @@ Median and worst-case leave-one-out fold error, lowest median first.
 
 | model | parameters | median | worst |
 |---|---|---|---|
-| **M1** | 1 | **1.3×** | 4.3× |
 | M2 | 1 | 1.5× | 4.5× |
-| M3 | 2 | 1.6× | 3.7× |
-| QK1 | 2 | 2.3× | 6.5× |
-| QK3 | 3 | 2.4× | 6.8× |
-| QK2 | 3 | 2.6× | 7.6× |
+| **M1** | 1 | **1.6×** | 4.1× |
+| M3 | 2 | 1.9× | 3.5× |
+| QK1 | 2 | 2.4× | 7.9× |
 | QS2 | 3 | 2.6× | 8.5× |
-| QS4 | 4 | 3.0× | 7.1× |
-| QK4 | 4 | 3.5× | 7.4× |
-| QS3 | 3 | 4.1× | 48.0× |
+| QS4 | 4 | 3.1× | 7.1× |
+| QK2 | 3 | 3.2× | 9.5× |
+| QK3 | 3 | 3.3× | 8.9× |
+| QK4 | 4 | 3.4× | 7.1× |
+| QS3 | 3 | 4.0× | 48.0× |
 | QS1 | 2 | 4.2× | 31.0× |
 | M0 | 0 | 6.4× | 16.5× |
 | NULL | 0 | 6.6× | 181.2× |
@@ -302,7 +302,7 @@ All 14 in-scope compounds. **A half-life is needed to *fit*, not to compare an u
 
 | PFAS | nC | $f_u$ derived | $K_D$ (µM, $n{=}1$) | $f_u$ Argoul | $f_u$ Ryu | fold Argoul | fold Ryu | log $K$ from | fitted |
 |---|---|---|---|---|---|---|---|---|---|
-| PFBA | 4 | 0.108833 | 70.375 | — | 0.229000 | — | 2.1 | **Allendorf** | **yes** |
+| PFBA | 4 | 0.073087 | 45.438 | — | 0.229000 | — | 3.1 | **Allendorf** | **yes** |
 | PFPeA | 5 | 0.152998 | 104.093 | 0.085000 | 0.088800 | 1.8 | 1.7 | Fischer | — |
 | PFHxA | 6 | 0.016207 | 9.493 | 0.020000 | 0.038000 | 1.2 | 2.3 | Fischer | — |
 | PFHpA | 7 | 0.002070 | 1.195 | 0.002900 | 0.004450 | 1.4 | 2.2 | Fischer | **yes** |
@@ -319,7 +319,7 @@ All 14 in-scope compounds. **A half-life is needed to *fit*, not to compare an u
 
 Coverage over the scope: Argoul reaches 12 of 14, Ryu 10 of 14, and between them all but PFDS. **The derived series is the only one that covers every compound**, which is the practical reason it is the model's input rather than a measured series: the measured ones stop exactly where a prediction is wanted.
 
-Binding-derived spread **1811-fold across the scope** against 1288-fold across the fitted eight, so the fitted set sees only part of the range the model is asked to cover. On the 9 compounds both measured series reach, they disagree with each other by up to 5×, so neither is ground truth.
+Binding-derived spread **1811-fold across the scope** against 865-fold across the fitted eight, so the fitted set sees only part of the range the model is asked to cover. On the 9 compounds both measured series reach, they disagree with each other by up to 5×, so neither is ground truth.
 
 The two largest derived-against-measured gaps are **PFDA (Argoul 6×) and PFNS (Argoul 41×)** — and neither carries a half-life, so neither can move a fitted parameter. Both are taken up in *Every compound with a binding constant* in Part IV. The widest gap among the *fitted* compounds is only 2.6× (PFOS).
 
@@ -340,7 +340,7 @@ All 14 in-scope compounds. $K_D$ columns are $\log K_D[\mu M] = 4.1774 - \log K$
 
 | PFAS | nC | $f_u$ Ryu 2024 | $f_u$ Argoul 2025 | $K_D$ Fischer 2024 | $K_D$ Allendorf 2019 (mean) | $K_D$ median, all studies | $f_u$ derived (Fischer) | $f_u$ median, all studies | Ryu ÷ derived | Argoul ÷ derived | Ryu ÷ median | Argoul ÷ median | studies |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| PFBA | 4 | 0.229 | — | — | 92.77 | 313.99 | 0.108833 | 0.352701 | 2.1 | — | 0.65 | — | 8 |
+| PFBA | 4 | 0.229 | — | — | 92.77 | 313.99 | 0.073087 | 0.352701 | 3.1 | — | 0.65 | — | 8 |
 | PFPeA | 5 | 0.0888 | 0.085 | 104.09 | — | 89.52 | 0.152998 | 0.134459 | 0.58 | 0.56 | 0.66 | 0.63 | 6 |
 | PFHxA | 6 | 0.038 | 0.02 | 9.49 | 8.96 | 32.20 | 0.0162071 | 0.0529279 | 2.3 | 1.2 | 0.72 | 0.38 | 12 |
 | PFHpA | 7 | 0.00445 | 0.0029 | 1.20 | 1.87 | 7.11 | 0.00206967 | 0.0121892 | 2.2 | 1.4 | 0.37 | 0.24 | 10 |
@@ -357,7 +357,7 @@ All 14 in-scope compounds. $K_D$ columns are $\log K_D[\mu M] = 4.1774 - \log K$
 
 **The two reference columns behave completely differently, and that is the
 point of showing both.** Against the Fischer-derived value the measured
-series run a little high and close to it — geometric mean 1.7× (Ryu) and
+series run a little high and close to it — geometric mean 1.8× (Ryu) and
 2.1× (Argoul). Against the all-study median they run **3-fold and
 4-fold LOW on average, and up to 15-fold low** (PFHxS). The median
 scale puts $f_u$ above every measurement on 12 of the 13 compounds that
@@ -367,7 +367,7 @@ value that sits above both measured series, on nearly every compound, by a
 median of about tenfold, is not a consensus worth having.
 
 
-PFBA's Fischer cell is empty because Fischer does not report it; the derived value uses the Allendorf graft, $\log K = 2.33$ ($2.21 +0.12$).
+PFBA's Fischer cell is empty because Fischer does not report it; the derived value uses the Allendorf graft, $\log K = 2.52$ ($2.21 +0.31$).
 
 
 #### What the median column is for
@@ -435,8 +435,8 @@ In every short-chain case the **lower** albumin concentration gives the
 higher $\log K$, while PFOA, PFNA, PFDA and PFOS agree to under 0.2 log.
 **PFBA's two rows differ by 0.62 log — a 4-fold spread in $K$ — and PFBA
 is the one compound the model takes from Allendorf.** Taking the higher row
-instead of the mean would move its grafted $\log K$ from 2.33 to 2.64 and
-its $f_u$ from 0.1088 to 0.0564.
+instead of the mean would move its grafted $\log K$ from 2.52 to 2.83 and
+its $f_u$ from 0.0731 to 0.0372.
 
 That is a real soft spot and it is not hidden anywhere else in this
 analysis: the graft passes the constant-offset test on the *other* nine
@@ -450,14 +450,14 @@ Because it already *is* per compound, and that is the problem. $T_i = CL_i s_i/(
 
 | PFAS | nC | class | $T_i$ | $T_i/\hat T$ |
 |---|---|---|---|---|
-| PFBA | 4 | PFCA | 0.1808 | 1.14× |
-| PFBS | 4 | PFSA | 0.1401 | 0.88× |
-| PFHxS | 6 | PFSA | 0.1154 | 0.73× |
-| PFHpA | 7 | PFCA | 0.4592 | 2.89× |
-| PFHpS | 7 | PFSA | 0.5687 | 3.58× |
-| PFOA | 8 | PFCA | 0.1460 | 0.92× |
-| PFOS | 8 | PFSA | 0.1429 | 0.90× |
-| PFNA | 9 | PFCA | 0.0256 | 0.16× |
+| PFBA | 4 | PFCA | 0.2692 | 1.61× |
+| PFBS | 4 | PFSA | 0.1401 | 0.84× |
+| PFHxS | 6 | PFSA | 0.1154 | 0.69× |
+| PFHpA | 7 | PFCA | 0.4592 | 2.75× |
+| PFHpS | 7 | PFSA | 0.5687 | 3.40× |
+| PFOA | 8 | PFCA | 0.1460 | 0.87× |
+| PFOS | 8 | PFSA | 0.1429 | 0.86× |
+| PFNA | 9 | PFCA | 0.0256 | 0.15× |
 
 **But $T_i$ is a residual, not a measurement.** It is computed from
 $CL_i = \ln 2\,V_{d,i}/t_{1/2,i}$ — that is, *from the half-life the model
@@ -474,17 +474,17 @@ has any structure worth fitting. It has very little:
 
 | how $T$ is fitted | parameters | median | worst |
 |---|---|---|---|
-| **one shared $\hat T$ — as used** | 1 | 1.30× | 4.29× |
-| per head group (PFCA / PFSA) | 2 | 1.73× | 5.23× |
-| per chain length (C4–6 / C7–9) | 2 | 1.40× | 4.54× |
-| per class × chain, four cells | 4 | 2.80× | 7.51× |
+| **one shared $\hat T$ — as used** | 1 | 1.63× | 4.06× |
+| per head group (PFCA / PFSA) | 2 | 2.10× | 4.58× |
+| per chain length (C4–6 / C7–9) | 2 | 1.90× | 4.54× |
+| per class × chain, four cells | 4 | 2.85× | 7.51× |
 | one $T$ per compound | 8 | 1.00× | 1.00× *(degenerate)* |
 
 **Every split makes it worse out of sample.** Splitting by head group
 costs more than it buys, and four cells on eight compounds is pure
 overfitting. The reason is in the correlations: $\log T_i$ against chain
-length gives $r = -0.272$ ($r^2 = 0.07$) and against the sulfonate flag
-$r = +0.204$ ($r^2 = 0.04$). With an SD of 0.384 log, **the 22-fold spread
+length gives $r = -0.346$ ($r^2 = 0.12$) and against the sulfonate flag
+$r = +0.145$ ($r^2 = 0.02$). With an SD of 0.391 log, **the 22-fold spread
 in $T_i$ is essentially unexplained by the descriptors available**, so
 there is nothing for extra parameters to latch onto except noise — and with
 $n = 8$ there is very little room to try.
@@ -752,14 +752,14 @@ Run as the scale in its own right, through the identical model:
 
 | scale | n | f_u span | needed | median | worst |
 |---|---|---|---|---|---|
-| **Fischer + Allendorf graft for PFBA** (as used) | 8 | 1288× | 656× | 1.44× | 4.29× |
+| **Fischer + Allendorf graft for PFBA** (as used) | 8 | 865× | 656× | 1.72× | 4.06× |
 | Allendorf alone, its own values | 7 | 299× | 656× | 1.59× | 3.71× |
-| Fischer + graft, on Allendorf's seven | 7 | 246× | 656× | 1.34× | 4.26× |
+| Fischer + graft, on Allendorf's seven | 7 | 165× | 656× | 1.26× | 3.99× |
 | Fischer alone, its own seven (no PFBA) | 7 | 167× | 45× | 1.42× | 4.52× |
 
 **It is close, and it is not a clean loss on the fit.** On the seven
-compounds Allendorf covers, Fischer has the better median (1.34× against
-1.59×) and Allendorf the better worst case (3.71× against 4.26×). Anyone
+compounds Allendorf covers, Fischer has the better median (1.26× against
+1.59×) and Allendorf the better worst case (3.71× against 3.99×). Anyone
 arguing for Allendorf on accuracy alone would have a case.
 
 **Two things decide it, and neither is loading.**
@@ -767,7 +767,7 @@ arguing for Allendorf on accuracy alone would have a case.
 1. *Dynamic range, but only just.* Allendorf's scale implies an $f_u$ span
    of 299-fold against the 109-fold required — it **clears the threshold**,
    unlike Chen and Li, but with a margin of 2.7× where Fischer's grafted
-   scale has 11.8×. So this is a difference of degree, not a disqualifier.
+   scale has 7.9×. So this is a difference of degree, not a disqualifier.
 2. *Coverage.* Allendorf reports 9 of the 14 in-scope compounds against
    Fischer's 13, missing PFPeA, PFPeS, PFHpS, PFNS, PFDS. The forward predictions in this analysis are
    made for ten compounds with binding data and no half-life; on
@@ -778,7 +778,7 @@ better worst case is that **it does not report PFHpS** — the compound
 flagged elsewhere in this report as Fischer's single worst value. Allendorf
 is scored on a set that excludes the hardest compound, and Fischer is not.
 Scored on Fischer's own seven, which include PFHpS but not PFBA, Fischer's
-worst case is 4.52× rather than 4.26×.
+worst case is 4.52× rather than 3.99×.
 
 **So the honest statement is narrower than "Fischer is the best study".**
 Fischer and Allendorf are the two serious candidates, they agree to a
@@ -1687,16 +1687,16 @@ $T=1$ in M0 means no reabsorption at all, so M0 is the chain as pure physics wit
 
 | PFAS | $n_C$ | obs (d) | NULL | M0 | M1 | M2 | M3 |
 |---|---|---|---|---|---|---|---|
-| PFBA | 4 | 3 | 181.2× | 5.5× | **1.2×** | — | 1.3× |
-| PFBS | 4 | 44 | 8.5× | 7.1× | 1.2× | 1.4× | **1.0×** |
-| PFHxS | 6 | 1969 | 9.1× | 8.7× | 1.4× | **1.3×** | 1.8× |
-| PFHpA | 7 | 62 | 5.7× | **2.2×** | 3.4× | 4.5× | 3.7× |
-| PFHpS | 7 | 1662 | 7.5× | **1.8×** | 4.3× | 3.2× | 3.7× |
-| PFOA | 8 | 986 | 4.2× | 5.7× | 1.1× | 1.1× | **1.1×** |
-| PFOS | 8 | 1242 | 5.4× | 7.0× | **1.1×** | 1.5× | 1.3× |
-| PFNA | 9 | 1286 | 5.6× | 16.5× | 3.4× | 4.2× | **3.2×** |
-| **median** | | | 6.6× | 6.4× | **1.3×** | 1.5× | 1.6× |
-| **worst** | | | 181.2× | 16.5× | 4.3× | 4.5× | **3.7×** |
+| PFBA | 4 | 3 | 181.2× | 3.7× | **1.7×** | — | 2.0× |
+| PFBS | 4 | 44 | 8.5× | 7.1× | 1.2× | 1.4× | **1.1×** |
+| PFHxS | 6 | 1969 | 9.1× | 8.7× | 1.5× | **1.3×** | 1.9× |
+| PFHpA | 7 | 62 | 5.7× | **2.2×** | 3.2× | 4.5× | 3.4× |
+| PFHpS | 7 | 1662 | 7.5× | **1.8×** | 4.1× | 3.2× | 3.5× |
+| PFOA | 8 | 986 | 4.2× | 5.7× | 1.0× | 1.1× | **1.0×** |
+| PFOS | 8 | 1242 | 5.4× | 7.0× | **1.2×** | 1.5× | 1.4× |
+| PFNA | 9 | 1286 | 5.6× | 16.5× | 3.6× | 4.2× | **3.4×** |
+| **median** | | | 6.6× | 6.4× | 1.6× | **1.5×** | 1.9× |
+| **worst** | | | 181.2× | 16.5× | 4.1× | 4.5× | **3.5×** |
 
 | | NULL | M0 | M1 | M2 | M3 |
 |---|---|---|---|---|---|
@@ -1709,16 +1709,16 @@ QS needs only structure and so runs on a compound nobody has measured; QK needs 
 
 | PFAS | $n_C$ | obs (d) | QS1 | QS2 | QS3 | QS4 | QK1 | QK2 | QK3 | QK4 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| PFBA | 4 | 3 | 31.0× | 2.7× | 48.0× | 7.1× | 2.5× | 2.5× | 2.4× | **1.5×** |
-| PFBS | 4 | 44 | 3.1× | **1.4×** | 1.8× | 2.4× | 1.4× | 1.4× | 2.5× | 1.4× |
-| PFHxS | 6 | 1969 | 19.3× | 6.4× | 17.3× | 5.9× | **2.1×** | 2.2× | 4.1× | 4.4× |
-| PFHpA | 7 | 62 | 8.7× | 2.5× | 8.2× | **2.1×** | 4.5× | 5.4× | 5.3× | 4.2× |
-| PFHpS | 7 | 1662 | 5.0× | **1.1×** | 5.0× | 1.5× | 6.5× | 7.6× | 6.8× | 4.9× |
-| PFOA | 8 | 986 | 1.1× | 3.8× | **1.0×** | 3.6× | 2.0× | 2.6× | 1.6× | 2.9× |
-| PFOS | 8 | 1242 | **1.2×** | 8.5× | 1.4× | 6.8× | 1.8× | 1.8× | 1.5× | 7.4× |
-| PFNA | 9 | 1286 | 3.4× | 1.2× | 3.1× | **1.0×** | 2.6× | 3.8× | 2.2× | 2.2× |
-| **median** | | | 4.2× | 2.6× | 4.1× | 3.0× | **2.3×** | 2.6× | 2.4× | 3.5× |
-| **worst** | | | 31.0× | 8.5× | 48.0× | 7.1× | **6.5×** | 7.6× | 6.8× | 7.4× |
+| PFBA | 4 | 3 | 31.0× | 2.7× | 48.0× | 7.1× | 3.7× | 3.6× | 3.3× | **1.8×** |
+| PFBS | 4 | 44 | 3.1× | **1.4×** | 1.7× | 2.7× | 1.7× | 1.9× | 3.2× | 1.7× |
+| PFHxS | 6 | 1969 | 19.3× | 6.4× | 17.2× | 6.1× | **2.1×** | 2.1× | 4.2× | 4.4× |
+| PFHpA | 7 | 62 | 8.7× | 2.5× | 8.2× | **2.2×** | 4.2× | 4.8× | 5.0× | 3.7× |
+| PFHpS | 7 | 1662 | 5.0× | **1.1×** | 5.0× | 1.5× | 7.9× | 9.5× | 8.9× | 6.0× |
+| PFOA | 8 | 986 | 1.1× | 3.8× | **1.0×** | 3.5× | 2.0× | 2.8× | 1.7× | 3.0× |
+| PFOS | 8 | 1242 | **1.2×** | 8.5× | 1.4× | 6.4× | 1.8× | 1.8× | 1.5× | 7.1× |
+| PFNA | 9 | 1286 | 3.4× | 1.2× | 3.1× | **1.0×** | 2.7× | 4.0× | 2.2× | 2.2× |
+| **median** | | | 4.2× | 2.6× | 4.0× | 3.1× | **2.4×** | 3.2× | 3.3× | 3.4× |
+| **worst** | | | 31.0× | 8.5× | 48.0× | **7.1×** | 7.9× | 9.5× | 8.9× | 7.1× |
 
 | | QS1 | QS2 | QS3 | QS4 | QK1 | QK2 | QK3 | QK4 |
 |---|---|---|---|---|---|---|---|---|
@@ -1727,48 +1727,48 @@ QS needs only structure and so runs on a compound nobody has measured; QK needs 
 
 #### What the per-compound detail shows that the medians do not
 
-**1. Difficulty is partly a property of the compound.** Taking the median across all twelve models other than the null, the compounds rank PFHpS 4.6×, PFHpA 4.3×, PFHxS 4.3×, PFNA 3.2×, PFBA 2.5×, PFOA 1.8×, PFOS 1.7×, PFBS 1.4×. The easy end (PFBS, PFOS, PFOA) is easy under every model in both families, so for those compounds the choice of model barely matters.
+**1. Difficulty is partly a property of the compound.** Taking the median across all twelve models other than the null, the compounds rank PFHpS 4.5×, PFHxS 4.3×, PFHpA 3.9×, PFBA 3.6×, PFNA 3.3×, PFOA 1.9×, PFBS 1.7×, PFOS 1.7×. The easy end (PFOS, PFBS, PFOA) is easy under every model in both families, so for those compounds the choice of model barely matters.
 
 **2. The worst case does not land in the same place.** Each model's single worst compound:
 
 | model | worst compound | fold | median |
 |---|---|---|---|
-| M3 | PFHpA | 3.7× | 1.6× |
-| M1 | PFHpS | 4.3× | 1.3× |
+| M3 | PFHpS | 3.5× | 1.9× |
+| M1 | PFHpS | 4.1× | 1.6× |
 | M2 | PFHpA | 4.5× | 1.5× |
-| QK1 | PFHpS | 6.5× | 2.3× |
-| QK3 | PFHpS | 6.8× | 2.4× |
-| QS4 | PFBA | 7.1× | 3.0× |
-| QK4 | PFOS | 7.4× | 3.5× |
-| QK2 | PFHpS | 7.6× | 2.6× |
+| QS4 | PFBA | 7.1× | 3.1× |
+| QK4 | PFOS | 7.1× | 3.4× |
+| QK1 | PFHpS | 7.9× | 2.4× |
 | QS2 | PFOS | 8.5× | 2.6× |
+| QK3 | PFHpS | 8.9× | 3.3× |
+| QK2 | PFHpS | 9.5× | 3.2× |
 | M0 | PFNA | 16.5× | 6.4× |
 | QS1 | PFBA | 31.0× | 4.2× |
-| QS3 | PFBA | 48.0× | 4.1× |
+| QS3 | PFBA | 48.0× | 4.0× |
 
 **And the pattern in that column is the most useful result in this section.** Split the models by whether they use a measured $\log K$ at all:
 
 | | uses measured $\log K$ | PFHpS fold |
 |---|---|---|
-| QK1 | yes | 6.5× |
-| QK2 | yes | 7.6× |
-| QK3 | yes | 6.8× |
-| QK4 | yes | 4.9× |
-| M1 | yes | 4.3× |
+| QK1 | yes | 7.9× |
+| QK2 | yes | 9.5× |
+| QK3 | yes | 8.9× |
+| QK4 | yes | 6.0× |
+| M1 | yes | 4.1× |
 | M2 | yes | 3.2× |
-| M3 | yes | 3.7× |
+| M3 | yes | 3.5× |
 | QS1 | no (structure only) | 5.0× |
 | QS2 | no (structure only) | 1.1× |
 
-**Every model that reads a binding constant misses PFHpS by 3.2–7.6×. One model gets it to 1.1×: QS2, chain length plus a sulfonate indicator, which never touches a binding constant.** PFHpS is not an extreme of the range — it is a C7 sulfonate in the middle — so this is not a fit failing at its edge. It is consistent with a bad input: Fischer's PFHpS $\log K$ is the anomaly flagged earlier in this report, and the per-compound table is where that anomaly shows up as an error rather than a footnote.
+**Every model that reads a binding constant misses PFHpS by 3.2–9.5×. One model gets it to 1.1×: QS2, chain length plus a sulfonate indicator, which never touches a binding constant.** PFHpS is not an extreme of the range — it is a C7 sulfonate in the middle — so this is not a fit failing at its edge. It is consistent with a bad input: Fischer's PFHpS $\log K$ is the anomaly flagged earlier in this report, and the per-compound table is where that anomaly shows up as an error rather than a footnote.
 
 **Be careful how far that is pushed.** QS1 uses no binding constant either and still misses PFHpS by 5.0×, so the evidence is one model, not a family, and what QS2 adds is the head-group term rather than the absence of binding. The honest reading is that PFHpS is predictable from *being a sulfonate of that length* and is not predictable from the binding constant we have for it — which points at the constant, without convicting it.
 
-**The structure-only models break somewhere else entirely: PFBA.** QS1 31× and QS3 48× on a compound whose half-life is 3 days against PFHxS's 1969. That *is* a fit failing at its edge, and it is repaired by the head-group term (QS2, 2.7×) or by binding (QK4, 1.5×; M1, 1.2×) — so the two families fail in opposite places for opposite reasons, and neither failure is the compound's fault.
+**The structure-only models break somewhere else entirely: PFBA.** QS1 31× and QS3 48× on a compound whose half-life is 3 days against PFHxS's 1969. That *is* a fit failing at its edge, and it is repaired by the head-group term (QS2, 2.7×) or by binding (QK4, 1.8×; M1, 1.7×) — so the two families fail in opposite places for opposite reasons, and neither failure is the compound's fault.
 
-**3. Added parameters buy nothing per compound either.** Within the QK family the median goes 2.3× → 2.6× → 2.4× → 3.5× as parameters go 2, 3, 3, 4, and the worst case goes 6.5× → 7.6× → 6.8× → 7.4×. Compare QK1 against QK4 compound by compound in the table above: the four-parameter model is better on some rows and worse on others, which is what overfitting eight points looks like from the inside.
+**3. Added parameters buy nothing per compound either.** Within the QK family the median goes 2.4× → 3.2× → 3.3× → 3.4× as parameters go 2, 3, 3, 4, and the worst case goes 7.9× → 9.5× → 8.9× → 7.1×. Compare QK1 against QK4 compound by compound in the table above: the four-parameter model is better on some rows and worse on others, which is what overfitting eight points looks like from the inside.
 
-**4. Routing structure through a predicted $\log K$ loses, badly.** QS1 → QS3 and QS2 → QS4 are the same descriptors with an extra $\log K$ step in between. On the median QS3 is 4.1× against QS1's 4.2×, and its worst case is 48.0×. Predicting a binding constant from chain length and then using the prediction is worse than using chain length directly, because the two-step version carries the error of both regressions.
+**4. Routing structure through a predicted $\log K$ loses, badly.** QS1 → QS3 and QS2 → QS4 are the same descriptors with an extra $\log K$ step in between. On the median QS3 is 4.0× against QS1's 4.2×, and its worst case is 48.0×. Predicting a binding constant from chain length and then using the prediction is worse than using chain length directly, because the two-step version carries the error of both regressions.
 
 **5. Where every family agrees, the compound is well determined.** PFBS, PFOA, PFOS land inside 2.1× under M1, M3 and QK1 alike — a mechanistic chain and a bare regression on binding reaching the same answer by different routes. Those are the compounds to quote with confidence. Where the families disagree, the disagreement is the uncertainty.
 
@@ -2034,7 +2034,7 @@ Fischer is the best of the three on **4 of the 7 compounds**, Chen on 2, Li on 1
 
 ### Set B — all eight fitted compounds, each study using its own PFBA
 
-Fischer's PFBA comes from the Allendorf graft (log $K$ 2.33); Chen and Li report their own (2.25 and 2.27). This is the comparison that matters for the paper, since the model is fitted on eight.
+Fischer's PFBA comes from the Allendorf graft (log $K$ 2.52); Chen and Li report their own (2.25 and 2.27). This is the comparison that matters for the paper, since the model is fitted on eight.
 
 Observed half-lives over this set span **656-fold** (3 d to 1969 d), which is what the $f_u$ series has to encode.
 
@@ -2043,7 +2043,7 @@ Observed half-lives over this set span **656-fold** (3 d to 1969 d), which is wh
 
 | PFAS | log $K$ F | log $K$ C | log $K$ L | $f_u$ Fischer | $f_u$ Chen | $f_u$ Li |
 |---|---|---|---|---|---|---|
-| PFBA | 2.33 | 2.25 | 2.27 | 0.108833 | 0.128285 | 0.121984 |
+| PFBA | 2.52 | 2.25 | 2.27 | 0.073087 | 0.128285 | 0.121984 |
 | PFBS | 3.26 | 2.98 | 2.78 | 0.014145 | 0.026375 | 0.041532 |
 | PFHxS | 4.77 | 4.06 | 3.17 | 0.000443 | 0.002269 | 0.017543 |
 | PFHpA | 4.10 | 3.38 | 3.71 | 0.002070 | 0.010645 | 0.005124 |
@@ -2051,41 +2051,41 @@ Observed half-lives over this set span **656-fold** (3 d to 1969 d), which is wh
 | PFOA | 4.48 | 3.77 | 3.22 | 0.000864 | 0.004445 | 0.015384 |
 | PFOS | 4.62 | 4.20 | 2.92 | 0.000626 | 0.001630 | 0.030367 |
 | PFNA | 4.49 | 3.60 | 3.54 | 0.000844 | 0.006471 | 0.007440 |
-| **span** | | | | **1288×** | **79×** | **24×** |
+| **span** | | | | **865×** | **79×** | **24×** |
 
 **The output: predicted half-life, per compound.**
 
 | PFAS | observed | Fischer | Chen | Li |
 |---|---|---|---|---|
-| PFBA | 3 d | 3 d | 17 d | 60 d |
-| PFBS | 44 d | 38 d | 107 d | 217 d |
-| PFHxS | 1969 d | 1365 d | 1212 d | 401 d |
-| PFHpA | 62 d | 209 d | 184 d | 1455 d |
-| PFHpS | 1662 d | 7134 d | 717 d | 127 d |
-| PFOA | 986 d | 1074 d | 948 d | 785 d |
-| PFOS | 1242 d | 1100 d | 2114 d | 256 d |
-| PFNA | 1286 d | 379 d | 212 d | 619 d |
+| PFBA | 3 d | 5 d | 17 d | 60 d |
+| PFBS | 44 d | 36 d | 107 d | 217 d |
+| PFHxS | 1969 d | 1290 d | 1212 d | 401 d |
+| PFHpA | 62 d | 197 d | 184 d | 1455 d |
+| PFHpS | 1662 d | 6739 d | 717 d | 127 d |
+| PFOA | 986 d | 1015 d | 948 d | 785 d |
+| PFOS | 1242 d | 1039 d | 2114 d | 256 d |
+| PFNA | 1286 d | 358 d | 212 d | 619 d |
 
 **Fold error, per compound.** Best of the three starred.
 
 | PFAS | observed | Fischer 2024 | Chen 2025 | Li 2021 |
 |---|---|---|---|---|
-| PFBA | 3 d | **1.2×** \* | 5.5× | 20.0× |
+| PFBA | 3 d | **1.7×** \* | 5.5× | 20.0× |
 | PFBS | 44 d | **1.2×** \* | 2.4× | 5.0× |
-| PFHxS | 1969 d | **1.4×** \* | 1.6× | 4.9× |
-| PFHpA | 62 d | 3.4× | **3.0×** \* | 23.4× |
-| PFHpS | 1662 d | 4.3× | **2.3×** \* | 13.1× |
-| PFOA | 986 d | 1.1× | **1.0×** \* | 1.3× |
-| PFOS | 1242 d | **1.1×** \* | 1.7× | 4.9× |
-| PFNA | 1286 d | 3.4× | 6.1× | **2.1×** \* |
+| PFHxS | 1969 d | **1.5×** \* | 1.6× | 4.9× |
+| PFHpA | 62 d | 3.2× | **3.0×** \* | 23.4× |
+| PFHpS | 1662 d | 4.1× | **2.3×** \* | 13.1× |
+| PFOA | 986 d | **1.0×** \* | 1.0× | 1.3× |
+| PFOS | 1242 d | **1.2×** \* | 1.7× | 4.9× |
+| PFNA | 1286 d | 3.6× | 6.1× | **2.1×** \* |
 | | | | | |
-| **median** | | 1.3× | 2.4× | 4.9× |
-| **worst** | | 4.3× | 6.1× | 23.4× |
-| **geometric mean** | | 1.8× | 2.5× | 6.1× |
-| **$\hat T$** | | 0.1589 | 0.0345 | 0.0117 |
+| **median** | | 1.6× | 2.4× | 4.9× |
+| **worst** | | 4.1× | 6.1× | 23.4× |
+| **geometric mean** | | 1.9× | 2.5× | 6.1× |
+| **$\hat T$** | | 0.1671 | 0.0345 | 0.0117 |
 | **$T_i$ spread** | | 1.35 log | 1.66 log | 2.18 log |
 
-Fischer is the best of the three on **4 of the 8 compounds**, Chen on 3, Li on 1.
+Fischer is the best of the three on **5 of the 8 compounds**, Chen on 2, Li on 1.
 
 
 ### Reading it
@@ -2098,8 +2098,8 @@ Fischer's. The earlier claim that Chen's scale is "short by 8×" describes
 its *span*, and a short span is not the same thing as a bad prediction when
 the compounds being predicted do not use the full span.
 
-**2. The gap widens once PFBA is in.** On set B, Fischer 1.3×/4.3× against
-Chen 2.4×/6.1× and Li 4.9×/23.4×. PFBA alone goes from 1.2× (Fischer) to
+**2. The gap widens once PFBA is in.** On set B, Fischer 1.6×/4.1× against
+Chen 2.4×/6.1× and Li 4.9×/23.4×. PFBA alone goes from 1.7× (Fischer) to
 5.5× (Chen) and 20.0× (Li). PFBA is the shortest half-life in the set by a
 factor of 15, so it is the compound that needs the far end of the scale, and
 it is exactly where a compressed scale fails. **The dynamic-range argument is
@@ -2146,7 +2146,7 @@ Same model throughout (M1, leave-one-out, one fitted $\hat T$); only the log $K$
 
 | scale | n | median | worst | geomean | $f_u$ span |
 |---|---|---|---|---|---|
-| **Fischer only** (PFBA grafted) | 8 | 1.30× | 4.29× | 1.81× | 1288× |
+| **Fischer only** (PFBA grafted) | 8 | 1.63× | 4.06× | 1.92× | 865× |
 | mean of log $K$, every study | 8 | 3.36× | 8.03× | 3.42× | 205× |
 | median of log $K$, every study | 8 | 3.42× | 9.16× | 3.62× | 145× |
 | mean of $K$ itself (linear) | 8 | 2.00× | 5.27× | 2.09× | 978× |
@@ -2156,17 +2156,17 @@ Same model throughout (M1, leave-one-out, one fitted $\hat T$); only the log $K$
 
 | PFAS | observed | Fischer | mean log $K$ | median log $K$ | mean $K$ linear | mean log $K$, offsets out |
 |---|---|---|---|---|---|---|
-| PFBA | 3 d | **1.2×** | 8.0× | 9.2× | 1.9× | 15.5× |
+| PFBA | 3 d | **1.7×** | 8.0× | 9.2× | 1.9× | 15.5× |
 | PFBS | 44 d | 1.2× | 2.0× | 2.8× | **1.1×** | 3.1× |
-| PFHxS | 1969 d | **1.4×** | 4.5× | 7.9× | 2.1× | 3.3× |
-| PFHpA | 62 d | 3.4× | 4.0× | 4.0× | **3.1×** | 5.3× |
-| PFHpS | 1662 d | 4.3× | 3.6× | 2.8× | 5.3× | **1.6×** |
-| PFOA | 986 d | **1.1×** | 2.2× | 4.6× | 1.2× | 1.8× |
-| PFOS | 1242 d | **1.1×** | 3.1× | 2.6× | 2.0× | 2.5× |
-| PFNA | 1286 d | 3.4× | 2.7× | **1.1×** | 1.9× | 3.9× |
+| PFHxS | 1969 d | **1.5×** | 4.5× | 7.9× | 2.1× | 3.3× |
+| PFHpA | 62 d | 3.2× | 4.0× | 4.0× | **3.1×** | 5.3× |
+| PFHpS | 1662 d | 4.1× | 3.6× | 2.8× | 5.3× | **1.6×** |
+| PFOA | 986 d | **1.0×** | 2.2× | 4.6× | 1.2× | 1.8× |
+| PFOS | 1242 d | **1.2×** | 3.1× | 2.6× | 2.0× | 2.5× |
+| PFNA | 1286 d | 3.6× | 2.7× | **1.1×** | 1.9× | 3.9× |
 
 **Why pooling fails, and it is the same reason throughout.** Averaging a
-scale that spans 1288-fold with six that span 2–80-fold gives a scale that
+scale that spans 865-fold with six that span 2–80-fold gives a scale that
 spans 205-fold. The average of one good scale and several flat ones is a
 flat scale, and $\hat T$ cannot stretch it back out.
 
@@ -3161,40 +3161,40 @@ All six land **below Fischer's 5.49**, by 0.66 to 1.53 log (4.6–33.6×). Five 
 
 | PFHpS $\log K$ | value | $f_u$ | M1 | M2 | M3 | QK1 | QK2 | QK3 | QK4 | QS3 | QS4 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Fischer 2024 (adopted) | 5.49 | 8.448e-05 | 4.3× | 3.2× | 3.7× | 6.5× | 7.6× | 6.8× | 4.9× | 5.0× | 1.4× |
-| Chen raw | 3.95 | 2.908e-03 | 8.0× | 3.2× | 9.4× | 8.7× | 6.9× | 8.8× | 4.5× | 5.0× | 1.4× |
-| Chen rescaled on in-scope C4–C10 | 4.75 | 4.609e-04 | 1.3× | 3.2× | 1.5× | 1.1× | 1.1× | 1.0× | 1.1× | 5.0× | 1.4× |
-| Chen rescaled on sulfonates only | 4.83 | 3.901e-04 | 1.1× | 3.2× | 1.3× | 1.1× | 1.4× | 1.2× | 1.3× | 5.0× | 1.4× |
-| Li raw | 2.81 | 3.887e-02 | 107.2× | 3.2× | 125.3× | 174.7× | 130.6× | 184.2× | 45.6× | 5.0× | 1.4× |
-| Li rescaled on in-scope C4–C10 | 3.96 | 2.829e-03 | 7.8× | 3.2× | 9.1× | 8.4× | 6.7× | 8.5× | 4.4× | 5.0× | 1.4× |
-| Li rescaled on sulfonates only | 4.47 | 8.789e-04 | 2.4× | 3.2× | 2.8× | 2.2× | 1.8× | 2.2× | 1.6× | 5.0× | 1.4× |
-| Muensterman raw | 4.90 | 3.286e-04 | 1.1× | 3.2× | 1.1× | 1.4× | 1.7× | 1.4× | 1.5× | 5.0× | 1.4× |
-| Muensterman rescaled on in-scope C4–C10 | 4.62 | 6.188e-04 | 1.7× | 3.2× | 2.0× | 1.5× | 1.2× | 1.5× | 1.2× | 5.0× | 1.4× |
-| Muensterman rescaled on sulfonates only | 4.75 | 4.695e-04 | 1.3× | 3.2× | 1.5× | 1.1× | 1.1× | 1.1× | 1.1× | 5.0× | 1.4× |
-| **consensus: median of the six rescalings** | 4.68 | 5.390e-04 | 1.5× | 3.2× | 1.7× | 1.3× | 1.1× | 1.2× | 1.0× | 5.0× | 1.4× |
-| Fischer's own C4–C6 trend to C7 | 5.51 | 8.006e-05 | 4.5× | 3.2× | 3.9× | 6.9× | 8.0× | 7.2× | 5.2× | 5.0× | 1.4× |
+| Fischer 2024 (adopted) | 5.49 | 8.448e-05 | 4.1× | 3.2× | 3.5× | 7.9× | 9.5× | 8.9× | 6.0× | 5.0× | 1.5× |
+| Chen raw | 3.95 | 2.908e-03 | 8.5× | 3.2× | 9.8× | 9.5× | 7.2× | 9.8× | 4.8× | 5.0× | 1.5× |
+| Chen rescaled on in-scope C4–C10 | 4.75 | 4.609e-04 | 1.4× | 3.2× | 1.6× | 1.0× | 1.2× | 1.1× | 1.2× | 5.0× | 1.5× |
+| Chen rescaled on sulfonates only | 4.83 | 3.901e-04 | 1.1× | 3.2× | 1.3× | 1.2× | 1.5× | 1.3× | 1.4× | 5.0× | 1.5× |
+| Li raw | 2.81 | 3.887e-02 | 113.5× | 3.2× | 131.2× | 235.3× | 167.5× | 268.6× | 59.1× | 5.0× | 1.5× |
+| Li rescaled on in-scope C4–C10 | 3.96 | 2.829e-03 | 8.3× | 3.2× | 9.6× | 9.2× | 7.0× | 9.4× | 4.7× | 5.0× | 1.5× |
+| Li rescaled on sulfonates only | 4.47 | 8.789e-04 | 2.6× | 3.2× | 3.0× | 2.2× | 1.7× | 2.2× | 1.5× | 5.0× | 1.5× |
+| Muensterman raw | 4.90 | 3.286e-04 | 1.0× | 3.2× | 1.1× | 1.5× | 1.9× | 1.6× | 1.7× | 5.0× | 1.5× |
+| Muensterman rescaled on in-scope C4–C10 | 4.62 | 6.188e-04 | 1.8× | 3.2× | 2.1× | 1.4× | 1.1× | 1.4× | 1.1× | 5.0× | 1.5× |
+| Muensterman rescaled on sulfonates only | 4.75 | 4.695e-04 | 1.4× | 3.2× | 1.6× | 1.0× | 1.2× | 1.0× | 1.2× | 5.0× | 1.5× |
+| **consensus: median of the six rescalings** | 4.68 | 5.390e-04 | 1.6× | 3.2× | 1.8× | 1.2× | 1.0× | 1.2× | 1.0× | 5.0× | 1.5× |
+| Fischer's own C4–C6 trend to C7 | 5.51 | 8.006e-05 | 4.3× | 3.2× | 3.7× | 8.5× | 10.1× | 9.5× | 6.4× | 5.0× | 1.5× |
 
 ### 4. What it does to the models, and the result that matters
 
 | model | PFHpS now | PFHpS at consensus | median now | median at consensus | worst now | worst at consensus |
 |---|---|---|---|---|---|---|
-| M1 | 4.3× | **1.5×** | 1.3× | 1.5× | 4.3× (PFHpS) | 4.4× (PFHpA) |
+| M1 | 4.1× | **1.6×** | 1.6× | 1.5× | 4.1× (PFHpS) | 4.1× (PFHpA) |
 | M2 | 3.2× | **3.2×** | 1.5× | 1.5× | 4.5× (PFHpA) | 4.5× (PFHpA) |
-| M3 | 3.7× | **1.7×** | 1.6× | 1.3× | 3.7× (PFHpA) | 3.7× (PFHpA) |
-| QK1 | 6.5× | **1.3×** | 2.3× | 1.4× | 6.5× (PFHpS) | 5.8× (PFHpA) |
-| QK2 | 7.6× | **1.0×** | 2.6× | 1.6× | 7.6× (PFHpS) | 6.1× (PFHpA) |
-| QK3 | 6.8× | **1.3×** | 2.4× | 1.5× | 6.8× (PFHpS) | 5.9× (PFHpA) |
-| QK4 | 4.9× | **1.0×** | 3.5× | 2.3× | 7.4× (PFOS) | 6.1× (PFHpA) |
-| QS3 | 5.0× | **5.0×** | 4.1× | 4.6× | 48.0× (PFBA) | 28.3× (PFBA) |
-| QS4 | 1.5× | **1.5×** | 3.0× | 2.6× | 7.1× (PFBA) | 8.0× (PFHxS) |
+| M3 | 3.5× | **1.8×** | 1.9× | 1.6× | 3.5× (PFHpS) | 3.6× (PFHpA) |
+| QK1 | 7.9× | **1.2×** | 2.4× | 1.2× | 7.9× (PFHpS) | 5.4× (PFHpA) |
+| QK2 | 9.5× | **1.0×** | 3.2× | 1.5× | 9.5× (PFHpS) | 5.4× (PFHpA) |
+| QK3 | 8.9× | **1.2×** | 3.3× | 1.3× | 8.9× (PFHpS) | 5.4× (PFHpA) |
+| QK4 | 6.0× | **1.0×** | 3.4× | 2.2× | 7.1× (PFOS) | 5.2× (PFHpA) |
+| QS3 | 5.0× | **5.0×** | 4.0× | 4.6× | 48.0× (PFBA) | 28.3× (PFBA) |
+| QS4 | 1.5× | **1.5×** | 3.1× | 2.6× | 7.1× (PFBA) | 8.4× (PFHxS) |
 
-**The QK family is transformed.** PFHpS goes from 4.9–7.6× to 1.0–1.3×, every QK median falls, and the worst compound stops being PFHpS for all four of them. QK1's median goes 2.3× → 1.4×.
+**The QK family is transformed.** PFHpS goes from 4.9–7.6× to 1.0–1.3×, every QK median falls, and the worst compound stops being PFHpS for all four of them. QK1's median goes 2.4× → 1.2×.
 
-**The mechanistic chain barely moves, and that is the more interesting half.** M1's median goes 1.3× → 1.5× — very slightly *worse* — even though PFHpS's own error falls from 4.3× to 1.5×. The reason is the cancellation that runs through this whole report: $\hat T$ is the geometric mean of the per-compound $T_i$, so changing PFHpS's $f_u$ by 6.4× moves $\hat T$ as well, and most of the correction is absorbed rather than delivered. **M1 is robust to a 6.4× error in one compound's binding constant.** A regression on the same constant is not. That is an argument for the mechanistic chain that no fold error in the ladder makes.
+**The mechanistic chain barely moves, and that is the more interesting half.** M1's median goes 1.6× → 1.5× — very slightly *worse* — even though PFHpS's own error falls from 4.1× to 1.6×. The reason is the cancellation that runs through this whole report: $\hat T$ is the geometric mean of the per-compound $T_i$, so changing PFHpS's $f_u$ by 6.4× moves $\hat T$ as well, and most of the correction is absorbed rather than delivered. **M1 is robust to a 6.4× error in one compound's binding constant.** A regression on the same constant is not. That is an argument for the mechanistic chain that no fold error in the ladder makes.
 
 **M2 is unchanged at 1.5×, exactly as it must be**, since it reads Argoul's measured $f_u$ and never touches a binding constant. That is the control: it confirms the movement in the other rows is the substitution and not a re-fit artefact.
 
-**M3 improves**, 1.6× → 1.3× on the median, because its two-parameter split has more freedom to keep the correction instead of averaging it away.
+**M3 improves**, 1.9× → 1.6× on the median, because its two-parameter split has more freedom to keep the correction instead of averaging it away.
 
 ### 5. Recommendation: flag it, do not adopt it
 
@@ -3202,7 +3202,7 @@ The adopted $\log K$ for PFHpS **stays at Fischer's 5.49**, for the reason the a
 
 What goes in instead is a stated sensitivity, which is the honest form of this result:
 
-> PFHpS's binding constant is the least certain input in the fitted set. Fischer's 5.49 is internally consistent with his own C4–C6 sulfonate trend, and three independent laboratories, rescaled onto his basis, agree on a value about 6.4× lower. At the lower value PFHpS's half-life prediction improves from 4.3× to 1.5× under M1 and from 6.5× to 1.3× under QK1, while M1's median over the eight fitted compounds is unchanged at 1.3–1.5×. PFHpS predictions should therefore carry the wider of the two intervals, and a direct re-measurement of PFHpS albumin binding at sub-saturating loading is the single highest-value experiment this analysis points to.
+> PFHpS's binding constant is the least certain input in the fitted set. Fischer's 5.49 is internally consistent with his own C4–C6 sulfonate trend, and three independent laboratories, rescaled onto his basis, agree on a value about 6.4× lower. At the lower value PFHpS's half-life prediction improves from 4.1× to 1.6× under M1 and from 7.9× to 1.2× under QK1, while M1's median over the eight fitted compounds is unchanged at 1.5–1.6×. PFHpS predictions should therefore carry the wider of the two intervals, and a direct re-measurement of PFHpS albumin binding at sub-saturating loading is the single highest-value experiment this analysis points to.
 
 <!-- /GENERATED:pfhps_logk -->
 

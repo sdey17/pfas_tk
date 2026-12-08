@@ -51,7 +51,26 @@ import pathlib
 import pandas as pd
 import matplotlib.pyplot as plt
 
-DATA = pathlib.Path("../../Data")
+# Find the repository root by walking up from wherever this is run, so the
+# notebook works from tk_review/notebooks/, from tk_review/, from the repo
+# root, or from anywhere else. The old "../../Data" only resolved when the
+# kernel happened to start in tk_review/notebooks/ and failed everywhere
+# else, including on Windows where it surfaced as
+#     No such file or directory: 'data\\human_vd_adopted.csv'
+def _find_data():
+    here = pathlib.Path.cwd().resolve()
+    for d in [here, *here.parents]:
+        for name in ("Data", "data"):          # macOS/Windows are case-folding
+            if (d / name / "human_vd_adopted.csv").is_file():
+                return d / name
+    raise FileNotFoundError(
+        "Could not find the Data folder holding human_vd_adopted.csv. "
+        "Run the notebook from anywhere inside the repository checkout, or "
+        "set DATA by hand to the absolute path of that folder.")
+
+
+DATA = _find_data()
+print("Data folder: %s" % DATA)
 assert DATA.is_dir(), f"expected the data folder at {DATA.resolve()}"
 
 LN2 = math.log(2.0)
@@ -294,7 +313,18 @@ _lk = lambda study, sp: (_c[(_c["study"] == study) & (_c["species"] == sp)]
                          .groupby("chemical")["logK"].mean().to_dict())
 FISCHER_H = _lk("Fischer 2024", "human")
 FISCHER_B = _lk("Fischer 2024", "bovine")
-ALLENDORF = _lk("Allendorf 2019", "bovine")
+# Allendorf reports every compound TWICE: batch A3803 in Table 1 of the main
+# text, and batch A7906 in ESI-2.4, which the paper describes as a test of
+# "whether the determined albumin/water partition coefficients are dependent
+# on the albumin selected". The second is a robustness check on the first,
+# not a replicate of it, so averaging the two is the wrong operation. Only
+# the main-text batch is used. (The paper states batch differences reach
+# 0.3 log for shorter-chain PFAAs; PFBA's pair differs by 0.62 log.)
+_a3803 = _c[_c["batch"].fillna("").str.startswith("A3803")]
+ALLENDORF = (_a3803[(_a3803["study"] == "Allendorf 2019")
+                    & (_a3803["species"] == "bovine")]
+             .set_index("chemical")["logK"].to_dict())
+assert abs(ALLENDORF["PFBA"] - 2.52) < 1e-9, ALLENDORF.get("PFBA")
 CHEN = _lk("Chen 2025", "human")
 
 # (i) the species check
@@ -309,7 +339,12 @@ print("  BSA and HSA are interchangeable for PFAS in this series.")
 def offset(donor, host):
     both = [c for c in host if c in donor and c in CS]
     d = sorted(donor[c] - host[c] for c in both)
-    return d[len(d) // 2], d[0], d[-1], len(d)
+    # d[len(d)//2] is the UPPER-MIDDLE value, not the median, for an
+    # even count. With n=6 that returned -0.120 where the median is
+    # -0.157. Use the real median.
+    mid = (d[len(d) // 2] if len(d) % 2
+           else 0.5 * (d[len(d) // 2 - 1] + d[len(d) // 2]))
+    return mid, d[0], d[-1], len(d)
 
 
 print()
@@ -321,12 +356,22 @@ for name, donor in (("Allendorf 2019", ALLENDORF), ("Chen 2025", CHEN)):
              "CONSTANT -> correctable" if hi - lo < 0.6 else
              "a SLOPE difference -> NOT correctable"))
 
+# PFBA is taken from Allendorf AS REPORTED. No offset is applied.
+# The offset is still computed and printed, because it is the size of the
+# scale difference the raw value carries into the model, and the report
+# quotes it as a sensitivity -- but it is not applied to the adopted value.
 OFFSET_ALL = offset(ALLENDORF, FISCHER_H)[0]
 LOGK = dict(FISCHER_H)
-LOGK["PFBA"] = ALLENDORF["PFBA"] - OFFSET_ALL      # put on Fischer's scale
+LOGK["PFBA"] = ALLENDORF["PFBA"]                   # as reported, Table 1
 print()
-print("  PFBA: Allendorf %.2f, rescaled onto Fischer's scale %+.2f -> %.2f"
-      % (ALLENDORF["PFBA"], -OFFSET_ALL, LOGK["PFBA"]))
+print("  PFBA: Allendorf Table 1 (batch A3803) %.2f, USED AS REPORTED."
+      % ALLENDORF["PFBA"])
+print("  For reference only, Allendorf sits %+.2f log from Fischer on the"
+      % OFFSET_ALL)
+print("  %d compounds both cover, so the adopted PFBA carries that much"
+      % offset(ALLENDORF, FISCHER_H)[3])
+print("  scale difference; rescaling would give %.2f instead."
+      % (ALLENDORF["PFBA"] - OFFSET_ALL))
 
 
 def fu_binding(chem):
@@ -2007,7 +2052,8 @@ plt.tight_layout()
 
 # The report embeds this file, so write it from here -- never by hand, or the
 # figure and the numbers above it drift apart.
-OUT = pathlib.Path("../figures"); OUT.mkdir(exist_ok=True)
+OUT = DATA.parent / "tk_review" / "figures"
+OUT.mkdir(parents=True, exist_ok=True)
 fig.savefig(OUT / "two_models_scatter.png", dpi=200, bbox_inches="tight")
 print("wrote", (OUT / "two_models_scatter.png").resolve())
 plt.show()'''
