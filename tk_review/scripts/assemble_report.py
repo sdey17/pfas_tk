@@ -11,12 +11,26 @@ Everything between them is replaced on each run.
 
 Run from tk_review/ :  python3 -I scripts/assemble_report.py
 """
+import contextlib
+import importlib
+import io
 import pathlib
 import re
-import subprocess
 import sys
+import traceback
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))           # the generators live beside this file
+
+import build_si_tables as bst           # noqa: E402
+
+
+def _guard():
+    """Values a generator might mutate; used to detect namespace drift."""
+    g = bst.namespace()
+    return (round(g["LOGK"]["PFBA"], 6), round(g["LOGK"]["PFHpS"], 6),
+            tuple(g["FIT"]))
+
 BUILD = HERE.parent / "build"
 REPORT = HERE.parent / "report" / "ALBUMIN_TK_TWO_MODELS.md"
 
@@ -53,12 +67,25 @@ def demote(md):
 def main():
     BUILD.mkdir(exist_ok=True)
     text = REPORT.read_text()
+    guard = _guard()
     for key, script, name in BLOCKS:
-        r = subprocess.run([sys.executable, "-I", str(HERE / script)],
-                           cwd=HERE.parent, capture_output=True, text=True)
-        if r.returncode:
-            print("FAILED %s:\n%s" % (script, r.stderr[-1500:]))
+        # In-process, so the memoised notebook namespace is built once for
+        # all ten generators instead of once each. Each is still an
+        # ordinary script and still runs standalone.
+        try:
+            mod = importlib.import_module(script[:-3])
+            with contextlib.redirect_stdout(io.StringIO()):
+                mod.main()
+        except Exception:                                 # noqa: BLE001
+            print("FAILED %s:\n%s" % (script, traceback.format_exc()[-1500:]))
             return 1
+        # A generator that mutated a shared object in the namespace would
+        # silently corrupt every later block, so check the two values most
+        # likely to be poked and rebuild if either moved.
+        if guard != _guard():
+            print("  %s left the namespace changed; rebuilding it" % script)
+            bst.namespace(fresh=True)
+            guard = _guard()
         body = demote((BUILD / name).read_text().rstrip())
         a, b = ("<!-- GENERATED:%s -->" % key,
                 "<!-- /GENERATED:%s -->" % key)

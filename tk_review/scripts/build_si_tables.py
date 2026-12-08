@@ -15,8 +15,36 @@ NB = HERE.parent / "notebooks" / "00_TWO_MODELS.ipynb"
 OUT = HERE.parent / "report" / "PAPER_ALBUMIN_SI.md"
 
 
-def namespace():
-    """Exec every code cell of the notebook and hand back its globals."""
+try:
+    from tdist import t_crit
+except ImportError:                      # when sys.path lacks scripts/
+    sys.path.insert(0, str(HERE))
+    from tdist import t_crit
+
+_CACHE = {}
+
+
+def namespace(fresh=False):
+    """Exec every code cell of the notebook and hand back its globals.
+
+    Memoised. Ten generator scripts call this, and each full exec takes
+    around two minutes, so running them as separate processes cost ~20
+    minutes a build and eventually blew the session's time limit. In one
+    process the notebook now runs once.
+
+    A shallow copy is handed out so a caller rebinding a name cannot
+    disturb the next caller. Callers that mutate a shared object inside
+    the namespace (LOGK, say) must put it back -- test_pfhps_logk.py does
+    -- or ask for fresh=True.
+    """
+    if _CACHE and not fresh:
+        return dict(_CACHE["g"])
+    g = _build_namespace()
+    _CACHE["g"] = g
+    return dict(g)
+
+
+def _build_namespace():
     import matplotlib
     matplotlib.use("Agg")
     nb = json.loads(NB.read_text())
@@ -66,7 +94,7 @@ def main():
     w("\n---\n")
 
     # ---- S1 -------------------------------------------------------------
-    w("\n## Table S1. The eight fitted compounds: every input and its source\n")
+    w("\n## Table S1. The %d fitted compounds: every input and its source\n" % len(FIT))
     w("$f_u^{\\mathrm{bind}}$ is derived from the albumin partition coefficient "
       "by $f_u = 1/(1 + n[\\mathrm{Alb}]/K_D)$ with $n = 1$, equivalently "
       "$f_u = 1/(1+K[\\mathrm{Alb}])$ with $K$ in L kg$^{-1}$ and "
@@ -75,7 +103,8 @@ def main():
       "$\\log K_D[\\mu M] = 4.1774 - \\log K$). "
       "$f_u^{\\mathrm{meas}}$ is the directly measured plasma unbound fraction "
       "(Argoul et al. 2025), used only in model M2; it is reported for "
-      "seven of the eight -- Argoul excludes PFBA for chromatographic "
+      "%d of the %d -- Argoul excludes PFBA for chromatographic "
+      % (len(g["FIT_M"]), len(FIT)) +
       "contamination. $T_i$ is the "
       "compound-specific tubular term of equation (5); the fold error is "
       "leave-one-out under M1.\n")
@@ -102,7 +131,8 @@ def main():
     w("\n$\\hat T$ = %.4f (95%% CI %.3f–%.3f). $\\sigma$ = %.4f. Median "
       "leave-one-out fold error %.2f×, worst %.2f×; 95%% prediction interval "
       "×/÷ %.1f.\n"
-      % (That, That * 10 ** (-2.3646 * _se), That * 10 ** (2.3646 * _se), _sig,
+      % (That, That * 10 ** (-t_crit(len(FIT) - 1) * _se),
+         That * 10 ** (t_crit(len(FIT) - 1) * _se), _sig,
          median(sorted(SCORES["M1"])), max(SCORES["M1"]), K95))
 
     # ---- S2 -------------------------------------------------------------
@@ -163,7 +193,7 @@ def main():
       "rescaling removes exactly, whereas a varying offset is a disagreement "
       "about the compounds themselves. *Spread* is max − min of the "
       "per-compound $\\log_{10}$ offset; the threshold is 0.25 log "
-      "(a factor of 1.8). Studies covering fewer than two of the eight are "
+      "(a factor of 1.8). Studies covering fewer than two of the fitted "
       "omitted.\n")
     src = g["_src"]
     # A study is never compared against a target it IS the source of: that
@@ -398,7 +428,7 @@ def main():
       "measured $f_u$ be the primary input?* reproduces all of this.\n")
     w("Neither series covers the fitted set: Ryu has no PFHpS, Argoul "
       "excludes PFBA for chromatographic contamination. Each reaches seven "
-      "of the eight; their union reaches all eight. They are never "
+      "of the fitted set; their union reaches all of it. They are never "
       "combined, because a spliced series has no single provenance and the "
       "admission test could not be applied to it.\n")
 
@@ -410,14 +440,15 @@ def main():
     def _s8row(lab, fu, pool, bold=False):
         f = [foldf(fitT(c, fu, pool), th(c)) for c in pool]
         r = [_m.log10(fitT(c, fu, pool) / th(c)) for c in pool]
-        tt = {6: 2.5706, 7: 2.4469, 8: 2.3646}[len(pool)]
+        tt = t_crit(len(pool) - 1)
         iv = 10 ** (tt * _s8.pstdev(r) * _m.sqrt(1 + 1.0 / len(pool)))
         em = "**" if bold else ""
         w("| %s%s%s | %d | %.4f | %s%.2f×%s | %.2f× | ×/÷ %.1f |"
           % (em, lab, em, len(pool), gmean(tubular(c, fu) for c in pool),
              em, median(f), em, max(f), iv))
 
-    _s8row("derived $f_u$, all 8", g["fu_binding"], FIT, bold=True)
+    _s8row("derived $f_u$, all %d" % len(FIT), g["fu_binding"], FIT,
+           bold=True)
     for lab, fu, pool in SER8:
         _s8row("derived $f_u$, %s's %d" % (lab.split()[0], len(pool)),
                g["fu_binding"], pool)
@@ -504,7 +535,7 @@ with the derived values**: over the %d compounds both report, geometric mean
 %.2f× but a spread of %.3f log, an %.0f-fold range. There is no settled
 measured quantity here to defer to.
 
-**The binding-derived $f_u$ therefore remains the primary input on all eight
+**The binding-derived $f_u$ therefore remains the primary input on every fitted
 compounds**, with Argoul as model M2 and Ryu as a second external check.
 That M1 and M2 score within 0.2× of one another on two mutually inconsistent
 $f_u$ series is evidence that the chain rather than the input is doing the

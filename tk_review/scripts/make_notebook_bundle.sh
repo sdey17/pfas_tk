@@ -34,6 +34,8 @@ for f in all_agency_clearance human_halflife_extended \
 done
 
 cp notebooks/00_TWO_MODELS.ipynb notebooks/README.md "$B/"
+# the notebook imports this; it is a module, not a data file
+cp scripts/tdist.py "$B/"
 
 # Fail loudly if the notebook reads something the bundle does not carry.
 /usr/bin/python3 -I - "$B" <<'PY'

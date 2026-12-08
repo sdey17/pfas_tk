@@ -140,6 +140,87 @@ def fold(pred, obs):
 # its score; the exclusion cell prints what it would have done.
 N_CARBON_MAX = 10
 
+# t_crit is INLINED from scripts/tdist.py at build time, not imported:
+# python3 -I implies -P on 3.11+, so the script's own directory is not on
+# sys.path and "from tdist import t_crit" fails inside namespace(). Keeping
+# one source of truth matters more than keeping the cell short, so the
+# builder splices tdist.py's code in here verbatim. tdist.py carries the
+# self-test against published t tables; run it with python3 scripts/tdist.py.
+import math
+
+
+def _betacf(a, b, x, itmax=300, eps=3e-16, fpmin=1e-300):
+    """Continued fraction for the incomplete beta function (Lentz)."""
+    qab, qap, qam = a + b, a + 1.0, a - 1.0
+    c = 1.0
+    d = 1.0 - qab * x / qap
+    if abs(d) < fpmin:
+        d = fpmin
+    d = 1.0 / d
+    h = d
+    for m in range(1, itmax + 1):
+        m2 = 2 * m
+        aa = m * (b - m) * x / ((qam + m2) * (a + m2))
+        d = 1.0 + aa * d
+        if abs(d) < fpmin:
+            d = fpmin
+        c = 1.0 + aa / c
+        if abs(c) < fpmin:
+            c = fpmin
+        d = 1.0 / d
+        h *= d * c
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))
+        d = 1.0 + aa * d
+        if abs(d) < fpmin:
+            d = fpmin
+        c = 1.0 + aa / c
+        if abs(c) < fpmin:
+            c = fpmin
+        d = 1.0 / d
+        de = d * c
+        h *= de
+        if abs(de - 1.0) < eps:
+            break
+    return h
+
+
+def betainc(a, b, x):
+    """Regularised incomplete beta I_x(a, b)."""
+    if x <= 0.0:
+        return 0.0
+    if x >= 1.0:
+        return 1.0
+    lead = math.exp(math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b)
+                    + a * math.log(x) + b * math.log1p(-x))
+    if x < (a + 1.0) / (a + b + 2.0):
+        return lead * _betacf(a, b, x) / a
+    return 1.0 - lead * _betacf(b, a, 1.0 - x) / b
+
+
+def t_cdf(t, df):
+    """P(T <= t) for Student's t with df degrees of freedom."""
+    x = df / (df + t * t)
+    p = 0.5 * betainc(0.5 * df, 0.5, x)
+    return 1.0 - p if t > 0 else p
+
+
+def t_crit(df, conf=0.95):
+    """Two-sided critical value: t such that P(-t < T < t) = conf.
+
+    df must be >= 1. Bisection on the exact CDF, 200 iterations, which
+    converges well past double precision on any df this project uses.
+    """
+    if df < 1:
+        raise ValueError("df must be >= 1, got %r" % (df,))
+    target = 0.5 * (1.0 + conf)
+    lo, hi = 0.0, 1e4
+    for _ in range(200):
+        mid = 0.5 * (lo + hi)
+        if t_cdf(mid, df) < target:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
 HUM_ALL = pd.read_csv(datafile("human_tk.csv")).set_index("chemical")
 
 # TARGET HALF-LIVES: observed population values, selected under the criteria
@@ -154,7 +235,18 @@ PHG = pd.read_csv(datafile("human_halflife_phg.csv")).set_index("chemical")
 HUM = HUM_ALL[(HUM_ALL["n_carbons"] <= N_CARBON_MAX)
               & HUM_ALL.index.isin(PHG.index)]
 CS = sorted(HUM.index, key=lambda c: (HUM.loc[c, "n_carbons"], c))
+# Two independent gates, and the printout used to attribute BOTH to chain
+# length -- so PFDA, which is C10 and in scope, was reported as "PFDA (C10)"
+# alongside PFDoDA (C12) and read as though it had failed the C10 cut. It
+# had not: it fails only for want of a usable target half-life.
 DROPPED = [c for c in HUM_ALL.index if c not in HUM.index]
+
+
+def _why_dropped(c):
+    if HUM_ALL.loc[c, "n_carbons"] > N_CARBON_MAX:
+        return "C%d, outside the C4-C10 scope" % HUM_ALL.loc[c, "n_carbons"]
+    return ("C%d, in scope but no usable target half-life"
+            % HUM_ALL.loc[c, "n_carbons"])
 
 
 def t_half(chem):
@@ -183,9 +275,10 @@ def vd(chem):
 print("GFR  = %.0f mL/day/kg  (%.1f mL/min at %.0f kg)"
       % (GFR_HUMAN, 113.7, BODY_KG))
 print("%d compounds (nC <= %d): %s" % (len(CS), N_CARBON_MAX, ", ".join(CS)))
-print("excluded: %s"
-      % (", ".join("%s (C%d)" % (c, HUM_ALL.loc[c, "n_carbons"])
-                   for c in DROPPED) or "none"))
+for c in DROPPED:
+    print("excluded: %-8s %s" % (c, _why_dropped(c)))
+if not DROPPED:
+    print("excluded: none")
 print()
 print("%-8s %10s %11s %9s  %s"
       % ("PFAS", "t_half (y)", "t_half (d)", "n", "source"))
@@ -984,7 +1077,10 @@ import statistics as _st
 # unbiased sigma is sd*sqrt((n-1)/n), which equals pstdev exactly. See UNCERT.
 SD_LOG = _st.pstdev([math.log10(fitted_T_model(c, fu_binding, FIT) / t_half(c))
                      for c in FIT])
-T_CRIT = {7: 2.3646, 6: 2.4469}[len(FIT) - 1]       # t(0.975, n-1)
+# t(0.975, n-1), computed rather than looked up. This was a literal dict
+# keyed by sample size, so changing the fitted set raised a KeyError
+# instead of giving a number -- which is how adding PFPeS was caught.
+T_CRIT = t_crit(len(FIT) - 1)
 SD_PRED = SD_LOG * math.sqrt(1.0 + 1.0 / len(FIT))  # adds parameter uncertainty
 K95 = 10 ** (T_CRIT * SD_PRED)
 
@@ -1000,10 +1096,17 @@ CLASSES = {
     "PFTeDA": ("PFCA", 14),
     "PFPeS": ("PFSA", 5), "PFNS": ("PFSA", 9), "PFDS": ("PFSA", 10),
 }
-IN_DOMAIN = {"PFHxA", "PFDA", "PFNS", "PFDS"}      # C6-C10, the validated range
+IN_DOMAIN = {"PFHxA", "PFDA", "PFNS", "PFDS"}  # PFPeS removed: fitted now      # C6-C10, the validated range
+# PFPeS USED TO SIT HERE. It is now in the fitted set: its half-life is
+# Xu 2020 Arvidsjaur, n=17 -- the same study, cohort and subjects as PFBS
+# and PFHpA, both of which were always fitted. It was held out only because
+# OEHHA's PHG did not evaluate it, which is a reason to leave it out of a
+# PHG, not out of this model. A compound cannot be both fitted and held
+# out, so it must not reappear below.
 OBS = {"PFPeA": ("Abraham n=1", 0.5), "PFHxA": ("Russell 2013 n=5", 32.0),
-       "PFPeS": ("Xu 2020 n=17", 230.0), "PFDA": ("Abraham n=1", 862.0),
+       "PFDA": ("Abraham n=1", 862.0),
        "PFUnDA": ("Abraham n=1", 584.0), "PFDoDA": ("Abraham n=1", 295.0)}
+assert not (set(OBS) & set(FIT)), sorted(set(OBS) & set(FIT))
 
 print("T-hat = %.4f from the %d fitted compounds. 95%% interval = x/divide %.1f"
       % (T_FWD, len(FIT), K95))
@@ -1606,7 +1709,7 @@ print("  WHICH Li vintage does not matter. B is adopted because it")
 print("  leaves the two OEHHA-selected values alone.")
 """
 
-FUBASIS = '# ---- should a MEASURED f_u be the primary input? Tested on both series. ---\n# The obvious move is to prefer an experimentally measured unbound fraction\n# wherever one exists and fall back on the binding-derived value elsewhere.\n# This cell tests that against BOTH measured series and rejects it for both.\n# Four results, in order.\nimport statistics as _st\n\n_FU = pd.read_csv(datafile("plasma_unbound_fraction.csv"))\n_FU = _FU[_FU["species"].str.contains("human", case=False, na=False)].copy()\n_FU["src"] = _FU["source"].str.split(" ").str[0]\n_WIDE = {}\nfor (_c, _s), _g in _FU.groupby(["chemical", "src"]):\n    _WIDE.setdefault(_s, {})[_c] = math.exp(\n        sum(math.log(v) for v in _g["fu"]) / len(_g))\n_SER = (("Argoul 2025", fu_measured, FIT_M), ("Ryu 2024", fu_ryu, FIT_RYU))\n\n# the declared scope: straight-chain PFCA/PFSA, 4 to 10 perfluorinated carbons\nSCOPE14 = ["PFBA", "PFPeA", "PFHxA", "PFHpA", "PFOA", "PFNA", "PFDA",\n           "PFBS", "PFPeS", "PFHxS", "PFHpS", "PFOS", "PFNS", "PFDS"]\n\n\ndef _derived(c):\n    # PFBA\'s logK is in LOGK (the Allendorf graft) but NOT in LOGK_ALL, which\n    # is Fischer\'s own table. Consulting only LOGK_ALL would silently drop it.\n    _k = LOGK[c] if c in LOGK else LOGK_ALL.get(c)\n    return None if _k is None else 1.0 / (1.0 + 10 ** _k * C_ALB_KG_L)\n\n\n_Td = gmean(tubular(c, fu_binding) for c in FIT)\nprint("T-hat on the derived f_u (all %d) = %.4f" % (len(FIT), _Td))\nfor _lab, _f, _pool in _SER:\n    _T = gmean(tubular(c, _f) for c in _pool)\n    print("T-hat on %-12s (n=%d)      = %.4f   %.2fx from derived"\n          % (_lab, len(_pool), _T, _Td / _T))\nprint("Those gaps are the systematic derived-vs-measured offsets. Each")\nprint("CANCELS inside its own fitted set and does NOT cancel outside it,")\nprint("which is the whole of what follows.")\nprint()\n\nprint("1. FITTING. The input is the only thing that changes within each pair.")\nprint("   %-28s %8s %8s %8s %9s" % ("", "T-hat", "median", "worst", "95% int"))\n\n\ndef _row(lab, fu, pool):\n    _f = [fold(fitted_T_model(c, fu, pool), t_half(c)) for c in pool]\n    _r = [math.log10(fitted_T_model(c, fu, pool) / t_half(c)) for c in pool]\n    _t = {6: 2.5706, 7: 2.4469, 8: 2.3646}[len(pool)]\n    print("   %-28s %8.4f %7.2fx %7.2fx %8.2fx"\n          % (lab, gmean(tubular(c, fu) for c in pool), median(_f), max(_f),\n             10 ** (_t * _st.pstdev(_r) * math.sqrt(1 + 1.0 / len(pool)))))\n\n\n_row("derived f_u, all %d" % len(FIT), fu_binding, FIT)\nfor _lab, _f, _pool in _SER:\n    _row("derived f_u, %s\'s %d" % (_lab.split()[0], len(_pool)),\n         fu_binding, _pool)\n    _row("MEASURED %s" % _lab, _f, _pool)\nprint("   Compare each MEASURED row with the derived row directly above it,")\nprint("   on the same compounds. The harder input does not pay in either")\nprint("   case: the median does not improve and the interval does not narrow.")\nprint()\n\nprint("2. PREDICTING. Compounds with a measured f_u, a class volume and a")\nprint("   published half-life that never entered any fit.")\nprint("   %-8s %10s %10s %9s %9s  %s"\n      % ("PFAS", "f_u meas", "f_u deriv", "pred MEAS", "pred DERIV",\n         "published"))\nfor _lab, _f, _pool in _SER:\n    _Tm = gmean(tubular(c, _f) for c in _pool)\n    _fm, _fd = [], []\n    print("   -- %s" % _lab)\n    for c in ("PFPeA", "PFHxA", "PFDA", "PFUnDA", "PFDoDA"):\n        _m = _WIDE[_lab.split()[0]].get(c)\n        _d = _derived(c)\n        if _m is None or _d is None or c not in OBS:\n            continue\n        _pm = LN2 * VD_PFCA / (_m * GFR_HUMAN * _Tm)\n        _pd = LN2 * VD_PFCA / (_d * GFR_HUMAN * _Td)\n        _o = OBS[c][1]\n        _fm.append(fold(_pm, _o))\n        _fd.append(fold(_pd, _o))\n        print("   %-8s %10.6f %10.6f %8.0fd %8.0fd  %5.1f d -> %.1fx / %.1fx"\n              % (c, _m, _d, _pm, _pd, _o, fold(_pm, _o), fold(_pd, _o)))\n    if _fm:\n        print("      n=%d  median  meas %.2fx  deriv %.2fx   |   "\n              "worst  meas %.1fx  deriv %.1fx"\n              % (len(_fm), median(_fm), median(_fd), max(_fm), max(_fd)))\nprint()\n\nprint("3. WHY. The admission test asks whether the offset is CONSTANT, not")\nprint("   whether it is small: a constant offset cancels into T-hat and moves")\nprint("   no prediction, however large. Applied to both series:")\nprint("   %-13s %5s %10s %9s %11s  %s"\n      % ("series", "n", "median", "spread", "verdict", "pool"))\n_SP = {}\nfor _lab, _f, _pool in _SER:\n    _w = _WIDE[_lab.split()[0]]\n    for _pl, _keys in (("fitted set", _pool),\n                       ("in-scope C4-C10",\n                        [c for c in SCOPE14 if _derived(c) is not None]),\n                       ("every compound with both",\n                        sorted(c for c in _w if _derived(c) is not None))):\n        _o = [math.log10(_w[c] / _derived(c)) for c in _keys\n              if c in _w and _derived(c) is not None]\n        _sp = max(_o) - min(_o)\n        _pairs = sorted(((math.log10(_w[c] / _derived(c)), c) for c in _keys\n                         if c in _w and _derived(c) is not None))\n        _SP[(_lab, _pl)] = (_sp, _pairs[0][1], _pairs[-1][1])\n        print("   %-13s %5d %+10.3f %9.3f %11s  %s"\n              % (_lab, len(_o), _st.median(_o), _sp,\n                 "PASS" if _sp < 0.25 else\n                 "borderline" if _sp < 0.6 else "FAIL", _pl))\n        print("                 driven by %s (%+.2f) to %s (%+.2f)"\n              % (_pairs[0][1], _pairs[0][0], _pairs[-1][1], _pairs[-1][0]))\nprint()\nprint("   Argoul wins on the FITTED set and ONLY there: %.3f against %.3f"\n      % (_SP[("Argoul 2025", "fitted set")][0],\n         _SP[("Ryu 2024", "fitted set")][0]))\nprint("   log. That is the non-circular reason to prefer it as the primary")\nprint("   comparator for M2 -- CLOSENESS to the derived values would be")\nprint("   circular, since those come from Fischer, but CONSTANCY of offset is")\nprint("   a property of the measured series itself -- and it is the right")\nprint("   pool to judge on, because M2 never runs on anything else.")\nprint()\nprint("   On every wider pool Ryu is the better behaved, and by a lot:")\nprint("   in scope %.3f against %.3f, over everything %.3f against %.3f."\n      % (_SP[("Ryu 2024", "in-scope C4-C10")][0],\n         _SP[("Argoul 2025", "in-scope C4-C10")][0],\n         _SP[("Ryu 2024", "every compound with both")][0],\n         _SP[("Argoul 2025", "every compound with both")][0]))\nprint("   Argoul\'s in-scope failure is one compound: %s, whose offset is"\n      % _SP[("Argoul 2025", "in-scope C4-C10")][2])\nprint("   %+.2f log against a median of %+.2f. It is a C9 sulfonate, so it is"\n      % (math.log10(_WIDE["Argoul"][_SP[("Argoul 2025", "in-scope C4-C10")][2]]\n                    / _derived(_SP[("Argoul 2025", "in-scope C4-C10")][2])),\n         _st.median([math.log10(_WIDE["Argoul"][c] / _derived(c))\n                     for c in SCOPE14 if c in _WIDE["Argoul"]\n                     and _derived(c) is not None])))\nprint("   in scope, and Argoul does NOT flag it -- it sits in the paper\'s")\nprint("   test set among the compounds that met the equilibrium band. There")\nprint("   is no stated reason to set it aside.")\nprint()\nprint("   It has no half-life, so it cannot enter any fit, and the choice of")\nprint("   primary comparator for M2 does not depend on it. But it is the")\nprint("   reason not to describe Argoul as simply the more reliable series:")\nprint("   it is the more reliable one where the model is fitted and the less")\nprint("   reliable one everywhere else measured.")\nprint()\nprint("   Both FAIL over the wider pools, on the long-chain compounds a")\nprint("   measured-f_u basis would be extended to, so switching the input")\nprint("   would graft a relation across the one place it is known to break.")\nprint()\nprint("4. THE TWO MEASURED SERIES AGAINST EACH OTHER. If either were ground")\nprint("   truth it would agree with the other better than with us.")\n_bo = sorted(c for c in set(_WIDE["Argoul"]) & set(_WIDE["Ryu"])\n             if _derived(c) is not None)\n_ra = [math.log10(_WIDE["Ryu"][c] / _WIDE["Argoul"][c]) for c in _bo]\nprint("   n=%d  geometric mean %.2fx  spread %.3f log (%.0f-fold)  -> %s"\n      % (len(_bo), 10 ** _st.mean(_ra), max(_ra) - min(_ra),\n         10 ** (max(_ra) - min(_ra)),\n         "FAIL" if max(_ra) - min(_ra) >= 0.6 else "pass"))\nprint("   They agree with each other WORSE than either agrees with the")\nprint("   derived values. There is no settled measured quantity to defer to.")\nprint()\nprint("VERDICT: the binding-derived f_u stays the primary input on all %d."\n      % len(FIT))\nprint("Argoul is the primary external check and Ryu the second. Two")\nprint("independent inputs that disagree per-compound still give M2 scores")\nprint("close to M1\'s, which is evidence the chain is doing the work rather")\nprint("than the input.")\n'
+FUBASIS = '# ---- should a MEASURED f_u be the primary input? Tested on both series. ---\n# The obvious move is to prefer an experimentally measured unbound fraction\n# wherever one exists and fall back on the binding-derived value elsewhere.\n# This cell tests that against BOTH measured series and rejects it for both.\n# Four results, in order.\nimport statistics as _st\n\n_FU = pd.read_csv(datafile("plasma_unbound_fraction.csv"))\n_FU = _FU[_FU["species"].str.contains("human", case=False, na=False)].copy()\n_FU["src"] = _FU["source"].str.split(" ").str[0]\n_WIDE = {}\nfor (_c, _s), _g in _FU.groupby(["chemical", "src"]):\n    _WIDE.setdefault(_s, {})[_c] = math.exp(\n        sum(math.log(v) for v in _g["fu"]) / len(_g))\n_SER = (("Argoul 2025", fu_measured, FIT_M), ("Ryu 2024", fu_ryu, FIT_RYU))\n\n# the declared scope: straight-chain PFCA/PFSA, 4 to 10 perfluorinated carbons\nSCOPE14 = ["PFBA", "PFPeA", "PFHxA", "PFHpA", "PFOA", "PFNA", "PFDA",\n           "PFBS", "PFPeS", "PFHxS", "PFHpS", "PFOS", "PFNS", "PFDS"]\n\n\ndef _derived(c):\n    # PFBA\'s logK is in LOGK (the Allendorf graft) but NOT in LOGK_ALL, which\n    # is Fischer\'s own table. Consulting only LOGK_ALL would silently drop it.\n    _k = LOGK[c] if c in LOGK else LOGK_ALL.get(c)\n    return None if _k is None else 1.0 / (1.0 + 10 ** _k * C_ALB_KG_L)\n\n\n_Td = gmean(tubular(c, fu_binding) for c in FIT)\nprint("T-hat on the derived f_u (all %d) = %.4f" % (len(FIT), _Td))\nfor _lab, _f, _pool in _SER:\n    _T = gmean(tubular(c, _f) for c in _pool)\n    print("T-hat on %-12s (n=%d)      = %.4f   %.2fx from derived"\n          % (_lab, len(_pool), _T, _Td / _T))\nprint("Those gaps are the systematic derived-vs-measured offsets. Each")\nprint("CANCELS inside its own fitted set and does NOT cancel outside it,")\nprint("which is the whole of what follows.")\nprint()\n\nprint("1. FITTING. The input is the only thing that changes within each pair.")\nprint("   %-28s %8s %8s %8s %9s" % ("", "T-hat", "median", "worst", "95% int"))\n\n\ndef _row(lab, fu, pool):\n    _f = [fold(fitted_T_model(c, fu, pool), t_half(c)) for c in pool]\n    _r = [math.log10(fitted_T_model(c, fu, pool) / t_half(c)) for c in pool]\n    _t = t_crit(len(pool) - 1)\n    print("   %-28s %8.4f %7.2fx %7.2fx %8.2fx"\n          % (lab, gmean(tubular(c, fu) for c in pool), median(_f), max(_f),\n             10 ** (_t * _st.pstdev(_r) * math.sqrt(1 + 1.0 / len(pool)))))\n\n\n_row("derived f_u, all %d" % len(FIT), fu_binding, FIT)\nfor _lab, _f, _pool in _SER:\n    _row("derived f_u, %s\'s %d" % (_lab.split()[0], len(_pool)),\n         fu_binding, _pool)\n    _row("MEASURED %s" % _lab, _f, _pool)\nprint("   Compare each MEASURED row with the derived row directly above it,")\nprint("   on the same compounds. The harder input does not pay in either")\nprint("   case: the median does not improve and the interval does not narrow.")\nprint()\n\nprint("2. PREDICTING. Compounds with a measured f_u, a class volume and a")\nprint("   published half-life that never entered any fit.")\nprint("   %-8s %10s %10s %9s %9s  %s"\n      % ("PFAS", "f_u meas", "f_u deriv", "pred MEAS", "pred DERIV",\n         "published"))\nfor _lab, _f, _pool in _SER:\n    _Tm = gmean(tubular(c, _f) for c in _pool)\n    _fm, _fd = [], []\n    print("   -- %s" % _lab)\n    for c in ("PFPeA", "PFHxA", "PFDA", "PFUnDA", "PFDoDA"):\n        _m = _WIDE[_lab.split()[0]].get(c)\n        _d = _derived(c)\n        if _m is None or _d is None or c not in OBS:\n            continue\n        _pm = LN2 * VD_PFCA / (_m * GFR_HUMAN * _Tm)\n        _pd = LN2 * VD_PFCA / (_d * GFR_HUMAN * _Td)\n        _o = OBS[c][1]\n        _fm.append(fold(_pm, _o))\n        _fd.append(fold(_pd, _o))\n        print("   %-8s %10.6f %10.6f %8.0fd %8.0fd  %5.1f d -> %.1fx / %.1fx"\n              % (c, _m, _d, _pm, _pd, _o, fold(_pm, _o), fold(_pd, _o)))\n    if _fm:\n        print("      n=%d  median  meas %.2fx  deriv %.2fx   |   "\n              "worst  meas %.1fx  deriv %.1fx"\n              % (len(_fm), median(_fm), median(_fd), max(_fm), max(_fd)))\nprint()\n\nprint("3. WHY. The admission test asks whether the offset is CONSTANT, not")\nprint("   whether it is small: a constant offset cancels into T-hat and moves")\nprint("   no prediction, however large. Applied to both series:")\nprint("   %-13s %5s %10s %9s %11s  %s"\n      % ("series", "n", "median", "spread", "verdict", "pool"))\n_SP = {}\nfor _lab, _f, _pool in _SER:\n    _w = _WIDE[_lab.split()[0]]\n    for _pl, _keys in (("fitted set", _pool),\n                       ("in-scope C4-C10",\n                        [c for c in SCOPE14 if _derived(c) is not None]),\n                       ("every compound with both",\n                        sorted(c for c in _w if _derived(c) is not None))):\n        _o = [math.log10(_w[c] / _derived(c)) for c in _keys\n              if c in _w and _derived(c) is not None]\n        _sp = max(_o) - min(_o)\n        _pairs = sorted(((math.log10(_w[c] / _derived(c)), c) for c in _keys\n                         if c in _w and _derived(c) is not None))\n        _SP[(_lab, _pl)] = (_sp, _pairs[0][1], _pairs[-1][1])\n        print("   %-13s %5d %+10.3f %9.3f %11s  %s"\n              % (_lab, len(_o), _st.median(_o), _sp,\n                 "PASS" if _sp < 0.25 else\n                 "borderline" if _sp < 0.6 else "FAIL", _pl))\n        print("                 driven by %s (%+.2f) to %s (%+.2f)"\n              % (_pairs[0][1], _pairs[0][0], _pairs[-1][1], _pairs[-1][0]))\nprint()\nprint("   Argoul wins on the FITTED set and ONLY there: %.3f against %.3f"\n      % (_SP[("Argoul 2025", "fitted set")][0],\n         _SP[("Ryu 2024", "fitted set")][0]))\nprint("   log. That is the non-circular reason to prefer it as the primary")\nprint("   comparator for M2 -- CLOSENESS to the derived values would be")\nprint("   circular, since those come from Fischer, but CONSTANCY of offset is")\nprint("   a property of the measured series itself -- and it is the right")\nprint("   pool to judge on, because M2 never runs on anything else.")\nprint()\nprint("   On every wider pool Ryu is the better behaved, and by a lot:")\nprint("   in scope %.3f against %.3f, over everything %.3f against %.3f."\n      % (_SP[("Ryu 2024", "in-scope C4-C10")][0],\n         _SP[("Argoul 2025", "in-scope C4-C10")][0],\n         _SP[("Ryu 2024", "every compound with both")][0],\n         _SP[("Argoul 2025", "every compound with both")][0]))\nprint("   Argoul\'s in-scope failure is one compound: %s, whose offset is"\n      % _SP[("Argoul 2025", "in-scope C4-C10")][2])\nprint("   %+.2f log against a median of %+.2f. It is a C9 sulfonate, so it is"\n      % (math.log10(_WIDE["Argoul"][_SP[("Argoul 2025", "in-scope C4-C10")][2]]\n                    / _derived(_SP[("Argoul 2025", "in-scope C4-C10")][2])),\n         _st.median([math.log10(_WIDE["Argoul"][c] / _derived(c))\n                     for c in SCOPE14 if c in _WIDE["Argoul"]\n                     and _derived(c) is not None])))\nprint("   in scope, and Argoul does NOT flag it -- it sits in the paper\'s")\nprint("   test set among the compounds that met the equilibrium band. There")\nprint("   is no stated reason to set it aside.")\nprint()\nprint("   It has no half-life, so it cannot enter any fit, and the choice of")\nprint("   primary comparator for M2 does not depend on it. But it is the")\nprint("   reason not to describe Argoul as simply the more reliable series:")\nprint("   it is the more reliable one where the model is fitted and the less")\nprint("   reliable one everywhere else measured.")\nprint()\nprint("   Both FAIL over the wider pools, on the long-chain compounds a")\nprint("   measured-f_u basis would be extended to, so switching the input")\nprint("   would graft a relation across the one place it is known to break.")\nprint()\nprint("4. THE TWO MEASURED SERIES AGAINST EACH OTHER. If either were ground")\nprint("   truth it would agree with the other better than with us.")\n_bo = sorted(c for c in set(_WIDE["Argoul"]) & set(_WIDE["Ryu"])\n             if _derived(c) is not None)\n_ra = [math.log10(_WIDE["Ryu"][c] / _WIDE["Argoul"][c]) for c in _bo]\nprint("   n=%d  geometric mean %.2fx  spread %.3f log (%.0f-fold)  -> %s"\n      % (len(_bo), 10 ** _st.mean(_ra), max(_ra) - min(_ra),\n         10 ** (max(_ra) - min(_ra)),\n         "FAIL" if max(_ra) - min(_ra) >= 0.6 else "pass"))\nprint("   They agree with each other WORSE than either agrees with the")\nprint("   derived values. There is no settled measured quantity to defer to.")\nprint()\nprint("VERDICT: the binding-derived f_u stays the primary input on all %d."\n      % len(FIT))\nprint("Argoul is the primary external check and Ryu the second. Two")\nprint("independent inputs that disagree per-compound still give M2 scores")\nprint("close to M1\'s, which is evidence the chain is doing the work rather")\nprint("than the input.")\n'
 
 ROBUST = '''# ---- three robustness tests, and the prediction interval -----------------
 import statistics
