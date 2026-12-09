@@ -200,6 +200,101 @@ adopted. The weak flag is about the target; the $T_i$ outlier is probably
 about the binding.
 """)
 
+    # ---- independent corroboration of the targets ------------------------
+    META = HERE.parent / "db" / "target_halflife_meta.csv"
+    if META.exists():
+        import csv as _csv
+        MT = {r["chemical"]: r for r in _csv.DictReader(open(META))}
+        src = sorted({r["source"] for r in MT.values()})[0]
+        fold, gmean, median = g["fold"], g["gmean"], g["median"]
+        tubular, fu_binding, vd = g["tubular"], g["fu_binding"], g["vd"]
+        GFR, t_half = g["GFR_HUMAN"], g["t_half"]
+
+        w("\n## Do the adopted targets survive an independent "
+          "meta-analysis?\n")
+        w("Every target above is one cohort's estimate. %s pools the human "
+          "half-life literature (13 studies, general population and "
+          "workers, random effects) for the three compounds that have "
+          "enough of it, which makes it an external check on the three "
+          "targets rather than a replacement for them.\n" % src)
+        w("| PFAS | target adopted here | source | pooled estimate | "
+          "95% CI | per-study range | agreement |")
+        w("|---|---|---|---|---|---|---|")
+        shared = [c for c in MT if c in PHG.index]
+        for c in sorted(shared, key=lambda x: float(MT[x]["meta_t_half_y"])):
+            t0 = float(PHG.loc[c, "t_half_y"])
+            m = MT[c]
+            tm, lo, hi = (float(m["meta_t_half_y"]), float(m["ci_low_y"]),
+                          float(m["ci_high_y"]))
+            inside = lo <= t0 <= hi
+            w("| %s | %.2f y | %s | %.2f y | %.2f–%.2f | %s y | "
+              "**%.2f×**%s |"
+              % (c, t0, PHG.loc[c, "study"], tm, lo, hi, m["study_range_y"],
+                 max(t0 / tm, tm / t0),
+                 ", inside the CI" if inside else ", **outside the CI**"))
+        w("")
+        agree = [c for c in shared
+                 if max(float(PHG.loc[c, "t_half_y"])
+                        / float(MT[c]["meta_t_half_y"]),
+                        float(MT[c]["meta_t_half_y"])
+                        / float(PHG.loc[c, "t_half_y"])) < 1.1]
+        w("**%d of the %d corroborate to within 10%%** (%s), and the "
+          "adopted value sits inside the pooled confidence interval for "
+          "all %d. That is the useful result: the targets were chosen one "
+          "cohort at a time, for reasons internal to each cohort, and a "
+          "pooled estimate built from a different set of studies lands in "
+          "the same place.\n"
+          % (len(agree), len(shared), ", ".join(agree), len(shared)))
+
+        # the one that does not, with its cost measured rather than asserted
+        dis = max(shared, key=lambda c: max(
+            float(PHG.loc[c, "t_half_y"]) / float(MT[c]["meta_t_half_y"]),
+            float(MT[c]["meta_t_half_y"]) / float(PHG.loc[c, "t_half_y"])))
+        t0, tm = float(PHG.loc[dis, "t_half_y"]), float(MT[dis]["meta_t_half_y"])
+        # Refit M1 with the pooled target substituted for this one compound.
+        # T_i = CL_renal/(f_u GFR) and CL_renal is proportional to 1/t_half
+        # at fixed urinary share, so substituting a target scales that
+        # compound's T_i by t_old/t_new exactly; everything else is the
+        # ordinary leave-one-out.
+        Ti0 = {c: tubular(c, fu_binding) for c in FIT}
+        th0 = {c: t_half(c) for c in FIT}
+        th1 = dict(th0, **{dis: tm * 365.25})
+        Ti1 = {c: Ti0[c] * th0[c] / th1[c] for c in FIT}
+
+        def _loo(Ti, th):
+            return {c: fold(g["LN2"] * vd(c)
+                            / (fu_binding(c) * GFR
+                               * gmean([Ti[x] for x in FIT if x != c])),
+                            th[c]) for c in FIT}
+        f0, f1 = _loo(Ti0, th0), _loo(Ti1, th1)
+        m0, m1 = median(sorted(f0.values())), median(sorted(f1.values()))
+        w("**%s is the exception, and the gap is %.0f%%.** The target here "
+          "is %.2f y from %s; the pooled estimate is %.2f y. Substituting "
+          "it and refitting the whole ladder moves $\\hat T$ from %.4f to "
+          "%.4f, %s's own fold error from %.2f× to %.2f×, and the M1 "
+          "median across the fitted set from **%.2f×** to **%.2f×** "
+          "(worst case %.2f× to %.2f×, %s either way). So the "
+          "disagreement is real, it is not load-bearing, and the adopted "
+          "value is the one that fits slightly better — which is a reason "
+          "to report the choice, not a reason to call it validated.\n"
+          % (dis, 100 * (max(t0, tm) / min(t0, tm) - 1), t0,
+             PHG.loc[dis, "study"], tm,
+             gmean(Ti0.values()), gmean(Ti1.values()),
+             dis, f0[dis], f1[dis], m0, m1,
+             max(f0.values()), max(f1.values()),
+             max(f1, key=f1.get)))
+        w("> **What this does and does not settle.** It settles that the "
+          "targets are not idiosyncratic picks. It does not make them "
+          "right: %s's authors state that their own pooled estimates "
+          "\"demonstrate limited interpretability and should be approached "
+          "with caution\" because heterogeneity between studies stayed "
+          "high. A pooled number with a %.1f-fold confidence interval "
+          "cannot adjudicate a %.0f%% disagreement.\n"
+          % (src.split()[0],
+             max(float(MT[c]["ci_high_y"]) / float(MT[c]["ci_low_y"])
+                 for c in shared),
+             100 * (max(t0, tm) / min(t0, tm) - 1)))
+
     # ---- the clearance check ---------------------------------------------
     w("\n## Clearance: reconstructed against OEHHA's selected values\n")
     w("OEHHA derived clearances directly from intake and serum, bypassing "

@@ -1341,6 +1341,23 @@ adopted. The weak flag is about the target; the $T_i$ outlier is probably
 about the binding.
 
 
+### Do the adopted targets survive an independent meta-analysis?
+
+Every target above is one cohort's estimate. Rosato 2024 meta-analysis pools the human half-life literature (13 studies, general population and workers, random effects) for the three compounds that have enough of it, which makes it an external check on the three targets rather than a replacement for them.
+
+| PFAS | target adopted here | source | pooled estimate | 95% CI | per-study range | agreement |
+|---|---|---|---|---|---|---|
+| PFOA | 2.70 y | Li 2017e / Li 2018c | 2.73 y | 1.99–3.47 | 1.48-5.1 y | **1.01×**, inside the CI |
+| PFOS | 3.40 y | Li 2018c | 4.70 y | 3.27–6.13 | 1.69-5.7 y | **1.38×**, inside the CI |
+| PFHxS | 5.39 y | Batzella 2024 Veneto | 5.31 y | 3.68–6.94 | 2.84-8.5 y | **1.02×**, inside the CI |
+
+**2 of the 3 corroborate to within 10%** (PFOA, PFHxS), and the adopted value sits inside the pooled confidence interval for all 3. That is the useful result: the targets were chosen one cohort at a time, for reasons internal to each cohort, and a pooled estimate built from a different set of studies lands in the same place.
+
+**PFOS is the exception, and the gap is 38%.** The target here is 3.40 y from Li 2018c; the pooled estimate is 4.70 y. Substituting it and refitting the whole ladder moves $\hat T$ from 0.1428 to 0.1378, PFOS's own fold error from 1.00× to 1.38×, and the M1 median across the fitted set from **1.53×** to **1.60×** (worst case 4.73× to 4.93×, PFHpS either way). So the disagreement is real, it is not load-bearing, and the adopted value is the one that fits slightly better — which is a reason to report the choice, not a reason to call it validated.
+
+> **What this does and does not settle.** It settles that the targets are not idiosyncratic picks. It does not make them right: Rosato's authors state that their own pooled estimates "demonstrate limited interpretability and should be approached with caution" because heterogeneity between studies stayed high. A pooled number with a 1.9-fold confidence interval cannot adjudicate a 38% disagreement.
+
+
 ### Clearance: reconstructed against OEHHA's selected values
 
 OEHHA derived clearances directly from intake and serum, bypassing $V_d$ and $t_{1/2}$. They are **not** used as inputs here, which makes them a genuine external check rather than a circular one.
@@ -3586,27 +3603,22 @@ $T$ is a residual. These sections ask what physiology sits inside it, using rout
 
 ## Reabsorption, cord blood and breast milk
 
-$\hat T$ lumps tubular reabsorption with enterohepatic recycling and is
-*fitted*, not measured. Three independent handles are now available, and they
-disagree with the fit in an informative direction.
+<!-- GENERATED:mechanism_routes -->
+
+$\hat T$ lumps tubular reabsorption with enterohepatic recycling and is *fitted*, not measured. Four handles on it are available that do not go through the fit, and they constrain it in an informative direction.
 
 ### 1. Reabsorption computed directly — nothing fitted
 
 $$FR = 1 - \frac{CL_{\mathrm{renal}}(\text{measured})}{f_u \cdot \mathrm{GFR}}\tag{7}$$
 
-| PFAS | $f_u$ | filtered load | $CL_{renal}$ measured | **$FR$** |
-|---|---|---|---|---|
-| PFHxS | 0.000443 | 0.885 | 0.041 | **95.4%** |
-| PFNA | 0.000844 | 1.686 | 0.088 | **94.8%** |
-| PFOA | 0.000864 | 1.725 | 0.060 | **96.5%** |
-| PFOS | 0.000626 | 1.250 | 0.016 | **98.7%** |
+| PFAS | $f_u$ | filtered load | $CL_{renal}$ measured | **$FR$** | source of $CL_{renal}$ |
+|---|---|---|---|---|---|
+| PFHxS | 0.000443 | 0.885 | 0.041 | **95.4%** | US EPA IRIS 2025 |
+| PFNA | 0.000844 | 1.686 | 0.088 | **94.8%** | NHDES 2019 |
+| PFOA | 0.000864 | 1.725 | 0.060 | **96.5%** | OEHHA PHG 4.5 |
+| PFOS | 0.000626 | 1.250 | 0.016 | **98.7%** | OEHHA PHG 4.5 |
 
-**Fitted $\hat T = 0.1589$ implies 85.0% reabsorbed. Measured renal clearance
-says 95–99%.** The fit *understates* reabsorption, and the reason is now
-clear: $T_i$ was built from **total** clearance with the urinary share set to
-1 for every compound lacking route data. The bile data shows that is badly
-wrong for long chains — PFOS is about 5% renal — so $T_i$ credited the tubule
-with clearance that had left through the gut.
+**Fitted $\hat T = 0.1428$ implies 85.7% reabsorbed. Measured renal clearance says 95–99%.** The fit *understates* reabsorption, and the reason is structural rather than a discrepancy to split: $T_i$ was built from **total** clearance with the urinary share set to 1 for every compound lacking route data. The biliary data below shows that is badly wrong for the long chains, so $T_i$ credited the tubule with clearance that had left through the gut.
 
 ### 2. The clearance budget does not close
 
@@ -3615,61 +3627,42 @@ with clearance that had left through the gut.
 | PFOA | 0.060 | 0.115 | 0.175 | 0.302 | **0.58×** |
 | PFOS | 0.016 | 0.300 | 0.316 | 0.179 | **1.77×** |
 
-PFOA's measured routes explain 58% of its observed clearance; PFOS's
-*over*-explain by 1.8×. **The gap runs in opposite directions**, so it is not
-one missing route — it is the uncertainty in the inputs themselves (bile
-$n=4$, renal a geometric mean over six studies, $V_d$ from a different
-population again).
+PFOA's measured routes explain 58% of its observed clearance; PFOS's *over*-explain by 1.8×. **The gap runs in opposite directions**, so it is not one missing route — it is the uncertainty in the inputs themselves (bile $n=4$, renal a geometric mean over six studies, $V_d$ from a different population again).
 
 ### 3. Lactation as a route
 
-$CL_{\mathrm{lactation}} = $ milk volume $\times R_{BM}$. At 0.8 L/d and
-70 kg that is 11.4 mL/kg·d of milk.
+$CL_{\mathrm{lactation}} = $ milk volume $\times R_{BM}$. At 0.8 L/d and 70 kg that is 11.4 mL/kg·d of milk.
 
-| PFAS | $R_{BM}$ | $CL_{lactation}$ | $CL_{total}$ | ratio |
-|---|---|---|---|---|
-| PFBA | 3.310 | 37.83 | 39.278 | 1.0× |
-| PFBS | 0.860 | 9.83 | 3.956 | 2.5× |
-| PFHxS | 0.260 | 2.97 | 0.102 | **29×** |
-| PFOS | 0.037 | 0.42 | 0.179 | 2.4× |
+| PFAS | $R_{BM}$ | sources | $CL_{lactation}$ | $CL_{total}$ | ratio |
+|---|---|---|---|---|---|
+| PFBS | 0.8600 | Zheng | 9.83 | 2.168 | **4.5×** |
+| PFHxS | 0.0686 | Karrman, Xu | 0.78 | 0.102 | **7.7×** |
+| PFOS | 0.0366 | Karrman, Xu, Eick | 0.42 | 0.179 | **2.3×** |
 
-Lactation roughly **doubles** total clearance for PFBS and PFOS, adds little
-for PFBA, and **dominates for PFHxS**. It is a real route, and it is absent
-from every target in this set — all mixed or occupational cohorts. It is not
-a correction to apply here; **it is a reason these half-lives do not transfer
-to lactating women**.
+Lactation adds 7.7× for PFHxS, 4.5× for PFBS, 2.3× for PFOS to total clearance. Every one of them is a doubling or more. It is absent from every target in this set — all mixed or occupational cohorts — so it is not a correction to apply here; **it is a reason these half-lives do not transfer to lactating women**.
+
+3 reported human ratios are not used, each with its reason recorded in `db/materno_fetal_coefficients.csv` rather than applied silently: R_BM PFBA = 3.31 (Xu, above the physical ceiling for passive partitioning, and unconfirmed); R_BM PFOA = 0.03 (EFSA, a PBPK model input, not a measurement); R_BM PFOS = 0.015 (EFSA, a PBPK model input, not a measurement). The PFBA case is argued in full in the maternal-transfer section below.
 
 ### 4. Can maternal transfer give an independent $f_u$? No.
 
-The hope was that milk and cord ratios measure the free pool and so pin down
-$f_u$ without using any half-life — which would separate binding error from
-real reabsorption. Two tests say otherwise.
+The hope was that milk and cord ratios measure the free pool and so pin down $f_u$ without using any half-life — which would separate binding error from real reabsorption. Two tests say otherwise.
 
-**Equilibrium partitioning fails.** Two albumin compartments give
-$R_{CM} = (1+K A_f)/(1+K A_m)$, which tends to the constant $A_f/A_m$ once
-$K A \gg 1$. Every compound here has $K A_m \ge 6$, so the model predicts a
-near-**constant** ratio. Observed values span **6-fold** (PFOS 0.20 to PFBA
-1.21) and four of them exceed 0.9, which the model cannot reach at all when
-$A_f < A_m$. Milk is further out: $R_{BM}/f_u$ runs 30× to 590×, and PFBA's
-$R_{BM}$ is **3.31** — milk three times richer than plasma.
+**Equilibrium partitioning fails.** Two albumin compartments give $R_{CM} = (1+K A_f)/(1+K A_m)$, which tends to the constant $A_f/A_m$ once $K A \gg 1$. Over these compounds $K[\mathrm{Alb}]$ runs 6 (PFPeA) to 2255 (PFHxS), and the useful point is how little room that leaves: writing $a = K A_m$ and $\rho = A_f/A_m$, the model gives $R_{CM} = (1+\rho a)/(1+a)$, so across the whole observed range of $a$ it can vary by at most **4%** for any $\rho$ between 0.8 and 1.3 — and the cord and maternal albumin concentrations at term are within tens of percent of each other, so $\rho$ is in that interval whichever way it points. The model therefore predicts a near-**constant** ratio. The observed values span **6.1-fold** (PFOS 0.20 to PFBA 1.21), and 4 of them exceed 0.9, which the model cannot reach at all when $A_f < A_m$.
+
+Milk is further out still: $R_{BM}/f_u$ runs **59× to 155×**, so the milk ratio is nowhere near the free fraction either.
 
 **And binding is no better than chain length here:**
 
 | | vs $\log K$ | vs chain length |
 |---|---|---|
-| cord : maternal ($n=8$) | $r = -0.86$ | $r = -0.85$ |
-| milk : plasma ($n=4$) | $r = -0.89$ | $r = -0.96$ |
+| cord : maternal ($n=8$) | $r = -0.87$ | $r = -0.85$ |
+| milk : plasma ($n=3$) | $r = -0.96$ | $r = -0.94$ |
 
-That is the **opposite** of the half-life result, where binding beat chain
-length threefold. Maternal transfer is transporter-mediated — OATs and OATPs
-in placental and mammary tissue — not a partition, so it cannot serve as a
-binding assay.
+That is the **opposite** of the half-life result, where binding beat chain length. Maternal transfer is transporter-mediated — OATs and OATPs in placental and mammary tissue — not a partition, so it cannot serve as a binding assay.
 
-> **What this changes.** The reabsorbed fraction is **95–99%**, not the 85%
-> the fit implied, and $\hat T$ is confirmed as a lumped parameter that is
-> mostly *not* tubular for long chains. What it does not change is any
-> prediction: the correction is shared across compounds and cancels into
-> $\hat T$, exactly as $V_d$ and the route split did before it.
+> **What this changes.** The reabsorbed fraction is **95–99%**, not the 86% the fit implies, and $\hat T$ is confirmed as a lumped parameter that is mostly *not* tubular for the long chains. What it does not change is any prediction: the correction is shared across compounds and cancels into $\hat T$, exactly as $V_d$ and the route split did before it.
+
+<!-- /GENERATED:mechanism_routes -->
 
 <!-- GENERATED:maternal -->
 
@@ -3685,12 +3678,11 @@ where $R_{BM}$ is the measured milk:plasma ratio. Set beside the renal route $CL
 
 | PFAS | $R_{BM}$ | $CL_{renal}$ | $CL_{lact}$ | lactation share | $t_{1/2}$ as fitted | $t_{1/2}$ lactating | shortened by |
 |---|---|---|---|---|---|---|---|
-| PFBA | 3.310 | 20.843 | 37.829 | **64%** | 4 d | **2 d** | 2.8× |
 | PFBS | 0.860 | 4.034 | 9.829 | **71%** | 24 d | **7 d** | 3.4× |
-| PFHxS | 0.260 | 0.126 | 2.971 | **96%** | 1590 d | **65 d** | 24.5× |
+| PFHxS | 0.069 | 0.126 | 0.784 | **86%** | 1590 d | **221 d** | 7.2× |
 | PFOS | 0.037 | 0.179 | 0.419 | **70%** | 1243 d | **371 d** | 3.3× |
 
-**Breastfeeding is the larger of the two routes for every compound here.** For PFHxS it is 96% of total clearance and shortens the half-life from 4.4 years to about 65 days — a **25-fold** change.
+**Breastfeeding is the larger of the two routes for every compound here** (PFHxS 86%, PFBS 71%, PFOS 70%). For PFHxS it is 86% of total clearance and shortens the half-life from 4.4 years to about 221 days — a **7-fold** change.
 
 #### Why this is a scenario and not a model term
 
@@ -3700,13 +3692,27 @@ $$t_{1/2}^{\mathrm{lact}} = \frac{\ln 2 \cdot V_d}{f_u\,\mathrm{GFR}\,\hat T + 1
 
 with $\hat T$ taken unchanged from the non-lactating fit. This is how a PBPK model treats a route that switches on and off, and it is the only form in which the fitted parameter keeps its meaning.
 
-#### Three limits on the numbers above
+#### Four limits on the numbers above
 
-1. **Coverage is 4 of the 9 fitted compounds** (PFBA, PFBS, PFHxS, PFOS). Missing: PFPeS, PFHpA, PFHpS, PFOA, PFNA. PFOA has an $R_{BM}$ of 0.03 in EFSA's CONTAM opinion, but that is a PBPK model *input* rather than a measurement, so it is excluded here.
+1. **Coverage is 3 of the 9 fitted compounds** (PFBS, PFHxS, PFOS). Missing: PFBA, PFPeS, PFHpA, PFHpS, PFOA, PFNA.
 
-2. **The ratios disagree between cohorts.** PFOS spans 7.0-fold across 3 studies (0.010 Karrman; 0.070 Xu; 0.070 Eick). That is the uncertainty on the lactation column, and it is larger than the difference between some compounds.
+2. **The ratios disagree between cohorts, and on the compound that matters most.** PFHxS spans **14.4-fold** across 2 studies (0.0181 Karrman; 0.26 Xu) — the widest disagreement anywhere in the maternal table, including the cord-blood side. PFHxS is also the compound with the largest lactation effect above, so the 14.4-fold uncertainty lands squarely on the headline number: taking the low end instead of the geometric mean moves its lactating half-life from 221 d to 603 d. The geometric mean used in the table is a placeholder for a quantity this literature does not yet pin down.
 
-3. **0.8 L/d is a point estimate.** Milk volume varies with the infant's age and with exclusive versus partial breastfeeding, and the clearance scales linearly with it.
+   Measured once only, so their spread is unknown rather than zero: PFBS (Zheng).
+
+3. **Three reported human values were refused, and the refusals are listed rather than applied silently.**
+
+| coefficient | PFAS | reported | source | why it is not used |
+|---|---|---|---|---|
+| R_BM | PFBA | 3.31 | Xu 2024 (Shanghai) | above the physical ceiling for passive partitioning, and unconfirmed |
+| R_BM | PFOA | 0.03 | EFSA 2020 CONTAM | a PBPK model input, not a measurement |
+| R_BM | PFOS | 0.015 | EFSA 2020 CONTAM | a PBPK model input, not a measurement |
+
+   The PFBA refusal is the one that changes a published number, so the argument is given in full. $R_{BM} = 3.31$ would make milk 3.3× richer in PFBA than the serum it came from. Milk carries roughly 0.4 g/L serum albumin against 38 g/L in serum, and PFBA is the weakest albumin binder in this set, so both limiting cases bound the ratio at or below about 1: a solute that rides albumin tracks the albumin ratio, and an unbound one tracks the water fractions. A ratio of 3.3 needs milk to *concentrate* PFBA against serum, and no transporter has been proposed that would. It also exceeds that compound's own cord:maternal ratio (1.21), which is a partition into a matrix with near-maternal albumin and should therefore be the larger of the two.
+
+   There is an analytical reading as well, and it points the same way. PFBA is the hardest PFAS to quantify in a milk matrix — Hill 2022 reports a method detection limit of 144 ng/L for PFBA against 0.8–22 ng/L for the other 26 analytes — and it is the most frequently detected PFAS both in procedural blanks and in retail and bovine milk. With a three-day half-life the serum denominator is near its own limit too, so the quotient is two poorly determined numbers with a one-sided bias. **No second source reports a human PFBA milk:serum ratio**, so there is nothing to check it against. The row is dropped from the table above rather than carried with a caveat.
+
+4. **0.8 L/d is a point estimate.** Milk volume varies with the infant's age and with exclusive versus partial breastfeeding, and the clearance scales linearly with it.
 
 > **What this is for.** Not a correction to the half-lives in this report — those stand, for the cohorts they came from. It is a stated limit on *who they apply to*, and the direction is large enough to matter for any assessment that treats a body burden as fixed over a reproductive lifetime.
 
@@ -3889,13 +3895,17 @@ through bile, then returns."
 a reason these half-lives do not transfer.** Equilibrium partitioning
 predicts a near-constant cord:maternal ratio once $K[\mathrm{Alb}]\gg 1$;
 the observed ratios span **6-fold** (PFOS 0.20 to PFBA 1.21), four exceed
-0.9, and against chain length they correlate as well as against $\log K$
-($r=-0.85$ vs $-0.86$) — the opposite of the half-life result. Transport is
+0.9, and against chain length they correlate about as well as against
+$\log K$ — the opposite of the half-life result. Transport is
 carrier-mediated, not partition. Separately, lactation at 0.8 L/d adds a real
-clearance that **dominates for PFHxS** (29× its total) and roughly doubles it
-for PFBS and PFOS. Every target in this set is a mixed or occupational
+clearance that exceeds the renal route for every compound with a measured
+milk:plasma ratio. Every target in this set is a mixed or occupational
 cohort, so none of it is corrected for; it is a stated limit on who the
-numbers apply to.
+numbers apply to. The correlation coefficients, the per-compound lactation
+factors and the ratios that were refused are all in *Reabsorption, cord blood
+and breast milk* and *Maternal transfer*, which are generated; they are
+deliberately not repeated as figures here, because that is how the earlier
+version of this paragraph came to carry numbers the code no longer produced.
 
 ## The selection rule
 

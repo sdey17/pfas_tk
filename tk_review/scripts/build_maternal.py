@@ -41,22 +41,29 @@ def gm(v):
 def load():
     """Human cord:maternal and milk:plasma ratios, per compound.
 
-    PBPK rows are model INPUTS, not measurements, so they are excluded from
-    the observed milk ratios; mouse rows and the 'range of N PFAS' summary
-    rows are excluded throughout.
+    Admission is decided upstream, in stage32, where each refusal is
+    recorded with its reason in the `admitted` / `not_admitted_reason`
+    columns. This reads that decision rather than re-deriving it, so a
+    reader can see every refused row and its reason in one place. The
+    refused rows are returned too, so they can be reported rather than
+    silently dropped.
     """
     cm, bm = collections.defaultdict(list), collections.defaultdict(list)
+    refused = []
     for r in csv.DictReader(open(COEF)):
-        if (r["species"] != "human" or not r["value"]
-                or r["chemical"].startswith("range")):
+        if not r["value"]:
+            continue
+        if r["admitted"] != "yes":
+            if r["species"] == "human" and not r["chemical"].startswith("range"):
+                refused.append((r["coefficient"], r["chemical"],
+                                float(r["value"]), r["source"],
+                                r["statistic"],
+                                r["not_admitted_short"]))
             continue
         tgt = cm if r["coefficient"] == "R_CM" else bm
         tgt[r["chemical"]].append((float(r["value"]), r["statistic"],
                                    r["source"], r.get("n_pairs", "")))
-    CM = {c: v for c, v in cm.items()}
-    BM = {c: [x for x in v if "PBPK" not in x[1]] for c, v in bm.items()}
-    BM = {c: v for c, v in BM.items() if v}
-    return CM, BM
+    return dict(cm), dict(bm), refused
 
 
 def main():
@@ -67,7 +74,7 @@ def main():
     fu_binding, vd = g["fu_binding"], g["vd"]
     GFR, LN2, tubular, _mlr = g["GFR_HUMAN"], g["LN2"], g["tubular"], g["_mlr"]
 
-    CM, BM = load()
+    CM, BM, REFUSED = load()
     CMg = {c: gm([x[0] for x in v]) for c, v in CM.items()}
     BMg = {c: gm([x[0] for x in v]) for c, v in BM.items()}
     That = gmean(tubular(c, fu_binding) for c in FIT)
@@ -108,11 +115,18 @@ def main():
           "%.1f× |" % (c, BMg[c], clr, cll, 100 * cll / (clr + cll),
                        t0, t1, t0 / t1))
     w("")
-    w("**Breastfeeding is the larger of the two routes for every compound "
-      "here.** For %s it is %.0f%% of total clearance and shortens the "
-      "half-life from %.1f years to about %.0f days — a **%.0f-fold** "
-      "change.\n"
-      % (worst[0], 100 * worst[2], worst[3] / 365.25, worst[4], worst[1]))
+    shares = {c: CL_MILK * BMg[c] / (fu_binding(c) * GFR * That
+                                     + CL_MILK * BMg[c]) for c in hv}
+    n_dom = sum(1 for s in shares.values() if s > 0.5)
+    w("**Breastfeeding is the larger of the two routes for %s** (%s). For "
+      "%s it is %.0f%% of total clearance and shortens the half-life from "
+      "%.1f years to about %.0f days — a **%.0f-fold** change.\n"
+      % ("every compound here" if n_dom == len(hv)
+         else "%d of the %d compounds here" % (n_dom, len(hv)),
+         ", ".join("%s %.0f%%" % (c, 100 * shares[c])
+                   for c in sorted(shares, key=shares.get, reverse=True)
+                   if shares[c] > 0.5),
+         worst[0], 100 * worst[2], worst[3] / 365.25, worst[4], worst[1]))
 
     w("### Why this is a scenario and not a model term\n")
     w("The temptation is to add $CL_{\\mathrm{lact}}$ to the chain and "
@@ -130,23 +144,79 @@ def main():
       "how a PBPK model treats a route that switches on and off, and it is "
       "the only form in which the fitted parameter keeps its meaning.\n")
 
-    w("### Three limits on the numbers above\n")
+    w("### Four limits on the numbers above\n")
     miss = [c for c in FIT if c not in BMg]
-    w("1. **Coverage is %d of the %d fitted compounds** (%s). Missing: %s. "
-      "PFOA has an $R_{BM}$ of 0.03 in EFSA's CONTAM opinion, but that is a "
-      "PBPK model *input* rather than a measurement, so it is excluded "
-      "here.\n" % (len(hv), len(FIT), ", ".join(hv), ", ".join(miss)))
+    w("1. **Coverage is %d of the %d fitted compounds** (%s). Missing: %s.\n"
+      % (len(hv), len(FIT), ", ".join(hv), ", ".join(miss)))
+
     sp = {c: (max(x[0] for x in BM[c]) / min(x[0] for x in BM[c]))
           for c in hv if len(BM[c]) > 1}
     if sp:
         wc = max(sp, key=sp.get)
-        w("2. **The ratios disagree between cohorts.** %s spans %.1f-fold "
-          "across %d studies (%s). That is the uncertainty on the "
-          "lactation column, and it is larger than the difference between "
-          "some compounds.\n"
+        w("2. **The ratios disagree between cohorts, and on the compound "
+          "that matters most.** %s spans **%.1f-fold** across %d studies "
+          "(%s) — the widest disagreement anywhere in the maternal table, "
+          "including the cord-blood side. %s is also the compound with the "
+          "largest lactation effect above, so the %.1f-fold uncertainty "
+          "lands squarely on the headline number: taking the low end "
+          "instead of the geometric mean moves its lactating half-life "
+          "from %.0f d to %.0f d. The geometric mean used in the table is "
+          "a placeholder for a quantity this literature does not yet pin "
+          "down.\n"
           % (wc, sp[wc], len(BM[wc]),
-             "; ".join("%.3f %s" % (x[0], x[2].split()[0]) for x in BM[wc])))
-    w("3. **%.1f L/d is a point estimate.** Milk volume varies with the "
+             "; ".join("%.4g %s" % (x[0], x[2].split()[0]) for x in BM[wc]),
+             wc, sp[wc],
+             LN2 * vd(wc) / (fu_binding(wc) * GFR * That
+                             + CL_MILK * gm([x[0] for x in BM[wc]])),
+             LN2 * vd(wc) / (fu_binding(wc) * GFR * That
+                             + CL_MILK * min(x[0] for x in BM[wc]))))
+        n_one = [c for c in hv if len(BM[c]) == 1]
+        if n_one:
+            w("   Measured once only, so their spread is unknown rather "
+              "than zero: %s.\n"
+              % ", ".join("%s (%s)" % (c, BM[c][0][2].split()[0])
+                          for c in n_one))
+
+    _n = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five"}
+    w("3. **%s reported human value%s refused, and the refusals are listed "
+      "rather than applied silently.**\n"
+      % (_n.get(len(REFUSED), str(len(REFUSED))),
+         " was" if len(REFUSED) == 1 else "s were"))
+    w("| coefficient | PFAS | reported | source | why it is not used |")
+    w("|---|---|---|---|---|")
+    for coef, ch, val, src, stat, why in REFUSED:
+        w("| %s | %s | %.3g | %s | %s |" % (coef, ch, val, src, why))
+    w("")
+    pfba = [r for r in REFUSED if r[1] == "PFBA"]
+    if pfba:
+        w("   The %s refusal is the one that changes a published number, "
+          "so the argument is given in full. $R_{BM} = %.2f$ would make "
+          "milk %.1f× richer in PFBA than the serum it came from. Milk "
+          "carries roughly 0.4 g/L serum albumin against 38 g/L in serum, "
+          "and PFBA is the weakest albumin binder in this set, so both "
+          "limiting cases bound the ratio at or below about 1: a solute "
+          "that rides albumin tracks the albumin ratio, and an unbound one "
+          "tracks the water fractions. A ratio of %.1f needs milk to "
+          "*concentrate* PFBA against serum, and no transporter has been "
+          "proposed that would. It also exceeds that compound's own "
+          "cord:maternal ratio (%.2f), which is a partition into a matrix "
+          "with near-maternal albumin and should therefore be the larger "
+          "of the two.\n"
+          % (pfba[0][1], pfba[0][2], pfba[0][2], pfba[0][2],
+             CMg.get("PFBA", float("nan"))))
+        w("   There is an analytical reading as well, and it points the "
+          "same way. PFBA is the hardest PFAS to quantify in a milk "
+          "matrix — Hill 2022 reports a method detection limit of 144 ng/L "
+          "for PFBA against 0.8–22 ng/L for the other 26 analytes — and it "
+          "is the most frequently detected PFAS both in procedural blanks "
+          "and in retail and bovine milk. With a three-day half-life the "
+          "serum denominator is near its own limit too, so the quotient is "
+          "two poorly determined numbers with a one-sided bias. **No "
+          "second source reports a human PFBA milk:serum ratio**, so there "
+          "is nothing to check it against. The row is dropped from the "
+          "table above rather than carried with a caveat.\n")
+
+    w("4. **%.1f L/d is a point estimate.** Milk volume varies with the "
       "infant's age and with exclusive versus partial breastfeeding, and "
       "the clearance scales linearly with it.\n" % V_MILK_L_D)
     w("> **What this is for.** Not a correction to the half-lives in this "

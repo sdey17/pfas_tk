@@ -1,0 +1,4 @@
+chemical,meta_t_half_y,ci_low_y,ci_high_y,study_range_y,source,doi,note
+PFOA,2.73,1.99,3.47,1.48-5.1,Rosato 2024 meta-analysis,10.1016/j.envres.2023.117743,random-effects pooled over the studies in the review reporting this compound
+PFOS,4.70,3.27,6.13,1.69-5.7,Rosato 2024 meta-analysis,10.1016/j.envres.2023.117743,random-effects pooled; total PFOS
+PFHxS,5.31,3.68,6.94,2.84-8.5,Rosato 2024 meta-analysis,10.1016/j.envres.2023.117743,random-effects pooled over the studies in the review reporting this compound

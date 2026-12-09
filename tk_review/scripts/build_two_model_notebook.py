@@ -609,10 +609,13 @@ def tubular(chem, fu):
 
         T = CL_renal / (f_u * GFR)                    (2) rearranged
 
-    Clearance comes from cl_total() -- OEHHA's selected value where the PHG
-    reaches, otherwise reconstructed as ln2*Vd/t_half. Note that where OEHHA
-    supplies CL, neither Vd nor the half-life enters T at all; the two cancel
-    out of this half of the model exactly as OEHHA intended.
+    Clearance comes from cl_total(), which is reconstructed as ln2*Vd/t_half
+    for EVERY compound -- OEHHA's selected clearances are deliberately not
+    used as inputs, so that one method runs throughout and they stay
+    available as an external check. One consequence is worth stating: T_i
+    is exactly proportional to 1/t_half at fixed V_d and urinary share, so
+    substituting a different half-life target for a compound scales that
+    compound's T_i by t_old/t_new and nothing else.
 
     Still an UPPER BOUND on T, because the urinary share is a residual for
     the long-chain compounds."""
@@ -1352,9 +1355,18 @@ MATFET = '''# ---- reabsorption, from measured clearance and maternal transfer -
 # with the fit in an informative direction.
 _rcl = pd.read_csv(datafile("human_renal_cl.csv")).set_index("chemical")
 _mf = pd.read_csv(datafile("materno_fetal_coefficients.csv"))
-_mf = _mf[~_mf["source"].str.contains("mouse", case=False, na=False)]
-_mf = _mf[~_mf["chemical"].str.startswith("range")]
-_mf = _mf[~_mf["statistic"].str.contains("PBPK", na=False)]
+# Admission is decided once, upstream in stage32, where every refusal is
+# recorded with its reason in the admitted / not_admitted_reason columns.
+# Read that decision rather than re-deriving the filter here, so the
+# notebook and the report cannot disagree about which rows are in use.
+# It refuses non-human rows, 'range of N PFAS' summary rows, PBPK model
+# inputs, and individually named rows (currently only Xu 2024's PFBA
+# milk:serum ratio of 3.31, which is above the ceiling passive
+# partitioning allows and has no confirming source).
+_refused = _mf[(_mf["admitted"] != "yes") & (_mf["species"] == "human")
+               & ~_mf["chemical"].str.startswith("range")]
+_mf = _mf[_mf["admitted"] == "yes"]
+_mfnc = dict(zip(_mf["chemical"], _mf["n_total_carbons"].astype(float)))
 
 
 def _ratio(co):
@@ -1415,20 +1427,33 @@ print("   CL_lactation = milk volume x R_BM. %.1f L/d at %.0f kg = %.1f mL/kg/d.
       % (MILK_L_D, BW_KG, 1000 * MILK_L_D / BW_KG))
 print()
 print("   %-7s %9s %13s %11s %9s" % ("PFAS", "R_BM", "CL_lactation", "CL_total", "ratio"))
+_lact = {}
 for c in sorted(RBM, key=lambda x: -RBM[x]):
     if c not in FIT:
         continue
     cll = (1000 * MILK_L_D / BW_KG) * RBM[c]
     obs = LN2 * vd(c) / t_half(c)
+    _lact[c] = cll / obs
     print("   %-7s %9.3f %13.2f %11.3f %8.1fx" % (c, RBM[c], cll, obs, cll / obs))
 print()
-print("   Lactation roughly DOUBLES total clearance for PFBS and PFOS, adds")
-print("   little for PFBA, and dominates for PFHxS at 29x. It is a real")
-print("   route and it is absent from every target in this set, which come")
-print("   from mixed or occupational cohorts. It is not a correction to")
-print("   apply here; it is a reason those half-lives do not transfer to")
-print("   lactating women.")
+print("   Lactation adds %s to total clearance -- %s."
+      % (", ".join("%.1fx for %s" % (_lact[c], c)
+                   for c in sorted(_lact, key=lambda x: -_lact[x])),
+         "all of them a doubling or more" if min(_lact.values()) >= 1
+         else "not uniformly a large route"))
+print("   It is absent from every target in this set, which come from mixed")
+print("   or occupational cohorts. It is not a correction to apply here; it")
+print("   is a reason those half-lives do not transfer to lactating women.")
 print()
+if len(_refused):
+    print("   %d reported human ratio%s not used here, with the reason"
+          % (len(_refused), "" if len(_refused) == 1 else "s"))
+    print("   recorded in db/materno_fetal_coefficients.csv:")
+    for _, _r in _refused.iterrows():
+        print("     %-5s %-7s %-8s %s"
+              % (_r["coefficient"], _r["chemical"], "%.3g" % float(_r["value"]),
+                 _r["not_admitted_short"]))
+    print()
 print("4. CAN MATERNAL TRANSFER GIVE AN INDEPENDENT f_u? NO.")
 print()
 print("   The hope was that milk and cord ratios measure the free pool and so")
@@ -1437,14 +1462,35 @@ print()
 print("   EQUILIBRIUM FAILS. Two albumin compartments give")
 print("   R_CM = (1+K*A_f)/(1+K*A_m), which tends to the constant A_f/A_m")
 print("   once K*A >> 1. Every compound here has K*A_m >= 6, so the model")
-print("   predicts a near-constant ratio; the observed values span 6-fold")
-print("   and four of them EXCEED 0.9, which the model cannot reach at all.")
-print("   Milk is further out still: R_BM/f_u runs 30x to 590x, and PFBA's")
-print("   R_BM is 3.31 -- milk three times richer than plasma.")
+print("   predicts a near-constant ratio; the observed values span %.1f-fold"
+      % (max(RCM.values()) / min(RCM.values())))
+print("   and %d of them EXCEED 0.9, which the model cannot reach at all."
+      % sum(1 for v in RCM.values() if v > 0.9))
+_rbf = [RBM[c] / fu_binding(c) for c in RBM if c in LOGK]
+print("   Milk is further out still: R_BM/f_u runs %.0fx to %.0fx, so the"
+      % (min(_rbf), max(_rbf)))
+print("   milk ratio is nowhere near the free fraction either.")
 print()
+
+
+def _pearson(a, b):
+    ma, mb = sum(a) / len(a), sum(b) / len(b)
+    sa = sum((x - ma) ** 2 for x in a) ** 0.5
+    sb = sum((y - mb) ** 2 for y in b) ** 0.5
+    return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / (sa * sb)
+
+
 print("   AND BINDING IS NO BETTER THAN CHAIN LENGTH HERE:")
-print("     cord:maternal  vs logK r = -0.86   vs chain length r = -0.85")
-print("     milk:plasma    vs logK r = -0.89   vs chain length r = -0.96")
+for _lab, _d in (("cord:maternal", RCM), ("milk:plasma  ", RBM)):
+    _cs = [c for c in _d if c in LOGK and c in _mfnc]
+    if len(_cs) < 3:
+        print("     %s  only %d compounds, not enough to correlate"
+              % (_lab, len(_cs)))
+        continue
+    _y = [math.log10(_d[c]) for c in _cs]
+    print("     %s  vs logK r = %+.2f   vs chain length r = %+.2f   (n = %d)"
+          % (_lab, _pearson(_y, [LOGK[c] for c in _cs]),
+             _pearson(_y, [_mfnc[c] for c in _cs]), len(_cs)))
 print("   Which is the opposite of the half-life result, where binding beat")
 print("   chain length threefold. Maternal transfer is transporter-mediated")
 print("   (OATs and OATPs in placenta and mammary tissue), not a partition,")

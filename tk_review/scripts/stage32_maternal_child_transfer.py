@@ -100,10 +100,18 @@ COEFF = [
      "Xu 2024 (Shanghai)", "10.1016/j.eehl.2024.04.007", ""),
     ("R_BM", "PFOS", 8, "sulfonate", 0.07, "median", "human", 551,
      "Xu 2024 (Shanghai)", "10.1016/j.eehl.2024.04.007", ""),
-    # Karrman 2007, Sweden, 12 matched milk/serum pairs.
+    # Karrman 2007, Sweden, 12 matched milk/serum pairs. BOTH sulfonates
+    # were measured in every pair; only PFOS was entered here originally.
+    # Table 3: PFOS serum mean 20.7, milk mean 0.201 ng/mL; PFHxS serum
+    # mean 4.7, milk mean 0.085 ng/mL. The paper rounds the ratios to
+    # 0.01:1 and 0.02:1 and notes the PFHxS regression slope is steeper.
     ("R_BM", "PFOS", 8, "sulfonate", 0.01, "mean", "human", 12,
      "Karrman 2007 (Sweden)", "10.1289/ehp.9491",
      "milk ~1% of serum; strong serum-milk correlation r2=0.7"),
+    ("R_BM", "PFHxS", 6, "sulfonate", 0.0181, "mean (0.085/4.7 ng/mL)",
+     "human", 12, "Karrman 2007 (Sweden)", "10.1289/ehp.9491",
+     "paper reports M:S 0.02:1; medians give 0.070/4.0 = 0.0175; "
+     "serum-milk regression r2 = 0.8, detected in all 12 pairs"),
     # Zheng 2022, 60 matched triads. PFBS is the exception noted in text.
     ("R_BM", "PFBS", 4, "sulfonate", 0.86, "median", "human", 60,
      "Zheng 2022", "10.1016/j.scitotenv.2021.152446",
@@ -149,6 +157,62 @@ COEFF = [
     ("R_BM", "PFTriDA", 13, "carboxylate", 0.49, "observed M/P", "mouse", 0,
      "Fujii 2020 (mouse)", "10.3390/toxics8020023", "C13, maximum"),
 ]
+
+# ------------------------------------------------------------------ admission
+# Which rows may be used as a measured human coefficient, and why not.
+#
+# Three classes are refused by RULE, because of what the row is:
+#   - species other than human
+#   - a "range of N PFAS" summary row, which has no single compound
+#   - statistic "PBPK parameter", which is a model INPUT, not a measurement
+#
+# Everything else is admitted unless it is named below, with its reason.
+# The reasons are stated here and printed, rather than being applied
+# silently in the consumer script, so that a reader can disagree with one.
+NOT_ADMITTED = {
+    ("R_BM", "PFBA", "Xu 2024 (Shanghai)"): (
+        "above the physical ceiling for passive partitioning, and "
+        "unconfirmed",
+        "A milk:serum ratio of 3.31 is above the ceiling that passive "
+        "partitioning allows. Milk carries roughly 0.4 g/L serum albumin "
+        "against 38 g/L in serum (Lonnerdal 1976), and PFBA is the weakest "
+        "albumin binder in this set, so the two limiting cases both bound "
+        "the ratio near or below 1: an albumin-partitioning solute tracks "
+        "the albumin ratio (~0.01), an unbound one tracks the water "
+        "fractions (~0.9). A value of 3.3 requires milk to concentrate "
+        "PFBA against serum, and no transporter has been proposed that "
+        "would. It also exceeds its own cord:maternal ratio (1.0-1.46), "
+        "which is a partition into a matrix with near-maternal albumin and "
+        "so should be the larger of the two. Separately, PFBA is the "
+        "hardest PFAS to quantify in milk: Hill 2022 reports a method "
+        "detection limit of 144 ng/L for PFBA against 0.8-22 ng/L for the "
+        "other 26 analytes, and PFBA is the most frequently detected PFAS "
+        "in blanks and in retail and bovine milk. With a 3-day half-life "
+        "the serum denominator is also near its own limit, so the quotient "
+        "is two poorly determined numbers with a one-sided bias. No second "
+        "source reports a human PFBA milk:serum ratio."),
+}
+
+
+def admission(row):
+    """Return (admitted, short reason, full reason) for one coefficient row.
+
+    admitted is 'yes' or 'no'; both reasons are '' when admitted.
+    """
+    if row["species"] != "human":
+        return "no", "not human", "not human: %s" % row["species"]
+    if str(row["chemical"]).startswith("range"):
+        return ("no", "summary row",
+                "summary row spanning several PFAS, no single compound")
+    if row["statistic"] == "PBPK parameter":
+        return ("no", "a PBPK model input, not a measurement",
+                "a PBPK model input, not a measurement; retained for "
+                "comparison with what was measured")
+    key = (row["coefficient"], row["chemical"], row["source"])
+    if key in NOT_ADMITTED:
+        return ("no",) + NOT_ADMITTED[key]
+    return "yes", "", ""
+
 
 # Mechanism rows: what is claimed, by whom, and how strong the evidence is.
 MECH = [
@@ -256,6 +320,9 @@ def main():
                  head_group=hg, value=v, statistic=st, species=sp,
                  n_pairs=(n or ""), source=src, doi=doi, note=note)
             for c, ch, nc, hg, v, st, sp, n, src, doi, note in COEFF]
+    for r in rows:
+        (r["admitted"], r["not_admitted_short"],
+         r["not_admitted_reason"]) = admission(r)
 
     print(bar)
     print("MATERNAL-CHILD PFAS TRANSFER: THE TWO DISTRIBUTION COEFFICIENTS")
@@ -271,23 +338,46 @@ def main():
 
     for coef, label in (("R_CM", "TRANSPLACENTAL"), ("R_BM", "LACTATIONAL")):
         sub = [r for r in rows if r["coefficient"] == coef]
-        hum = [r for r in sub if r["species"] == "human"]
+        hum = [r for r in sub if r["admitted"] == "yes"]
         print(bar)
         print(f"{label}  ({coef}): {len(sub)} values, "
               f"{len({r['source'] for r in sub})} sources")
         print(bar)
-        print(f"  {'cmpd':9}{'nC':>3}{'value':>8}  {'statistic':22}"
+        print(f"  {'cmpd':9}{'nC':>3}{'value':>8} use {'statistic':22}"
               f"{'species':8}{'n':>6}  source")
         for r in sorted(sub, key=lambda x: (x["n_total_carbons"],
                                             x["chemical"], x["source"])):
             print(f"  {r['chemical']:9}{r['n_total_carbons']:>3}"
-                  f"{r['value']:>8.3f}  {r['statistic']:22}"
+                  f"{r['value']:>8.3f} {'  +' if r['admitted'] == 'yes' else '  -'}"
+                  f" {r['statistic']:22}"
                   f"{r['species']:8}{str(r['n_pairs']):>6}  {r['source']}")
         v = [r["value"] for r in hum]
         if v:
             print()
-            print(f"  human values span {min(v):.3f} to {max(v):.2f} "
+            print(f"  admitted human values span {min(v):.3f} to {max(v):.2f} "
                   f"({max(v)/min(v):.0f}-fold), geometric mean {gmean(v):.3f}")
+        print()
+
+    # ---- what is refused, and why
+    print(bar)
+    print("ROWS NOT ADMITTED AS A MEASURED HUMAN COEFFICIENT")
+    print(bar)
+    import textwrap
+    refused = [r for r in rows if r["admitted"] == "no"]
+    byrule = [r for r in refused
+              if r["not_admitted_short"] in ("not human", "summary row")]
+    print(f"  {len(refused)} of {len(rows)} rows are not admitted. "
+          f"{len(byrule)} are refused by rule")
+    print("  (non-human species, or a summary row spanning several PFAS).")
+    print("  The rest are named individually:")
+    print()
+    for r in refused:
+        if r in byrule:
+            continue
+        print(f"  {r['coefficient']} {r['chemical']} = {r['value']:g}  "
+              f"({r['source']})")
+        for line in textwrap.wrap(r["not_admitted_reason"], 72):
+            print(f"      {line}")
         print()
 
     # ---- the disagreements, which are the point
@@ -297,7 +387,7 @@ def main():
     import collections
     byc = collections.defaultdict(list)
     for r in rows:
-        if r["species"] == "human" and r["statistic"] != "PBPK parameter":
+        if r["admitted"] == "yes":
             byc[(r["coefficient"], r["chemical"])].append(
                 (r["value"], r["source"]))
     disag = []
@@ -489,7 +579,8 @@ def main():
     out = [
         ("materno_fetal_coefficients.csv", rows,
          ["coefficient", "chemical", "n_total_carbons", "head_group", "value",
-          "statistic", "species", "n_pairs", "source", "doi", "note"]),
+          "statistic", "species", "n_pairs", "source", "doi", "note",
+          "admitted", "not_admitted_short", "not_admitted_reason"]),
         ("materno_fetal_summary.csv", disag,
          ["coefficient", "chemical", "n_sources", "lowest", "highest",
           "spread_fold", "sources"]),
