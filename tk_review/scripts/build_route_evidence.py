@@ -30,15 +30,30 @@ sys.path.insert(0, str(HERE))
 BUILD = HERE.parent / "build"
 DB = HERE.parent / "db"
 
-# Argoul 2026 Table 1. f_u as a percentage, total clearance mL/kg/d, and the
-# net tubular reabsorption they report as a percentage of filtration
-# clearance. GFR_A is the value they assume (O'Flaherty 1981).
+# GFR Argoul 2026 assume (O'Flaherty 1981), against this report's value.
 GFR_A = 2600.0
-ARGOUL = {"PFBS": (1.7, 1.9, 97.3, 1.2),
-          "PFHxS": (0.08, 0.053, 97.5, None),
-          "PFOA": (0.17, 0.042, 99.0, None),
-          "PFNA": (0.17, 0.067, 98.5, None),
-          "PFOS": (0.16, 0.088, 97.9, None)}
+
+
+def _argoul():
+    """Argoul 2026 Table 1, read from db rather than retyped here.
+
+    Returns {compound: (f_u %, total clearance, net reabsorption as % of
+    filtration clearance, measured renal clearance or None)} for the rows
+    that carry both a clearance and a reabsorption figure. PFBS and PFHxA
+    are the only two with a separately reported renal clearance; for the
+    rest Argoul assume renal equals total, which is what the last field
+    being None means downstream.
+    """
+    out = {}
+    for r in csv.DictReader(open(DB / "argoul2026_reabsorption.csv")):
+        if not (r["net_reabs_pct_clfg"] and r["cl_total_mL_kg_d"]):
+            continue
+        out[r["compound"]] = (float(r["fu_pct"]),
+                              float(r["cl_total_mL_kg_d"]),
+                              float(r["net_reabs_pct_clfg"]),
+                              float(r["cl_renal_mL_kg_d"])
+                              if r["cl_renal_mL_kg_d"] else None)
+    return out
 
 # Batzella 2024 Table S2, PFOA half-life by eGFR stratum.
 EGFR = {"hi": (2.35, 2.29, 2.42, 5129), "lo": (2.44, 2.34, 2.56, 640)}
@@ -107,6 +122,7 @@ def main():
     URS0 = dict(g["URINARY_SHARE"])
     That = g["That"]
     AND = _andersson()
+    ARGOUL = {c: v for c, v in _argoul().items() if c in FIT}
     BUILD.mkdir(exist_ok=True)
 
     # ---------------- 1. the four lines of evidence --------------------
@@ -258,6 +274,35 @@ def main():
           "on spot rather than 24-hour samples — the authors flag that "
           "this may underestimate daily elimination.\n"
           % (100 * (1 - AND["L-PFOS"]), 100 * (1 - AND["PFOA"]))]
+
+    # -- how independent are the four, really?
+    L += ["### How independent are these four?\n",
+          "Not as independent as four datasets sounds, and the "
+          "convergence should be discounted accordingly.\n",
+          "**(b) and (d) are the same cohort and the same group.** Both "
+          "are Ronneby. The observational route-split study drew 147 "
+          "people from the Ronneby Biomarker cohort; the intervention "
+          "trial sent invitation letters to 20–45 year olds who had "
+          "attended *that same cohort* or the Ronneby COVID-19 "
+          "vaccination cohort, so its 12 participants are drawn from "
+          "the same frame and some are likely the same people. The two "
+          "papers share a first author and most of their authorship, "
+          "appeared the same year, and rest on one exposure source — "
+          "firefighting foam in one Swedish municipality's drinking "
+          "water. They are two measurements on one population, not two "
+          "populations agreeing.\n",
+          "That leaves **two genuinely independent lines**: Batzella's "
+          "Veneto cohort, which is a different country, a different "
+          "exposure route and a different group, and Ryu's in vitro "
+          "permeability, which is not a human study at all. Each is "
+          "individually weak — one null at $p = 0.112$, one negative "
+          "correlation that dies under control.\n",
+          "So the honest summary is two weak independent lines plus one "
+          "well-measured population studied twice. That is enough to "
+          "say the renal-only chain's $\\phi = 1$ is unlikely; it is "
+          "not enough to replace $\\hat T$'s tubular reading, which is "
+          "why this section prices the alternative rather than adopting "
+          "it.\n"]
 
     (BUILD / "ROUTE_EVIDENCE.md").write_text("\n".join(L) + "\n")
 
