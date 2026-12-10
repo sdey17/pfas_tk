@@ -1107,77 +1107,82 @@ PFCAs lacking a human volume take the same class default, which is the point:
 applying it to PFHpA while taking a monkey value for PFBA could not be
 defended.
 
-| PFAS | $V_d$ | source | provenance |
+<!-- GENERATED:vd_basis -->
+
+### The adopted set
+
+| PFAS | $V_d$ (mL/kg) | source | provenance |
 |---|---|---|---|
-| PFBA | 170 | Thompson 2010 | PFCA class default (C8-calibrated) |
-| PFBS | 250 | EPA 2021 | primate surrogate |
-| PFHxS | 290 | Chiu 2022 | fitted, human population |
-| PFHpA | 170 | Thompson 2010 | PFCA class default (C8-calibrated) |
-| PFOA | 430 | Chiu 2022 | fitted, human population |
-| PFOS | 320 | Chiu 2022 | fitted, human population |
+| PFHpA | 128 | Abraham 2024 | human, Vd = D_abs/C0, n=1; replaces PFOA's Thompson value of 170 applied by convention |
+| PFBA | 132 | Abraham 2024 | human, Vd = D_abs/C0 from a known oral dose, n=1; replaces the PFCA class default of 170 |
+| PFBS | 137 | Abraham 2024 | human, Vd = D_abs/C0, n=1; replaces the cynomolgus macaque value of 250 (Olsen 2009) |
 | PFNA | 190 | Chiu 2022 | fitted, human population |
+| PFPeS | 230 | Thompson 2010 | PFSA class default |
+| PFHpS | 230 | Thompson 2010 | PFSA class default |
+| PFHxS | 290 | Chiu 2022 | fitted, human population |
+| PFOS | 320 | Chiu 2022 | fitted, human population |
+| PFOA | 430 | Chiu 2022 | fitted, human population |
 
-Running the model on each candidate set:
+4 from Chiu 2022 (PFHxS, PFNA, PFOA, PFOS); 3 from Abraham 2024 (PFBA, PFBS, PFHpA); 2 from Thompson 2010 (PFHpS, PFPeS), spanning 3.4-fold (128 to 430 mL/kg).
 
-| $V_d$ used | median | worst | $\hat T$ |
-|---|---|---|---|
-| **Chiu(4) + literature(3) — used here** | **1.4×** | **4.1×** | 0.1539 |
-| flat 170 mL/kg | 1.4× | 6.6× | 0.0915 |
-| flat 400 mL/kg | 1.4× | 6.6× | 0.2153 |
-| Abraham, per compound (n = 1) | 1.6× | 6.4× | 0.0705 |
-| Abraham × 3 — a pure rescale | 1.6× | 6.4× | 0.2114 |
-| Chiu 2022 (4) + Abraham (3) | 1.6× | 3.7× | 0.1126 |
-| Gasiorowski (3) + Abraham (4) | 2.2× | 6.4× | 0.0704 |
+### Does Abraham's series graft onto Chiu's?
 
-**Why most of this table is flat.** $V_d$ appears in **both** the prediction
-and $\hat T$, so a constant factor cancels exactly; only the
-compound-to-compound *pattern* can affect the result. Flat 170 and flat 400
-give the identical answer, and Abraham × 3 reproduces Abraham exactly — the
-cancellation, demonstrated twice. Abraham's pattern spans just **1.3-fold**
-across C4–C9 (121 to 152 mL/kg), so it carries almost no information and
-scores like a constant.
+This document admits a donor series only if its offset to the host is **constant**: a uniform offset cancels into $\hat T$, a varying one distorts the shape, which is what actually moves a prediction. Abraham and Chiu overlap on 4 compounds.
 
-**The adopted set spans 2.9-fold and cuts the worst case from 6.6× to 4.1×**
-at an unchanged median. That gain is the pattern doing real work.
+| PFAS | Chiu | Abraham | offset (log) | ratio |
+|---|---|---|---|---|
+| PFNA | 190 | 124 | +0.185 | 1.53× |
+| PFOS | 320 | 152 | +0.323 | 2.11× |
+| PFHxS | 290 | 125 | +0.365 | 2.32× |
+| PFOA | 430 | 121 | +0.551 | 3.55× |
+| **spread** | | | **0.365** | **BORDERLINE** |
 
-**Why not Chiu + Abraham, which scores 3.7×?** Because that mix steps between
-two scales — a ~125 mL/kg group and a ~300 mL/kg group — which is the exact
-failure mode that disqualified the Chen PFBA graft earlier in this document.
-Apply the same test, rescale the donor onto the host, and the gain
-disappears:
+Thresholds: pass below 0.25 log, borderline below 0.60, fail at or above 0.60. The spread is **0.365 log**, so Abraham's series is **BORDERLINE** — not a clean graft, and not a clean rejection either. The mean offset is +0.356 log, so Abraham sits about **2.3× below** Chiu throughout.
 
-| $V_d$ used | median | worst |
-|---|---|---|
-| Chiu(4) + Abraham(3), **raw** — scale step present | 1.6× | **3.7×** |
-| Chiu(4) + Abraham(3), rescaled onto Chiu | 1.5× | 6.5× |
-| Chiu(4) rescaled onto Abraham + Abraham(3) | 1.5× | 6.5× |
+> An earlier hand-written version of this section reported the same 0.37 log spread as a **failure**. By the thresholds above it is borderline, and the distinction matters: a borderline donor is a cost to be priced, which is what the rest of this section does, rather than a candidate to be dismissed.
 
-3.7× was the discontinuity between the two groups, not Chiu's pattern across
-compounds. **The adopted set has no such step**: the primate-surrogate values
-(250) and the class default (170) sit in the same range as Chiu's own
-fitted values (190 to 430), so the score is not a rescaling artefact. It is
-also the only set in which every row comes from a population or whole-animal
-pharmacokinetic study rather than one person.
+### What each candidate set scores
 
-**Extending Chiu's own fit to the missing three is not an option.** His method
-fits multi-year serum decline in drinking-water cohorts sampled roughly
-annually. Over one year the short-chain compounds are simply gone:
+| $V_d$ set | $\hat T$ | median | worst | $T_i$ span | $\sigma$ | 95% interval |
+|---|---|---|---|---|---|---|
+| **adopted — Abraham 2024; Chiu 2022; Thompson 2010** | 0.1428 | **1.53×** | 4.73× | 22× | 0.3306 | ×/÷ 6.4 |
+| pre-session: PFBA, PFBS, PFHpA on the literature values | 0.1621 | 1.47× | 4.10× | 22× | 0.3336 | ×/÷ 6.5 |
+| Abraham's three rescaled onto Chiu (+0.356 log) | 0.1877 | 1.73× | 5.00× | 31× | 0.3994 | ×/÷ 9.3 |
+| Abraham throughout — one scale, no step | 0.0992 | 2.25× | 7.13× | 34× | 0.4418 | ×/÷ 11.9 |
+| flat 232 mL/kg — no pattern at all | 0.1550 | 1.79× | 4.81× | 20× | 0.3911 | ×/÷ 8.9 |
+| **adopted × 3 — a pure rescale of the adopted set** | 0.4285 | **1.53×** | 4.73× | 22× | 0.3306 | ×/÷ 6.4 |
+
+**Three things this settles, and one it does not.**
+
+1. **A constant factor cancels, as it must.** Tripling every adopted volume moves $\hat T$ from 0.1428 to 0.4285 — exactly 3.0× — and leaves the median, the worst case, the $T_i$ span and the interval identical to 4 decimal places, because $V_d$ sits in both the prediction and $\hat T$. Only the compound-to-compound *pattern* can move a score, which is why the flat set below scores like a pattern-free input rather than like a wrong one.
+
+2. **Rescaling Abraham onto Chiu does not rescue the set, it hurts it** — median 1.73× against 1.53×, interval ×/÷ 9.3 against ×/÷ 6.4. The earlier hand-written section predicted the opposite: that the raw mix scored well only because of the scale step, and that removing the step would erase the gain. On the current fitted set the step is not where the performance comes from.
+
+3. **One scale throughout is the worst option of all** (median 2.25×, interval ×/÷ 11.9). Abraham's series spans only 1.3-fold across these compounds against Chiu's 2.3-fold, so it carries almost no shape and scores like the flat set. Consistency of scale is not the thing worth having; information is.
+
+4. **What it does not settle is the adopted choice itself.** Swapping PFBA, PFBS, PFHpA from the literature values to Abraham's measured ones leaves the median worse, 1.47 to 1.53, the worst case worse, 4.10 to 4.73 and the interval better, 6.47 to 6.36. So on score the pre-session set was **slightly the better of the two**, and the margin is small enough that the decision rests on provenance instead — where the argument cuts both ways: a class default is population-based but borrowed from a different compound, Abraham's value is compound-specific but from one person, and no population-based compound-specific human $V_d$ exists for PFBA, PFBS, PFHpA to break the tie. This section prices the choice; it does not make it.
+
+### Why Chiu's own method cannot supply the missing three
+
+Chiu fits multi-year serum decline in drinking-water cohorts sampled roughly annually. Over one year the short-chain compounds are gone:
 
 | PFAS | $t_{1/2}$ | decline in 1 year |
 |---|---|---|
 | PFBA | 3 d | 100.0% |
 | PFBS | 44 d | 99.7% |
 | PFHpA | 62 d | 98.3% |
+| PFPeS | 230 d | 66.7% |
 | PFOA | 986 d | 22.6% |
 | PFOS | 1242 d | 18.4% |
+| PFNA | 1286 d | 17.9% |
+| PFHpS | 1662 d | 14.1% |
+| PFHxS | 1969 d | 12.1% |
 
-There is no decline curve left to fit. The only cohorts reporting these three
-at all are occupational studies with ~5-month follow-up (Xu 2020), a
-different design.
+For PFBA, PFBS, PFHpA there is no decline curve left to fit, so the gap is a property of the method rather than an oversight. The only cohorts reporting these at all are occupational studies with roughly five-month follow-up, a different design.
 
-**What $V_d$ can and cannot buy.** It moved the worst case from 6.6× to 4.1×
-and left the median alone — a real but bounded gain, and the ceiling is set by
-the cancellation, not by finding better numbers.
+> **What $V_d$ can and cannot buy.** Across every candidate above the median moves 1.47× to 2.25× and the interval ×/÷ 6.4 to ×/÷ 11.9. That is the whole range available from this input, and the ceiling is set by the cancellation rather than by finding better numbers. For PFOA and PFOS it is further out of half the model already, since a selected clearance is published for them and $V_d$ then drops out of $T_i$ entirely.
+
+<!-- /GENERATED:vd_basis -->
 
 **And for two compounds it is now out of half the model entirely.** Since
 OEHHA supplies $CL$ for PFOA and PFOS directly, $V_d$ no longer enters their
@@ -1316,10 +1321,13 @@ but $V_d$ needs an absolute dose and an absolute concentration in the same
 subject. That is why so few human values exist and why Chiu's hierarchical
 fit is the best available for the four it reaches.
 
-**Abraham 2024 is deliberately not used for $V_d$**, although he reports
-values, because his series fails this document's scale test (0.37 log
-spread against Chiu). His *route split* is used, because a ratio survives
-that rejection where an absolute value does not.
+**Abraham 2024 supplies the volumes for the compounds Chiu's method
+cannot reach**, and that is a priced decision rather than a clean one: his
+series sits about 2.3x below Chiu's with an offset that is not constant,
+so mixing the two steps between scales. The admission test, the candidate
+sets and what the mixing costs are in *The volume of distribution* below,
+computed. His *route split* is used on its own merits, because a ratio
+survives a scale objection where an absolute value does not.
 
 
 ### What the **(weak)** flag on PFHpS means
@@ -1389,7 +1397,7 @@ $CL$ above is *total* clearance. The renal part is $CL\cdot s_i$, and only four 
 | PFOA | 0.833 | 83% of elimination is urinary |
 | all others | 1.000 | assumed wholly renal |
 
-Abraham 2024's route split is used; his half-lives and $V_d$ are not, because his series fails this document's scale test. A ratio survives that rejection where an absolute value does not.
+Abraham 2024's route split is used, and so are three of his volumes; his half-lives are not. A ratio is unaffected by the scale objection that applies to his absolute values, which is why the split is the least contested thing he contributes.
 
 <!-- /GENERATED:tk_table -->
 
@@ -1790,15 +1798,21 @@ So the fair question is: **what happens to a real QSAR routed through
 binding?** Call it QS3 — predict $\log K$ from structure, then half-life from
 the predicted $\log K$:
 
+<!-- GENERATED:descriptor_route -->
+
+The fair question is not whether chain length loses to a measured binding constant — it does — but what happens to a real QSAR: predict $\log K$ from structure, then half-life from the *predicted* $\log K$. That is QS3.
+
 | | fitted | median | worst |
 |---|---|---|---|
-| QS1 — chain length → $t_{1/2}$ | 2 | 4.2× | 31.0× |
-| QK1 — **measured** $\log K$ → $t_{1/2}$ | 2 | **2.3×** | 6.5× |
-| QS3 — chain length → $\log K$ → $t_{1/2}$ | 3 | **4.1×** | 48.0× |
+| QS1 — chain length | 2 | 3.90× | 34.90× |
+| **QK1** — **measured** $\log K$ | 2 | **2.03×** | 8.11× |
+| QS3 — chain length $\to \log K \to t_{1/2}$ | 3 | 3.26× | 47.72× |
 
-**QS3 lands back on QS1.** Routing through a *predicted* binding
-constant recovers nothing, because the structure → $\log K$ step is where the
-information is lost:
+**QS3 is the better of the two structure-only routes on the median** (3.26× against QS1's 3.90×) — but it buys that with a third parameter and a far worse tail (47.72× against 34.90×). Routing through a *predicted* $\log K$ moves the typical compound closer and the hardest compound much further away, which is the opposite of what a risk assessment wants.
+
+Either way it does not approach a **measured** $\log K$: QK1 reaches 2.03× on two parameters, against 3.26× for the best structure-only model (QS3). The gap is the measurement, not the functional form.
+
+<!-- /GENERATED:descriptor_route -->
 
 | PFAS | nC | $\log K$ observed | predicted from nC | error |
 |---|---|---|---|---|
@@ -1830,46 +1844,66 @@ length and $\log K$ sounds respectable and is not nearly enough.
 Two questions, with the full grid rather than one comparison. All
 leave-one-out, $n=8$.
 
+<!-- GENERATED:descriptor_grid -->
+
+All leave-one-out on the same 9 compounds.
+
 | | par | median | worst |
 |---|---|---|---|
 | **structure only — usable on an unmeasured compound** | | | |
-| QS1 — chain length | 2 | 4.2× | 31.0× |
-| **QS2 — chain length + head group** | 3 | **2.6×** | 8.5× |
-| QS3 — chain length → $\log K$ → $t_{1/2}$ | 3 | 4.1× | 48.0× |
-| QS4 — chain + head group → $\log K$ → $t_{1/2}$ | 4 | 2.9× | **8.6×** |
+| **QS3** — chain length $\to \log K \to t_{1/2}$ | 3 | **3.26×** | 47.72× |
+| QS1 — chain length | 2 | 3.90× | 34.90× |
+| QS4 — chain + head group $\to \log K \to t_{1/2}$ | 4 | 4.32× | 20.16× |
+| QS2 — chain length + head group | 3 | 4.50× | 17.53× |
 | **needs a measured binding constant** | | | |
-| **QK1 — measured $\log K$** | 2 | **2.3×** | 6.5× |
-| QK2 — measured $\log K$ + head group | 3 | 2.1× | 5.6× |
-| QK3 — measured $\log K$ + chain length | 3 | 2.3× | 5.4× |
-| QK4 — measured $\log K$ + chain + head group | 4 | 2.8× | 6.8× |
-| **M1 — mechanistic chain** | **1** | **1.3×** | **3.6×** |
+| **QK1** — **measured** $\log K$ | 2 | **2.03×** | 8.11× |
+| QK2 — measured $\log K$ + head group | 3 | 2.32× | 9.55× |
+| QK3 — measured $\log K$ + chain length | 3 | 2.42× | 9.33× |
+| QK4 — measured $\log K$ + chain + head group | 4 | 2.93× | 9.08× |
+| **M1** — the mechanistic chain | 1 | **1.53×** | 4.73× |
 
-### 1. Head group is the descriptor that matters
+**Does the head group earn a parameter?** 
+added to chain length it makes the median worse (3.90× → 4.50×) and the worst case better (34.90× → 17.53×); added to measured $\log K$ it makes the median worse (2.03× → 2.32×) and the worst case worse (8.11× → 9.55×).
+
+So on the current fitted set the head group does **not** pay on the median, on either side. An earlier version of this section concluded the opposite — that head group was "the descriptor that matters" — on a fit where QS2 beat QS1 1.6-fold. It no longer does, and the claim has been withdrawn rather than restated.
+
+Where it buys anything it is a **shorter tail**, and only on the structure-only side: QS1 34.9× → QS2 17.5×. So a structure-only model with a head-group term is worse typically and better in the extreme — a real trade, not a free improvement — while on a measured $\log K$ it is worse on both counts and there is no trade to weigh.
+
+**Does any structural descriptor help a measured $\log K$?** No — QK2, QK3, QK4 all score worse than $\log K$ alone (2.32×, 2.42×, 2.93× against 2.03×). That is the result this section was always claiming, and it is now actually true: on the previous fitted set QK2 and QK3 both beat QK1, so the claim was being made against the numbers rather than from them.
+
+> **The ordering that matters.** Best structure-only 3.26× (QS3, 3 parameters); best with a measured binding constant 2.03× (QK1, 2); the mechanistic chain 1.53× on **one**. Measuring $\log K$ is worth more than any amount of structural detail, and putting it inside a mechanism is worth more again.
+
+<!-- /GENERATED:descriptor_grid -->
+
+### 1. Head group predicts $\log K$ well, and half-life no better
 
 | predicting $\log K$ from structure | median \|error\| | worst |
 |---|---|---|
 | chain length | 0.95 log | 1.47 log |
 | **chain length + head group** | **0.51 log** | 1.13 log |
 
-Adding head group takes a structure-only QSAR from **4.2× to 2.6×** and
-halves the error in predicting $\log K$. **This corrects an earlier section
-of this document**, which concluded that a QSAR routed through binding
-"recovers nothing" — that was an artefact of using chain length by itself,
-which cannot tell PFBA from PFBS at C4.
+Adding head group **halves the error in predicting $\log K$** — 0.95 to
+0.51 log — because chain length alone cannot tell PFBA from PFBS at C4. But
+that improvement does not carry through to the half-life: QS2 scores
+<!--v:QS2_median-->4.50×<!--/v--> against QS1's <!--v:QS1_median-->3.90×<!--/v--> on the median. The intermediate gets
+better and the endpoint does not, which says the structure → $\log K$ step
+is not where the structure-only route is losing.
 
 ### 2. But routing through $\log K$ still buys nothing
 
-QS4 (2.9×) is no better than QS2 (2.4×) on the same descriptors used directly.
+QS4 (<!--v:QS4_median-->4.32×<!--/v-->) is no better than QS2 (<!--v:QS2_median-->4.50×<!--/v-->) on the same descriptors used
+directly, and it spends a fourth parameter to get there.
 **If you must predict binding, predict the half-life instead** — you lose a
 step and a parameter and gain nothing.
 
 ### 3. Adding structure to a *measured* $\log K$ makes it worse — every time
 
-$$1.9\times \;\rightarrow\; 2.1\times \;\rightarrow\; 2.3\times \;\rightarrow\; 2.8\times$$
+<!--v:QK1_median-->2.03×<!--/v--> → <!--v:QK2_median-->2.32×<!--/v--> → <!--v:QK3_median-->2.42×<!--/v--> → <!--v:QK4_median-->2.93×<!--/v-->
 
-as head group, then chain length, then both are added. At $n=8$ that is
-partly overfitting, but the direction is consistent across every
-combination, and it is the mechanistically interesting result:
+as head group, then chain length, then both are added to a measured
+$\log K$. At $n=<!--v:n_fit-->9<!--/v-->$ that is partly overfitting, but the direction is
+consistent across every combination, and it is the mechanistically
+interesting result:
 
 > **$\log K$ already contains the structural information that matters.
 > Binding is not one descriptor among several — it is the channel through
@@ -1883,8 +1917,8 @@ $f_u$ and nothing structural, beats every regression here.
 
 An earlier section claimed the binding assay buys a **threefold**
 improvement. **Against chain length alone it does. Against the best
-structure-only model it does not**: 2.4× → 1.3× on the median, and
-8.5× → 4.3× on the worst case.
+structure-only model it does not**: <!--v:QS3_median-->3.26×<!--/v--> → <!--v:M1_median-->1.53×<!--/v--> on the median, and
+<!--v:QS3_worst-->47.72×<!--/v--> → <!--v:M1_worst-->4.73×<!--/v--> on the worst case.
 
 Still worth running — and worth most where it matters, in the tail, where a
 structural QSAR is wrong by an order of magnitude and the measurement keeps
@@ -3814,10 +3848,10 @@ study above 100 µM albumin returns a flat slope.
 not helpless. Same regression, same compounds, same two parameters: chain
 length 4.2×, $\log K$ 2.3×. Add head group to the structural model and it
 reaches 2.6×, so the real gap between look-up and measurement is 2.6× against
-1.3×, widening to 8.5× against 4.3× in the tail.
+<!--v:M1_median-->1.53×<!--/v-->, widening to <!--v:QS3_worst-->47.72×<!--/v--> against <!--v:M1_worst-->4.73×<!--/v--> in the tail.
 
 **The kidney buys the rest.** M0 → M1, with $f_u$ held fixed, is the single
-largest mechanistic step: 6.4× → 1.3× on the median.
+largest mechanistic step: <!--v:M0_median-->7.00×<!--/v--> → <!--v:M1_median-->1.53×<!--/v--> on the median.
 
 **One parameter is enough across the usable range.** M3's secretion term
 collapses to near zero once PFDoDA is out — it had been absorbing $f_u$ error

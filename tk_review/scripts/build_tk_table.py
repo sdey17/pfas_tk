@@ -159,10 +159,13 @@ but $V_d$ needs an absolute dose and an absolute concentration in the same
 subject. That is why so few human values exist and why Chiu's hierarchical
 fit is the best available for the four it reaches.
 
-**Abraham 2024 is deliberately not used for $V_d$**, although he reports
-values, because his series fails this document's scale test (0.37 log
-spread against Chiu). His *route split* is used, because a ratio survives
-that rejection where an absolute value does not.
+**Abraham 2024 supplies the volumes for the compounds Chiu's method
+cannot reach**, and that is a priced decision rather than a clean one: his
+series sits about 2.3x below Chiu's with an offset that is not constant,
+so mixing the two steps between scales. The admission test, the candidate
+sets and what the mixing costs are in *The volume of distribution* below,
+computed. His *route split* is used on its own merits, because a ratio
+survives a scale objection where an absolute value does not.
 """ % (max(VD["vd_mL_kg"]) / min(VD["vd_mL_kg"]),
        max(PHG["t_half_d"].dropna()) / min(PHG["t_half_d"].dropna())))
 
@@ -324,9 +327,10 @@ about the binding.
         w("| %s | %.3f | %.0f%% of elimination is urinary |"
           % (c, URS[c], 100 * URS[c]))
     w("| all others | 1.000 | assumed wholly renal |")
-    w("\nAbraham 2024's route split is used; his half-lives and $V_d$ are "
-      "not, because his series fails this document's scale test. A ratio "
-      "survives that rejection where an absolute value does not.\n")
+    w("\nAbraham 2024's route split is used, and so are three of his "
+      "volumes; his half-lives are not. A ratio is unaffected by the "
+      "scale objection that applies to his absolute values, which is why "
+      "the split is the least contested thing he contributes.\n")
 
     OUT_MD.parent.mkdir(exist_ok=True)
     OUT_MD.write_text("\n".join(L) + "\n")
