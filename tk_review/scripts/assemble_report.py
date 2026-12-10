@@ -33,6 +33,11 @@ def _guard():
 
 BUILD = HERE.parent / "build"
 REPORT = HERE.parent / "report" / "ALBUMIN_TK_TWO_MODELS.md"
+PAPER = HERE.parent / "report" / "PAPER_ALBUMIN_DRAFT.md"
+# Both documents are spliced. A block goes into whichever target carries
+# its markers, and the same block may go into both -- the ladder table is
+# in the report's Part I and in the manuscript's results.
+TARGETS = [REPORT, PAPER]
 
 BLOCKS = [("model_defs", "build_model_defs.py", "MODEL_DEFS.md"),
           ("fu_table", "build_fu_table.py", "FU_TABLE.md"),
@@ -42,6 +47,16 @@ BLOCKS = [("model_defs", "build_model_defs.py", "MODEL_DEFS.md"),
           ("model_ladder_m3", "build_model_ladder.py",
            "MODEL_LADDER_M3.md"),
           ("t_band", "build_model_ladder.py", "T_BAND.md"),
+          ("inputs_table", "build_paper_tables.py", "INPUTS_TABLE.md"),
+          ("vd_provenance", "build_paper_tables.py",
+           "VD_PROVENANCE.md"),
+          ("ladder_table", "build_paper_tables.py", "LADDER_TABLE.md"),
+          ("dropone_table", "build_paper_tables.py", "DROPONE_TABLE.md"),
+          ("variance_table", "build_paper_tables.py",
+           "VARIANCE_TABLE.md"),
+          ("forward_table", "build_paper_tables.py", "FORWARD_TABLE.md"),
+          ("pfhps_target_table", "build_paper_tables.py",
+           "PFHPS_TARGET_TABLE.md"),
           ("that_uncertainty", "build_that_uncertainty.py",
            "THAT_UNCERTAINTY.md"),
           ("percompound", "build_percompound.py", "PERCOMPOUND.md"),
@@ -75,7 +90,7 @@ def demote(md):
 
 def main():
     BUILD.mkdir(exist_ok=True)
-    text = REPORT.read_text()
+    text = {t: t.read_text() for t in TARGETS}
     guard = _guard()
     for key, script, name in BLOCKS:
         # In-process, so the memoised notebook namespace is built once for
@@ -98,15 +113,20 @@ def main():
         body = demote((BUILD / name).read_text().rstrip())
         a, b = ("<!-- GENERATED:%s -->" % key,
                 "<!-- /GENERATED:%s -->" % key)
-        if a not in text or b not in text:
-            print("marker %s missing from the report -- skipped" % key)
+        where = []
+        for t in TARGETS:
+            if a in text[t] and b in text[t]:
+                i, j = text[t].index(a) + len(a), text[t].index(b)
+                text[t] = text[t][:i] + "\n\n" + body + "\n\n" + text[t][j:]
+                where.append(t.stem.split("_")[0].lower())
+        if not where:
+            print("marker %s missing from both targets -- skipped" % key)
             continue
-        i, j = text.index(a) + len(a), text.index(b)
-        text = text[:i] + "\n\n" + body + "\n\n" + text[j:]
-        print("spliced %-18s %5d lines" % (key, body.count("\n") + 1))
-    REPORT.write_text(text)
-    print("wrote %s (%d lines)"
-          % (REPORT.name, text.count("\n") + 1))
+        print("spliced %-20s %5d lines  -> %s"
+              % (key, body.count("\n") + 1, ", ".join(where)))
+    for t in TARGETS:
+        t.write_text(text[t])
+        print("wrote %s (%d lines)" % (t.name, text[t].count("\n") + 1))
     return 0
 
 

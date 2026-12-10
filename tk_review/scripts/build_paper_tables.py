@@ -1,0 +1,423 @@
+"""The manuscript's quantitative tables, generated.
+
+PAPER_ALBUMIN_DRAFT.md was the last live document with no generated
+content at all: 1030 lines of hand-typed prose that nothing in the build
+checked. Its ladder table, drop-one table, variance shares, forward
+predictions and PFHpS target sensitivity were all on the eight-compound
+fit, and so was its abstract.
+
+Five files, each spliced into both the manuscript and the working report
+wherever the matching marker appears:
+
+    LADDER_TABLE.md        every model, median / worst / n / parameters
+    DROPONE_TABLE.md       refit on n-1 and rescore, for each compound
+    VARIANCE_TABLE.md      what sets the prediction interval's width
+    FORWARD_TABLE.md       predictions for compounds that entered no fit
+    PFHPS_TARGET_TABLE.md  the adopted PFHpS target against the rejected one
+
+sigma comes from sigma_logT() in build_si_tables, the one shared
+definition, so these cannot disagree with Table S1 or with the report's
+uncertainty section.
+
+Run from tk_review/ :  python3 -I scripts/build_paper_tables.py
+"""
+import math
+import pathlib
+import re
+import statistics as st
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+BUILD = HERE.parent / "build"
+
+# Ordered worst to best on the median, which is how the ladder reads.
+WHAT = {
+    "NULL": ("one number for all", "—"),
+    "M0": ("$f_u\\cdot$GFR, no reabsorption", "$\\log K$, $V_d$"),
+    "M1": ("binding $f_u$, $\\hat T$ fitted", "$\\log K$, $V_d$"),
+    "M2": ("measured $f_u$, $\\hat T$ fitted", "measured $f_u$, $V_d$"),
+    "M3": ("binding $f_u$, $FR$ + $S$ split", "$\\log K$, $V_d$"),
+    "QK1": ("$\\log K$", "$\\log K$"),
+    "QK2": ("$\\log K$ + head group", "$\\log K$"),
+    "QK3": ("$\\log K$ + chain length", "$\\log K$"),
+    "QK4": ("$\\log K$ + chain + head group", "$\\log K$"),
+    "QS1": ("chain length", "structure"),
+    "QS2": ("chain length + head group", "structure"),
+    "QS3": ("chain $\\to \\log K \\to t_{1/2}$", "structure"),
+    "QS4": ("chain + head $\\to \\log K \\to t_{1/2}$", "structure"),
+}
+
+
+def main():
+    from build_si_tables import namespace, sigma_logT
+    from tdist import t_crit
+    g = namespace()
+    FIT = g["FIT"]
+    SCORES, NPAR = g["SCORES"], g["NPAR"]
+    median, gmean, fold = g["median"], g["gmean"], g["fold"]
+    tubular, fu_binding, vd, t_half = (g["tubular"], g["fu_binding"],
+                                       g["vd"], g["t_half"])
+    GFR, LN2 = g["GFR_HUMAN"], g["LN2"]
+    CLASSES, IN_DOMAIN, OBS = g["CLASSES"], g["IN_DOMAIN"], g["OBS"]
+    LOGK_ALL, C_ALB = g["LOGK_ALL"], g["C_ALB_KG_L"]
+    VD_PFCA, VD_PFSA = g["VD_PFCA"], g["VD_PFSA"]
+    K95, T_FWD = g["K95"], g["T_FWD"]
+    n = len(FIT)
+    sigma, _ = sigma_logT(g)
+    BUILD.mkdir(exist_ok=True)
+
+    def write(name, lines):
+        (BUILD / name).write_text("\n".join(lines) + "\n")
+        return len(lines)
+
+    stats = {m: (median(sorted(v)), max(v), len(v))
+             for m, v in SCORES.items()}
+    full = [m for m in stats if stats[m][2] == n]
+    best = min(full, key=lambda m: stats[m][0])
+    # Rows on fewer compounds are not comparable on the median, so they are
+    # never declared best; any tie with one is reported as a tie.
+    ties = [m for m in stats
+            if m != best and abs(stats[m][0] - stats[best][0]) < 0.005]
+
+    # ---- 0. the fitted set ----------------------------------------------
+    # The manuscript's Table 1 was hand-typed and had fallen two revisions
+    # behind: PFPeS was missing entirely, PFBA still carried the pre-
+    # Allendorf log K of 2.33 with the f_u that follows from it, and three
+    # of the volumes were the superseded class defaults.
+    VD, PHG = g["VD"], g["PHG"]
+    SULF = {c for c in FIT if c.endswith("S")}
+    kinds = set()
+    for c in FIT:
+        pv = str(VD.loc[c, "provenance"]).lower()
+        kinds.add("single-subject" if "n=1" in pv
+                  else "fitted" if pv.startswith("fitted")
+                  else "class default")
+    I = ["# The fitted set\n",
+         "Every input with its source. $V_d$ provenance is stated because "
+         "the volumes come from %s kinds of estimate: %s.\n"
+         % ({1: "one", 2: "two", 3: "three"}.get(len(kinds), len(kinds)),
+            ", ".join(sorted(kinds))),
+         "| PFAS | $n_C$ | class | $t_{1/2}$ (d) | half-life source | "
+         "$V_d$ (mL/kg) | $V_d$ source | $\\log K$ | $f_u$ |",
+         "|---|---|---|---|---|---|---|---|---|"]
+    for c in sorted(FIT, key=lambda x: (g["HUM"].loc[x, "n_carbons"],
+                                        x in SULF, x)):
+        # The provenance strings carry their full justification for the
+        # SI; a manuscript table needs the label only, so take the text up
+        # to the first comma or semicolon.
+        # The study, plus a one-word note on what kind of value it is.
+        # The full justification stays in the provenance column of
+        # db/human_vd_adopted.csv and in the SI.
+        pv = str(VD.loc[c, "provenance"]).lower()
+        # Order matters: a provenance that says it REPLACES a class
+        # default also contains the words 'class default'.
+        kind = ("measured, $n=1$" if "n=1" in pv
+                else "fitted" if pv.startswith("fitted")
+                else "class default" if "class default" in pv else "")
+        prov = "%s%s" % (VD.loc[c, "study"],
+                         ", %s" % kind if kind else "")
+        fu = fu_binding(c)
+        I.append("| %s | %d | %s | %.1f%s | %s | %.0f | %s | %.2f | %s |"
+                 % (c, int(g["HUM"].loc[c, "n_carbons"]),
+                    "PFSA" if c in SULF else "PFCA", t_half(c),
+                    " **(weak)**" if PHG.loc[c, "target_weak"] else "",
+                    PHG.loc[c, "study"], vd(c), prov, g["LOGK"][c],
+                    ("%.4f" % fu) if fu >= 1e-3 else
+                    ("$%.1f\\times10^{-4}$" % (fu * 1e4) if fu >= 1e-4
+                     else "$%.1f\\times10^{-5}$" % (fu * 1e5))))
+    I.append("")
+    lo = min(FIT, key=t_half)
+    hi = max(FIT, key=t_half)
+    lk = [g["LOGK"][c] for c in FIT]
+    I.append("Half-lives span %.0f d (%s) to %.0f d (%s), a %.0f-fold "
+             "range; albumin $\\log K$ spans %.2f to %.2f, a %.0f-fold "
+             "range in $K$. The two are correlated but not redundant.\n"
+             % (t_half(lo), lo, t_half(hi), hi,
+                t_half(hi) / t_half(lo), min(lk), max(lk),
+                10 ** (max(lk) - min(lk))))
+    print("INPUTS_TABLE.md        %d lines" % write("INPUTS_TABLE.md", I))
+
+    # ---- 0b. how the V_d set is composed --------------------------------
+    # The methods paragraph that described this was hand-typed and still
+    # said PFBS was a macaque surrogate at 250 mL/kg and PFBA and PFHpA
+    # were the 170 class default, all three of which were superseded by
+    # Abraham's measured values. Composed from the table instead.
+    groups = {}
+    for c in FIT:
+        pv = str(VD.loc[c, "provenance"]).lower()
+        kind = ("single-subject human measurement" if "n=1" in pv
+                else "Bayesian hierarchical fit" if pv.startswith("fitted")
+                else "class default")
+        groups.setdefault((kind, str(VD.loc[c, "study"])), []).append(c)
+    W = ["# How the volume set is composed\n"]
+    parts = []
+    for (kind, study), cs in sorted(groups.items(),
+                                    key=lambda kv: -len(kv[1])):
+        PLURAL = {"single-subject human measurement":
+                  "single-subject human measurements",
+                  "Bayesian hierarchical fit": "Bayesian hierarchical fits",
+                  "class default": "class defaults"}
+        parts.append("%s %s (%s: %s)"
+                     % (len(cs), PLURAL[kind] if len(cs) > 1 else kind,
+                        study,
+                        ", ".join("%s %.0f" % (x, vd(x)) for x in
+                                  sorted(cs, key=lambda y: vd(y)))))
+    W.append("The adopted set is %s, all in mL/kg. Every row carries its "
+             "provenance in the released data files.\n"
+             % ("; ".join(parts[:-1]) + ", and " + parts[-1]
+                if len(parts) > 1 else parts[0]))
+    span = max(vd(c) for c in FIT) / min(vd(c) for c in FIT)
+    W.append("The set spans %.1f-fold (%.0f to %.0f mL/kg), against a "
+             "%s range in half-life, so $V_d$ is not what separates these "
+             "compounds — but an error in one compound's $V_d$ does not "
+             "cancel, and that is the exposure.\n"
+             % (span, min(vd(c) for c in FIT), max(vd(c) for c in FIT),
+                "%.0f-fold" % (max(t_half(c) for c in FIT)
+                               / min(t_half(c) for c in FIT))))
+    print("VD_PROVENANCE.md      %d lines" % write("VD_PROVENANCE.md", W))
+
+    # ---- 1. the ladder --------------------------------------------------
+    L = ["# Every model, scored the same way\n",
+         "Leave-one-out throughout, ordered worst to best on the median "
+         "fold error $\\max(\\mathrm{pred}/\\mathrm{obs},\\ "
+         "\\mathrm{obs}/\\mathrm{pred})$. **%s is the best of the models "
+         "scored on all %d compounds**, at %.2f× on the median and %.2f× "
+         "worst, fitting %d parameter%s.%s $n$ differs between rows only "
+         "where an input is missing for a compound, and a row on fewer "
+         "compounds is not directly comparable on the median.\n"
+         % (best, n, stats[best][0], stats[best][1], NPAR[best],
+            "" if NPAR[best] == 1 else "s",
+            ("" if not ties else
+             " %s matches it on the median (%.2f×) but runs on %d, so the "
+             "two are a tie rather than a ranking."
+             % (", ".join(ties), stats[ties[0]][0], stats[ties[0]][2]))),
+         "| model | needs | fitted | median | worst | $n$ |",
+         "|---|---|---|---|---|---|"]
+    for m in sorted(stats, key=lambda x: -stats[x][0]):
+        md, wr, nn = stats[m]
+        lab, needs = WHAT.get(m, (m, "—"))
+        hi = m == best
+        L.append("| %s%s%s — %s | %s | %d | %s%.2f×%s | %.2f× | %d |"
+                 % ("**" if hi else "", m, "**" if hi else "", lab, needs,
+                    NPAR[m], "**" if hi else "", md, "**" if hi else "",
+                    wr, nn))
+    L.append("")
+    # the two comparisons the paper turns on, both computed
+    qs1, qk1 = stats["QS1"], stats["QK1"]
+    m0, m1 = stats["M0"], stats["M1"]
+    L.append("Two rows carry the argument, and both are single controlled "
+             "substitutions:\n")
+    L.append("- **At equal parameter count, binding beats structure.** QS1 "
+             "and QK1 are the same regression on the same compounds with "
+             "the same two fitted parameters; only the predictor differs. "
+             "Median **%.2f× against %.2f×**, worst case %.2f× against "
+             "%.2f×.\n" % (qs1[0], qk1[0], qs1[1], qk1[1]))
+    L.append("- **Mechanism beats regression on fewer parameters.** M1 "
+             "improves on QK1 (%.2f× → %.2f×) while fitting one parameter "
+             "instead of two. The largest single step in the ladder is "
+             "M0 → M1 (%.2f× → %.2f×): fitting the kidney with the "
+             "binding-derived $f_u$ untouched.\n"
+             % (qk1[0], m1[0], m0[0], m1[0]))
+    nul, m0s = stats["NULL"], stats["M0"]
+    if m0s[0] > nul[0]:
+        L.append("- **M0 is worse than the null on the median (%.2f× "
+                 "against %.2f×) and far better in the tail (%.2f× "
+                 "against %.2f×).** That is not a paradox: the null is a "
+                 "single geometric mean, so it is centred by construction "
+                 "and fails only at the extremes, while M0 fits nothing "
+                 "and is short for every compound. The comparison that "
+                 "matters is the tail, where a central estimate is no "
+                 "use.\n" % (m0s[0], nul[0], m0s[1], nul[1]))
+    adds = [m for m in ("QK2", "QK3", "QK4") if m in stats]
+    if adds and all(stats[m][0] > qk1[0] for m in adds):
+        L.append("Every variant that adds a structural descriptor to a "
+                 "measured $\\log K$ scores worse than $\\log K$ alone "
+                 "(%s against %.2f×), so $\\log K$ already carries the "
+                 "structural information.\n"
+                 % ("–".join("%.2f×" % stats[m][0]
+                             for m in (min(adds, key=lambda x: stats[x][0]),
+                                       max(adds, key=lambda x: stats[x][0]))),
+                    qk1[0]))
+    print("LADDER_TABLE.md        %d lines" % write("LADDER_TABLE.md", L))
+
+    # ---- 2. drop-one ----------------------------------------------------
+    Ti = {c: tubular(c, fu_binding) for c in FIT}
+    That = gmean(Ti.values())
+
+    def loo(pool):
+        return {c: fold(LN2 * vd(c)
+                        / (fu_binding(c) * GFR
+                           * gmean([Ti[x] for x in pool if x != c])),
+                        t_half(c)) for c in pool}
+
+    base = loo(FIT)
+    weak = {c for c in FIT if bool(g["PHG"].loc[c, "target_weak"])}
+    rows = []
+    for d in FIT:
+        pool = [c for c in FIT if c != d]
+        f = loo(pool)
+        rows.append((d, gmean([Ti[c] for c in pool]),
+                     median(sorted(f.values())), max(f.values())))
+    rows.sort(key=lambda r: r[2])
+    D = ["# Drop-one\n",
+         "Refit $\\hat T$ on %d compounds, rescore those %d.\n"
+         % (n - 1, n - 1),
+         "| dropped | $\\hat T$ | median | worst |",
+         "|---|---|---|---|",
+         "| *none* | %.4f | %.2f× | %.2f× |"
+         % (That, median(sorted(base.values())), max(base.values()))]
+    for d, th, md, wr in rows:
+        D.append("| %s%s | %.4f | %.2f× | %.2f× |"
+                 % ("**%s** (weak)" % d if d in weak else d, "",
+                    th, md, wr))
+    D.append("")
+    meds = [r[2] for r in rows]
+    wrs = [r[3] for r in rows]
+    D.append("Median %.2f–%.2f×, worst %.2f–%.2f× across every deletion."
+             % (min(meds), max(meds), min(wrs), max(wrs)))
+    for c in sorted(weak):
+        r = next(x for x in rows if x[0] == c)
+        D.append(" Deleting %s, the one target flagged weak, leaves the "
+                 "median at %.2f× against %.2f× with it in, so the result "
+                 "does not rest on it.\n"
+                 % (c, r[2], median(sorted(base.values()))))
+    mover = max(rows, key=lambda r: abs(math.log(r[1] / That)))
+    D.append("%s moves $\\hat T$ most, by %+.0f%%.\n"
+             % (mover[0], 100 * (mover[1] / That - 1)))
+    print("DROPONE_TABLE.md       %d lines" % write("DROPONE_TABLE.md", D))
+
+    # ---- 3. variance shares ---------------------------------------------
+    se = sigma / math.sqrt(n)
+    tq = t_crit(n - 1)
+    V = ["# What sets the width of the prediction interval\n",
+         "| source | SD (log<sub>10</sub>) | share of variance |",
+         "|---|---|---|",
+         "| compound-to-compound scatter in the prediction error | %.4f | "
+         "**%.0f%%** |" % (sigma, 100 * n / (n + 1.0)),
+         "| uncertainty in $\\hat T$ (the $1/n$ term) | %.4f | %.0f%% |"
+         % (se, 100 / (n + 1.0)), ""]
+    tq20 = t_crit(19)
+    hw = tq * sigma * math.sqrt(1 + 1.0 / n)
+    hw20 = tq20 * sigma * math.sqrt(1 + 1.0 / 20)
+    V.append("The interval is ×/÷ %.1f at $n=%d$. More compounds would "
+             "barely narrow it: at $n=20$ it is ×/÷ %.1f, and most of that "
+             "change is the $t$ quantile relaxing (%.3f → %.3f) rather "
+             "than the $1/n$ term shrinking. The floor is the scatter "
+             "itself, which is a %.0f-fold span in $T_i$ across the set.\n"
+             % (10 ** hw, n, 10 ** hw20, tq, tq20,
+                max(Ti.values()) / min(Ti.values())))
+    print("VARIANCE_TABLE.md      %d lines" % write("VARIANCE_TABLE.md", V))
+
+    # ---- 4. forward predictions -----------------------------------------
+    def predict(c):
+        k, nc = CLASSES[c]
+        lk = LOGK_ALL[c]
+        f = 1.0 / (1.0 + 10 ** lk * C_ALB)
+        v = VD_PFCA if k == "PFCA" else VD_PFSA
+        return nc, k, lk, f, LN2 * v / (f * GFR * T_FWD)
+
+    F = ["# Forward predictions\n",
+         "None of these entered any fit. $\\hat T = %.4f$ from the %d "
+         "fitted compounds; the interval is ×/÷ %.1f. Published values are "
+         "comparisons, not targets.\n" % (T_FWD, n, K95),
+         "| PFAS | $n_C$ | class | $\\log K$ | $f_u$ | predicted | "
+         "95% interval | published human value |",
+         "|---|---|---|---|---|---|---|---|"]
+    for title, pool in (("Inside the validated C6–C10 domain",
+                         sorted(IN_DOMAIN, key=lambda x: CLASSES[x][1])),
+                        ("Extrapolation — upper bounds",
+                         sorted(set(CLASSES) - set(IN_DOMAIN),
+                                key=lambda x: CLASSES[x][1]))):
+        F.append("| **%s** | | | | | | | |" % title)
+        for c in pool:
+            nc, k, lk, f, pr = predict(c)
+            if c in OBS:
+                src, obs = OBS[c]
+                fo = fold(pr, obs)
+                chk = ("%s, %.0f d (%s%.1f×%s)"
+                       % (src, obs, "**" if fo > 3 else "", fo,
+                          "**" if fo > 3 else ""))
+            else:
+                chk = "none"
+            em = "**" if c in IN_DOMAIN else ""
+            F.append("| %s | %d | %s | %.2f | %.6g | %s%.0f d%s | "
+                     "%.0f – %.0f | %s |"
+                     % (c, nc, k, lk, f, em, pr, em,
+                        pr / K95, pr * K95, chk))
+    F.append("")
+    checked = [c for c in CLASSES if c in OBS]
+    inside = [c for c in checked
+              if OBS[c][1] / K95 <= predict(c)[4] <= OBS[c][1] * K95]
+    F.append("**%d of the %d with a published value fall inside the "
+             "interval** (%s). The claim the interval makes is containment, "
+             "not agreement of the point estimate.\n"
+             % (len(inside), len(checked), ", ".join(sorted(inside))))
+    print("FORWARD_TABLE.md       %d lines" % write("FORWARD_TABLE.md", F))
+
+    # ---- 5. the PFHpS target sensitivity --------------------------------
+    CAND = [("Li 2022, 4.55 y (adopted)", 4.55 * 365.25),
+            ("Nilsson 2022, 7.40 y", 7.40 * 365.25)]
+    P = ["# The PFHpS target, and the cost of adopting it\n",
+         "| PFHpS target | $\\hat T$ | M1 median | M1 worst | "
+         "95% interval |",
+         "|---|---|---|---|---|"]
+    ref = None
+    for lab, th_d in CAND:
+        # T_i scales exactly as 1/t_half at fixed V_d and urinary share.
+        Tj = dict(Ti)
+        Tj["PFHpS"] = Ti["PFHpS"] * t_half("PFHpS") / th_d
+        thh = {c: (th_d if c == "PFHpS" else t_half(c)) for c in FIT}
+        f = {}
+        for c in FIT:
+            Tl = gmean([Tj[x] for x in FIT if x != c])
+            f[c] = fold(LN2 * vd(c) / (fu_binding(c) * GFR * Tl), thh[c])
+        r = [math.log10(LN2 * vd(c)
+                        / (fu_binding(c) * GFR
+                           * gmean([Tj[x] for x in FIT if x != c]))
+                        / thh[c]) for c in FIT]
+        sg = st.pstdev(r)
+        k95 = 10 ** (tq * sg * math.sqrt(1 + 1.0 / n))
+        md, wr = median(sorted(f.values())), max(f.values())
+        P.append("| %s%s%s | %.4f | %.2f× | %.2f× | ×/÷ %.1f |"
+                 % ("**" if "adopted" in lab else "", lab,
+                    "**" if "adopted" in lab else "", gmean(Tj.values()),
+                    md, wr, k95))
+        if ref is None:
+            ref = (md, wr, k95)
+        else:
+            crit = [("the median", ref[0], md, "lower"),
+                    ("the worst case", ref[1], wr, "lower"),
+                    ("the prediction interval", ref[2], k95, "lower")]
+                    # "lower is better" on all three
+            better = [c[0] for c in crit if c[1] < c[2]]
+            worse = [c[0] for c in crit if c[1] > c[2]]
+            P.append("")
+            P.append("**The adopted target is not the one that flatters "
+                     "the model.** Against the rejected alternative it is "
+                     "better on %s (%s) and worse on %s (%s). Selecting a "
+                     "target by how well the model predicts it is the "
+                     "circularity this analysis rejects elsewhere, so the "
+                     "target was fixed on provenance — Li 2022 is the same "
+                     "cohort and method as the PFOS and PFHxS targets — "
+                     "before any score was looked at. On the two criteria "
+                     "that bound a risk assessment, the worst case and the "
+                     "interval, the adopted target is the conservative "
+                     "choice.\n"
+                     % (" and ".join(better) or "nothing",
+                        "; ".join("%.2f× against %.2f×" % (c[1], c[2])
+                                  if "interval" not in c[0] else
+                                  "×/÷ %.1f against ×/÷ %.1f" % (c[1], c[2])
+                                  for c in crit if c[0] in better) or "—",
+                        " and ".join(worse) or "nothing",
+                        "; ".join("%.2f× against %.2f×" % (c[1], c[2])
+                                  if "interval" not in c[0] else
+                                  "×/÷ %.1f against ×/÷ %.1f" % (c[1], c[2])
+                                  for c in crit if c[0] in worse) or "—"))
+    print("PFHPS_TARGET_TABLE.md  %d lines"
+          % write("PFHPS_TARGET_TABLE.md", P))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

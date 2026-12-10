@@ -14,39 +14,50 @@ The result first, then the equations it rests on and the rules the document hold
 
 ## The answer, in one table
 
-Every model on the same nine compounds, every parameter fitted
-leave-one-out, ordered worst to best.
+<!-- GENERATED:ladder_table -->
 
-| | model | needs | fitted | median | worst | n |
-|---|---|---|---|---|---|---|
-| | NULL — one number for all | — | 0 | 6.6× | 181× | 8 |
-| | **M0** — $f_u\cdot$GFR, no reabsorption | $\log K$, $V_d$ | **0** | 6.4× | 16.5× | 8 |
-| ↑ | **M1** — binding $f_u$, $\hat T$ fitted | $\log K$, $V_d$ | 1 | **1.3×** | 4.3× | 8 |
-| ↑ | **M2** — measured $f_u$, $\hat T$ fitted | measured $f_u$, $V_d$ | 1 | 1.4× | 4.0× | 7 |
-| ↑ | **M3** — binding $f_u$, $FR$ + $S$ split | $\log K$, $V_d$ | 2 | 1.6× | **3.7×** | 8 |
-| ↑ | **QK1** — $\log K$ | $\log K$ | 2 | **2.3×** | 6.5× | 8 |
-| ↑ | **QS1** — chain length | structure | 2 | 4.2× | 31.0× | 8 |
-| ↑ | **QK3** — $\log K$ + chain length | $\log K$ | 3 | 2.4× | 6.8× | 8 |
-| ↑ | **QK2** — $\log K$ + head group | $\log K$ | 3 | 2.6× | 7.6× | 8 |
-| ↑ | **QS2** — chain length + head group | structure | 3 | **2.6×** | 8.5× | 8 |
-| ↑ | **QS3** — chain → $\log K$ → $t_{1/2}$ | structure | 3 | 4.1× | 48.0× | 8 |
-| ↑ | **QS4** — chain + head → $\log K$ → $t_{1/2}$ | structure | 4 | 3.0× | 7.1× | 8 |
-| ↑ | **QK4** — $\log K$ + chain + head group | $\log K$ | 4 | 3.5× | 7.4× | 8 |
+Leave-one-out throughout, ordered worst to best on the median fold error $\max(\mathrm{pred}/\mathrm{obs},\ \mathrm{obs}/\mathrm{pred})$. **M1 is the best of the models scored on all 9 compounds**, at 1.53× on the median and 4.73× worst, fitting 1 parameter. M2 matches it on the median (1.53×) but runs on 8, so the two are a tie rather than a ranking. $n$ differs between rows only where an input is missing for a compound, and a row on fewer compounds is not directly comparable on the median.
 
-Ordered by **fitted parameters**, fewest first; the arrow marks increasing
-complexity. Three families: **QS** needs only structure, **QK** needs a
-measured binding constant, **M** is the mechanistic chain and also needs a
-volume.
+| model | needs | fitted | median | worst | $n$ |
+|---|---|---|---|---|---|
+| M0 — $f_u\cdot$GFR, no reabsorption | $\log K$, $V_d$ | 0 | 7.00× | 16.46× | 9 |
+| NULL — one number for all | — | 0 | 5.62× | 162.72× | 9 |
+| QS2 — chain length + head group | structure | 3 | 4.50× | 17.53× | 9 |
+| QS4 — chain + head $\to \log K \to t_{1/2}$ | structure | 4 | 4.32× | 20.16× | 9 |
+| QS1 — chain length | structure | 2 | 3.90× | 34.90× | 9 |
+| QS3 — chain $\to \log K \to t_{1/2}$ | structure | 3 | 3.26× | 47.72× | 9 |
+| QK4 — $\log K$ + chain + head group | $\log K$ | 4 | 2.93× | 9.08× | 9 |
+| QK3 — $\log K$ + chain length | $\log K$ | 3 | 2.42× | 9.33× | 9 |
+| QK2 — $\log K$ + head group | $\log K$ | 3 | 2.32× | 9.55× | 9 |
+| QK1 — $\log K$ | $\log K$ | 2 | 2.03× | 8.11× | 9 |
+| M3 — binding $f_u$, $FR$ + $S$ split | $\log K$, $V_d$ | 2 | 1.78× | 4.12× | 9 |
+| **M1** — binding $f_u$, $\hat T$ fitted | $\log K$, $V_d$ | 1 | **1.53×** | 4.73× | 9 |
+| M2 — measured $f_u$, $\hat T$ fitted | measured $f_u$, $V_d$ | 1 | 1.53× | 3.73× | 8 |
+
+Two rows carry the argument, and both are single controlled substitutions:
+
+- **At equal parameter count, binding beats structure.** QS1 and QK1 are the same regression on the same compounds with the same two fitted parameters; only the predictor differs. Median **3.90× against 2.03×**, worst case 34.90× against 8.11×.
+
+- **Mechanism beats regression on fewer parameters.** M1 improves on QK1 (2.03× → 1.53×) while fitting one parameter instead of two. The largest single step in the ladder is M0 → M1 (7.00× → 1.53×): fitting the kidney with the binding-derived $f_u$ untouched.
+
+- **M0 is worse than the null on the median (7.00× against 5.62×) and far better in the tail (16.46× against 162.72×).** That is not a paradox: the null is a single geometric mean, so it is centred by construction and fails only at the extremes, while M0 fits nothing and is short for every compound. The comparison that matters is the tail, where a central estimate is no use.
+
+Every variant that adds a structural descriptor to a measured $\log K$ scores worse than $\log K$ alone (2.32×–2.93× against 2.03×), so $\log K$ already carries the structural information.
+
+<!-- /GENERATED:ladder_table -->
+
+Three families: **QS** needs only structure, **QK** needs a measured binding
+constant, **M** is the mechanistic chain and also needs a volume.
 
 **The ordering makes the point on its own.** The best model in the table has
 *one* fitted parameter. Nothing with three or four beats it, and the two
-four-parameter models are beaten by two-parameter ones. At $n=8$ extra
+four-parameter models are beaten by two-parameter ones. At $n=<!--v:n_fit-->9<!--/v-->$ extra
 parameters cost more than they return.
 
-**M0 is the only model with no fitted parameter at all** — the chain as pure
-physics, $T=1$, no reabsorption. Its 6.4× is the price of that assumption,
-and the pattern of its error is the reabsorption signal the fitted models
-absorb into one number.
+**M0 is the only model in the M family with no fitted parameter at all** —
+the chain as pure physics, $T=1$, no reabsorption. Its <!--v:M0_median-->7.00×<!--/v--> is the price of
+that assumption, and the pattern of its error is the reabsorption signal the
+fitted models absorb into one number.
 
 **The *needs* column matters more in practice than the ranking.** QS1 and QS2
 work on a compound nobody has measured; every **QK** and **M** model requires
@@ -54,17 +65,15 @@ a binding constant, and the **M** models require a volume as well.
 
 
 > **The premise, tested in one line.** QS1 and QK1 are the *same* regression
-> on the *same* eight compounds with the *same* two parameters. Only the
-> descriptor differs: chain length **4.2×**, albumin binding **2.3×**.
-> Binding carries roughly three times more information than chain length
-> does.
+> on the *same* <!--v:n_fit-->9<!--/v--> compounds with the *same* two parameters. Only the
+> descriptor differs: chain length **<!--v:QS1_median-->3.90×<!--/v-->**, albumin binding **<!--v:QK1_median-->2.03×<!--/v-->**.
 >
-> **But chain length is not the right thing to beat.** Add head group and a
-> structure-only model reaches **2.4×** (QS2). Measured binding still wins,
-> and the mechanistic chain wins again at 1.3× on one parameter — but the
-> honest gap between "structure you can look up" and "a binding constant you
-> must measure" is **2.6× against 1.3× on the median, and 8.5× against
-> 3.6× in the tail.** The tail is where the measurement earns its place.
+> **But chain length is not the right thing to beat.** The best
+> structure-only model is QS3 at **<!--v:QS3_median-->3.26×<!--/v-->**. Measured binding still wins, and
+> the mechanistic chain wins again at <!--v:M1_median-->1.53×<!--/v--> on one parameter — but the honest
+> gap between "structure you can look up" and "a binding constant you must
+> measure" is **<!--v:QS3_median-->3.26×<!--/v--> against <!--v:M1_median-->1.53×<!--/v--> on the median, and <!--v:QS3_worst-->47.72×<!--/v--> against <!--v:M1_worst-->4.73×<!--/v--> in the
+> tail.** The tail is where the measurement earns its place.
 >
 > The deeper result is in *Structure, binding, or both?*: adding any
 > structural descriptor to a **measured** $\log K$ makes the fit worse, every
