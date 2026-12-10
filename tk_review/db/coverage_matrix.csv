@@ -1145,7 +1145,7 @@ PFNA,dog,Vd,no_data,0,0,,0,0,
 PFNA,dog,k,no_data,0,0,,0,0,
 PFOA,human,half-life,has_data,54,107,FMU,96,11,3M (2002) 2002; ATSDR 2021; Abraham 2024 controlled oral dose (n=1) 2024; Abraham et al. 2024; Bartell et al. (2010) 2010; Bartell et al. 2010
 PFOA,human,clearance,has_data,20,24,FMU,11,13,"ATSDR 2021; Abraham et al. 2024; Chiu et al. 2022; Clewell 2006 (unpublished, discussed in Post et al. 2012) 2006; EPA CPHEA population fit; EPA httk R package v2.7.4 - chem.physical_and_invitro.data"
-PFOA,human,Vd,has_data,27,33,FMU,15,18,"ATSDR 2021; Abraham 2024 (measured Vd, known dose) 2024; Abraham 2024 controlled oral dose (n=1) 2024; Abraham et al. 2024; Andersson 2025 Ronneby (measured Vd) 2025; Andersson et al. 2025"
+PFOA,human,Vd,has_data,27,33,FMU,15,18,"ATSDR 2021; Abraham 2024 (measured Vd, known dose) 2024; Abraham 2024 controlled oral dose (n=1) 2024; Abraham et al. 2024; Andersson 2025 Ronneby (Vd DERIVED from measured route elimination + k, not measured) 2025; Andersson et al. 2025"
 PFOA,human,k,has_data,2,3,FM,1,2,Bartell et al. 2010a (as used by Lorber and Egeghy 2011) 2010; EPA httk R package v2.7.4 - pfas.clearance table
 PFOA,monkey,half-life,has_data,5,14,FMU,9,5,Butenhoff et al. (2004b) 2004; Butenhoff et al. 2004a 2004; EPA CPHEA population fit; EPA httk R package v2.7.4 - pfas.clearance table; Vestergren and Cousins 2009
 PFOA,monkey,clearance,has_data,3,6,FM,2,4,Butenhoff et al. 2004; EPA CPHEA population fit; EPA httk R package v2.7.4 - pfas.clearance table
@@ -1233,7 +1233,7 @@ PFOA AS STATED BY EPA,dog,Vd,no_data,0,0,,0,0,
 PFOA AS STATED BY EPA,dog,k,no_data,0,0,,0,0,
 PFOS,human,half-life,has_data,31,52,FMU,41,11,ATSDR 2021; Abraham 2024 controlled oral dose (n=1) 2024; Abraham et al. 2024; Batzella 2024 Veneto 2024; Chiu et al. 2022; Delaere 2025 SAMFS voluntary treatment programme 2025
 PFOS,human,clearance,has_data,17,21,FMU,10,11,ATSDR 2021; Abraham et al. 2024; Chiu et al. 2022; Dong et al. 2009 (mouse POD); clearance factor from US EPA 2016 2009; 2016; EPA CPHEA population fit; EPA httk R package v2.7.4 - chem.physical_and_invitro.data
-PFOS,human,Vd,has_data,28,35,FMU,16,19,"ATSDR 2021; Abraham 2024 (measured Vd, known dose) 2024; Abraham 2024 controlled oral dose (n=1) 2024; Abraham et al. 2024; Andersson 2025 Ronneby (measured Vd) 2025; Andersson et al. 2025"
+PFOS,human,Vd,has_data,28,35,FMU,16,19,"ATSDR 2021; Abraham 2024 (measured Vd, known dose) 2024; Abraham 2024 controlled oral dose (n=1) 2024; Abraham et al. 2024; Andersson 2025 Ronneby (Vd DERIVED from measured route elimination + k, not measured) 2025; Andersson et al. 2025"
 PFOS,human,k,has_data,2,3,FM,1,2,EPA httk R package v2.7.4 - pfas.clearance table; Li et al. 2018; Olsen et al. 2007 2018; 2007
 PFOS,monkey,half-life,has_data,4,6,FMU,2,4,Chang et al. 2012; Seacat et al. 2002 2012; 2002; EPA CPHEA population fit; EPA httk R package v2.7.4 - pfas.clearance table; Harada et al. 2003
 PFOS,monkey,clearance,has_data,3,7,FMU,3,4,Chang et al. 2012; EPA CPHEA population fit; EPA httk R package v2.7.4 - pfas.clearance table

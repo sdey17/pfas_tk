@@ -4,3 +4,11 @@ L-PFOS,147,91,364,0.2000,80,0.011,0.048,0.22,93,52,192,"urinary share = 91/(91+3
 2/6m-PFOS,147,15,126,0.1064,85,0.009,0.053,0.21,85,31,184,branched
 3/4/5m-PFOS,147,39,150,0.2063,77,0.012,0.039,0.17,91,44,230,branched
 PFHxS,,,,,,,,,,,,"OMITTED BY THE AUTHORS: computed Vd indicated an under-estimation of fecal concentration not explained by QC"
+# SOURCE: Andersson AG et al. 2025, Environ Res 285:122487, doi:10.1016/j.envres.2025.122487.
+# PROVENANCE OF Vd -- IT IS NOT MEASURED. Their Eq 9 is Vd = dBB/dC = -(F_el + U_el + B_el)/(C0 - k*e^-k):
+#   the volume is COMPUTED from the measured route elimination amounts and the serum elimination
+#   constant k. Of the triple (Vd, CL, t-half) this study measured the clearances and k and DERIVED
+#   the volume. Adopting both their Vd and their route split therefore uses one measurement twice.
+# The authors themselves flag a downward bias: spot rather than 24-h urine and faeces may
+#   underestimate daily elimination, which is the numerator of the Vd calculation.
+
