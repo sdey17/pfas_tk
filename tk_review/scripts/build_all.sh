@@ -28,8 +28,18 @@
 # build is still going or broke.
 #
 # One build at a time: the lock below is a directory, because mkdir either
-# creates it or fails, atomically. A build killed outright leaves the lock
-# behind; BUILD_FORCE=1 clears it.
+# creates it or fails, atomically. The lock records the PID that owns it,
+# and that matters for two reasons learned the hard way:
+#
+#   * The trap used to remove the lock unconditionally. When a second
+#     build was started with BUILD_FORCE=1 while the first was still
+#     alive, the first one's exit trap deleted the SECOND one's lock, and
+#     the two then ran concurrently -- one overwriting the other's stamp
+#     and PDFs. Three committed PDFs came from the wrong run that way.
+#     The trap now removes the lock only if this process still owns it.
+#   * BUILD_FORCE=1 used to clear a live build's lock. It now refuses
+#     unless the recorded owner is actually gone, which is the only case
+#     it was meant for.
 set -e
 
 P="/usr/bin/python3 -I"
@@ -39,19 +49,31 @@ BUILD_DONE="BUILD COMPLETE -- every output written, safe to commit"
 
 mkdir -p build
 
-if [ -n "$BUILD_FORCE" ]; then
-    rmdir "$LOCK" 2>/dev/null || true
+OWNER="$LOCK/owner"
+
+if [ -n "$BUILD_FORCE" ] && [ -d "$LOCK" ]; then
+    _o=$(cat "$OWNER" 2>/dev/null || true)
+    if [ -n "$_o" ] && kill -0 "$_o" 2>/dev/null; then
+        echo "REFUSING BUILD_FORCE: build $_o is still running." >&2
+        echo "Wait for it, or kill $_o first. Forcing past a live build" >&2
+        echo "lets two runs overwrite each other's stamp and PDFs." >&2
+        exit 1
+    fi
+    rm -rf "$LOCK"
 fi
 if ! mkdir "$LOCK" 2>/dev/null; then
-    echo "another build holds $LOCK -- wait for it, or if nothing is" >&2
-    echo "running it was killed: rerun with BUILD_FORCE=1" >&2
+    _o=$(cat "$OWNER" 2>/dev/null || echo "unknown")
+    echo "another build (pid $_o) holds $LOCK -- wait for it, or if" >&2
+    echo "nothing is running it was killed: rerun with BUILD_FORCE=1" >&2
     exit 1
 fi
+echo $$ > "$OWNER"
 sweep() {                           # drop any half-finished render
     rm -f report/*.partial.pdf 2>/dev/null || true
     rm -rf report/*.partial.build 2>/dev/null || true
 }
-trap 'sweep; rmdir "$LOCK" 2>/dev/null || true' EXIT HUP INT TERM
+# Only the owner releases the lock -- see the note at the top.
+trap 'sweep; if [ "$(cat "$OWNER" 2>/dev/null)" = "$$" ]; then rm -rf "$LOCK"; fi' EXIT HUP INT TERM
 
 rm -f "$STAMP"                      # no stamp while the outputs are stale
 sweep                               # and nothing left from a killed run

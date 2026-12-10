@@ -85,6 +85,21 @@ def _build_namespace():
     cwd = pathlib.Path.cwd()
     import os
     os.chdir(NB.parent)                 # the cells use relative data paths
+    # A FAILING CELL FAILS THE BUILD. This used to print the exception and
+    # carry on, which is how a broken input produced a complete-looking
+    # document: a stray comma in a csv made cell 45 raise ParserError, the
+    # run continued with a namespace missing everything that cell defines,
+    # every generator downstream read whatever was left, and the build
+    # still printed BUILD COMPLETE. Three PDFs were committed from it.
+    #
+    # Swallowing per-cell errors cannot be safe here, because the cells
+    # are not independent -- they are one program split across 60 blocks,
+    # and a later cell reading a name an earlier one failed to bind gets
+    # a stale value or a NameError that is itself swallowed.
+    #
+    # BUILD_ALLOW_CELL_ERRORS=1 restores the old behaviour for debugging a
+    # half-broken notebook. It must never be set in build_all.sh.
+    failed = []
     try:
         for i, c in enumerate(nb["cells"]):
             if c["cell_type"] != "code":
@@ -93,10 +108,17 @@ def _build_namespace():
                 try:
                     exec(compile("".join(c["source"]), "<cell%d>" % i, "exec"), g)
                 except Exception as e:                    # noqa: BLE001
+                    failed.append((i, type(e).__name__, str(e)))
                     print("cell %d: %s: %s" % (i, type(e).__name__, e),
                           file=sys.stderr)
     finally:
         os.chdir(cwd)
+    if failed and not os.environ.get("BUILD_ALLOW_CELL_ERRORS"):
+        raise RuntimeError(
+            "%d notebook cell(s) failed, so the namespace is incomplete "
+            "and nothing built from it can be trusted:\n%s"
+            % (len(failed), "\n".join("  cell %d: %s: %s" % f
+                                      for f in failed)))
     return g
 
 
