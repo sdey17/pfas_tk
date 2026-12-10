@@ -157,14 +157,25 @@ def main():
     w("## What each candidate set scores\n")
     mean_off = st.mean(offs.values())
     swapped = [c for c in LITERATURE_3 if c in FIT]
+
+    # The two live candidates for the three compounds Chiu cannot reach.
+    # Which one is adopted is read from the database, not assumed, so this
+    # section stays correct whichever way the decision goes.
+    LIT = dict(adopted, **{c: LITERATURE_3[c][0] for c in swapped})
+    ABR3 = dict(adopted, **{c: ABR[c] for c in swapped})
+    on_lit = all(abs(adopted[c] - LIT[c]) < 0.5 for c in swapped)
+    on_abr = all(abs(adopted[c] - ABR3[c]) < 0.5 for c in swapped)
+    assert on_lit != on_abr, "adopted set matches neither candidate"
+    _who = ", ".join(sorted(swapped))
+    LIT_LAB = "the class defaults and the primate surrogate"
+    ABR_LAB = "Abraham's measured values"
     CAND = [
-        ("adopted — %s" % "; ".join(sorted({study[c] for c in FIT})),
-         dict(adopted)),
-        ("pre-session: %s on the literature values"
-         % ", ".join(sorted(swapped)),
-         dict(adopted, **{c: LITERATURE_3[c][0] for c in swapped})),
+        ("%s for %s%s" % (LIT_LAB, _who, " — adopted" if on_lit else ""),
+         LIT),
+        ("%s for %s%s" % (ABR_LAB, _who, " — adopted" if on_abr else ""),
+         ABR3),
         ("Abraham's three rescaled onto Chiu (+%.3f log)" % mean_off,
-         dict(adopted, **{c: adopted[c] * 10 ** mean_off for c in swapped})),
+         dict(adopted, **{c: ABR[c] * 10 ** mean_off for c in swapped})),
         ("Abraham throughout — one scale, no step",
          dict(adopted, **{c: ABR[c] for c in FIT if c in ABR})),
         ("flat %.0f mL/kg — no pattern at all" % st.mean(adopted.values()),
@@ -180,13 +191,15 @@ def main():
     for lab, vd in CAND:
         s = score(vd)
         res.append((lab, s))
-        em = "**" if lab.startswith("adopted") else ""
+        em = "**" if lab.endswith("— adopted") else ""
         w("| %s%s%s | %.4f | %s%.2f×%s | %.2f× | %.0f× | %.4f | ×/÷ %.1f |"
           % (em, lab, em, s["That"], em, s["med"], em, s["worst"],
              s["span"], s["sigma"], s["k95"]))
     w("")
 
-    cur, pre, resc, allab, flat, x3 = [r[1] for r in res]
+    lit, abr3, resc, allab, flat, x3 = [r[1] for r in res]
+    cur = lit if on_lit else abr3
+    other = abr3 if on_lit else lit
     w("**Three things this settles, and one it does not.**\n")
     w("1. **A constant factor cancels, as it must.** Tripling every "
       "adopted volume moves $\\hat T$ from %.4f to %.4f — exactly %.1f× — "
@@ -219,21 +232,26 @@ def main():
             return "unchanged"
         worse = (b > a) if lower_better else (b < a)
         return "%s, %.2f to %.2f" % ("worse" if worse else "better", a, b)
-    w("4. **What it does not settle is the adopted choice itself.** "
-      "Swapping %s from the literature values to Abraham's measured ones "
-      "leaves the median %s, the worst case %s and the interval %s. So on "
-      "score the pre-session set was **slightly the better of the two**, "
-      "and the margin is small enough that the decision rests on "
-      "provenance instead — where the argument cuts both ways: a class "
-      "default is population-based but borrowed from a different "
-      "compound, Abraham's value is compound-specific but from one "
-      "person, and no population-based compound-specific human $V_d$ "
-      "exists for %s to break the tie. This section prices the choice; it "
-      "does not make it.\n"
-      % (", ".join(sorted(swapped)),
-         _dir(pre["med"], cur["med"]),
-         _dir(pre["worst"], cur["worst"]),
-         _dir(pre["k95"], cur["k95"]),
+    w("4. **The adopted choice rests on provenance, not on score.** "
+      "Moving %s to %s leaves the median %s, the worst case %s and the "
+      "interval %s — so the adopted set is %s on score, by a margin too "
+      "small to decide anything. What decides it is provenance, and the "
+      "standard this document applies elsewhere: every other row in the "
+      "adopted set comes from a population or whole-animal "
+      "pharmacokinetic study, and Abraham's series is one 67-year-old "
+      "man. A class default is borrowed from a different compound, which "
+      "is a known and bounded error; a single subject is an unknown one. "
+      "No population-based compound-specific human $V_d$ exists for %s to "
+      "avoid the choice — Gasiorowski's blood-donor series reaches only "
+      "PFOA, PFOS and PFHxS, and EPA's Table B26 assigns rather than "
+      "measures.\n"
+      % (ABR_LAB if on_lit else LIT_LAB,
+         LIT_LAB if on_lit else ABR_LAB,
+         _dir(other["med"], cur["med"]),
+         _dir(other["worst"], cur["worst"]),
+         _dir(other["k95"], cur["k95"]),
+         "the better of the two" if cur["med"] <= other["med"]
+         else "the weaker of the two",
          ", ".join(sorted(swapped))))
 
     # ---- 4. why Chiu cannot simply be extended --------------------------

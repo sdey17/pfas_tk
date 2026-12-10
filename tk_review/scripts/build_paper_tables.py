@@ -89,9 +89,10 @@ def main():
     SULF = {c for c in FIT if c.endswith("S")}
     kinds = set()
     for c in FIT:
-        pv = str(VD.loc[c, "provenance"]).lower()
+        pv = str(VD.loc[c, "provenance"]).split(".")[0].lower()
         kinds.add("single-subject" if "n=1" in pv
                   else "fitted" if pv.startswith("fitted")
+                  else "primate surrogate" if "surrogate" in pv
                   else "class default")
     I = ["# The fitted set\n",
          "Every input with its source. $V_d$ provenance is stated because "
@@ -109,12 +110,19 @@ def main():
         # The study, plus a one-word note on what kind of value it is.
         # The full justification stays in the provenance column of
         # db/human_vd_adopted.csv and in the SI.
-        pv = str(VD.loc[c, "provenance"]).lower()
-        # Order matters: a provenance that says it REPLACES a class
-        # default also contains the words 'class default'.
+        # Only the FIRST sentence states what this row IS; later sentences
+        # may describe an alternative that was considered and rejected, and
+        # one of those mentions n=1. Classifying on the whole string put
+        # "measured, n=1" against three class-default rows.
+        pv = str(VD.loc[c, "provenance"]).split(".")[0].lower()
         kind = ("measured, $n=1$" if "n=1" in pv
                 else "fitted" if pv.startswith("fitted")
-                else "class default" if "class default" in pv else "")
+                else "primate surrogate" if "surrogate" in pv
+                else "class default" if "class default" in pv
+                # PFHpA's row says "calibrated for PFOA, applied by
+                # convention" -- a class default by another name.
+                else "class default, by convention"
+                if "convention" in pv or "calibrated for" in pv else "")
         prov = "%s%s" % (VD.loc[c, "study"],
                          ", %s" % kind if kind else "")
         fu = fu_binding(c)
@@ -145,9 +153,10 @@ def main():
     # Abraham's measured values. Composed from the table instead.
     groups = {}
     for c in FIT:
-        pv = str(VD.loc[c, "provenance"]).lower()
+        pv = str(VD.loc[c, "provenance"]).split(".")[0].lower()
         kind = ("single-subject human measurement" if "n=1" in pv
                 else "Bayesian hierarchical fit" if pv.startswith("fitted")
+                else "primate surrogate" if "surrogate" in pv
                 else "class default")
         groups.setdefault((kind, str(VD.loc[c, "study"])), []).append(c)
     W = ["# How the volume set is composed\n"]
@@ -157,6 +166,7 @@ def main():
         PLURAL = {"single-subject human measurement":
                   "single-subject human measurements",
                   "Bayesian hierarchical fit": "Bayesian hierarchical fits",
+                  "primate surrogate": "primate surrogates",
                   "class default": "class defaults"}
         parts.append("%s %s (%s: %s)"
                      % (len(cs), PLURAL[kind] if len(cs) > 1 else kind,
@@ -332,10 +342,15 @@ def main():
     def _ord(x):
         return (CLASSES[x][1], x)
 
+    # A compound in the fitted set is not a forward prediction. PFPeS was
+    # dropped from IN_DOMAIN when it joined the fit but stayed in CLASSES,
+    # so the extrapolation half silently picked it up again and listed a
+    # fitted compound among the held-out ones.
+    fwd = {c for c in CLASSES if c not in FIT}
     for title, pool in (("Inside the validated C6–C10 domain",
-                         sorted(IN_DOMAIN, key=_ord)),
+                         sorted(set(IN_DOMAIN) & fwd, key=_ord)),
                         ("Extrapolation — upper bounds",
-                         sorted(set(CLASSES) - set(IN_DOMAIN), key=_ord))):
+                         sorted(fwd - set(IN_DOMAIN), key=_ord))):
         F.append("| **%s** | | | | | | | |" % title)
         for c in pool:
             nc, k, lk, f, pr = predict(c)
@@ -353,9 +368,10 @@ def main():
                      % (c, nc, k, lk, f, em, pr, em,
                         pr / K95, pr * K95, chk))
     F.append("")
-    checked = [c for c in CLASSES if c in OBS]
+    checked = [c for c in fwd if c in OBS]
     inside = [c for c in checked
               if OBS[c][1] / K95 <= predict(c)[4] <= OBS[c][1] * K95]
+    assert not (fwd & set(FIT)), "a fitted compound reached Table 4"
     F.append("**%d of the %d with a published value fall inside the "
              "interval** (%s). The claim the interval makes is containment, "
              "not agreement of the point estimate.\n"

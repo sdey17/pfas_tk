@@ -11,6 +11,7 @@ clearances are held back as an external check and shown here beside it.
 
 Run from tk_review/ :  python3 -I scripts/build_tk_table.py
 """
+import csv as _csv
 import math
 import pathlib
 import sys
@@ -312,8 +313,123 @@ about the binding.
         o = CL_OE.loc[c, "cl_mL_kg_day"]
         w("| %s | %.4f | %.4f | **%.2f×** | %s |"
           % (c, cl, o, max(cl / o, o / cl), CL_OE.loc[c, "basis"]))
-    w("\nPFOA corroborates; PFOS does not, and the disagreement is reported "
-      "rather than absorbed. Both are left as they are.\n")
+    w("")
+    # --- what the disagreement is actually about --------------------------
+    # The PFOS row was reported for several versions as an unexplained
+    # external-check failure. It is not unexplained: it is the volume
+    # question in different units, and OEHHA's own document says so.
+    OEH_VD = {}
+    for r in _csv.DictReader(open(HERE.parent / "db"
+                                  / "regulatory_values.csv")):
+        if (r["agency"] == "OEHHA" and r["species"] == "human"
+                and "volume of distribution" in r["parameter"]
+                and r["value"]):
+            OEH_VD.setdefault(r["chemical"], []).append(
+                (float(r["value"]), r["parameter"]))
+    def _vdf(x):
+        """V_d by compound. `vd` is rebound to a float by the row_for
+        unpack in the loop above, so the namespace function is not
+        reachable by that name here."""
+        return float(VD.loc[x, "vd_mL_kg"])
+
+    # The PFOS row was reported for several versions as an unexplained
+    # external-check failure. It is not unexplained -- it is the volume
+    # question in different units -- and checking OEHHA's own volumes
+    # turns up a second result: their clearance and volume are mutually
+    # consistent for PFOS and are not for PFOA.
+    OEH_VD = {}
+    for r in _csv.DictReader(open(HERE.parent / "db"
+                                  / "regulatory_values.csv")):
+        if (r["agency"] == "OEHHA" and r["species"] == "human"
+                and "recalculation" in r["parameter"] and r["value"]):
+            OEH_VD[r["chemical"]] = float(r["value"])
+
+    w("### What the clearance disagreements are actually about\n")
+    w("A clearance, a volume and a half-life are not three independent "
+      "quantities: $CL = \\ln 2\\,V_d/t_{1/2}$ fixes any one from the "
+      "other two. So a *clearance* disagreement is never only about "
+      "clearance. Holding each target half-life fixed, OEHHA's selected "
+      "clearance implies a volume, and OEHHA's own document recalculates "
+      "one independently:\n")
+    w("| PFAS | $V_d$ adopted here | implied by OEHHA's $CL$ | "
+      "OEHHA's own recalculated $V_d$ | are OEHHA's two mutually "
+      "consistent? |")
+    w("|---|---|---|---|---|")
+    imp, selfcons = {}, {}
+    for c in CL_OE.index:
+        o = CL_OE.loc[c, "cl_mL_kg_day"]
+        imp[c] = o * PHG.loc[c, "t_half_d"] / LN2
+        own = OEH_VD.get(c)
+        if own:
+            rr = max(imp[c] / own, own / imp[c])
+            selfcons[c] = rr
+            verdict = ("**yes**, to %.1f%%" % (100 * (rr - 1)) if rr < 1.05
+                       else "**no** — %.2f× apart" % rr)
+        else:
+            verdict = "not recalculated"
+        w("| %s | %.0f | **%.0f** | %s | %s |"
+          % (c, _vdf(c), imp[c],
+             "%.0f" % own if own else "—", verdict))
+    w("")
+    good = [c for c, r in selfcons.items() if r < 1.05]
+    bad = [c for c, r in selfcons.items() if r >= 1.05]
+    for c in good:
+        ratio = max(LN2 * _vdf(c) / PHG.loc[c, "t_half_d"]
+                    / CL_OE.loc[c, "cl_mL_kg_day"],
+                    CL_OE.loc[c, "cl_mL_kg_day"]
+                    / (LN2 * _vdf(c) / PHG.loc[c, "t_half_d"]))
+        w("**The %s row is not an unexplained failure.** OEHHA's "
+          "clearance of %.4f mL/kg·d, with the %.1f-year half-life this "
+          "report adopts, implies $V_d = %.0f$ mL/kg, and OEHHA's own "
+          "recalculation gives **%.0f** — the same number. Their "
+          "clearance and their volume are internally consistent, so the "
+          "%.2f× gap against the reconstruction here exists because this "
+          "report adopts %.0f mL/kg instead, and for no other reason. The "
+          "check does not fail; it **restates the volume question in "
+          "different units**, from a direction nothing else here reaches: "
+          "intake and steady-state serum, with no decay curve and no "
+          "$V_d$ assumed.\n"
+          % (c, CL_OE.loc[c, "cl_mL_kg_day"], PHG.loc[c, "t_half_y"],
+             imp[c], OEH_VD[c], ratio, _vdf(c)))
+    for c in bad:
+        w("**And %s is the opposite case, which is worth as much.** "
+          "OEHHA's clearance implies %.0f mL/kg while OEHHA's own "
+          "recalculation gives %.0f — **%.2f× apart, inside one "
+          "document**. So %s's %.2f× \"corroboration\" above is not two "
+          "methods agreeing; it is this report's adopted %.0f mL/kg "
+          "landing near one of two OEHHA numbers that do not agree with "
+          "each other.\n"
+          % (c, imp[c], OEH_VD[c], selfcons[c], c,
+             max(LN2 * _vdf(c) / PHG.loc[c, "t_half_d"]
+                 / CL_OE.loc[c, "cl_mL_kg_day"],
+                 CL_OE.loc[c, "cl_mL_kg_day"]
+                 / (LN2 * _vdf(c) / PHG.loc[c, "t_half_d"])),
+             _vdf(c)))
+    chiu = [_vdf(c) for c in VD.index if "Chiu" in str(VD.loc[c, "study"])]
+    try:
+        from build_vd_basis import abraham_vd
+        ab = [v for k, v in abraham_vd().items() if k in PHG.index]
+    except Exception:                                   # noqa: BLE001
+        ab = []
+    if good and chiu and ab:
+        c = good[0]
+        w("Set the three method classes side by side on %s. Intake and "
+          "serum (OEHHA) say %.0f mL/kg; hierarchical fitting of serum "
+          "decline (Chiu, %.0f–%.0f across this set) says %.0f; a single "
+          "known oral dose (Abraham, %.0f–%.0f) says %.0f. **%.1f-fold, "
+          "one compound, no arithmetic error anywhere.**\n"
+          % (c, imp[c], min(chiu), max(chiu), _vdf(c), min(ab), max(ab),
+             abraham_vd().get(c, float("nan")),
+             imp[c] / abraham_vd().get(c, imp[c])))
+    w("> **This is the thesis of the paper in one row.** $t_{1/2} = "
+      "\\ln 2\\,V_d/CL$ has no free parameter: any two terms fix the "
+      "third. OEHHA measured intake and serum and *derived* a volume; "
+      "this report adopts a volume and *derives* a clearance; Abraham "
+      "measured a volume directly and got a third answer. None of them is "
+      "arithmetically wrong, and they disagree because each assumed a "
+      "different member of the triple. Reporting a fold \"disagreement\" "
+      "without saying which term it lands on hides the only thing a "
+      "reader can act on.\n")
 
     # ---- what the route split is -----------------------------------------
     w("\n## The urinary share $s_i$\n")

@@ -29,7 +29,10 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-REPORT = HERE.parent / "report" / "ALBUMIN_TK_TWO_MODELS.md"
+# Both live documents. The manuscript was omitted at first, and a stale
+# $\\hat T$ sat in its prose for several builds because of it.
+REPORTS = [HERE.parent / "report" / "ALBUMIN_TK_TWO_MODELS.md",
+           HERE.parent / "report" / "PAPER_ALBUMIN_DRAFT.md"]
 
 WORDS = {4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight",
          9: "nine", 10: "ten", 11: "eleven", 12: "twelve",
@@ -69,35 +72,42 @@ def main():
     # M2's eight, the R_CM subset's five -- which would read as failures
     # here. Blanked line-for-line so the reported line numbers still match
     # the file.
-    text = REPORT.read_text()
-    raw = text.split("\n")
-    lines, inside = [], False
-    for ln in raw:
-        if re.match(r"\s*<!--\s*GENERATED:", ln):
-            inside = True
-        lines.append("" if inside else ln)
-        if re.match(r"\s*<!--\s*/GENERATED:", ln):
-            inside = False
-    bad = []
+    lines, bad = [], []
+    for rp in REPORTS:
+        inside = False
+        for i, ln in enumerate(rp.read_text().split("\n"), 1):
+            if re.match(r"\s*<!--\s*GENERATED:", ln):
+                inside = True
+            # A line may legitimately count some OTHER set -- the
+            # compounds a binding series covers, the ones with binding but
+            # no class volume. The author declares that with an
+            # <!--other-set--> comment rather than the gate guessing, so a
+            # genuinely stale count can never hide behind a guess.
+            skip = inside or "<!--other-set-->" in ln
+            lines.append((rp.name, i, "" if skip else ln))
+            if re.match(r"\s*<!--\s*/GENERATED:", ln):
+                inside = False
 
     # ---- 1. the count ----------------------------------------------------
     for pat in PATTERNS:
         rx = re.compile(pat.format("(%s)" % NUM), re.I)
-        for i, ln in enumerate(lines, 1):
+        for fn, i, ln in lines:
             for m in rx.finditer(ln):
                 v = numval(m.group(1))
                 if v is not None and v != n:
-                    bad.append((i, "says %r but the fitted set has %d: %s"
-                                % (m.group(0), n, ln.strip()[:100])))
+                    bad.append((fn, i, "says %r but the fitted set has "
+                                "%d: %s" % (m.group(0), n, ln.strip()[:90])))
 
     # ---- 2. a stale T-hat ------------------------------------------------
     rx = re.compile(r"\\hat T\s*=\s*(\d\.\d{3,5})")
-    for i, ln in enumerate(lines, 1):
+    for fn, i, ln in lines:
         for m in rx.finditer(ln):
             q = float(m.group(1))
-            if abs(q - That) > 0.0001 + 0.5 * 10 ** -len(m.group(1).split(".")[1]):
-                bad.append((i, "quotes \\hat T = %s but the fit gives %.4f: %s"
-                            % (m.group(1), That, ln.strip()[:100])))
+            tol = 0.0001 + 0.5 * 10 ** -len(m.group(1).split(".")[1])
+            if abs(q - That) > tol:
+                bad.append((fn, i, "quotes \\hat T = %s but the fit gives "
+                            "%.4f: %s"
+                            % (m.group(1), That, ln.strip()[:90])))
 
     print("=" * 78)
     print("REPORT CONSISTENCY: the prose against the fit")
@@ -107,17 +117,17 @@ def main():
     print()
     if not bad:
         print("  OK    no stale compound count and no stale \\hat T in "
-              "the %d lines of hand-written body"
-              % sum(1 for ln in lines if ln.strip()))
+              "the %d lines of hand-written body across %d documents"
+              % (sum(1 for _, _, ln in lines if ln.strip()), len(REPORTS)))
         return 0
-    for i, msg in sorted(set(bad)):
-        print("  FAIL  line %d: %s" % (i, msg))
+    for fn, i, msg in sorted(set(bad)):
+        print("  FAIL  %s:%d: %s" % (fn, i, msg))
     print()
     print("  %d problem(s). These are hand-written prose, so fix the text "
           "in" % len(set(bad)))
-    print("  report/ALBUMIN_TK_TWO_MODELS.md -- or, better, move the claim "
-          "into a")
-    print("  generated block so it cannot drift again.")
+    print("  the document named -- or, better, move the claim into a")
+    print("  generated block. If the line counts some OTHER set, mark it")
+    print("  with an <!--other-set--> comment and say which set in the text.")
     return 1
 
 
