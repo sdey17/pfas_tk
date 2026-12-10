@@ -3794,6 +3794,126 @@ minor route, and most of what leaves does so through bile and is then
 reabsorbed at 97%". The parameter is doing the same arithmetic; its
 mechanistic label was wrong.
 
+<!-- GENERATED:route_evidence -->
+
+### Is $T$ tubular? Four human datasets, and a bounded hypothesis
+
+The reading used throughout this report is the direct one: $T_i$ is the fraction of the filtered load that escapes reabsorption, and $\hat T = 0.1621$ says that about 84% of what the glomerulus filters is returned to the blood. That reading is retained. What follows prices a competing one, because four human datasets bear on it and none of them is decisive alone.
+
+**The competing reading.** Suppose only a share $\phi$ of total clearance is coupled to glomerular filtration and the rest leaves by the gut. The chain still fits, because $\hat T$ is whatever makes $f_u\,\mathrm{GFR}\,\hat T$ equal the total clearance; it simply is no longer a tubular quantity. The true tubular factor would be $\phi\hat T$, and at $\phi$ of a fifth that is 0.032 rather than 0.162.
+
+Each line below is reported with the bound it actually supports, not the point estimate it suggests.
+
+#### (a) Halving kidney function barely moves the half-life
+
+The chain makes $t_{1/2}$ inversely proportional to GFR at fixed $V_d$, $f_u$ and $T$. Batzella 2024 stratifies 5,769 Veneto residents by eGFR, which tests that proportionality directly.
+
+| eGFR stratum | $n$ | PFOA $t_{1/2}$ (y) |
+|---|---|---|
+| $\geq 90$ | 5129 | 2.35 (2.29, 2.42) |
+| $< 90$ | 640 | 2.44 (2.34, 2.56) |
+
+The observed ratio is 1.038. At a 20% GFR contrast the chain predicts 1.250. Reading it as a mixture, $t_{1/2}$ ratio $= 1/(1-\Delta G\,\phi)$, gives $\phi = 0.18$ at the point estimate and $\phi \leq 0.53$ at the upper confidence limit; the lower limit is consistent with no GFR coupling at all.
+
+**What it supports.** A bound, not an estimate: Batzella's own $p$ for the eGFR interaction is 0.112, and the GFR contrast between the strata is assumed rather than measured. It is evidence against $\phi = 1$, which is what the renal-only chain assumes, and nothing sharper.
+
+#### (b) Blocking every OAT barely moves the urine
+
+Probenecid inhibits the secretory OATs (1 and 3) and the reabsorptive ones (OAT4, URAT1) together. Andersson 2025's crossover trial measured urinary excretion with and without it.
+
+| | urinary excretion ratio, days 4–8 |
+|---|---|
+| PFHxS | 0.88 (0.78, 0.99) |
+| PFOS | 0.79 (0.63, 1.00) |
+| PFOA | 1.08 (0.90, 1.30) |
+
+Blocking the entire OAT system changes urinary excretion by 12–21% for the two sulfonates and not at all for PFOA. This is the human counterpart of M3's result that the fitted secretion term goes to zero.
+
+**What it supports.** That OAT-mediated secretion is a minor net contributor to urinary excretion. $n$ is 12, and the design cannot separate secretion from reabsorption — a null is also consistent with the two cancelling.
+
+#### (c) Reabsorption does not track passive permeability
+
+If the returning flux were passive diffusion, $T_i$ would fall as permeability rises. Ryu 2024b measured $P_{app}$ in MDCKII monolayers for 14 PFAS, covering 7 of the 9 fitted compounds, over a 15.1-fold span against $T_i$'s 17.9-fold — a well matched descriptor.
+
+Overall $r(\log T_i, \log P_{app}) = -0.419$: the right sign, but it survives neither control. Split by head group:
+
+| series | $P_{app}$ span | $T_i$ span |
+|---|---|---|
+| sulfonates (PFBS, PFHxS, PFOS) | 10.2× | **1.24×** |
+| carboxylates (PFBA, PFHpA, PFOA, PFNA) | 4.1× | 17.9× |
+
+PFBS and PFOS differ 10.2-fold in permeability and 2% in $T_i$. Within either homologous series the relationship is absent; the overall correlation is manufactured by the gap between the two series.
+
+**What it supports.** That whatever sets $T_i$, it is not passive membrane permeability. This is the one line here that argues the returning flux is carrier-mediated rather than that it is small.
+
+#### (d) The route split, measured rather than assumed
+
+The urinary shares used in this report come from Abraham 2024, where urinary clearance was *not detected* for the long-chain compounds, so $s_i$ is computed as total minus faecal — a residual, and therefore an upper bound. Andersson 2025 (*Environ Res* 285:122487) measured both routes directly in 147 people.
+
+| | $s_i$ here (upper bound) | Andersson, measured |
+|---|---|---|
+| PFOA | 0.833 | **0.634** |
+| PFOS | 1.000 | **0.200** |
+
+Both measurements sit below the bound, as they must. PFOS is the striking one: the model carries no route datum for it at all, so it defaults to $s = 1$, and the measurement is 5.0-fold lower. A default was doing real work.
+
+It also adjudicates the disagreement set out in *Faecal elimination, from human bile*, where the residual route and the bile route differ 20-fold on PFOS:
+
+| | residual (Abraham / default) | bile route (PHG) | **measured (Andersson)** |
+|---|---|---|---|
+| PFOA renal share | 83% | 34% | **63%** |
+| PFOS renal share | 100% | 5% | **20%** |
+
+The measurement lands between the two for both compounds — nearer the bile route for PFOS, nearer the residual for PFOA. The report's existing heading, *PFOS is 5% renal*, is the bile estimate; the measured value is 20%, 4-fold higher. The qualitative claim it was making survives intact: most of PFOS leaves by the gut.
+
+**What it supports.** Directly, that PFOS leaves mostly by the gut: 80% of its elimination is faecal against PFOA's 37%. Coverage is two compounds of nine, from one cohort, on spot rather than 24-hour samples — the authors flag that this may underestimate daily elimination.
+
+<!-- /GENERATED:route_evidence -->
+
+<!-- GENERATED:route_split_table -->
+
+### Adopting the measured route split
+
+$T_i$ is linear in $s_i$, so a measured share moves the compound's own $T_i$ and, through $\hat T$, every other compound's prediction. The swap is not a free improvement.
+
+| urinary share used | median | worst | $\hat T$ | $\sigma$ |
+|---|---|---|---|---|
+| as used: Abraham residual (upper bound) | 1.47× | 4.10× | 0.1621 | 0.3336 |
+| + Andersson PFOS 0.200 | 1.30× | 5.02× | 0.1355 | 0.3379 |
+| + Andersson PFOA 0.634 | 1.42× | 4.25× | 0.1572 | 0.3337 |
+| + Andersson both | 1.30× | 5.19× | 0.1315 | 0.3380 |
+| all-urinary $s_i = 1$ (the naive default) | 1.55× | 3.60× | 0.1821 | 0.3247 |
+
+**The measured split is a trade, not a win.** It improves the typical compound from 1.47× to 1.30× and worsens the hardest from 4.10× to 5.19×, leaving $\sigma$ — and so the prediction interval — essentially where it was (0.3380 against 0.3336). The naive $s_i = 1$ has the best tail of the three and the worst median.
+
+There is also a provenance objection to the middle rows: mixing Andersson's two measured shares with Abraham's residuals puts two cohorts and two methods in one vector, which is the kind of silent blend this project exists to catch. The honest options are all-Abraham, or Andersson for the two it covers with the bound retained elsewhere and the mixture declared.
+
+<!-- /GENERATED:route_split_table -->
+
+<!-- GENERATED:argoul_reconcile -->
+
+### An independent computation of $T$, and why it differs
+
+Argoul 2026 computes this report's quantity from different inputs: net tubular reabsorption as a percentage of filtration clearance, which is $1 - T$. Their values run 97.3 to 99.0% for every compound but PFHxA. Ours run 85 to 97%. The gap is large and it is entirely provenance.
+
+They use GFR = 2600 mL/kg/d (O'Flaherty 1981) against our 1997, their own $f_u$, Abraham 2024's clearances, and — for every compound where renal clearance was not reported — the assumption that renal clearance *equals* total clearance, i.e. $s_i = 1$.
+
+| | $T$ here | $T$ Argoul | ratio | product of the four input ratios |
+|---|---|---|---|---|
+| PFBS | 0.1401 | 0.0270 | 0.19 | 0.19 |
+| PFHxS | 0.1154 | 0.0250 | 0.22 | 0.22 |
+| PFOA | 0.1460 | 0.0100 | 0.07 | 0.07 |
+| PFNA | 0.0256 | 0.0150 | 0.59 | 0.59 |
+| PFOS | 0.1429 | 0.0210 | 0.15 | 0.15 |
+
+The last two columns agree to the printed precision for all five. Nothing physiological separates the two calculations: clearance, $f_u$, GFR and the urinary share account for the whole of it, and the largest single term differs by compound — clearance for PFBS, PFHxS and PFOA, the urinary share for PFNA, $f_u$ for PFOS.
+
+This is the report's thesis applied to someone else's arithmetic. Two groups using the same equation on the same compounds differ 5.3-fold in the headline quantity (geometric mean over the five), and the disagreement is about which inputs were measured and which were assumed.
+
+Note also which direction it runs. Argoul's assumption $s_i = 1$ is the same default this report carries for PFOS, and Andersson's measurement says it is 5.0-fold wrong. Correcting it would push their reabsorption fractions higher still, not lower.
+
+<!-- /GENERATED:argoul_reconcile -->
+
 ## Species: binding is conserved, half-lives are not
 
 If albumin binding governed PFAS persistence, species that bind similarly

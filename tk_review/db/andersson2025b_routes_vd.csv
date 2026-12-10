@@ -1,0 +1,6 @@
+compound,n,urinary_elim_ng_d_median,fecal_elim_ng_d_median,urinary_share,pct_fecal_median,cl_renal_mL_d_kg_median,cl_fecal_mL_d_kg_median,k_per_y_median,vd_mL_kg_median,vd_p10,vd_p90,note
+PFOA,90,26,15,0.6341,36,0.034,0.017,0.23,74,48,176,"urinary share = 26/(26+15); 57 of 147 fecal samples excluded (LOD 10.8 ng/g)"
+L-PFOS,147,91,364,0.2000,80,0.011,0.048,0.22,93,52,192,"urinary share = 91/(91+364)"
+2/6m-PFOS,147,15,126,0.1064,85,0.009,0.053,0.21,85,31,184,branched
+3/4/5m-PFOS,147,39,150,0.2063,77,0.012,0.039,0.17,91,44,230,branched
+PFHxS,,,,,,,,,,,,"OMITTED BY THE AUTHORS: computed Vd indicated an under-estimation of fecal concentration not explained by QC"

@@ -1,0 +1,10 @@
+compound,mw_g_mol,fu_pct,cl_total_mL_kg_d,cl_fg_mL_kg_d,cl_renal_mL_kg_d,net_reabs_mL_kg_d,net_reabs_pct_clfg,T_implied,note
+PFBS,300.10,1.7,1.9,44,1.2,43,97.3,0.027,
+PFHxA,314.06,2.0,57,52,47,5.0,9.6,0.904,the one compound with little reabsorption
+GenX,330.05,4.2,43,109,25,84,77.1,0.229,
+PFO2OA,346.05,0.47,,12,,,,,clearance not reported
+PFHxS,400.12,0.08,0.053,2.1,,2.0,97.5,0.025,renal clearance assumed equal to total
+PFOA,414.07,0.17,0.042,4.4,,4.4,99.0,0.010,renal clearance assumed equal to total
+PFNA,464.08,0.17,0.067,4.4,,4.4,98.5,0.015,renal clearance assumed equal to total
+PFOS,500.13,0.16,0.088,4.2,,4.1,97.9,0.021,renal clearance assumed equal to total
+PFDA,514.08,0.38,0.15,9.9,,9.7,98.5,0.015,renal clearance assumed equal to total

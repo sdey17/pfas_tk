@@ -71,6 +71,7 @@ pdf() {                             # pdf <in.md> <out.pdf> [--toc]
 $P scripts/check_fu_consistency.py  # fails the build on a bad f_u row
 $P scripts/build_two_model_notebook.py
 $P scripts/reorder_report.py        # reading order first
+$P scripts/build_route_evidence.py
 $P scripts/assemble_report.py       # then splice the generated blocks
 $P scripts/subst_values.py          # resolve <!--v:key--> spans in prose
 $P scripts/check_report_counts.py   # fails the build on a stale count in prose
