@@ -41,7 +41,7 @@ N_PROJECTED = 20              # "what if we had twenty compounds?"
 
 
 def main():
-    from build_si_tables import namespace
+    from build_si_tables import namespace, sigma_logT
     from tdist import t_crit
     g = namespace()
     FIT = g["FIT"]
@@ -53,12 +53,19 @@ def main():
     n = len(FIT)
     Ti = {c: tubular(c, fu_binding) for c in FIT}
     That = gmean(Ti.values())
-    resid = {c: math.log10(Ti[c]) - math.log10(That) for c in FIT}
-    order = sorted(FIT, key=lambda c: resid[c])
 
-    sd_sample = st.stdev(resid.values())
-    sigma = st.pstdev(resid.values())          # the unbiased one; see below
+    # sigma comes from the one shared definition in build_si_tables, so this
+    # section and Table S1 cannot disagree about it. It is the SD of M1's
+    # leave-one-out log10 prediction error, which is the error a new
+    # compound would see; the docstring there sets out why the two nearby
+    # quantities (T_i about the grand mean, and the raw LOO residual in T)
+    # are not it.
+    sigma, rlist = sigma_logT(g)
+    resid = dict(zip(FIT, rlist))
+    order = sorted(FIT, key=lambda c: resid[c])
+    sd_sample = st.stdev(rlist)
     se = sigma / math.sqrt(n)
+    TQ = t_crit(n - 1)
 
     def loo_folds(pool):
         """M1 leave-one-out fold error for each compound in pool."""
@@ -82,7 +89,7 @@ def main():
     w("For M1 the fold error is exactly $T_i/(s_i\\hat T)$ — the volume, "
       "$f_u$ and GFR all cancel. So the scatter in $T$ is not *related "
       "to* the model's error, it **is** the model's error:\n")
-    w("| PFAS | $s_i$ | $T_i$ | $T_i/\\hat T$ | residual (log₁₀) |")
+    w("| PFAS | $s_i$ | $T_i$ | $T_i/\\hat T$ | LOO residual (log₁₀) |")
     w("|---|---|---|---|---|")
     for c in order:
         w("| %s | %.3f | %.4f | %.2f× | %s |"
@@ -95,26 +102,31 @@ def main():
 
     # ---- 2. the SD -------------------------------------------------------
     w("## The SD, and why `pstdev` is right\n")
-    w("The *sample* SD of the %d leave-one-out residuals is %.3f. The "
-      "figure this document uses is **%.3f**, computed with a "
+    w("The residual column above is $r_i = \\log_{10}(\\text{predicted}_i"
+      "/\\text{observed}_i)$ from the leave-one-out fit — the error the "
+      "model makes on a compound it has not seen. Its *sample* SD is "
+      "%.3f; the figure this document uses is **%.3f**, computed with a "
       "*population* SD. That looks like an off-by-one error and is not:\n"
-      % (n, sd_sample, sigma))
+      % (sd_sample, sigma))
     w("$$\\operatorname{Var}(r_i) = \\sigma^2\\left(1 + "
       "\\tfrac{1}{n-1}\\right) = \\sigma^2\\tfrac{n}{n-1}$$\n")
-    w("because $r_i$ compares $T_i$ against a mean of the *other* %d. So "
-      "the unbiased estimate is $\\hat\\sigma = "
+    w("because $r_i$ compares compound $i$ against a $\\hat T$ built from "
+      "the *other* %d. So the unbiased estimate is $\\hat\\sigma = "
       "\\mathrm{sd}(r)\\sqrt{(n-1)/n}$, which for $n=%d$ is exactly "
       "$\\mathrm{pstdev}(r) = %.3f$ — check: $%.3f \\times "
-      "\\sqrt{%d/%d} = %.3f$. **$\\sigma = %.3f$ is the between-compound "
-      "SD of $\\log_{10} T$.**\n"
+      "\\sqrt{%d/%d} = %.3f$. **$\\sigma = %.3f$ is the SD of M1's "
+      "out-of-sample $\\log_{10}$ error**, and it is the same $\\sigma$ "
+      "Table S1 of the SI reports, by construction: both read it from one "
+      "definition in `build_si_tables.py`.\n"
       % (n - 1, n, sigma, sd_sample, n - 1, n,
          sd_sample * math.sqrt((n - 1) / n), sigma))
 
     # ---- 3. the CI -------------------------------------------------------
     w("## The confidence interval on $\\hat T$\n")
-    w("$\\mathrm{SE}(\\log_{10}\\hat T) = \\sigma/\\sqrt{%d} = %.4f$, so\n"
-      % (n, se))
-    lo, hi = That * 10 ** (-1.96 * se), That * 10 ** (1.96 * se)
+    w("$\\mathrm{SE}(\\log_{10}\\hat T) = \\sigma/\\sqrt{%d} = %.4f$. "
+      "$\\sigma$ is estimated from the same %d points, so the quantile is "
+      "$t_{%d} = %.3f$ rather than $z$:\n" % (n, se, n, n - 1, TQ))
+    lo, hi = That * 10 ** (-TQ * se), That * 10 ** (TQ * se)
     w("> $\\hat T = %.4f$, **95%% CI %.3f – %.3f** (×/÷ %.2f)\n"
       % (That, lo, hi, math.sqrt(hi / lo)))
     rng = random.Random(BOOT_SEED)
@@ -180,7 +192,7 @@ def main():
       "independent terms, so the variance is $\\sigma^2(1 + 1/n)$; and "
       "$\\sigma$ is estimated from %d points, so the quantile is "
       "$t_{%d}$, not $z$:\n" % (n, n - 1))
-    tq = t_crit(n - 1)
+    tq = TQ
     infl = math.sqrt(1 + 1.0 / n)
     w("| | half-width (log₁₀) | interval |")
     w("|---|---|---|")
@@ -199,8 +211,8 @@ def main():
     w("## What sets the width — and so what would fix it\n")
     w("| source | SD (log₁₀) | share of variance |")
     w("|---|---|---|")
-    w("| between-compound scatter in $T$ | %.4f | **%.0f%%** |"
-      % (sigma, 100 * n / (n + 1.0)))
+    w("| compound-to-compound scatter in the prediction error | %.4f | "
+      "**%.0f%%** |" % (sigma, 100 * n / (n + 1.0)))
     w("| not knowing $\\hat T$ (the $1/n$ term) | %.4f | %.0f%% |"
       % (se, 100 / (n + 1.0)))
     w("")

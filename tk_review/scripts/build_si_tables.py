@@ -24,6 +24,39 @@ except ImportError:                      # when sys.path lacks scripts/
 _CACHE = {}
 
 
+def sigma_logT(g):
+    """The one definition of sigma, shared by the SI and the report.
+
+    sigma is the SD of M1's log10 prediction error over the fitted set,
+    taken from the LEAVE-ONE-OUT predictions:
+
+        r_i = log10( pred_i(T-hat without i) / observed_i )
+
+    Three things make this the right quantity, and two near-misses make it
+    worth stating explicitly, because the report carried a different one
+    for a while and the two sections disagreed.
+
+    * It is the error the model actually makes on a compound it has not
+      seen, which is what a prediction interval is about. Scattering the
+      T_i about their own grand mean (0.3615 at n = 9) is not that: it
+      leaves out the urinary share, which the model does not use in its
+      prediction either, and it is not a leave-one-out quantity at all.
+    * The raw leave-one-out residual in T, log10(T_i / T-hat_without_i),
+      gives 0.4067, because it omits the same s_i term.
+    * pstdev, not stdev, is the unbiased estimate here: r_i compares
+      compound i against a mean of the OTHER n-1, so Var(r_i) is inflated
+      by n/(n-1), and sd(r) * sqrt((n-1)/n) == pstdev(r) exactly.
+
+    Returns (sigma, residuals) with the residuals in FIT order.
+    """
+    import math
+    import statistics
+    FIT, fub, t_half = g["FIT"], g["fu_binding"], g["t_half"]
+    ftm = g["fitted_T_model"]
+    r = [math.log10(ftm(c, fub, FIT) / t_half(c)) for c in FIT]
+    return statistics.pstdev(r), r
+
+
 def namespace(fresh=False):
     """Exec every code cell of the notebook and hand back its globals.
 
@@ -126,7 +159,7 @@ def main():
              fold(ftm(c, fub, FIT), t_half(c))))
     import math as _m
     import statistics as _s
-    _sig = _s.pstdev([_m.log10(ftm(c, fub, FIT) / t_half(c)) for c in FIT])
+    _sig, _ = sigma_logT(g)          # the shared definition, see above
     _se = _sig / _m.sqrt(len(FIT))
     w("\n$\\hat T$ = %.4f (95%% CI %.3f–%.3f). $\\sigma$ = %.4f. Median "
       "leave-one-out fold error %.2f×, worst %.2f×; 95%% prediction interval "

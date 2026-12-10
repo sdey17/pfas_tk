@@ -3207,35 +3207,35 @@ The whole model is one fitted number. This section asks what its uncertainty is,
 
 For M1 the fold error is exactly $T_i/(s_i\hat T)$ — the volume, $f_u$ and GFR all cancel. So the scatter in $T$ is not *related to* the model's error, it **is** the model's error:
 
-| PFAS | $s_i$ | $T_i$ | $T_i/\hat T$ | residual (log₁₀) |
+| PFAS | $s_i$ | $T_i$ | $T_i/\hat T$ | LOO residual (log₁₀) |
 |---|---|---|---|---|
-| PFNA | 0.421 | 0.0256 | 0.18× | −0.747 |
-| PFBS | 1.000 | 0.0768 | 0.54× | −0.270 |
-| PFHxS | 1.000 | 0.1154 | 0.81× | −0.093 |
-| PFPeS | 1.000 | 0.1273 | 0.89× | −0.050 |
+| PFNA | 0.421 | 0.0256 | 0.18× | −0.464 |
+| PFBS | 1.000 | 0.0768 | 0.54× | −0.303 |
+| PFHxS | 1.000 | 0.1154 | 0.81× | −0.104 |
+| PFPeS | 1.000 | 0.1273 | 0.89× | −0.056 |
 | PFOS | 1.000 | 0.1429 | 1.00× | +0.000 |
-| PFOA | 0.833 | 0.1460 | 1.02× | +0.010 |
-| PFBA | 1.000 | 0.2090 | 1.46× | +0.165 |
-| PFHpA | 1.000 | 0.3457 | 2.42× | +0.384 |
-| PFHpS | 1.000 | 0.5687 | 3.98× | +0.600 |
+| PFOA | 0.833 | 0.1460 | 1.02× | +0.090 |
+| PFBA | 1.000 | 0.2090 | 1.46× | +0.186 |
+| PFHpA | 1.000 | 0.3457 | 2.42× | +0.432 |
+| PFHpS | 1.000 | 0.5687 | 3.98× | +0.675 |
 
 $\hat T$ is the geometric mean of that $T_i$ column: **$\hat T = 0.1428$**, i.e. about 86% of what is filtered comes back.
 
 ### The SD, and why `pstdev` is right
 
-The *sample* SD of the 9 leave-one-out residuals is 0.383. The figure this document uses is **0.362**, computed with a *population* SD. That looks like an off-by-one error and is not:
+The residual column above is $r_i = \log_{10}(\text{predicted}_i/\text{observed}_i)$ from the leave-one-out fit — the error the model makes on a compound it has not seen. Its *sample* SD is 0.351; the figure this document uses is **0.331**, computed with a *population* SD. That looks like an off-by-one error and is not:
 
 $$\operatorname{Var}(r_i) = \sigma^2\left(1 + \tfrac{1}{n-1}\right) = \sigma^2\tfrac{n}{n-1}$$
 
-because $r_i$ compares $T_i$ against a mean of the *other* 8. So the unbiased estimate is $\hat\sigma = \mathrm{sd}(r)\sqrt{(n-1)/n}$, which for $n=9$ is exactly $\mathrm{pstdev}(r) = 0.362$ — check: $0.383 \times \sqrt{8/9} = 0.362$. **$\sigma = 0.362$ is the between-compound SD of $\log_{10} T$.**
+because $r_i$ compares compound $i$ against a $\hat T$ built from the *other* 8. So the unbiased estimate is $\hat\sigma = \mathrm{sd}(r)\sqrt{(n-1)/n}$, which for $n=9$ is exactly $\mathrm{pstdev}(r) = 0.331$ — check: $0.351 \times \sqrt{8/9} = 0.331$. **$\sigma = 0.331$ is the SD of M1's out-of-sample $\log_{10}$ error**, and it is the same $\sigma$ Table S1 of the SI reports, by construction: both read it from one definition in `build_si_tables.py`.
 
 ### The confidence interval on $\hat T$
 
-$\mathrm{SE}(\log_{10}\hat T) = \sigma/\sqrt{9} = 0.1205$, so
+$\mathrm{SE}(\log_{10}\hat T) = \sigma/\sqrt{9} = 0.1102$. $\sigma$ is estimated from the same 9 points, so the quantile is $t_{8} = 2.306$ rather than $z$:
 
-> $\hat T = 0.1428$, **95% CI 0.083 – 0.246** (×/÷ 1.72)
+> $\hat T = 0.1428$, **95% CI 0.080 – 0.256** (×/÷ 1.80)
 
-A 20,000-draw bootstrap over compounds (seed 20251209) gives 0.082 – 0.241, which agrees. So $\hat T$ is known to within a factor of about 1.7 — and the four-digit `0.1428` quoted elsewhere in this document should be read as **0.14**.
+A 20,000-draw bootstrap over compounds (seed 20251209) gives 0.082 – 0.241, which agrees. So $\hat T$ is known to within a factor of about 1.8 — and the four-digit `0.1428` quoted elsewhere in this document should be read as **0.14**.
 
 ### Drop-one: does the headline survive every deletion?
 
@@ -3266,9 +3266,9 @@ For a compound not in the fit, the error is $(\log T_{\text{new}} - \mu) - (\log
 
 | | half-width (log₁₀) | interval |
 |---|---|---|
-| $1.96\sigma$ alone | 0.709 | **×/÷ 5.11** |
-| $+\,(1+1/n)$ for not knowing $\hat T$ | 0.747 | **×/÷ 5.58** |
-| $+\;t_{8}$ instead of $z$ — **adopted** | 0.879 | **×/÷ 7.56** |
+| $1.96\sigma$ alone | 0.648 | **×/÷ 4.45** |
+| $+\,(1+1/n)$ for not knowing $\hat T$ | 0.683 | **×/÷ 4.82** |
+| $+\;t_{8}$ instead of $z$ — **adopted** | 0.804 | **×/÷ 6.36** |
 
 $t_{8} = 2.306$ against $z = 1.960$, which is where most of the widening comes from: the $(1+1/n)$ term adds only 5%.
 
@@ -3276,10 +3276,10 @@ $t_{8} = 2.306$ against $z = 1.960$, which is where most of the widening comes f
 
 | source | SD (log₁₀) | share of variance |
 |---|---|---|
-| between-compound scatter in $T$ | 0.3615 | **90%** |
-| not knowing $\hat T$ (the $1/n$ term) | 0.1205 | 10% |
+| compound-to-compound scatter in the prediction error | 0.3306 | **90%** |
+| not knowing $\hat T$ (the $1/n$ term) | 0.1102 | 10% |
 
-> **More compounds will not narrow this interval much.** Going from $n=9$ to $n=20$ moves it only ×/÷ 7.6 → ×/÷ 6.0, and most of that is the $t$ quantile relaxing (2.306 → 2.093), not the $1/n$ term shrinking. The floor is the scatter in $T$ itself: PFNA sits at 0.18× of $\hat T$ and PFHpS at 3.98×, a **22-fold span in how leaky the tubule is**.
+> **More compounds will not narrow this interval much.** Going from $n=9$ to $n=20$ moves it only ×/÷ 6.4 → ×/÷ 5.1, and most of that is the $t$ quantile relaxing (2.306 → 2.093), not the $1/n$ term shrinking. The floor is the scatter in $T$ itself: PFNA sits at 0.18× of $\hat T$ and PFHpS at 3.98×, a **22-fold span in how leaky the tubule is**.
 
 > **Narrowing the interval means explaining that span — a transporter covariate — not collecting more half-lives.** That is the single most useful thing this analysis says about what to do next.
 
