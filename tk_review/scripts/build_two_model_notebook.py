@@ -1117,7 +1117,7 @@ print()
 print("A. IN THE VALIDATED DOMAIN (C6-C10 straight-chain PFCA/PFSA)")
 print("   %-8s %3s %6s %10s %9s %20s  %s"
       % ("PFAS", "nC", "logK", "f_u", "PREDICT", "95% interval", "check"))
-for c in sorted(IN_DOMAIN, key=lambda x: CLASSES[x][1]):
+for c in sorted(IN_DOMAIN, key=lambda x: (CLASSES[x][1], x)):
     k, n = CLASSES[c]
     lk = LOGK_ALL[c]; f = 1.0 / (1.0 + 10 ** lk * C_ALB_KG_L)
     v = VD_PFCA if k == "PFCA" else VD_PFSA
@@ -1130,7 +1130,8 @@ print()
 print("B. OUTSIDE THE DOMAIN, same two classes -- extrapolation")
 print("   %-8s %3s %6s %10s %9s %20s  %s"
       % ("PFAS", "nC", "logK", "f_u", "PREDICT", "95% interval", "check"))
-for c in sorted(set(CLASSES) - IN_DOMAIN, key=lambda x: CLASSES[x][1]):
+for c in sorted(set(CLASSES) - IN_DOMAIN,
+                key=lambda x: (CLASSES[x][1], x)):
     k, n = CLASSES[c]
     lk = LOGK_ALL[c]; f = 1.0 / (1.0 + 10 ** lk * C_ALB_KG_L)
     v = VD_PFCA if k == "PFCA" else VD_PFSA

@@ -324,11 +324,18 @@ def main():
          "| PFAS | $n_C$ | class | $\\log K$ | $f_u$ | predicted | "
          "95% interval | published human value |",
          "|---|---|---|---|---|---|---|---|"]
+    # Sort on (carbons, name), not carbons alone: IN_DOMAIN and CLASSES are
+    # sets, so iteration order varies with Python's per-process string
+    # hashing, and PFPeA and PFPeS both have five carbons. On carbons alone
+    # those two rows swapped places between builds, which showed up as a
+    # spurious diff in the manuscript every time it was rebuilt.
+    def _ord(x):
+        return (CLASSES[x][1], x)
+
     for title, pool in (("Inside the validated C6–C10 domain",
-                         sorted(IN_DOMAIN, key=lambda x: CLASSES[x][1])),
+                         sorted(IN_DOMAIN, key=_ord)),
                         ("Extrapolation — upper bounds",
-                         sorted(set(CLASSES) - set(IN_DOMAIN),
-                                key=lambda x: CLASSES[x][1]))):
+                         sorted(set(CLASSES) - set(IN_DOMAIN), key=_ord))):
         F.append("| **%s** | | | | | | | |" % title)
         for c in pool:
             nc, k, lk, f, pr = predict(c)

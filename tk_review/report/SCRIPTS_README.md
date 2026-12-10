@@ -10,6 +10,46 @@ python3 -I scripts/<name>.py
 The `-I` flag is deliberate: it isolates the interpreter so nothing is picked
 up from the working directory.
 
+## Rebuilding the report and the manuscript
+
+`sh scripts/build_all.sh`, from `tk_review/`. It regenerates the notebook,
+splices every generated block into `ALBUMIN_TK_TWO_MODELS.md` and
+`PAPER_ALBUMIN_DRAFT.md`, resolves the `<!--v:key-->` prose spans, runs the
+two consistency gates, and renders three PDFs.
+
+**Wait for the stamp, not for the process.** The PDFs are written last, so a
+build that looks finished may not be, and `pgrep -f build_all.sh` is not a
+usable test — it matches any shell whose command line mentions the script,
+including the one doing the checking. Instead:
+
+```
+test -f build/.build-complete       # the only reliable "finished"
+```
+
+The stamp is deleted when the build starts and written when it succeeds,
+carrying the UTC time and the git HEAD it was built from. The last line of
+output is also a sentinel, `BUILD COMPLETE ...`. A failed step leaves
+neither, so no stamp means "not finished" — still running, or broken.
+
+Committing on a guess instead of the stamp once paired a current
+`PAPER_ALBUMIN_DRAFT.md` with the PDF from the previous build: the markdown
+said the 1/n term carries 10% of the variance and the PDF still said 11%.
+
+Two other properties worth knowing:
+
+- **Each PDF is rendered to `<name>.partial.pdf` and moved into place**, so
+  an interrupted render cannot leave a truncated file where a commit would
+  pick it up. Verified by killing a render mid-flight: the committed PDF was
+  byte-identical afterwards.
+- **One build at a time.** `build/.build-lock` is a directory, since `mkdir`
+  either creates it or fails atomically. A build killed outright leaves the
+  lock; rerun with `BUILD_FORCE=1` to clear it.
+
+Generated output is reproducible run to run. Where a table iterates a Python
+`set`, it sorts on a key that includes the compound name — sorting on carbon
+number alone made PFPeA and PFPeS swap rows between builds, because string
+hashing is randomised per process.
+
 ## Run order
 
 The scripts are independent of each other — each reads from `db/` and writes

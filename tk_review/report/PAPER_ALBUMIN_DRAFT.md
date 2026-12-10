@@ -775,8 +775,8 @@ None of these entered any fit. $\hat T = 0.1428$ from the 9 fitted compounds; th
 | **Inside the validated C6–C10 domain** | | | | | | | |
 | PFHxA | 6 | PFCA | 3.20 | 0.0162071 | **25 d** | 4 – 162 | Russell 2013 n=5, 32 d (1.3×) |
 | PFNS | 9 | PFSA | 4.99 | 0.000267107 | **2093 d** | 329 – 13317 | none |
-| PFDS | 10 | PFSA | 5.05 | 0.000232648 | **2403 d** | 378 – 15289 | none |
 | PFDA | 10 | PFCA | 4.73 | 0.000485948 | **850 d** | 134 – 5410 | Abraham n=1, 862 d (1.0×) |
+| PFDS | 10 | PFSA | 5.05 | 0.000232648 | **2403 d** | 378 – 15289 | none |
 | **Extrapolation — upper bounds** | | | | | | | |
 | PFPeA | 5 | PFCA | 2.16 | 0.152998 | 3 d | 0 – 17 | Abraham n=1, 0 d (**5.4×**) |
 | PFPeS | 5 | PFSA | 3.98 | 0.00272656 | 205 d | 32 – 1305 | none |

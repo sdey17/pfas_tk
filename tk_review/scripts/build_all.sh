@@ -1,17 +1,87 @@
 #!/bin/sh
 # Rebuild everything, in dependency order. Run from tk_review/.
+#
+# COMPLETION IS EXPLICIT, AND THAT IS THE POINT. The PDFs are the last
+# thing written, so "the build looks finished" is not the same as "the
+# build is finished". A commit staged on that guess once paired a current
+# PAPER_ALBUMIN_DRAFT.md with the PDF from the build before it: the
+# markdown said the 1/n term carries 10% of the variance and the PDF still
+# said 11%.
+#
+# Checking for a running process is not a reliable test either. `pgrep -f
+# build_all.sh` matches any shell whose own command line mentions this
+# script, including the one doing the checking, so it can report a build
+# that has finished and miss one that has not started.
+#
+# So this script states when it is done, three ways that all agree:
+#
+#   1. build/.build-complete is REMOVED at the start and written at the
+#      end, with the UTC time and the git HEAD it was built from. Wait on
+#      `test -f build/.build-complete`; never on a process table.
+#   2. The last line of output is the BUILD_DONE sentinel below.
+#   3. Each PDF is rendered to a temporary name and moved into place only
+#      once pandoc has returned, so a half-written PDF never exists at the
+#      path a commit would pick up. `mv` within a directory is atomic.
+#
+# A failed step leaves no stamp and no sentinel, because `set -e` stops
+# before them -- so absence of the stamp means "not finished", whether the
+# build is still going or broke.
+#
+# One build at a time: the lock below is a directory, because mkdir either
+# creates it or fails, atomically. A build killed outright leaves the lock
+# behind; BUILD_FORCE=1 clears it.
 set -e
+
 P="/usr/bin/python3 -I"
-$P scripts/check_fu_consistency.py     # fails the build on a bad f_u row
+STAMP="build/.build-complete"
+LOCK="build/.build-lock"
+BUILD_DONE="BUILD COMPLETE -- every output written, safe to commit"
+
+mkdir -p build
+
+if [ -n "$BUILD_FORCE" ]; then
+    rmdir "$LOCK" 2>/dev/null || true
+fi
+if ! mkdir "$LOCK" 2>/dev/null; then
+    echo "another build holds $LOCK -- wait for it, or if nothing is" >&2
+    echo "running it was killed: rerun with BUILD_FORCE=1" >&2
+    exit 1
+fi
+sweep() {                           # drop any half-finished render
+    rm -f report/*.partial.pdf 2>/dev/null || true
+    rm -rf report/*.partial.build 2>/dev/null || true
+}
+trap 'sweep; rmdir "$LOCK" 2>/dev/null || true' EXIT HUP INT TERM
+
+rm -f "$STAMP"                      # no stamp while the outputs are stale
+sweep                               # and nothing left from a killed run
+
+pdf() {                             # pdf <in.md> <out.pdf> [--toc]
+    _in=$1; _out=$2; shift 2
+    _tmp="${_out%.pdf}.partial.pdf"
+    rm -f "$_tmp"
+    # md_to_pdf_math.py keeps its scratch files in <output stem>.build,
+    # beside the output, and removes that directory when it finishes. An
+    # interrupted render therefore leaves <name>.partial.build behind,
+    # which sweep() above clears on entry and on exit.
+    $P scripts/md_to_pdf_math.py "$_in" "$_tmp" "$@"
+    mv -f "$_tmp" "$_out"           # atomic: nothing half-written is ever
+}                                   # visible at the committed path
+
+$P scripts/check_fu_consistency.py  # fails the build on a bad f_u row
 $P scripts/build_two_model_notebook.py
 $P scripts/reorder_report.py        # reading order first
 $P scripts/assemble_report.py       # then splice the generated blocks
 $P scripts/subst_values.py          # resolve <!--v:key--> spans in prose
 $P scripts/check_report_counts.py   # fails the build on a stale count in prose
 $P scripts/build_si_tables.py
-$P scripts/md_to_pdf_math.py report/ALBUMIN_TK_TWO_MODELS.md \
-                             report/ALBUMIN_TK_TWO_MODELS.pdf --toc
-$P scripts/md_to_pdf_math.py report/PAPER_ALBUMIN_DRAFT.md \
-                             report/PAPER_ALBUMIN_DRAFT.pdf
-$P scripts/md_to_pdf_math.py report/PAPER_ALBUMIN_SI.md \
-                             report/PAPER_ALBUMIN_SI.pdf
+
+pdf report/ALBUMIN_TK_TWO_MODELS.md report/ALBUMIN_TK_TWO_MODELS.pdf --toc
+pdf report/PAPER_ALBUMIN_DRAFT.md   report/PAPER_ALBUMIN_DRAFT.pdf
+pdf report/PAPER_ALBUMIN_SI.md      report/PAPER_ALBUMIN_SI.pdf
+
+{
+    date -u +"built %Y-%m-%dT%H:%M:%SZ"
+    printf 'HEAD %s\n' "$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
+} > "$STAMP"
+echo "$BUILD_DONE"
