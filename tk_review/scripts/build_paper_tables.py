@@ -378,65 +378,47 @@ def main():
              % (len(inside), len(checked), ", ".join(sorted(inside))))
     print("FORWARD_TABLE.md       %d lines" % write("FORWARD_TABLE.md", F))
 
-    # ---- 5. the PFHpS target sensitivity --------------------------------
-    CAND = [("Li 2022, 4.55 y (adopted)", 4.55 * 365.25),
-            ("Nilsson 2022, 7.40 y", 7.40 * 365.25)]
-    P = ["# The PFHpS target, and the cost of adopting it\n",
-         "| PFHpS target | $\\hat T$ | M1 median | M1 worst | "
-         "95% interval |",
-         "|---|---|---|---|---|"]
-    ref = None
-    for lab, th_d in CAND:
-        # T_i scales exactly as 1/t_half at fixed V_d and urinary share.
-        Tj = dict(Ti)
-        Tj["PFHpS"] = Ti["PFHpS"] * t_half("PFHpS") / th_d
-        thh = {c: (th_d if c == "PFHpS" else t_half(c)) for c in FIT}
-        f = {}
-        for c in FIT:
-            Tl = gmean([Tj[x] for x in FIT if x != c])
-            f[c] = fold(LN2 * vd(c) / (fu_binding(c) * GFR * Tl), thh[c])
-        r = [math.log10(LN2 * vd(c)
-                        / (fu_binding(c) * GFR
-                           * gmean([Tj[x] for x in FIT if x != c]))
-                        / thh[c]) for c in FIT]
-        sg = st.pstdev(r)
-        k95 = 10 ** (tq * sg * math.sqrt(1 + 1.0 / n))
-        md, wr = median(sorted(f.values())), max(f.values())
-        P.append("| %s%s%s | %.4f | %.2f× | %.2f× | ×/÷ %.1f |"
+    # ---- 5. the PFHpS target, now that it is held out -------------------
+    # This table used to ask what each candidate PFHpS half-life COST the
+    # fit, because PFHpS was fitted and its disputed target pulled T-hat
+    # for everyone else. It is held out now, so that question is gone and
+    # a better one replaces it: the fit no longer depends on the target at
+    # all, and the three candidates instead price the held-out PREDICTION.
+    CAND = [("Xu 2020, 1.46 y", 1.46 * 365.25, "rejected: 152 d follow-up "
+             "spans 0.29 of a half-life"),
+            ("Li 2022, 4.55 y (adopted)", 4.55 * 365.25, "n=114, same "
+             "cohort and method as the PFOS and PFHxS targets"),
+            ("Nilsson 2022, 7.40 y", 7.40 * 365.25, "adequate follow-up, "
+             "used in an earlier version")]
+    pred = LN2 * vd("PFHpS") / (fu_binding("PFHpS") * GFR * gmean(Ti.values()))
+    P = ["# The PFHpS target, now that PFHpS is held out\n",
+         "PFHpS is no longer fitted, so **none of these candidates moves "
+         "$\\hat T$, the median, the worst case or the interval.** That "
+         "is the first thing holding it out bought: a target whose "
+         "literature spans %.1f-fold no longer contaminates the estimate "
+         "every other compound is scored against.\n"
+         % (max(c[1] for c in CAND) / min(c[1] for c in CAND)),
+         "What the candidates price instead is the out-of-sample "
+         "prediction, which is %.0f d = %.1f y whichever target is "
+         "adopted, because the prediction does not use it:\n"
+         % (pred, pred / 365.25),
+         "| PFHpS target | fold error of the held-out prediction | why |",
+         "|---|---|---|"]
+    for lab, th_d, why in CAND:
+        P.append("| %s%s%s | %.2f× | %s |"
                  % ("**" if "adopted" in lab else "", lab,
-                    "**" if "adopted" in lab else "", gmean(Tj.values()),
-                    md, wr, k95))
-        if ref is None:
-            ref = (md, wr, k95)
-        else:
-            crit = [("the median", ref[0], md, "lower"),
-                    ("the worst case", ref[1], wr, "lower"),
-                    ("the prediction interval", ref[2], k95, "lower")]
-                    # "lower is better" on all three
-            better = [c[0] for c in crit if c[1] < c[2]]
-            worse = [c[0] for c in crit if c[1] > c[2]]
-            P.append("")
-            P.append("**The adopted target is not the one that flatters "
-                     "the model.** Against the rejected alternative it is "
-                     "better on %s (%s) and worse on %s (%s). Selecting a "
-                     "target by how well the model predicts it is the "
-                     "circularity this analysis rejects elsewhere, so the "
-                     "target was fixed on provenance — Li 2022 is the same "
-                     "cohort and method as the PFOS and PFHxS targets — "
-                     "before any score was looked at. On the two criteria "
-                     "that bound a risk assessment, the worst case and the "
-                     "interval, the adopted target is the conservative "
-                     "choice.\n"
-                     % (" and ".join(better) or "nothing",
-                        "; ".join("%.2f× against %.2f×" % (c[1], c[2])
-                                  if "interval" not in c[0] else
-                                  "×/÷ %.1f against ×/÷ %.1f" % (c[1], c[2])
-                                  for c in crit if c[0] in better) or "—",
-                        " and ".join(worse) or "nothing",
-                        "; ".join("%.2f× against %.2f×" % (c[1], c[2])
-                                  if "interval" not in c[0] else
-                                  "×/÷ %.1f against ×/÷ %.1f" % (c[1], c[2])
-                                  for c in crit if c[0] in worse) or "—"))
+                    "**" if "adopted" in lab else "", fold(pred, th_d), why))
+    P += ["",
+          "**The adopted target is not the one that flatters the model.** "
+          "Nilsson's longer value would make the miss %.2f× instead of "
+          "%.2f×. The target was fixed on provenance before any score was "
+          "looked at — Li 2022 is the same cohort and method as the PFOS "
+          "and PFHxS targets — and selecting it by fit would be the "
+          "circularity this analysis rejects elsewhere.\n"
+          % (fold(pred, CAND[2][1]), fold(pred, CAND[1][1])),
+          "The miss is large against all three, which is the honest "
+          "reading: it is dominated by PFHpS's binding constant, not by "
+          "the choice of target. See *The held-out compound*.\n"]
     print("PFHPS_TARGET_TABLE.md  %d lines"
           % write("PFHPS_TARGET_TABLE.md", P))
     return 0

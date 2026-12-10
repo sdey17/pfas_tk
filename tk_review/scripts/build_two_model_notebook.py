@@ -299,10 +299,36 @@ CLEAR = r'''# ---- renal clearance: what the kidney actually removed -----------
 # total clearance minus the measured faecal clearance: a RESIDUAL, meaning
 # everything not accounted for by faeces. It is an UPPER BOUND on renal
 # clearance, so every T derived from it is an upper bound too.
-_rt = pd.read_csv(datafile("abraham2024_clearance_routes.csv"))
-URINARY_SHARE = dict(zip(_rt["chemical"],
-                         _rt["cl_urinary_mL_min"] / _rt["cl_total_mL_min"]))
-MEASURED_IN_URINE = set()        # deliberately empty: see the note above
+#
+# TWO OF THE SHARES ARE NOW MEASURED RATHER THAN BOUNDED. Andersson 2025
+# (Environ Res 285:122487) sampled serum, urine AND faeces in 147 Ronneby
+# residents and measured both routes directly, which is exactly what
+# Abraham could not do. Their medians give PFOA 26 ng/d urinary against
+# 15 faecal, and linear PFOS 91 against 364 -- shares of 0.634 and 0.200.
+# Both sit below the Abraham-style bound, as a measurement must; PFOS had
+# no route datum at all and was silently defaulting to 1.0, five-fold
+# high.
+#
+# THE MIXTURE IS DELIBERATE AND IT IS A COMPROMISE. The adopted vector now
+# carries two cohorts and two methods: Andersson's direct measurement for
+# PFOA and PFOS, Abraham's residual bound for the rest. That is the kind
+# of silent blend this project otherwise refuses, so it is not silent --
+# every row of route_split_adopted.csv names its study and says whether
+# the number is MEASURED or a RESIDUAL upper bound, and the report prices
+# the alternatives (all-Abraham, and the naive s=1) side by side. Adopting
+# it improves the median fold error and worsens the tail; it was taken
+# because a measurement beats a bound even when the score does not
+# improve, not because it scores better.
+_rt = pd.read_csv(datafile("route_split_adopted.csv"))
+URINARY_SHARE = dict(zip(_rt["chemical"], _rt["urinary_share"]))
+ROUTE_BASIS = dict(zip(_rt["chemical"], _rt["basis"]))
+MEASURED_IN_URINE = {c for c, b in ROUTE_BASIS.items()
+                     if b.startswith("MEASURED")}
+print("ROUTE SPLIT, urinary share of total clearance:")
+for _c in _rt["chemical"]:
+    print("  %-7s %.4f  %s" % (_c, URINARY_SHARE[_c],
+                               ROUTE_BASIS[_c].split(".")[0]))
+print("  compounds with no route datum default to 1.0 (an upper bound)")
 
 
 # TOTAL CLEARANCE. OEHHA's selected values where the PHG reaches, our own
@@ -522,7 +548,24 @@ def fu_ryu(chem):
     return HUM.loc[chem, "fu_ryu"]
 
 
-FIT = [c for c in CS if c in LOGK]
+# HELD-OUT COMPOUNDS. PFHpS is no longer fitted. It is the one compound
+# whose published half-lives disagree enough that its own fold error says
+# little about the model (Xu 2020's 1.46 y against Nilsson 2022a's 7.4 y
+# is a 5.1x spread; the adopted Li 2022 value of 4.55 y sits between), and
+# a compound that cannot be scored reliably should not also be pulling
+# T-hat for everyone else. Holding it out converts that liability into the
+# only genuine out-of-sample test the set can offer: T-hat is fitted on
+# the other eight and PFHpS is predicted, never having been seen.
+#
+# This costs something and the cost is reported rather than hidden. The
+# fit drops to eight compounds, so every leave-one-out score is computed
+# on a smaller set, and PFHpS's prediction carries the full uncertainty of
+# its own disputed target -- a miss could be the model's or the target's.
+# The target-sensitivity cell reports the prediction against each of the
+# three candidate half-lives for exactly that reason.
+VALIDATION = [c for c in CS if c in LOGK
+              and bool(PHG.loc[c, "held_out"])]
+FIT = [c for c in CS if c in LOGK and c not in VALIDATION]
 
 # Every MEASURED-f_u model runs on one compound fewer than the fit, and on a
 # different seven depending on the source. Keeping the sets separate is
@@ -1562,12 +1605,19 @@ for _m, _d, _t, _w in sorted(_rows):
 print()
 print("   THE HEADLINE SURVIVES EVERY DELETION: median %.2fx-%.2fx, worst"
       % (min(r[0] for r in _rows), max(r[0] for r in _rows)))
-print("   %.2fx-%.2fx. PFHpS, the weak target, is NOT carrying the result"
+print("   %.2fx-%.2fx, so no single compound is carrying the result."
       % (min(r[3] for r in _rows), max(r[3] for r in _rows)))
-print("   (drop it and the median is %.2fx). PFNA moves T-hat most, +%.0f%%,"
-      % ([r[0] for r in _rows if r[1] == "PFHpS"][0],
-         100 * (gmean(T[c] for c in FIT if c != "PFNA") / That - 1)))
-print("   because it is the one compound with a route split AND the lowest T.")
+# Which compound moves T-hat most is computed, not named: it changed once
+# already when the fitted set changed, and a hand-typed name goes stale
+# silently. PFHpS used to be discussed here as the weak target that was
+# not carrying the fit; it is now held out entirely, so it cannot.
+_mv = max(FIT, key=lambda c: abs(math.log(gmean(T[x] for x in FIT if x != c)
+                                          / That)))
+print("   %s moves T-hat most, %+.0f%%, because its T_i is the most extreme"
+      % (_mv, 100 * (gmean(T[c] for c in FIT if c != _mv) / That - 1)))
+print("   in the set (%.5f against the fitted %.5f)." % (T[_mv], That))
+print("   %s is held out for validation and is absent from this table."
+      % ", ".join(VALIDATION))
 print()
 
 sd_pred = sig * math.sqrt(1.0 + 1.0 / nF)

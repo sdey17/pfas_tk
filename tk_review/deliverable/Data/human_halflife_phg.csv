@@ -1,9 +1,9 @@
-chemical,t_half_y,t_half_d,ci_low_y,ci_high_y,n_subjects,study,oehha_selected,target_weak
-PFBA,0.0082,3.0,0.0049,0.0115,9,Chang 2008 PFBA workers,False,False
-PFBS,0.12,43.8,0.1,0.15,17,Xu 2020 Arvidsjaur airport,False,False
-PFHpA,0.17,62.1,0.14,0.22,17,Xu 2020 Arvidsjaur airport,False,False
-PFHxS,5.39,1968.7,5.28,5.51,5757,Batzella 2024 Veneto,False,False
-PFOA,2.7,986.2,2.5,2.9,455,Li 2017e / Li 2018c,True,False
-PFOS,3.4,1241.8,,,106,Li 2018c,True,False
-PFNA,3.52,1285.7,,,68,Yu 2021 New Jersey,False,False
-PFHpS,4.55,1661.9,4.14,5.06,114,Li 2022 Ronneby,False,True
+chemical,t_half_y,t_half_d,ci_low_y,ci_high_y,n_subjects,study,oehha_selected,target_weak,held_out
+PFBA,0.0082,3.0,0.0049,0.0115,9,Chang 2008 PFBA workers,False,False,False
+PFBS,0.12,43.8,0.1,0.15,17,Xu 2020 Arvidsjaur airport,False,False,False
+PFHpA,0.17,62.1,0.14,0.22,17,Xu 2020 Arvidsjaur airport,False,False,False
+PFHxS,5.39,1968.7,5.28,5.51,5757,Batzella 2024 Veneto,False,False,False
+PFOA,2.7,986.2,2.5,2.9,455,Li 2017e / Li 2018c,True,False,False
+PFOS,3.4,1241.8,,,106,Li 2018c,True,False,False
+PFNA,3.52,1285.7,,,68,Yu 2021 New Jersey,False,False,False
+PFHpS,4.55,1661.9,4.14,5.06,114,Li 2022 Ronneby,False,True,True

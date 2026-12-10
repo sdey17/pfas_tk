@@ -732,6 +732,14 @@ Allendorf graft for PFBA.
                 _p = (g["LN2"] * _vd10(c)
                       / (_f(c) * g["GFR_HUMAN"] * _Tl))
                 _R[_s]["rows"][c] = (_p, g["fold"](_p, PHG.loc[c, "t_half_d"]))
+            # Held-out compounds get an out-of-sample row from the T-hat
+            # the pool fitted; they never enter _Ti or That.
+            for _v in g["VALIDATION"]:
+                if _v in _K10[_s] and _v not in _R[_s]["rows"]:
+                    _pv = (g["LN2"] * _vd10(_v)
+                           / (_f(_v) * g["GFR_HUMAN"] * _R[_s]["That"]))
+                    _R[_s]["rows"][_v] = (
+                        _pv, g["fold"](_pv, PHG.loc[_v, "t_half_d"]))
         return _R
 
     w("\n## Table S10. The same model on three binding sources, per compound\n")

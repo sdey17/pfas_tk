@@ -98,6 +98,25 @@ def main():
             f[c] = fold(10 ** pr, t_half(c))
         return f
 
+    # PFHpS is HELD OUT, so it is no longer a key in the per-compound
+    # dicts score() returns -- those run over FIT. Its fold error is what
+    # this whole file is about, so it is computed here as a genuine
+    # out-of-sample prediction: every model is fitted on FIT and asked
+    # for PFHpS, under whichever candidate log K is in force.
+    VAL = g["VALIDATION"][0]
+
+    def oos(ds, two=False):
+        p = list(FIT)
+        if two:
+            bk = _mlr([[d(x) for d in ds] for x in p], [_lk(x) for x in p])
+            kh = bk[0] + sum(b * d(VAL) for b, d in zip(bk[1:], ds))
+            bt = _mlr([[_lk(x)] for x in p], [_lt(x) for x in p])
+            pr = bt[0] + bt[1] * kh
+        else:
+            b = _mlr([[d(x) for d in ds] for x in p], [_lt(x) for x in p])
+            pr = b[0] + sum(bi * d(VAL) for bi, d in zip(b[1:], ds))
+        return fold(10 ** pr, t_half(VAL))
+
     def score():
         s = {"M1": {c: fold(fitted_T_model(c, fu_binding, FIT), t_half(c))
                     for c in FIT},
@@ -115,6 +134,15 @@ def main():
         s["QK4"] = loo([_lk, _nC, _SG])
         s["QS3"] = loo([_nC], True)
         s["QS4"] = loo([_nC, _SG], True)
+        _a, _S = fit_FR_S(FIT, fu_binding)
+        s["_oos"] = {
+            "M1": fold(fitted_T_model(VAL, fu_binding, FIT), t_half(VAL)),
+            "M2": fold(fitted_T_model(VAL, fu_measured, FIT_M), t_half(VAL)),
+            "M3": fold(LN2 * vd(VAL) / (fu_binding(VAL) * GFR * _a + _S),
+                       t_half(VAL)),
+            "QK1": oos([_lk]), "QK2": oos([_lk, _SG]),
+            "QK3": oos([_lk, _nC]), "QK4": oos([_lk, _nC, _SG]),
+            "QS3": oos([_nC], True), "QS4": oos([_nC, _SG], True)}
         return s
 
     fisch = dict(g["LOGK_ALL"])
@@ -172,7 +200,7 @@ def main():
         rows.append({"candidate": lab.replace("**", ""), "kind": kind,
                      "logK_PFHpS": round(val, 3),
                      "fu_PFHpS": "%.3e" % fu_binding("PFHpS"),
-                     **{m: round(s[m].get("PFHpS", float("nan")), 2)
+                     **{m: round(s["_oos"].get(m, float("nan")), 2)
                         for m in MODELS},
                      "QK_median": round(median(sorted(
                          median(sorted(s[m].values()))
@@ -320,8 +348,8 @@ def main():
         wa, wb = max(A[m], key=A[m].get), max(B[m], key=B[m].get)
         w("| %s | %.1f\u00d7 | **%.1f\u00d7** | %.1f\u00d7 | %.1f\u00d7 | "
           "%.1f\u00d7 (%s) | %.1f\u00d7 (%s) |"
-          % (m, A[m].get("PFHpS", float("nan")),
-             B[m].get("PFHpS", float("nan")),
+          % (m, A["_oos"].get(m, float("nan")),
+             B["_oos"].get(m, float("nan")),
              median(sorted(A[m].values())), median(sorted(B[m].values())),
              max(A[m].values()), wa, max(B[m].values()), wb))
     w("")
@@ -343,7 +371,7 @@ def main():
       "not. That is an argument for the mechanistic chain that no fold "
       "error in the ladder makes.\n"
       % (median(sorted(A["M1"].values())), median(sorted(B["M1"].values())),
-         A["M1"]["PFHpS"], B["M1"]["PFHpS"], 10 ** (base - CONS),
+         A["_oos"]["M1"], B["_oos"]["M1"], 10 ** (base - CONS),
          10 ** (base - CONS)))
     w("**M2 is unchanged at %.1f\u00d7, exactly as it must be**, since it "
       "reads Argoul's measured $f_u$ and never touches a binding constant. "
@@ -375,8 +403,8 @@ def main():
       "wider of the two intervals, and a direct re-measurement of PFHpS "
       "albumin binding at sub-saturating loading is the single highest-value "
       "experiment this analysis points to.\n"
-      % (10 ** (base - CONS), A["M1"]["PFHpS"], B["M1"]["PFHpS"],
-         A["QK1"]["PFHpS"], B["QK1"]["PFHpS"],
+      % (10 ** (base - CONS), A["_oos"]["M1"], B["_oos"]["M1"],
+         A["_oos"]["QK1"], B["_oos"]["QK1"],
          min(median(sorted(A["M1"].values())),
              median(sorted(B["M1"].values()))),
          max(median(sorted(A["M1"].values())),

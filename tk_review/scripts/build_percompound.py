@@ -16,6 +16,7 @@ retyped.
 
 Run from tk_review/ :  python3 -I scripts/build_percompound.py
 """
+import math
 import pathlib
 import sys
 
@@ -136,37 +137,85 @@ def main():
         w("| %s | %s | %.1f× | %.1f× |"
           % (m, where[m], worst_of[m], median(sorted(cell[m].values()))))
     w("")
-    usesK = ["QK1", "QK2", "QK3", "QK4", "M1", "M2", "M3"]
-    noK = ["QS1", "QS2"]
-    w("**And the pattern in that column is the most useful result in this "
-      "section.** Split the models by whether they use a measured $\\log K$ "
-      "at all:\n")
-    w("| | uses measured $\\log K$ | PFHpS fold |")
+    # PFHpS is HELD OUT now, so its fold error is no longer in SCORES --
+    # SCORES holds leave-one-out folds over the fitted set only. The
+    # argument this block makes is about PFHpS, and it is worth more out
+    # of sample than it was in, so the predictions are built here: each
+    # model is fitted on FIT and asked for PFHpS, which it has never
+    # seen. Only the models reconstructible in one line are shown; the
+    # point needs the contrast, not the full ladder.
+    VAL = g["VALIDATION"][0]
+    HUM, LOGK = g["HUM"], g["LOGK"]
+    t_half, fu_binding, fold = g["t_half"], g["fu_binding"], g["fold"]
+
+    def _ols1(xs, ys):
+        n = len(xs); mx = sum(xs) / n; my = sum(ys) / n
+        sxx = sum((x - mx) ** 2 for x in xs)
+        bb = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
+        return bb, my - bb * mx
+
+    def _pred1(descr):
+        bb, aa = _ols1([descr(c) for c in FIT],
+                       [math.log10(t_half(c)) for c in FIT])
+        return 10 ** (aa + bb * descr(VAL))
+
+    def _pred2(d1, d2):
+        """Two-predictor OLS by Cramer's rule -- no numpy needed."""
+        X = [(d1(c), d2(c)) for c in FIT]
+        Y = [math.log10(t_half(c)) for c in FIT]
+        n = len(X)
+        m1 = sum(x[0] for x in X) / n; m2 = sum(x[1] for x in X) / n
+        my = sum(Y) / n
+        s11 = sum((x[0] - m1) ** 2 for x in X)
+        s22 = sum((x[1] - m2) ** 2 for x in X)
+        s12 = sum((x[0] - m1) * (x[1] - m2) for x in X)
+        y1 = sum((x[0] - m1) * (y - my) for x, y in zip(X, Y))
+        y2 = sum((x[1] - m2) * (y - my) for x, y in zip(X, Y))
+        det = s11 * s22 - s12 * s12
+        b1 = (y1 * s22 - y2 * s12) / det
+        b2 = (y2 * s11 - y1 * s12) / det
+        a0 = my - b1 * m1 - b2 * m2
+        return 10 ** (a0 + b1 * d1(VAL) + b2 * d2(VAL))
+
+    _nc = lambda c: HUM.loc[c, "n_carbons"]
+    _su = lambda c: 1.0 if c.endswith("S") else 0.0
+    OOS = {"QK1 — measured $\\log K$": (fold(_pred1(lambda c: LOGK[c]),
+                                            t_half(VAL)), "yes"),
+           "M1 — the mechanistic chain": (
+               fold(g["fitted_T_model"](VAL, fu_binding, FIT), t_half(VAL)),
+               "yes"),
+           "QS1 — chain length": (fold(_pred1(_nc), t_half(VAL)), "no"),
+           "QS2 — chain + head group": (fold(_pred2(_nc, _su),
+                                             t_half(VAL)), "no")}
+    w("**And the pattern there is the most useful result in this "
+      "section.** %s is held out, so it can be predicted by each model "
+      "having never been seen. Split them by whether they read a "
+      "measured $\\log K$:\n" % VAL)
+    w("| model | uses measured $\\log K$ | %s fold, out of sample |" % VAL)
     w("|---|---|---|")
-    for m in usesK:
-        w("| %s | yes | %.1f\u00d7 |" % (m, cell[m]["PFHpS"]))
-    for m in noK:
-        w("| %s | no (structure only) | %.1f\u00d7 |" % (m, cell[m]["PFHpS"]))
+    for k, (fv, uses) in sorted(OOS.items(), key=lambda kv: -kv[1][0]):
+        w("| %s | %s | %.1f\u00d7 |" % (k, uses, fv))
     w("")
-    w("**Every model that reads a binding constant misses PFHpS by "
-      "%.1f\u2013%.1f\u00d7. One model gets it to %.1f\u00d7: QS2, chain "
-      "length plus a sulfonate indicator, which never touches a binding "
-      "constant.** PFHpS is not an extreme of the range \u2014 it is a C7 "
-      "sulfonate in the middle \u2014 so this is not a fit failing at its "
-      "edge. It is consistent with a bad input: Fischer's PFHpS $\\log K$ is "
-      "the anomaly flagged earlier in this report, and the per-compound "
-      "table is where that anomaly shows up as an error rather than a "
-      "footnote.\n"
-      % (min(cell[m]["PFHpS"] for m in usesK),
-         max(cell[m]["PFHpS"] for m in usesK), cell["QS2"]["PFHpS"]))
-    w("**Be careful how far that is pushed.** QS1 uses no binding constant "
-      "either and still misses PFHpS by %.1f\u00d7, so the evidence is one "
-      "model, not a family, and what QS2 adds is the head-group term rather "
-      "than the absence of binding. The honest reading is that PFHpS is "
-      "predictable from *being a sulfonate of that length* and is not "
-      "predictable from the binding constant we have for it \u2014 which "
-      "points at the constant, without convicting it.\n"
-      % cell["QS1"]["PFHpS"])
+    _k = [v[0] for v in OOS.values() if v[1] == "yes"]
+    _s = [v[0] for v in OOS.values() if v[1] == "no"]
+    w("**Both models that read a binding constant miss %s by "
+      "%.1f\u2013%.1f\u00d7. The two that never touch one miss by "
+      "%.1f\u2013%.1f\u00d7.** %s is not an extreme of the range \u2014 "
+      "it is a C7 sulfonate in the middle \u2014 so this is not a fit "
+      "failing at its edge. It is consistent with a bad input: Fischer's "
+      "%s $\\log K$ is the anomaly flagged earlier in this report, and "
+      "the held-out prediction is where that anomaly shows up as an "
+      "error rather than a footnote.\n"
+      % (VAL, min(_k), max(_k), min(_s), max(_s), VAL, VAL))
+    w("**Be careful how far that is pushed.** Four models is not a "
+      "family, the two structure-only ones differ from each other by "
+      "%.1f\u00d7, and a single held-out compound cannot separate a bad "
+      "binding constant from a model that is simply wrong about "
+      "sulfonates. The honest reading is that %s is predictable from "
+      "*being a sulfonate of that length* and is not predictable from "
+      "the binding constant we have for it \u2014 which points at the "
+      "constant, without convicting it.\n"
+      % (max(_s) / min(_s), VAL))
     w("**The structure-only models break somewhere else entirely: PFBA.** "
       "QS1 %.0f\u00d7 and QS3 %.0f\u00d7 on a compound whose half-life is "
       "3 days against PFHxS's 1969. That *is* a fit failing at its edge, and "

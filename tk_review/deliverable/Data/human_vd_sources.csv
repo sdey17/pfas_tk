@@ -17,3 +17,5 @@ PFNA,200,ATSDR 2021,ASSUMED equal to PFOA
 PFBA,485,EPA IRIS 2022,monkey Vd (Chang 2008) ADOPTED for humans; IRIS Table 3-2 lists the human value as NV
 PFBS,250,EPA 2021,cynomolgus macaque Vd 0.25 L/kg (Olsen 2009); no human value in the EPA table
 PFHpA,170,Thompson 2010 via Zhang 2013,CALIBRATED for PFOA against assumed drinking-water intake; carried to other PFCAs
+PFOA,74,Andersson 2025,"DERIVED from measured route elimination and k (their Eq 9); n=36; P10-P90 48-176"
+PFOS,93,Andersson 2025,"DERIVED from measured route elimination and k (their Eq 9); n=40; P10-P90 52-192"

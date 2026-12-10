@@ -1,0 +1,6 @@
+chemical,urinary_share,source,basis
+PFOA,0.6341,Andersson 2025 Environ Res 285:122487,"MEASURED. Median daily elimination 26 ng/d urine vs 15 ng/d faeces in 147 Ronneby residents; share = 26/(26+15)"
+PFOS,0.2000,Andersson 2025 Environ Res 285:122487,"MEASURED (linear PFOS). 91 ng/d urine vs 364 ng/d faeces; share = 91/(91+364)"
+PFNA,0.4211,Abraham 2024,"RESIDUAL upper bound. Urinary not detected; computed as (total - faecal)/total"
+PFDA,0.3929,Abraham 2024,"RESIDUAL upper bound, as PFNA"
+PFDoDA,0.3966,Abraham 2024,"RESIDUAL upper bound, as PFNA"

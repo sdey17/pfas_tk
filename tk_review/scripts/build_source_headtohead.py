@@ -52,6 +52,15 @@ def main():
                 Tl = gmean(Ti[x] for x in pool if x != c)
                 p = LN2 * vd(c) / (f(c) * GFR * Tl)
                 R[s]["rows"][c] = (f(c), p, fold(p, th(c)), p / th(c))
+            # The held-out compound is not in the pool, so it does not
+            # enter Ti or T-hat. It still gets a row, as a genuine
+            # out-of-sample prediction from the T-hat the pool fitted --
+            # which is what the PFHpS comparison below now reports.
+            for v in g["VALIDATION"]:
+                if v in K[s] and v not in R[s]["rows"]:
+                    pv = LN2 * vd(v) / (f(v) * GFR * That)
+                    R[s]["rows"][v] = (f(v), pv, fold(pv, th(v)),
+                                       pv / th(v))
         return R
 
     L, rec = [], []
