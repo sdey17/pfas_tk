@@ -385,19 +385,34 @@ def main():
         w("| | | | **spread** | **%.3f — %s** |"
           % (sp, "passes" if sp < 0.25 else "fails"))
         w("\n%s\n" % note)
-    w("\n**Sensitivity to the PFHpS target.** The adopted value is Li 2022's "
-      "4.55 y; the alternative is 7.40 y. The adopted choice is the one that "
-      "scores WORSE, which is the point — the target was fixed on provenance "
-      "before the score was examined.\n")
-    w("| PFHpS target | $\\hat T$ | M1 median | M1 worst | 95% interval |")
-    w("|---|---|---|---|---|")
-    w("| **Li 2022, 4.55 y (adopted)** | 0.1589 | 1.30× | 4.29× | ×/÷ 7.5 |")
-    w("| Nilsson 2022, 7.40 y | 0.1496 | 1.29× | 3.60× | ×/÷ 5.8 |")
-    w("| all four Ronneby from Li 2022 | 0.1689 | 1.25× | 4.01× | ×/÷ 7.1 |")
-    w("\nThe third row is the logical end of the consistency argument and is "
-      "**not** adopted, because it would override two OEHHA-selected values. "
-      "It is shown because it demonstrates that the choice of Li vintage does "
-      "not matter: the mechanistic median is 1.25–1.30× under all three.\n")
+    # THIS TABLE WAS HAND-TYPED AND WENT STALE. It carried T-hat = 0.1589,
+    # 0.1496 and 0.1689 -- values from a fit three changes ago -- inside a
+    # file whose docstring promises every value is read from the notebook.
+    # No gate caught it, because the gate scans hand-written body text and
+    # this sat in generated output. It is computed now.
+    _V = g["VALIDATION"]
+    if _V:
+        _v = _V[0]
+        _pv = (g["LN2"] * g["vd"](_v)
+               / (g["fu_binding"](_v) * g["GFR_HUMAN"] * g["That"]))
+        w("\n**Sensitivity to the %s target.** %s is held out of the fit, "
+          "so no choice of target moves $\\hat T$ (%.4f), the median, the "
+          "worst case or the interval. What the candidates price is the "
+          "out-of-sample prediction, which is %.0f d = %.1f y under all of "
+          "them because it does not use the target.\n"
+          % (_v, _v, g["That"], _pv, _pv / 365.25))
+        w("| %s target | fold error of the held-out prediction |" % _v)
+        w("|---|---|")
+        for _lab, _y in (("Xu 2020, 1.46 y", 1.46),
+                         ("**Li 2022, 4.55 y (adopted)**", 4.55),
+                         ("Nilsson 2022, 7.40 y", 7.40)):
+            w("| %s | %.2f× |" % (_lab, g["fold"](_pv, _y * 365.25)))
+        w("\nThe adopted value is not the one that flatters the model: "
+          "Nilsson's longer target would make the miss %.2f× instead of "
+          "%.2f×. The target was fixed on provenance — Li 2022 is the same "
+          "cohort and method as the PFOS and PFHxS targets — before any "
+          "score was examined.\n"
+          % (g["fold"](_pv, 7.40 * 365.25), g["fold"](_pv, 4.55 * 365.25)))
     w("\n**What the target choice moves, and what it does not.** The "
       "mechanistic median is 1.3× under every variant. The regression "
       "comparison is not invariant: the chain-length-to-binding advantage is "
@@ -481,11 +496,14 @@ def main():
       "the obvious construction. It was tested against **both** published "
       "measured series and rejected for both. The notebook cell *Should a "
       "measured $f_u$ be the primary input?* reproduces all of this.\n")
-    w("Neither series covers the fitted set: Ryu has no PFHpS, Argoul "
-      "excludes PFBA for chromatographic contamination. Each reaches seven "
-      "of the fitted set; their union reaches all of it. They are never "
-      "combined, because a spliced series has no single provenance and the "
-      "admission test could not be applied to it.\n")
+    _gapR = ", ".join(sorted(set(g["FIT"]) - set(g["FIT_RYU"]))) or "nothing"
+    _gapA = ", ".join(sorted(set(g["FIT"]) - set(g["FIT_M"]))) or "nothing"
+    _nR, _nA = len(g["FIT_RYU"]), len(g["FIT_M"])
+    w("Neither series covers the fitted set: Ryu has no %s, Argoul has no "
+      "%s. They reach %d and %d of the %d fitted compounds; their union "
+      "reaches all of it. They are never combined, because a spliced "
+      "series has no single provenance and the admission test could not "
+      "be applied to it.\n" % (_gapR, _gapA, _nR, _nA, len(g["FIT"])))
 
     w("\n**Fitting — within each pair the input is the only thing that "
       "changes.**\n")

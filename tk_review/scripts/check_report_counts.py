@@ -109,6 +109,60 @@ def main():
                             "%.4f: %s"
                             % (m.group(1), That, ln.strip()[:90])))
 
+    # ---- 3. a stale value in a column headed $\\hat T$ ------------------
+    # The SI shipped a hand-typed sensitivity table carrying 0.1589,
+    # 0.1496 and 0.1689 -- a fit three changes old -- inside a generator
+    # whose docstring promises every value comes from the notebook.
+    # Checks 1 and 2 could not see it: they skip generated blocks, they
+    # never read the SI, and the numbers sat in table cells rather than
+    # after "\\hat T =". This check reads EVERY document including the SI,
+    # generated blocks included, finds tables with a $\\hat T$ column, and
+    # requires that column to hold the current value.
+    allfiles = list(REPORTS) + [HERE.parent / "report" / "PAPER_ALBUMIN_SI.md"]
+    for rp in allfiles:
+        if not rp.exists():
+            continue
+        col = None
+        for i, ln in enumerate(rp.read_text().split("\n"), 1):
+            if not ln.lstrip().startswith("|"):
+                col = None
+                continue
+            cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+            if any("\\hat T" in c for c in cells):
+                col = next(k for k, c in enumerate(cells) if "\\hat T" in c)
+                continue
+            if col is None or col >= len(cells):
+                continue
+            m = re.fullmatch(r"\**(\d\.\d{3,5})\**", cells[col])
+            if not m:
+                continue
+            # A $\hat T$ column legitimately holds other values: these
+            # tables exist to price alternatives (a measured f_u on seven
+            # compounds really does fit a different T-hat). Only the row
+            # that claims to BE the adopted configuration must match.
+            if (not re.search(r"(?i)adopted|used here|\bcurrent\b",
+                              cells[0])
+                    or re.search(r"(?i)rescal|×\s*\d|flat", cells[0])):
+                continue
+            q = float(m.group(1))
+            if abs(q - That) > 0.0006:
+                bad.append((rp.name, i, "a $\\hat T$ column holds %s but "
+                            "the fit gives %.4f: %s"
+                            % (m.group(1), That, ln.strip()[:80])))
+
+    # ---- 4. claiming there is no held-out compound while one is held out --
+    VAL = g.get("VALIDATION") or []
+    if VAL:
+        for rp in allfiles:
+            if not rp.exists():
+                continue
+            for i, ln in enumerate(rp.read_text().split("\n"), 1):
+                if re.search(r"(?i)is no held[- ]out compound|"
+                             r"no genuinely held[- ]out", ln):
+                    bad.append((rp.name, i, "says there is no held-out "
+                                "compound, but %s is held out: %s"
+                                % (", ".join(VAL), ln.strip()[:70])))
+
     print("=" * 78)
     print("REPORT CONSISTENCY: the prose against the fit")
     print("=" * 78)
@@ -116,9 +170,12 @@ def main():
     print("  $\\hat T$  : %.4f" % That)
     print()
     if not bad:
-        print("  OK    no stale compound count and no stale \\hat T in "
-              "the %d lines of hand-written body across %d documents"
-              % (sum(1 for _, _, ln in lines if ln.strip()), len(REPORTS)))
+        print("  OK    no stale compound count, no stale \\hat T, no stale "
+              "$\\hat T$ table column and no held-out contradiction, over "
+              "%d lines of hand-written body plus every table in %d "
+              "documents"
+              % (sum(1 for _, _, ln in lines if ln.strip()),
+                 len(REPORTS) + 1))
         return 0
     for fn, i, msg in sorted(set(bad)):
         print("  FAIL  %s:%d: %s" % (fn, i, msg))

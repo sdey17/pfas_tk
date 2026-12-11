@@ -157,15 +157,15 @@ Li et al. 2022 is **now the source of the PFHpS target**, adopted on consistency
 **Fails**, driven entirely by PFOA. Cannot move a target, but corroborates PFHxS at 1.04× — and PFHxS is the target whose source fails the graft test as a donor.
 
 
-**Sensitivity to the PFHpS target.** The adopted value is Li 2022's 4.55 y; the alternative is 7.40 y. The adopted choice is the one that scores WORSE, which is the point — the target was fixed on provenance before the score was examined.
+**Sensitivity to the PFHpS target.** PFHpS is held out of the fit, so no choice of target moves $\hat T$ (0.1095), the median, the worst case or the interval. What the candidates price is the out-of-sample prediction, which is 8632 d = 23.6 y under all of them because it does not use the target.
 
-| PFHpS target | $\hat T$ | M1 median | M1 worst | 95% interval |
-|---|---|---|---|---|
-| **Li 2022, 4.55 y (adopted)** | 0.1589 | 1.30× | 4.29× | ×/÷ 7.5 |
-| Nilsson 2022, 7.40 y | 0.1496 | 1.29× | 3.60× | ×/÷ 5.8 |
-| all four Ronneby from Li 2022 | 0.1689 | 1.25× | 4.01× | ×/÷ 7.1 |
+| PFHpS target | fold error of the held-out prediction |
+|---|---|
+| Xu 2020, 1.46 y | 16.19× |
+| **Li 2022, 4.55 y (adopted)** | 5.19× |
+| Nilsson 2022, 7.40 y | 3.19× |
 
-The third row is the logical end of the consistency argument and is **not** adopted, because it would override two OEHHA-selected values. It is shown because it demonstrates that the choice of Li vintage does not matter: the mechanistic median is 1.25–1.30× under all three.
+The adopted value is not the one that flatters the model: Nilsson's longer target would make the miss 3.19× instead of 5.19×. The target was fixed on provenance — Li 2022 is the same cohort and method as the PFOS and PFHxS targets — before any score was examined.
 
 
 **What the target choice moves, and what it does not.** The mechanistic median is 1.3× under every variant. The regression comparison is not invariant: the chain-length-to-binding advantage is 1.8-fold under the adopted target and 3.2-fold under the alternative. A reader who prefers the alternative should narrow every interval in the main text from ×/÷ 7.5 to ×/÷ 5.8.
@@ -198,7 +198,7 @@ Rat GFR is taken as 5.60× the human value per kg. Rat half-lives are sex- and s
 
 Preferring an experimentally measured unbound fraction wherever one exists, and falling back on the binding-derived value elsewhere, is the obvious construction. It was tested against **both** published measured series and rejected for both. The notebook cell *Should a measured $f_u$ be the primary input?* reproduces all of this.
 
-Neither series covers the fitted set: Ryu has no PFHpS, Argoul excludes PFBA for chromatographic contamination. Each reaches seven of the fitted set; their union reaches all of it. They are never combined, because a spliced series has no single provenance and the admission test could not be applied to it.
+Neither series covers the fitted set: Ryu has no PFPeS, Argoul has no PFBA. They reach 7 and 7 of the 8 fitted compounds; their union reaches all of it. They are never combined, because a spliced series has no single provenance and the admission test could not be applied to it.
 
 
 **Fitting — within each pair the input is the only thing that changes.**

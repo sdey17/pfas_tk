@@ -274,10 +274,12 @@ fit, with clearance from the same fit as $k_{el}V_d$; neither is an independent
 observation of elimination, so neither is used as a target. Abraham's measured
 quantities — GFR and the urinary/faecal route split — are used.
 
-PFHpS is retained but flagged weak: its source followed subjects for a period
-we could not establish to be at least one half-life, and the resolvability
-criterion below would otherwise exclude it. Its influence is quantified in
-Results rather than assumed negligible.
+PFHpS is **held out of the fit** and used for validation. Its published
+half-lives span 5.1-fold (Xu 2020's 1.46 y against Nilsson 2022a's 7.40 y),
+so its own fold error cannot discriminate between a model that works and one
+that does not, and while it was fitted it was also pulling $\hat T$ for every
+other compound. Holding it out removes that influence and buys the only
+genuine out-of-sample test in this work. The test fails, and we report it.
 
 ### Volumes of distribution
 
@@ -675,12 +677,10 @@ PFNA moves $\hat T$ most, by +23%.
 
 
 
-Drop-one refits span a median of 1.22–1.57× and a worst case of
-3.26–5.28×. **The headline survives every deletion.** In particular, deleting
-PFHpS — the one target flagged weak — gives 1.34×, slightly *worse* than the
-full set, so the result is not carried by the weakest datum. PFNA moves $\hat
-T$ most, by +30%; it is the only compound with both a route split and the
-lowest $T_i$.
+Drop-one refits span a median of 1.22–1.69× and a worst case of
+3.63–6.19×. **The headline survives every deletion**, so no single compound
+carries the result. PFNA moves $\hat T$ most, by +23%: it carries the
+smallest $T_i$ in the set, 0.23× of $\hat T$.
 
 ### The prediction interval, and what sets it
 
@@ -707,8 +707,8 @@ The interval is ×/÷ 5.4 at $n=8$. More compounds would barely narrow it: at $n
 **More compounds would barely narrow this interval.** Going from *n* = 8 to
 *n* = 20 moves it only 7.5× → 5.6×, and most of that is the *t* quantile
 relaxing rather than the $1/n$ term shrinking. The floor is the spread in $T$
-itself, which runs from 0.16× of $\hat T$ (PFNA) to 3.58× (PFHpS) — a
-22-fold span in apparent tubular leakiness (Figure S2). **Narrowing the
+itself, which runs from 0.23× of $\hat T$ (PFNA) to 4.19× (PFHpA) — an
+18-fold span in apparent tubular leakiness (Figure S2). **Narrowing the
 interval means explaining that span, which is a transporter question, not a
 sample-size question.**
 
@@ -794,8 +794,11 @@ this analysis can supply for them.
 
 ### External validation: the search, and what it found
 
-Everything above is leave-one-out on the same <!--v:n_fit_word-->eight<!--/v--> compounds. We searched for
-a genuinely held-out compound.
+Everything above is leave-one-out on the same <!--v:n_fit_word-->eight<!--/v--> compounds. A genuinely
+held-out compound is worth more, and there are two ways to get one: find a
+new compound in the literature, or give one up from the set. We did both.
+PFHpS is held out, and its prediction is reported above. We also searched for
+a new compound.
 
 **None exists.** A PubMed and Europe PMC sweep to December 2026 found no human
 half-life published since these targets were set for any compound that has
@@ -997,7 +1000,7 @@ regardless of whether a volume exists.
 
 The variance decomposition is prescriptive. Eighty-nine per cent of the
 prediction variance is between-compound scatter in $T$, and that scatter is
-not noise: PFNA and PFHpS differ 22-fold in apparent tubular handling with
+not noise: PFNA and PFHpA differ 18-fold in apparent tubular handling with
 binding already accounted for. Candidate explanations are transporter-specific
 — OAT1/OAT3 affinity, URAT1 handling, OAT4 reabsorption — and a covariate that
 explained even half of that span would do more for prediction than tripling
@@ -1138,10 +1141,9 @@ total minus measured faecal — and every $T_i$ derived from it is an upper
 bound. Human biliary data exist for two compounds.
 
 **One target is weak and two of our own sources fail our own admission test.**
-PFHpS is flagged; the PFHxS and PFNA targets come from sources that fail the
-graft test as donors and are retained only because they are targets rather
-than being rescaled. We quantify rather than conceal this: dropping PFHpS
-changes the median from 1.29× to 1.34×.
+PFHpS is held out entirely; the PFHxS and PFNA targets come from sources
+that fail the graft test as donors and are retained only because they are
+targets rather than being rescaled.
 
 **The PFHpS target is contested, and the choice is consequential for one
 claim.** The adopted value is Li 2022's 4.55 y, chosen on source consistency
@@ -1151,9 +1153,14 @@ is 1.8-fold under the adopted target and 3.2-fold under the alternative. We
 report both throughout. A reader who prefers the alternative should narrow
 every interval from ×/÷ 7.5 to ×/÷ 5.8.
 
-**There is no held-out compound.** All validation is leave-one-out on the same
-eight, and the apparent out-of-sample hits rest on yardsticks that fail our
-admission tests. We report this rather than presenting those agreements as
+**There is one held-out compound, and the model misses it.** PFHpS was
+removed from the fit and predicted blind: 23.6 y against an observed 4.55 y,
+a 5.19× error, worse than anything inside the fit. The error is traceable to
+PFHpS's binding constant rather than to the kidney — a structure-only model
+that never reads a binding constant predicts the same compound to 1.1× — but
+we report the miss as it stands. Beyond it there is no second held-out
+compound: the remaining apparent out-of-sample hits rest on yardsticks that
+fail our admission tests, and we do not present those agreements as
 validation.
 
 **The prediction interval omits uncertainty in log $K$.** The ×/÷ 7.5
@@ -1340,6 +1347,6 @@ Each figure and its caption occupy one page.
 
 ![](../figures/paper_albumin_figS2_tspread.png)
 
-<p class="cap"><strong>Figure S2.</strong> Compound-specific $T_i$ relative to the fitted $\hat T$, with the 95% CI on $\hat T$ shaded. The 22-fold span between PFNA and PFHpS is the error floor of the method.</p>
+<p class="cap"><strong>Figure S2.</strong> Compound-specific $T_i$ relative to the fitted $\hat T$, with the 95% CI on $\hat T$ shaded. The 18-fold span between PFNA and PFHpA is the error floor of the method.</p>
 
 </div>
