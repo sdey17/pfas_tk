@@ -33,13 +33,33 @@ LOUISSE = {"PFHpA": 75, "PFOA": 96, "PFNA": 147, "PFDA": 154,
 YANG = (310.3, 37.4)       # Km uM, Vmax nmol/min/mg, pH 7.4
 LOU_PFOA = (47.0, 4.5)
 
-# Andersson 2025 Environ Int 204:109794.
-COLES = {"PFHxS": (1.06, 0.80, 1.55, 19.8, -14),
-         "PFOS": (0.33, 0.29, 0.41, 23.1, -38),
-         "PFOA": (1.37, 0.58, None, 3.6, -11)}
-CONTROL_K = {"PFHxS": 0.27, "PFOS": 0.07, "PFOA": -0.34}
-# Control-arm 12-week serum change, per cent (Andersson 2025 Fig. 5).
+# Control-arm 12-week serum change, per cent (Andersson 2025 Fig. 5);
+# the figure is not tabulated in the paper, so it stays here.
 CONTROL_SER = {"PFHxS": -6, "PFOS": -2, "PFOA": 8}
+
+
+def _coles():
+    """Andersson 2025 (Environ Int 204:109794), read from db not retyped.
+
+    Returns {compound: (half-life on treatment, lo, hi, faecal ratio,
+    per cent serum change at 12 weeks)}. The dict used to be a literal
+    here while the same numbers also shipped as a csv -- the duplication
+    that db/argoul2026_reabsorption.csv had and that this file is now
+    the last place carrying.
+    """
+    g = {}
+    for r in csv.DictReader(open(DB / "andersson2025_intervention.csv")):
+        c, e = r["compound"], r["endpoint"]
+        d = g.setdefault(c, {})
+        if e.startswith("half-life under"):
+            d["hl"] = (float(r["value"]), float(r["ci_lo"]),
+                       float(r["ci_hi"]) if r["ci_hi"] else None)
+        elif e.startswith("fecal excretion ratio"):
+            d["fe"] = float(r["value"])
+        elif e.startswith("serum change"):
+            d["ser"] = float(r["value"])
+    return {c: (d["hl"][0], d["hl"][1], d["hl"][2], d["fe"], d["ser"])
+            for c, d in g.items() if {"hl", "fe", "ser"} <= set(d)}
 
 
 def _batz(stratum):
