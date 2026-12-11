@@ -70,7 +70,7 @@ def main():
     c = VALIDATION[0]
     pred = fitted_T_model(c, fu_binding, FIT)
     obs = t_half(c)
-    L = ["## The held-out compound\n",
+    L = ["# The held-out compound\n",
          "%s is not in the fitted set. $\\hat T$ is estimated on the "
          "other %d compounds and %s is predicted having never been seen, "
          "which is the only genuine out-of-sample test this work "
@@ -111,12 +111,13 @@ def main():
           "%.2f log units lower.\n"
           % (c, LOGK[c], _sci(fu_binding(c)),
              _needed_logk(g, c, obs), LOGK[c] - _needed_logk(g, c, obs)),
-          "That is the anomaly already documented in *Is the %s miss "
-          "Fischer's binding constant?* — Fischer's %s value sits above "
-          "its own PFOS, which for a C7 sulfonate against a C8 is the "
-          "wrong way round. The held-out test does not discover a new "
-          "problem; it prices one the report already knew about, and "
-          "puts the price at %.2f×.\n" % (c, c, fold(pred, obs)),
+          "That value is itself the anomaly this analysis flags "
+          "separately: Fischer's %s sits *above* its own PFOS, and a C7 "
+          "sulfonate binding more tightly than a C8 is the wrong way "
+          "round for every other pair in the series. The held-out test "
+          "does not discover a new problem; it prices one already on "
+          "the record, and puts the price at %.2f×.\n"
+          % (c, fold(pred, obs)),
           "> **What to conclude.** The model's one out-of-sample "
           "prediction is wrong by %.2f×, against an in-fit median of "
           "%.2f×. Read honestly, that says the %.0f%% prediction "
@@ -136,7 +137,7 @@ def main():
     nC = [g["HUM"].loc[x, "n_carbons"] for x in cov]
     eff_y = YANG[1] * 1e-9 / (YANG[0] * 1e-6) * 1e6
     eff_l = LOU_PFOA[1] * 1e-9 / (LOU_PFOA[0] * 1e-6) * 1e6
-    M = ["## The transporter covariate, and why it cannot work yet\n",
+    M = ["# The transporter covariate, and why it cannot work yet\n",
          "OAT4 is the apical carrier that takes PFAS back out of the "
          "pre-urine. If anything should predict $T_i$ it is this, so it "
          "was tested properly rather than asserted.\n",
@@ -201,12 +202,14 @@ def main():
     (BUILD / "OAT4_COVARIATE.md").write_text("\n".join(M) + "\n")
 
     # ---------------- 3. colesevelam ----------------------------------
-    C = ["## An added clearance route, measured: bile-acid sequestrant\n",
-         "The lactation scenario above adds a clearance route to the "
-         "chain and asks what happens to the half-life. Andersson 2025 "
-         "did that experiment in people, with a drug instead of a baby: "
+    C = ["# An added clearance route, measured: bile-acid sequestrant\n",
+         "Adding a route to the chain and asking what happens to the "
+         "half-life is an ordinary scenario calculation — it is how "
+         "lactational transfer is usually handled. Andersson 2025 ran "
+         "that experiment in people instead of calculating it: "
          "colesevelam binds bile acids in the gut and blocks the "
-         "reabsorption of what the liver excretes.\n",
+         "reabsorption of what the liver excretes, which adds a "
+         "clearance route and nothing else.\n",
          "| | $t_{1/2}$ on treatment (y) | faecal excretion | serum at "
          "12 weeks |", "|---|---|---|---|"]
     for k in ("PFOS", "PFHxS", "PFOA"):
@@ -239,7 +242,7 @@ def main():
 
     # ---------------- 4. exposure dependence ---------------------------
     q = _batz("exposure_quartile")
-    E = ["## The target itself depends on the exposure level\n",
+    E = ["# The target itself depends on the exposure level\n",
          "Every half-life in the fitted set is a single number standing "
          "for a cohort. Batzella 2024 shows that number moves with the "
          "cohort's burden: PFOA half-life rises monotonically across "

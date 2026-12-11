@@ -1,9 +1,10 @@
 chemical,vd_mL_kg,study,provenance
-PFBA,170,Thompson 2010,PFCA class default (C8-calibrated)
-PFBS,250,EPA 2021,primate surrogate
+PFBA,170,Thompson 2010,"PFCA class default (C8-calibrated). Abraham 2024's measured human value of 132 (n=1) was adopted and then reverted: it is compound-specific but one subject, and its series sits ~2.3x below Chiu's with a non-constant offset, so mixing the two steps between scales. See 'The volume of distribution' for the priced comparison"
+PFBS,250,EPA 2021,"primate surrogate (cynomolgus macaque, Olsen 2009). Abraham 2024's 137 (n=1) was adopted and then reverted, as for PFBA"
+PFHpA,170,Thompson 2010,"calibrated for PFOA, applied to PFHpA by convention. Abraham 2024's 128 (n=1) was adopted and then reverted, as for PFBA"
+PFHpS,230,Thompson 2010,PFSA class default
 PFHxS,290,Chiu 2022,"fitted, human population"
-PFHpA,170,Thompson 2010,"calibrated for PFOA, applied to PFHpA by convention"
+PFNA,190,Chiu 2022,"fitted, human population"
 PFOA,430,Chiu 2022,"fitted, human population"
 PFOS,320,Chiu 2022,"fitted, human population"
-PFNA,190,Chiu 2022,"fitted, human population"
-PFHpS,230,Thompson 2010,PFSA class default
+PFPeS,230,Thompson 2010,PFSA class default

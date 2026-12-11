@@ -70,7 +70,7 @@ def main():
         ratios[sp] = d
     ratios["human"] = {c: m / f for c, (m, f, _) in HUMAN.items()}
 
-    L = ["## The sex difference is the species diagnostic\n",
+    L = ["# The sex difference is the species diagnostic\n",
          "The decomposition above pools over sex, and that is where the "
          "signal is. Rosato 2024 fitted population clearances for mouse, "
          "rat and cynomolgus macaque separately by sex; Batzella 2024 "
@@ -154,7 +154,7 @@ def main():
 
     # ---------------- 2. the molecular side ----------------------------
     E = _expression()
-    M = ["## Why the rat differs: the transporters are not the same set\n",
+    M = ["# Why the rat differs: the transporters are not the same set\n",
          "The sex table says the rat's difference is carrier-mediated. "
          "Thakur's proteomics says which carriers, and the answer is "
          "that human and rodent kidneys do not express the same ones.\n",

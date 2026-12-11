@@ -736,6 +736,166 @@ moves $\hat T$ and not the predictions; only the compound-to-compound pattern
 matters, and a measured faecal route exists for three compounds of eight.
 We therefore report the discrepancy and do not correct for it.
 
+### Is the fitted $T$ tubular at all?
+
+The section above treats $T$ as a tubular quantity and reports a discrepancy in its magnitude. A prior question is whether it is tubular at all. Four human datasets published since these targets were set bear on it, and none is decisive alone, so we state the competing reading as a bounded hypothesis and keep the tubular reading as primary.
+
+<!-- GENERATED:route_evidence -->
+
+The reading used throughout this report is the direct one: $T_i$ is the fraction of the filtered load that escapes reabsorption, and $\hat T = 0.1095$ says that about 89% of what the glomerulus filters is returned to the blood. That reading is retained. What follows prices a competing one, because four human datasets bear on it and none of them is decisive alone.
+
+**The competing reading.** Suppose only a share $\phi$ of total clearance is coupled to glomerular filtration and the rest leaves by the gut. The chain still fits, because $\hat T$ is whatever makes $f_u\,\mathrm{GFR}\,\hat T$ equal the total clearance; it simply is no longer a tubular quantity. The true tubular factor would be $\phi\hat T$, and at $\phi$ of a fifth that is 0.022 rather than 0.109.
+
+Each line below is reported with the bound it actually supports, not the point estimate it suggests.
+
+#### (a) Halving kidney function barely moves the half-life
+
+The chain makes $t_{1/2}$ inversely proportional to GFR at fixed $V_d$, $f_u$ and $T$. Batzella 2024 stratifies 5,769 Veneto residents by eGFR, which tests that proportionality directly.
+
+| eGFR stratum | $n$ | PFOA $t_{1/2}$ (y) |
+|---|---|---|
+| $\geq 90$ | 5129 | 2.35 (2.29, 2.42) |
+| $< 90$ | 640 | 2.44 (2.34, 2.56) |
+
+The observed ratio is 1.038. At a 20% GFR contrast the chain predicts 1.250. Reading it as a mixture, $t_{1/2}$ ratio $= 1/(1-\Delta G\,\phi)$, gives $\phi = 0.18$ at the point estimate and $\phi \leq 0.53$ at the upper confidence limit; the lower limit is consistent with no GFR coupling at all.
+
+**What it supports.** A bound, not an estimate: Batzella's own $p$ for the eGFR interaction is 0.112, and the GFR contrast between the strata is assumed rather than measured. It is evidence against $\phi = 1$, which is what the renal-only chain assumes, and nothing sharper.
+
+#### (b) Blocking every OAT barely moves the urine
+
+Probenecid inhibits the secretory OATs (1 and 3) and the reabsorptive ones (OAT4, URAT1) together. Andersson 2025's crossover trial measured urinary excretion with and without it.
+
+| | urinary excretion ratio, days 4–8 |
+|---|---|
+| PFHxS | 0.88 (0.78, 0.99) |
+| PFOS | 0.79 (0.63, 1.00) |
+| PFOA | 1.08 (0.90, 1.30) |
+
+Blocking the entire OAT system changes urinary excretion by 12–21% for the two sulfonates and not at all for PFOA. This is the human counterpart of M3's result that the fitted secretion term goes to zero.
+
+**What it supports.** That OAT-mediated secretion is a minor net contributor to urinary excretion. $n$ is 12, and the design cannot separate secretion from reabsorption — a null is also consistent with the two cancelling.
+
+#### (c) Reabsorption does not track passive permeability
+
+If the returning flux were passive diffusion, $T_i$ would fall as permeability rises. Ryu 2024b measured $P_{app}$ in MDCKII monolayers for 14 PFAS, covering 7 of the 8 fitted compounds, over a 15.1-fold span against $T_i$'s 17.9-fold — a well matched descriptor.
+
+Overall $r(\log T_i, \log P_{app}) = -0.787$: the right sign, but it survives neither control. Split by head group:
+
+| series | $P_{app}$ span | $T_i$ span |
+|---|---|---|
+| sulfonates (PFBS, PFHxS, PFOS) | 10.2× | **4.90×** |
+| carboxylates (PFBA, PFHpA, PFOA, PFNA) | 4.1× | 17.9× |
+
+PFBS and PFOS differ 10.2-fold in permeability and 80% in $T_i$. Within either homologous series the relationship is absent; the overall correlation is manufactured by the gap between the two series.
+
+**What it supports.** That whatever sets $T_i$, it is not passive membrane permeability. This is the one line here that argues the returning flux is carrier-mediated rather than that it is small.
+
+#### (d) The route split, measured rather than assumed
+
+The urinary shares used in this report come from Abraham 2024, where urinary clearance was *not detected* for the long-chain compounds, so $s_i$ is computed as total minus faecal — a residual, and therefore an upper bound. Andersson 2025 (*Environ Res* 285:122487) measured both routes directly in 147 people.
+
+| | $s_i$ here (upper bound) | Andersson, measured |
+|---|---|---|
+| PFOA | 0.634 | **0.634** |
+| PFOS | 0.200 | **0.200** |
+
+Both measurements sit below the bound, as they must. PFOS is the striking one: the model carries no route datum for it at all, so it defaults to $s = 1$, and the measurement is 5.0-fold lower. A default was doing real work.
+
+It also adjudicates a disagreement this analysis could not previously settle. Two indirect routes to the same quantity exist — the residual (total minus faecal) and a bile-flux calculation from measured bile:serum ratios — and they differ 20-fold on PFOS:
+
+| | residual (Abraham / default) | bile route (PHG) | **measured (Andersson)** |
+|---|---|---|---|
+| PFOA renal share | 63% | 34% | **63%** |
+| PFOS renal share | 20% | 5% | **20%** |
+
+The measurement lands between the two for both compounds — nearer the bile route for PFOS, nearer the residual for PFOA. The bile calculation put PFOS at 5% renal; the measured value is 20%, 4-fold higher. The qualitative claim survives intact either way: most of PFOS leaves by the gut.
+
+**What it supports.** Directly, that PFOS leaves mostly by the gut: 80% of its elimination is faecal against PFOA's 37%. Coverage is two compounds of nine, from one cohort, on spot rather than 24-hour samples — the authors flag that this may underestimate daily elimination.
+
+#### How independent are these four?
+
+Not as independent as four datasets sounds, and the convergence should be discounted accordingly.
+
+**(b) and (d) are the same cohort and the same group.** Both are Ronneby. The observational route-split study drew 147 people from the Ronneby Biomarker cohort; the intervention trial sent invitation letters to 20–45 year olds who had attended *that same cohort* or the Ronneby COVID-19 vaccination cohort, so its 12 participants are drawn from the same frame and some are likely the same people. The two papers share a first author and most of their authorship, appeared the same year, and rest on one exposure source — firefighting foam in one Swedish municipality's drinking water. They are two measurements on one population, not two populations agreeing.
+
+That leaves **two genuinely independent lines**: Batzella's Veneto cohort, which is a different country, a different exposure route and a different group, and Ryu's in vitro permeability, which is not a human study at all. Each is individually weak — one null at $p = 0.112$, one negative correlation that dies under control.
+
+So the honest summary is two weak independent lines plus one well-measured population studied twice. That is enough to say the renal-only chain's $\phi = 1$ is unlikely; it is not enough to replace $\hat T$'s tubular reading, which is why this section prices the alternative rather than adopting it.
+
+<!-- /GENERATED:route_evidence -->
+
+### What adopting the measured route split costs
+
+Two of the urinary shares are now measured rather than bounded. Because $T_i$ is linear in $s_i$, adopting them moves $\hat T$ and every prediction, so the change is priced here against the alternatives rather than asserted as an improvement.
+
+<!-- GENERATED:route_split_table -->
+
+$T_i$ is linear in $s_i$, so a measured share moves the compound's own $T_i$ and, through $\hat T$, every other compound's prediction. The swap is not a free improvement.
+
+| urinary share used | median | worst | $\hat T$ | $\sigma$ |
+|---|---|---|---|---|
+| as used: Abraham residual (upper bound) | 1.46× | 5.15× | 0.1095 | 0.2931 |
+| + Andersson PFOS 0.200 | 1.46× | 5.15× | 0.1095 | 0.2931 |
+| + Andersson PFOA 0.634 | 1.46× | 5.15× | 0.1095 | 0.2931 |
+| + Andersson both | 1.46× | 5.15× | 0.1095 | 0.2931 |
+| all-urinary $s_i = 1$ (the naive default) | 1.36× | 3.39× | 0.1579 | 0.2783 |
+
+**The measured split is a trade, not a win.** It improves the typical compound from 1.46× to 1.46× and worsens the hardest from 5.15× to 5.15×, leaving $\sigma$ — and so the prediction interval — essentially where it was (0.2931 against 0.2931). The naive $s_i = 1$ has the best tail of the three and the worst median.
+
+There is also a provenance objection to the middle rows: mixing Andersson's two measured shares with Abraham's residuals puts two cohorts and two methods in one vector, which is the kind of silent blend this project exists to catch. The honest options are all-Abraham, or Andersson for the two it covers with the bound retained elsewhere and the mixture declared.
+
+<!-- /GENERATED:route_split_table -->
+
+### An independent computation of $T$
+
+A second group has since computed the same quantity from different inputs. The comparison is the clearest available test of this paper's central methodological claim — that disagreements in this literature are about which terms were measured and which assumed.
+
+<!-- GENERATED:argoul_reconcile -->
+
+Argoul 2026 computes this report's quantity from different inputs: net tubular reabsorption as a percentage of filtration clearance, which is $1 - T$. Their values run 97.3 to 99.0% for every compound but PFHxA. Ours run 86 to 97%. The gap is large and it is entirely provenance.
+
+They use GFR = 2600 mL/kg/d (O'Flaherty 1981) against our 1997, their own $f_u$, Abraham 2024's clearances, and — for every compound where renal clearance was not reported — the assumption that renal clearance *equals* total clearance, i.e. $s_i = 1$.
+
+| | $T$ here | $T$ Argoul | ratio | product of the four input ratios |
+|---|---|---|---|---|
+| PFBS | 0.1401 | 0.0270 | 0.19 | 0.19 |
+| PFHxS | 0.1154 | 0.0250 | 0.22 | 0.22 |
+| PFOA | 0.1111 | 0.0100 | 0.09 | 0.09 |
+| PFNA | 0.0256 | 0.0150 | 0.59 | 0.59 |
+| PFOS | 0.0286 | 0.0210 | 0.73 | 0.74 |
+
+The last two columns agree to the printed precision for all five. Nothing physiological separates the two calculations: clearance, $f_u$, GFR and the urinary share account for the whole of it, and the largest single term differs by compound — clearance for PFBS, PFHxS and PFOA, the urinary share for PFNA, $f_u$ for PFOS.
+
+This is the report's thesis applied to someone else's arithmetic. Two groups using the same equation on the same compounds differ 3.6-fold in the headline quantity (geometric mean over the five), and the disagreement is about which inputs were measured and which were assumed.
+
+Note also which direction it runs. Argoul's assumption $s_i = 1$ is the same default this report carries for PFOS, and Andersson's measurement says it is 5.0-fold wrong. Correcting it would push their reabsorption fractions higher still, not lower.
+
+<!-- /GENERATED:argoul_reconcile -->
+
+### An added clearance route, measured rather than modelled
+
+If a substantial share of elimination is enterohepatic, blocking gut reabsorption should shorten the half-life, and by most for the compound with the largest faecal share. That experiment has been done in people.
+
+<!-- GENERATED:colesevelam -->
+
+Adding a route to the chain and asking what happens to the half-life is an ordinary scenario calculation — it is how lactational transfer is usually handled. Andersson 2025 ran that experiment in people instead of calculating it: colesevelam binds bile acids in the gut and blocks the reabsorption of what the liver excretes, which adds a clearance route and nothing else.
+
+| | $t_{1/2}$ on treatment (y) | faecal excretion | serum at 12 weeks |
+|---|---|---|---|
+| PFOS | 0.33 (0.29–0.41) | 23.1× | -38% |
+| PFHxS | 1.06 (0.80–1.55) | 19.8× | -14% |
+| PFOA | 1.37 (0.58–n.e.) | 3.6× | -11% |
+
+*Ratios against the control arm of the same crossover; $n$ = 12, of whom 10 completed each arm.*
+
+**PFOS responds most.** Its half-life falls from the roughly 3.4 y this report adopts to **0.33 y**, about 10-fold, and its serum fell 38% in twelve weeks against 2% in controls. PFOA barely moves.
+
+That ordering is the point, and it matches the route split independently: PFOS is the compound this report now carries as 80% faecal, and it is the compound a gut-directed drug moves most. A treatment that acts only in the lumen could not shorten a half-life that was set in the kidney.
+
+**What it does and does not license.** It is a direct human demonstration that the enterohepatic route is large and interruptible for PFOS, which supports the bounded hypothesis about $T$ rather than the tubular reading. It is not a treatment recommendation: $n$ = 12, the drug has its own effects, and nothing here speaks to benefit or harm.
+
+<!-- /GENERATED:colesevelam -->
+
 ### Forward predictions
 
 *(Figure 4, at end.)*
@@ -791,6 +951,41 @@ sulfonamides and ether acids — have binding data but belong to neither the
 PFCA nor the PFSA class, so no class volume applies and no half-life can be
 predicted. Their unbound fractions are reported (Table S2) as the quantity
 this analysis can supply for them.
+
+### The held-out compound
+
+Leave-one-out still refits on data containing the held-out compound's neighbours. One compound was therefore removed from the fit entirely and predicted blind.
+
+<!-- GENERATED:held_out -->
+
+PFHpS is not in the fitted set. $\hat T$ is estimated on the other 8 compounds and PFHpS is predicted having never been seen, which is the only genuine out-of-sample test this work contains.
+
+**It misses, by 5.19×.**
+
+| | half-life |
+|---|---|
+| predicted from $\hat T = 0.1095$ | 8632 d = **23.6 y** |
+| observed (Li 2022 Ronneby) | 1662 d = **4.55 y** |
+
+That is worse than any compound inside the fit, and reporting it is the point of holding one out. Two things are worth separating before reading it as a verdict on the model.
+
+**First, the target is the weakest in the set.** The published half-lives for PFHpS span 5.1-fold:
+
+| study | $t_{1/2}$ (y) | fold error against it | note |
+|---|---|---|---|
+| Xu 2020 | 1.46 | 16.19× | 152 d follow-up spans 0.29 of a half-life; rejected as under-powered |
+| Li 2022 Ronneby | 4.55 | 5.19× | ADOPTED; n=114, same cohort and method as the PFOS and PFHxS targets |
+| Nilsson 2022a | 7.40 | 3.19× | adequate follow-up, used in an earlier version |
+
+Against the longest published value the miss is 3.19×, against the shortest 16.19×. A compound whose literature disagrees this much cannot discriminate between a model that works and one that does not — which is exactly why it was the right one to give up from the fit, and exactly why its miss is weak evidence.
+
+**Second, the error is in the binding constant, not the kidney.** The prediction is long because PFHpS's $\log K$ of 5.49 is the highest in the set, giving $f_u = 8.45 \times 10^{-5}$, and the chain is inversely proportional to $f_u$. To land on the adopted target the model would need $\log K = 4.77$, 0.72 log units lower.
+
+That value is itself the anomaly this analysis flags separately: Fischer's PFHpS sits *above* its own PFOS, and a C7 sulfonate binding more tightly than a C8 is the wrong way round for every other pair in the series. The held-out test does not discover a new problem; it prices one already on the record, and puts the price at 5.19×.
+
+> **What to conclude.** The model's one out-of-sample prediction is wrong by 5.19×, against an in-fit median of 1.46×. Read honestly, that says the 95% prediction interval quoted elsewhere is the right order of claim and the point estimate should not be trusted to better than a factor of a few — which is what the interval already says.
+
+<!-- /GENERATED:held_out -->
 
 ### External validation: the search, and what it found
 
@@ -1016,6 +1211,42 @@ another decade of cohorts, unless the tubular term itself is explained.
 This is a specific, testable follow-up, and it does not require a new human
 cohort.
 
+### The transporter covariate, tested
+
+The preceding section argues that a transporter covariate is the highest-value follow-up. Enough kinetic data now exists to attempt it, so we report the attempt and its failure rather than leaving the suggestion untested.
+
+<!-- GENERATED:oat4_covariate -->
+
+OAT4 is the apical carrier that takes PFAS back out of the pre-urine. If anything should predict $T_i$ it is this, so it was tested properly rather than asserted.
+
+| | |
+|---|---|
+| compounds with OAT4 kinetics | 5 of 8 fitted |
+| transporter efficiency span | 3.2-fold |
+| $T_i$ span over the same compounds | 17.9-fold |
+| $r(\log T_i, \log V_{max}/K_m)$ | -0.095 |
+| $r(\log T_i$, chain length$)$ | -0.648 |
+
+**The descriptor is too flat for the target.** Efficiency moves 3.2-fold across compounds whose $T_i$ moves 17.9-fold, so even a perfect correlation could not reproduce the spread. The correlation is not close to perfect either: at -0.095 it is weaker than plain chain length (-0.648) on the same five compounds, so the transporter measurement adds nothing over a number you can read off the formula.
+
+**Louisse reaches the same conclusion from his own data.** Comparing the published human half-lives against his OAT4 efficiencies, he writes that the comparison "indicated that no direct correlation between these two parameters exists". This is not our finding contradicting the source; it is the source's finding, reproduced.
+
+#### The inputs disagree between laboratories, but less than they appear to
+
+Two groups measured OAT4 with PFOA and disagree sharply on the constants:
+
+| | $K_m$ (µM) | $V_{max}$ (nmol/min/mg) | $V_{max}/K_m$ (µL/min/mg) |
+|---|---|---|---|
+| Yang 2010, pH 7.4 | 310.3 | 37.4 | 121 |
+| Louisse 2023 | 47.0 | 4.5 | 96 |
+| ratio | 6.6× | 8.3× | **1.26×** |
+
+$K_m$ differs 6.6-fold and $V_{max}$ 8.3-fold, but the two errors cancel and the efficiencies agree to 1.26-fold. That matters because **efficiency is the only parameter that acts in vivo**: serum PFOA at 10 ng/mL is 0.0242 µM against a $K_m$ of 47–310 µM, so $[S]/K_m \approx 10^{-4}$ and transport is first-order throughout. $v = (V_{max}/K_m)[S]$ to within a tenth of a per cent, and $K_m$ alone carries no information.
+
+So the covariate fails on dynamic range and coverage, not on measurement quality. The three fitted compounds with no OAT4 kinetics at all are PFBA, PFBS, PFPeS, and they are the short chains, where $T_i$ is highest — PFBA carries the second-largest $T_i$ in the set. A carrier dataset that stops before the compounds the carrier is least likely to handle cannot settle whether the carrier sets $T$.
+
+<!-- /GENERATED:oat4_covariate -->
+
 ### Why binding predicts within a species and fails between them
 
 The result that a measured binding constant predicts human half-life is
@@ -1112,6 +1343,76 @@ binding, and rat half-lives are sex- and strain-dependent in ways the table
 does not resolve. The bovine–human comparison and the within-rat sex
 difference are the stronger legs of the argument, because neither depends on
 cross-species $f_u$ estimation.
+
+### The sex difference is the species diagnostic
+
+The interspecies decomposition above pools over sex. Separating by sex identifies the mechanism, because the quantity that distinguishes the species is not the size of the sex difference but how much it varies from compound to compound.
+
+<!-- GENERATED:species_sex -->
+
+The decomposition above pools over sex, and that is where the signal is. Rosato 2024 fitted population clearances for mouse, rat and cynomolgus macaque separately by sex; Batzella 2024 gives the human half-lives the same way. The quantity to look at is not the ratio itself but **how much it varies from compound to compound**.
+
+| | mouse | rat | primate | human |
+|---|---|---|---|---|
+| PFBA | 2.91× | 3.57× | 0.94× | — |
+| PFBS | 1.70× | 4.03× | 1.23× | — |
+| PFHxA | 2.01× | 2.60× | 1.07× | — |
+| PFHxS | 0.82× | 20.50× | 1.79× | 1.61× |
+| PFOA | 1.79× | 44.11× | 0.43× | 1.49× |
+| PFOS | 1.04× | 0.84× | 1.74× | 1.39× |
+| PFNA | 1.07× | 20.60× | — | — |
+| PFDA | — | 0.93× | — | — |
+| **spread across compounds** | **4×** | **52×** | **4×** | **1.16×** |
+
+*Female/male clearance for the animals, where Rosato fitted clearance directly. For humans the entry is male/female half-life, which equals the clearance ratio only if $V_d$ is the same in both sexes; Batzella reports half-lives, not clearances, so that assumption is doing work and is flagged rather than buried.*
+
+**The rat is the outlier by an order of magnitude**, and its sex difference is *compound-specific*: 44.1× for PFOA and 0.8× for PFOS, in the same animals. 
+Compound-specific is the signature of a carrier: a transporter has an affinity, affinities differ between substrates, so a transporter-driven difference cannot be the same size for every compound. And it does not carry to primates, where PFOA reverses to 0.43×.
+
+**The human ratio is compound-independent**: 1.39×, 1.49×, 1.61× across compounds whose half-lives differ 3.1-fold, a spread of only 1.16×. 
+A ratio that is the same for PFOA, PFHxS and PFOS **cannot be transporter-mediated**, for exactly the reason the rat's can: no carrier has the same affinity for three substrates that differ this much in chain length and head group. It has to be a bulk route — something that removes plasma without regard to what is dissolved in it.
+
+Batzella's own data name it. Among women with pregnancy information, those who gave birth between the two rounds cleared PFOA with a half-life of 1.78 y against 2.54 y for those who did not — **1.43×**, which is essentially the whole of the 1.49× male/female gap.
+
+| | PFOA $t_{1/2}$ (y) | against men |
+|---|---|---|
+| men, 30+ | 2.90 | — |
+| women, no childbirth | 2.54 | 1.14x |
+| women, childbirth in window | 1.78 | 1.63x |
+
+Childbirth supplies 1.43× of it and the residual — menstruation, and whatever else — supplies 1.14×. The two strata come from different tables with different denominators (S2 is age 30+, S5 is women with pregnancy data), so read this as a decomposition of magnitudes and not a fitted partition.
+
+> **The closure.** The rat's sex difference is transporter-driven and compound-specific. The human's is physical-loss-driven and compound-general. They are different mechanisms that happen to point the same way, so the rat is not a model for the human sex difference, and the human sex difference is not evidence about transporters.
+
+<!-- /GENERATED:species_sex -->
+
+### Why the rat differs: a different carrier set
+
+The sex analysis implies the rat's difference is carrier-mediated. Renal transporter proteomics says which carriers, and the answer is that human and rodent kidneys do not express the same set.
+
+<!-- GENERATED:species_molecular -->
+
+The sex table says the rat's difference is carrier-mediated. Thakur's proteomics says which carriers, and the answer is that human and rodent kidneys do not express the same ones.
+
+| transporter | human | rat | mouse | what it does |
+|---|---|---|---|---|
+| OAT1 | 4.8 | 32.8 | 19.1 | basolateral uptake, secretion |
+| OAT3 | 4.3 | 6.3 | 6.5 | basolateral uptake, secretion |
+| OAT2 | 0.3 | 3.1 | *absent* | direction differs by species |
+| OAT4 | 0.5 | *absent* | *absent* | apical uptake, **reabsorption** |
+| OATP1A1 | *absent* | 1.9 | 3.1 | apical, rat/mouse only |
+
+*pmol/mg membrane protein.*
+
+Three differences matter, and they all run the same way:
+
+1. **The rat has 6.8× the human's OAT1** (32.8 against 4.8), the main secretory uptake carrier. More secretion, faster clearance, and a bigger lever for anything that regulates it.
+2. **OAT4 is human-only.** It is the apical carrier that takes PFAS back out of the pre-urine, and the rodent columns are empty — not low, absent. The reabsorption step that the fitted $T$ is supposed to describe has no rodent orthologue.
+3. **OAT2 runs in opposite directions.** Human OAT2 is annotated renal secretion (step 1 of 2) and rat Oat2 renal reabsorption (step 1 of 2), so the same gene name is a different sign of the same term. The rat also carries Oatp1a1, which humans have no orthologue for at all, and which is the carrier most often invoked for the rat's testosterone-regulated PFOA handling.
+
+So the rat's 20–44× sex differences for PFOA, PFHxS and PFNA sit on a transporter set the human does not have, and the human's reabsorption sits on a carrier the rat does not have. That is the mechanistic reason the half-life ratio between species is 9–731× while the binding ratio is 1.02–1.62×: **binding is a property of albumin, which is conserved; clearance is a property of the kidney's carrier set, which is not.**
+
+<!-- /GENERATED:species_molecular -->
 
 ---
 
@@ -1268,6 +1569,29 @@ $f_u$ series are partial mitigations, not proof. Table S9 and the
 section *Why Fischer, out of twenty studies* give every number.
 
 ---
+
+### The targets carry an exposure dependence we cannot remove
+
+A final limitation concerns the targets themselves rather than the model: a half-life is reported as one number per cohort, and that number moves with the cohort's exposure level.
+
+<!-- GENERATED:exposure_dependence -->
+
+Every half-life in the fitted set is a single number standing for a cohort. Batzella 2024 shows that number moves with the cohort's burden: PFOA half-life rises monotonically across quartiles of baseline serum in the same 5,769-person study.
+
+| baseline PFOA (ng/mL) | $t_{1/2}$ (y) |
+|---|---|
+| 1.3-22 | 1.92 (1.86, 1.98) |
+| 22-48 | 2.41 (2.34, 2.48) |
+| 48-94 | 2.58 (2.51, 2.64) |
+| 94-1088 | 2.85 (2.78, 2.92) |
+
+That is a **1.48-fold** span, within one cohort, one laboratory and one analysis.
+
+Two readings, and the report cannot choose between them on this evidence. Saturable reabsorption would do it: at higher burden a greater share of the filtered load escapes the carrier, which should *shorten* the half-life, so the observed direction is the wrong way round for simple saturation and would need the carrier to be on the secretory side instead. Regression to the mean and differential exposure cessation would also do it, and are not distinguishable here.
+
+**What it costs this work.** The adopted targets are pooled across cohorts at different exposure levels, so a 1.48-fold exposure effect is folded into them silently. It is smaller than the model's own 3.8-fold prediction interval, so it does not change any conclusion — but it is a floor on how well any model of this kind can do, and it is a reason the fold errors should not be read to two significant figures.
+
+<!-- /GENERATED:exposure_dependence -->
 
 ## Conclusions
 

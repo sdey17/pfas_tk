@@ -15,8 +15,69 @@ NB = HERE.parent / "notebooks" / "00_TWO_MODELS.ipynb"
 OUT = HERE.parent / "report" / "PAPER_ALBUMIN_SI.md"
 
 
-def namespace():
-    """Exec every code cell of the notebook and hand back its globals."""
+try:
+    from tdist import t_crit
+except ImportError:                      # when sys.path lacks scripts/
+    sys.path.insert(0, str(HERE))
+    from tdist import t_crit
+
+_CACHE = {}
+
+
+def sigma_logT(g):
+    """The one definition of sigma, shared by the SI and the report.
+
+    sigma is the SD of M1's log10 prediction error over the fitted set,
+    taken from the LEAVE-ONE-OUT predictions:
+
+        r_i = log10( pred_i(T-hat without i) / observed_i )
+
+    Three things make this the right quantity, and two near-misses make it
+    worth stating explicitly, because the report carried a different one
+    for a while and the two sections disagreed.
+
+    * It is the error the model actually makes on a compound it has not
+      seen, which is what a prediction interval is about. Scattering the
+      T_i about their own grand mean (0.3615 at n = 9) is not that: it
+      leaves out the urinary share, which the model does not use in its
+      prediction either, and it is not a leave-one-out quantity at all.
+    * The raw leave-one-out residual in T, log10(T_i / T-hat_without_i),
+      gives 0.4067, because it omits the same s_i term.
+    * pstdev, not stdev, is the unbiased estimate here: r_i compares
+      compound i against a mean of the OTHER n-1, so Var(r_i) is inflated
+      by n/(n-1), and sd(r) * sqrt((n-1)/n) == pstdev(r) exactly.
+
+    Returns (sigma, residuals) with the residuals in FIT order.
+    """
+    import math
+    import statistics
+    FIT, fub, t_half = g["FIT"], g["fu_binding"], g["t_half"]
+    ftm = g["fitted_T_model"]
+    r = [math.log10(ftm(c, fub, FIT) / t_half(c)) for c in FIT]
+    return statistics.pstdev(r), r
+
+
+def namespace(fresh=False):
+    """Exec every code cell of the notebook and hand back its globals.
+
+    Memoised. Ten generator scripts call this, and each full exec takes
+    around two minutes, so running them as separate processes cost ~20
+    minutes a build and eventually blew the session's time limit. In one
+    process the notebook now runs once.
+
+    A shallow copy is handed out so a caller rebinding a name cannot
+    disturb the next caller. Callers that mutate a shared object inside
+    the namespace (LOGK, say) must put it back -- test_pfhps_logk.py does
+    -- or ask for fresh=True.
+    """
+    if _CACHE and not fresh:
+        return dict(_CACHE["g"])
+    g = _build_namespace()
+    _CACHE["g"] = g
+    return dict(g)
+
+
+def _build_namespace():
     import matplotlib
     matplotlib.use("Agg")
     nb = json.loads(NB.read_text())
@@ -24,6 +85,21 @@ def namespace():
     cwd = pathlib.Path.cwd()
     import os
     os.chdir(NB.parent)                 # the cells use relative data paths
+    # A FAILING CELL FAILS THE BUILD. This used to print the exception and
+    # carry on, which is how a broken input produced a complete-looking
+    # document: a stray comma in a csv made cell 45 raise ParserError, the
+    # run continued with a namespace missing everything that cell defines,
+    # every generator downstream read whatever was left, and the build
+    # still printed BUILD COMPLETE. Three PDFs were committed from it.
+    #
+    # Swallowing per-cell errors cannot be safe here, because the cells
+    # are not independent -- they are one program split across 60 blocks,
+    # and a later cell reading a name an earlier one failed to bind gets
+    # a stale value or a NameError that is itself swallowed.
+    #
+    # BUILD_ALLOW_CELL_ERRORS=1 restores the old behaviour for debugging a
+    # half-broken notebook. It must never be set in build_all.sh.
+    failed = []
     try:
         for i, c in enumerate(nb["cells"]):
             if c["cell_type"] != "code":
@@ -32,10 +108,17 @@ def namespace():
                 try:
                     exec(compile("".join(c["source"]), "<cell%d>" % i, "exec"), g)
                 except Exception as e:                    # noqa: BLE001
+                    failed.append((i, type(e).__name__, str(e)))
                     print("cell %d: %s: %s" % (i, type(e).__name__, e),
                           file=sys.stderr)
     finally:
         os.chdir(cwd)
+    if failed and not os.environ.get("BUILD_ALLOW_CELL_ERRORS"):
+        raise RuntimeError(
+            "%d notebook cell(s) failed, so the namespace is incomplete "
+            "and nothing built from it can be trusted:\n%s"
+            % (len(failed), "\n".join("  cell %d: %s: %s" % f
+                                      for f in failed)))
     return g
 
 
@@ -66,14 +149,18 @@ def main():
     w("\n---\n")
 
     # ---- S1 -------------------------------------------------------------
-    w("\n## Table S1. The eight fitted compounds: every input and its source\n")
+    w("\n## Table S1. The %d fitted compounds: every input and its source\n" % len(FIT))
     w("$f_u^{\\mathrm{bind}}$ is derived from the albumin partition coefficient "
-      "by $f_u = 1/(1+K[\\mathrm{Alb}])$, with $K$ in L kg$^{-1}$ and "
+      "by $f_u = 1/(1 + n[\\mathrm{Alb}]/K_D)$ with $n = 1$, equivalently "
+      "$f_u = 1/(1+K[\\mathrm{Alb}])$ with $K$ in L kg$^{-1}$ and "
       "$[\\mathrm{Alb}] = 0.0383$ kg L$^{-1}$ (equivalently "
       "$1/(1+[\\mathrm{Alb}]/K_D)$ with both in µM, "
       "$\\log K_D[\\mu M] = 4.1774 - \\log K$). "
       "$f_u^{\\mathrm{meas}}$ is the directly measured plasma unbound fraction "
-      "(Ryu et al. 2024), used only in model M2. $T_i$ is the "
+      "(Argoul et al. 2025), used only in model M2; it is reported for "
+      "%d of the %d -- Argoul excludes PFBA for chromatographic "
+      % (len(g["FIT_M"]), len(FIT)) +
+      "contamination. $T_i$ is the "
       "compound-specific tubular term of equation (5); the fold error is "
       "leave-one-out under M1.\n")
     w("| PFAS | nC | class | $t_{1/2}$ (d) | half-life source | $V_d$ "
@@ -94,12 +181,13 @@ def main():
              fold(ftm(c, fub, FIT), t_half(c))))
     import math as _m
     import statistics as _s
-    _sig = _s.pstdev([_m.log10(ftm(c, fub, FIT) / t_half(c)) for c in FIT])
+    _sig, _ = sigma_logT(g)          # the shared definition, see above
     _se = _sig / _m.sqrt(len(FIT))
     w("\n$\\hat T$ = %.4f (95%% CI %.3f–%.3f). $\\sigma$ = %.4f. Median "
       "leave-one-out fold error %.2f×, worst %.2f×; 95%% prediction interval "
       "×/÷ %.1f.\n"
-      % (That, That * 10 ** (-2.3646 * _se), That * 10 ** (2.3646 * _se), _sig,
+      % (That, That * 10 ** (-t_crit(len(FIT) - 1) * _se),
+         That * 10 ** (t_crit(len(FIT) - 1) * _se), _sig,
          median(sorted(SCORES["M1"])), max(SCORES["M1"]), K95))
 
     # ---- S2 -------------------------------------------------------------
@@ -160,7 +248,7 @@ def main():
       "rescaling removes exactly, whereas a varying offset is a disagreement "
       "about the compounds themselves. *Spread* is max − min of the "
       "per-compound $\\log_{10}$ offset; the threshold is 0.25 log "
-      "(a factor of 1.8). Studies covering fewer than two of the eight are "
+      "(a factor of 1.8). Studies covering fewer than two of the fitted "
       "omitted.\n")
     src = g["_src"]
     # A study is never compared against a target it IS the source of: that
@@ -208,7 +296,8 @@ def main():
         ("GFR", "1997 mL/kg·d", "Abraham 2024 volunteer",
          "his own creatinine clearance, 113.7 mL/min at 82 kg, measured twice"),
         ("plasma albumin", "0.0383 kg/L", "physiological, 38.3 g/L",
-         "the concentration at which $f_u = 1/(1+K[\\mathrm{Alb}])$ is evaluated"),
+         "the concentration at which $f_u = 1/(1 + n[\\mathrm{Alb}]/K_D)$ "
+         "is evaluated"),
         ("albumin MW", "66,463 g/mol", "human serum albumin",
          "only used for the $K \\leftrightarrow K_D$ bridge"),
         ("binding sites $n$", "1", "assumed",
@@ -296,19 +385,34 @@ def main():
         w("| | | | **spread** | **%.3f — %s** |"
           % (sp, "passes" if sp < 0.25 else "fails"))
         w("\n%s\n" % note)
-    w("\n**Sensitivity to the PFHpS target.** The adopted value is Li 2022's "
-      "4.55 y; the alternative is 7.40 y. The adopted choice is the one that "
-      "scores WORSE, which is the point — the target was fixed on provenance "
-      "before the score was examined.\n")
-    w("| PFHpS target | $\\hat T$ | M1 median | M1 worst | 95% interval |")
-    w("|---|---|---|---|---|")
-    w("| **Li 2022, 4.55 y (adopted)** | 0.1589 | 1.30× | 4.29× | ×/÷ 7.5 |")
-    w("| Nilsson 2022, 7.40 y | 0.1496 | 1.29× | 3.60× | ×/÷ 5.8 |")
-    w("| all four Ronneby from Li 2022 | 0.1689 | 1.25× | 4.01× | ×/÷ 7.1 |")
-    w("\nThe third row is the logical end of the consistency argument and is "
-      "**not** adopted, because it would override two OEHHA-selected values. "
-      "It is shown because it demonstrates that the choice of Li vintage does "
-      "not matter: the mechanistic median is 1.25–1.30× under all three.\n")
+    # THIS TABLE WAS HAND-TYPED AND WENT STALE. It carried T-hat = 0.1589,
+    # 0.1496 and 0.1689 -- values from a fit three changes ago -- inside a
+    # file whose docstring promises every value is read from the notebook.
+    # No gate caught it, because the gate scans hand-written body text and
+    # this sat in generated output. It is computed now.
+    _V = g["VALIDATION"]
+    if _V:
+        _v = _V[0]
+        _pv = (g["LN2"] * g["vd"](_v)
+               / (g["fu_binding"](_v) * g["GFR_HUMAN"] * g["That"]))
+        w("\n**Sensitivity to the %s target.** %s is held out of the fit, "
+          "so no choice of target moves $\\hat T$ (%.4f), the median, the "
+          "worst case or the interval. What the candidates price is the "
+          "out-of-sample prediction, which is %.0f d = %.1f y under all of "
+          "them because it does not use the target.\n"
+          % (_v, _v, g["That"], _pv, _pv / 365.25))
+        w("| %s target | fold error of the held-out prediction |" % _v)
+        w("|---|---|")
+        for _lab, _y in (("Xu 2020, 1.46 y", 1.46),
+                         ("**Li 2022, 4.55 y (adopted)**", 4.55),
+                         ("Nilsson 2022, 7.40 y", 7.40)):
+            w("| %s | %.2f× |" % (_lab, g["fold"](_pv, _y * 365.25)))
+        w("\nThe adopted value is not the one that flatters the model: "
+          "Nilsson's longer target would make the miss %.2f× instead of "
+          "%.2f×. The target was fixed on provenance — Li 2022 is the same "
+          "cohort and method as the PFOS and PFHxS targets — before any "
+          "score was examined.\n"
+          % (g["fold"](_pv, 7.40 * 365.25), g["fold"](_pv, 4.55 * 365.25)))
     w("\n**What the target choice moves, and what it does not.** The "
       "mechanistic median is 1.3× under every variant. The regression "
       "comparison is not invariant: the chain-length-to-binding advantage is "
@@ -373,53 +477,442 @@ def main():
         w("*(species decomposition table unavailable: %s)*\n" % e)
 
     # ---- S8 --------------------------------------------------------------
-    w("\n## Table S8. Why the measured $f_u$ is not the primary input\n")
+    # ---- Table S8, generated from the notebook namespace ---------------
+    import math as _m
+    import statistics as _s8
+    LN2, GFR = g["LN2"], g["GFR_HUMAN"]
+    gmean, median, foldf = g["gmean"], g["median"], g["fold"]
+    tubular, fitT = g["tubular"], g["fitted_T_model"]
+    th, OBS8 = g["t_half"], g["OBS"]
+    WIDE, SCOPE14 = g["_WIDE"], g["SCOPE14"]
+    FIT_M8, FIT_RYU8 = g["FIT_M"], g["FIT_RYU"]
+    der8 = g["_derived"]
+    SER8 = (("Argoul 2025", g["fu_measured"], FIT_M8),
+            ("Ryu 2024", g["fu_ryu"], FIT_RYU8))
+
+    w("\n## Table S8. Why a measured $f_u$ is not the primary input\n")
     w("Preferring an experimentally measured unbound fraction wherever one "
       "exists, and falling back on the binding-derived value elsewhere, is "
-      "the obvious construction. It was tested and rejected. The notebook "
-      "cell *Should the measured $f_u$ be the primary input?* reproduces "
-      "all of this.\n")
-    w("\n**Fitting — same seven compounds, only the input differs.**\n")
-    w("| basis | $\\hat T$ | median | worst | 95% interval |")
-    w("|---|---|---|---|---|")
-    w("| derived $f_u$, all 8 | 0.1589 | 1.30× | 4.29× | ×/÷ 7.5 |")
-    w("| derived $f_u$, same 7 | 0.1325 | **1.34×** | 4.26× | **×/÷ 6.1** |")
-    w("| measured $f_u$, same 7 | 0.0655 | 1.37× | **3.97×** | ×/÷ 6.8 |")
-    w("\nThe harder input does not pay: the median is unchanged and the "
-      "interval is wider.\n")
-    w("\n**Predicting — the five compounds with a measured $f_u$, a class "
-      "volume and a published half-life that entered no fit.**\n")
-    w("| PFAS | predicted, measured basis | predicted, derived basis | "
-      "published | measured | derived |")
-    w("|---|---|---|---|---|---|")
-    for r in (("PFPeA", 10, 2, 0.5, 20.3, 4.9), ("PFHxA", 24, 23, 32.0, 1.3, 1.4),
-              ("PFDA", 1458, 764, 862.0, 1.7, 1.1),
-              ("PFUnDA", 2150, 2153, 584.0, 3.7, 3.7),
-              ("PFDoDA", 8580, 1596, 295.0, 29.1, 5.4)):
-        w("| %s | %d d | %d d | %.1f d | %.1f× | **%.1f×** |" % r)
-    w("| **median** | | | | 3.68× | 3.69× |")
-    w("| **worst** | | | | **29.1×** | **5.4×** |")
-    w("\n**Why — the project's own admission test, applied to the two "
-      "$f_u$ series.**\n")
-    w("| subset | n | spread of $\\log_{10}$(measured ÷ derived) | verdict |")
-    w("|---|---|---|---|")
-    w("| fitted set only | 6 | 0.372 | borderline |")
-    w("| every compound with both | 11 | **0.798** | **fails** |")
-    w("""
-The offset is near-constant across the compounds that are fitted and fails
-across the wider set, because **PFPeA (−0.24) and PFDoDA (−0.35) run the
-opposite way to the other nine**. Those are precisely the compounds a
-measured-$f_u$ basis would be extended to, so adopting it would graft a
-relationship across the one place it is known to break. The two bases differ
-by $\\hat T$ = 0.0655 against 0.1589, a 2.4× systematic offset that cancels
-within the fitted set and does not cancel outside it.
+      "the obvious construction. It was tested against **both** published "
+      "measured series and rejected for both. The notebook cell *Should a "
+      "measured $f_u$ be the primary input?* reproduces all of this.\n")
+    _gapR = ", ".join(sorted(set(g["FIT"]) - set(g["FIT_RYU"]))) or "nothing"
+    _gapA = ", ".join(sorted(set(g["FIT"]) - set(g["FIT_M"]))) or "nothing"
+    _nR, _nA = len(g["FIT_RYU"]), len(g["FIT_M"])
+    w("Neither series covers the fitted set: Ryu has no %s, Argoul has no "
+      "%s. They reach %d and %d of the %d fitted compounds; their union "
+      "reaches all of it. They are never combined, because a spliced "
+      "series has no single provenance and the admission test could not "
+      "be applied to it.\n" % (_gapR, _gapA, _nR, _nA, len(g["FIT"])))
 
-**The binding-derived $f_u$ therefore remains the primary input on all eight
-compounds, and the measured series remains model M2 — an independent check.**
-That check is a strong one: two inputs disagreeing by up to 2.8× per compound
-give 1.3× and 1.4×, which is evidence that the chain rather than the input is
-doing the work.
-""")
+    w("\n**Fitting — within each pair the input is the only thing that "
+      "changes.**\n")
+    w("| basis | n | $\\hat T$ | median | worst | 95% interval |")
+    w("|---|---|---|---|---|---|")
+
+    def _s8row(lab, fu, pool, bold=False):
+        f = [foldf(fitT(c, fu, pool), th(c)) for c in pool]
+        r = [_m.log10(fitT(c, fu, pool) / th(c)) for c in pool]
+        tt = t_crit(len(pool) - 1)
+        iv = 10 ** (tt * _s8.pstdev(r) * _m.sqrt(1 + 1.0 / len(pool)))
+        em = "**" if bold else ""
+        w("| %s%s%s | %d | %.4f | %s%.2f×%s | %.2f× | ×/÷ %.1f |"
+          % (em, lab, em, len(pool), gmean(tubular(c, fu) for c in pool),
+             em, median(f), em, max(f), iv))
+
+    _s8row("derived $f_u$, all %d" % len(FIT), g["fu_binding"], FIT,
+           bold=True)
+    for lab, fu, pool in SER8:
+        _s8row("derived $f_u$, %s's %d" % (lab.split()[0], len(pool)),
+               g["fu_binding"], pool)
+        _s8row("measured, %s" % lab, fu, pool)
+    w("\nCompare each measured row with the derived row above it, on the "
+      "same compounds. The harder input does not pay in either case: the "
+      "median does not improve and the interval does not narrow.\n")
+
+    w("\n**Predicting — compounds with a measured $f_u$, a class volume and "
+      "a published half-life that entered no fit.**\n")
+    w("| series | PFAS | pred, measured | pred, derived | published | "
+      "measured | derived |")
+    w("|---|---|---|---|---|---|---|")
+    _Td8 = gmean(tubular(c, g["fu_binding"]) for c in FIT)
+    for lab, fu, pool in SER8:
+        _Tm8 = gmean(tubular(c, fu) for c in pool)
+        fm, fd = [], []
+        for c in ("PFPeA", "PFHxA", "PFDA", "PFUnDA", "PFDoDA"):
+            mv = WIDE[lab.split()[0]].get(c)
+            dv = der8(c)
+            if mv is None or dv is None or c not in OBS8:
+                continue
+            pm = LN2 * g["VD_PFCA"] / (mv * GFR * _Tm8)
+            pd_ = LN2 * g["VD_PFCA"] / (dv * GFR * _Td8)
+            ob = OBS8[c][1]
+            fm.append(foldf(pm, ob))
+            fd.append(foldf(pd_, ob))
+            w("| %s | %s | %.0f d | %.0f d | %.1f d | %.1f× | **%.1f×** |"
+              % (lab.split()[0], c, pm, pd_, ob, foldf(pm, ob),
+                 foldf(pd_, ob)))
+        w("| %s | **median / worst** | | | | %.2f× / **%.1f×** | "
+          "%.2f× / **%.1f×** |"
+          % (lab.split()[0], median(fm), max(fm), median(fd), max(fd)))
+    w("\nA measured basis is worse out of sample for both series, and the "
+      "two fail on different compounds.\n")
+
+    w("\n**Why — the admission test, which asks whether the offset is "
+      "*constant*, not whether it is small.**\n")
+    w("A constant offset cancels into $\\hat T$ and moves no prediction, "
+      "however large it is. Closeness to the derived values is *not* a "
+      "criterion: those come from Fischer, so closeness to them measures "
+      "agreement with Fischer rather than with the truth.\n")
+    w("| series | pool | n | median | spread | verdict | driven by |")
+    w("|---|---|---|---|---|---|---|")
+    SP8 = {}
+    for lab, fu, pool in SER8:
+        wm = WIDE[lab.split()[0]]
+        for pl, keys in (("fitted set", pool),
+                         ("in-scope C4–C10",
+                          [c for c in SCOPE14 if der8(c) is not None]),
+                         ("every compound with both",
+                          sorted(c for c in wm if der8(c) is not None))):
+            o = sorted((_m.log10(wm[c] / der8(c)), c) for c in keys
+                       if c in wm and der8(c) is not None)
+            sp = o[-1][0] - o[0][0]
+            SP8[(lab, pl)] = sp
+            w("| %s | %s | %d | %+.3f | %s%.3f%s | %s | %s (%+.2f) to "
+              "%s (%+.2f) |"
+              % (lab, pl, len(o), _s8.median([x for x, _ in o]),
+                 "**" if sp >= 0.6 else "", sp, "**" if sp >= 0.6 else "",
+                 "pass" if sp < 0.25 else
+                 "borderline" if sp < 0.6 else "**fails**",
+                 o[0][1], o[0][0], o[-1][1], o[-1][0]))
+    bo = sorted(c for c in set(WIDE["Argoul"]) & set(WIDE["Ryu"])
+                if der8(c) is not None)
+    ra = [_m.log10(WIDE["Ryu"][c] / WIDE["Argoul"][c]) for c in bo]
+    w("""
+**Argoul wins on the fitted set and only there** — %.3f log against %.3f —
+which is why it is the primary comparator: that is the pool M2 runs on. On
+every wider pool Ryu is the better behaved (%.3f against %.3f in scope,
+%.3f against %.3f overall), and Argoul's in-scope failure is one compound,
+PFNS, at %+.2f log against a median of %+.2f. PFNS is a C9 sulfonate, so it
+is in scope; Argoul does not flag it, and reads it as less bound than its own
+PFOS. It has no half-life and cannot enter any fit.
+
+**Both series exceed the 0.25 log threshold on every pool, so neither is
+admissible as an input**, and over the wider pools both fail on the
+long-chain compounds — precisely those a measured-$f_u$ basis would be
+extended to. Adopting one would graft a relationship across the one place it
+is known to break.
+
+**The two measured series agree with each other worse than either agrees
+with the derived values**: over the %d compounds both report, geometric mean
+%.2f× but a spread of %.3f log, an %.0f-fold range. There is no settled
+measured quantity here to defer to.
+
+**The binding-derived $f_u$ therefore remains the primary input on every fitted
+compounds**, with Argoul as model M2 and Ryu as a second external check.
+That M1 and M2 score within 0.2× of one another on two mutually inconsistent
+$f_u$ series is evidence that the chain rather than the input is doing the
+work.
+""" % (SP8[("Argoul 2025", "fitted set")], SP8[("Ryu 2024", "fitted set")],
+       SP8[("Ryu 2024", "in-scope C4–C10")],
+       SP8[("Argoul 2025", "in-scope C4–C10")],
+       SP8[("Ryu 2024", "every compound with both")],
+       SP8[("Argoul 2025", "every compound with both")],
+       _m.log10(WIDE["Argoul"]["PFNS"] / der8("PFNS")),
+       _s8.median([_m.log10(WIDE["Argoul"][c] / der8(c)) for c in SCOPE14
+                   if c in WIDE["Argoul"] and der8(c) is not None]),
+       len(bo), 10 ** _s8.mean(ra), max(ra) - min(ra),
+       10 ** (max(ra) - min(ra))))
+
+    # ---- Table S9: why one binding source, generated from the workbook --
+    import math as _m9
+    import statistics as _s9
+    sys.path.insert(0, str(HERE))
+    import build_source_choice as _bsc
+    _d9, _h9 = _bsc.load()
+    _SC9, _LC9 = _bsc.SCOPE, _bsc.LCOL
+    _PH9 = _bsc.PHYS_RATIO
+    _fu9 = _bsc.fu_of
+    _obs9 = {c: PHG.loc[c, "t_half_d"] for c in PHG.index
+             if c in _SC9 and pd.notna(PHG.loc[c, "t_half_d"])}
+    _rng9 = lambda v: max(v) / min(v)
+    # the f_u span required is NOT the half-life range: V_d and the route
+    # split carry part of it. Using the raw half-life range overstates the
+    # requirement about sixfold.
+    _NEED9 = (_rng9([_obs9[c] for c in FIT if c in _obs9])
+              / (_rng9([g["vd"](c) for c in FIT])
+                 * _rng9([g["URINARY_SHARE"].get(c, 1.0) for c in FIT])))
+
+    w("\n## Table S9. Why a single binding source, and why Fischer 2024\n")
+    w("The curated albumin collection holds %d rows from %d studies. Two of "
+      "them cover all 14 in-scope compounds where Fischer covers 13, so the "
+      "choice is not made on coverage. Every column below is intrinsic to "
+      "the candidate study: none asks whether it agrees with Fischer.\n"
+      % (len(_d9), _d9["study"].nunique()))
+    w("In-scope observed half-lives span %.0f d to %.0f d, a **%.0f-fold "
+      "range**. Because $\\hat T$ is one shared number it multiplies every "
+      "compound equally and cannot stretch a compressed scale, so the inputs "
+      "must supply that spread \u2014 but $f_u$ need not supply all of it. "
+      "$V_d$ spans %.1f\u00d7 and the route split %.1f\u00d7, so the "
+      "requirement is $\\mathrm{range}(t_{1/2})/[\\mathrm{range}(V_d)"
+      "\\cdot\\mathrm{range}(1/s)] = $ **%.0f\u00d7**, not %.0f\u00d7. "
+      "(An earlier version used the raw half-life range, which overstated "
+      "the requirement about sixfold.)\n"
+      % (min(_obs9.values()), max(_obs9.values()),
+         _rng9([_obs9[c] for c in FIT if c in _obs9]),
+         _rng9([g["vd"](c) for c in FIT]),
+         _rng9([g["URINARY_SHARE"].get(c, 1.0) for c in FIT]),
+         _NEED9, _rng9([_obs9[c] for c in FIT if c in _obs9])))
+    w("| study | in scope | log $K$ span | implied $f_u$ span | reaches "
+      "%.0f×? | ligand:protein | × physiological | chain inversions |"
+      % _NEED9)
+    w("|---|---|---|---|---|---|---|---|")
+    _rows9 = []
+    for _s, _g in _h9.groupby("study"):
+        _m = _g.groupby("PFAS")[_LC9].mean()
+        _ins = [c for c in _SC9 if c in _m.index]
+        if len(_ins) < 5:
+            continue
+        _sp = max(_m[c] for c in _ins) - min(_m[c] for c in _ins)
+        _fs = _fu9(min(_m[c] for c in _ins)) / _fu9(max(_m[c] for c in _ins))
+        _r = _g["ligand:protein ratio"].dropna()
+        _iv = 0
+        for _ser in (_SC9[:7], _SC9[7:]):
+            _v = [_m[c] for c in _ser if c in _m.index]
+            _iv += sum(1 for _i in range(len(_v) - 1) if _v[_i + 1] < _v[_i])
+        _rows9.append((_s, len(_ins), _sp, _fs,
+                       _s9.median(_r) if len(_r) else None, _iv))
+    for _s, _n, _sp, _fs, _r, _iv in sorted(_rows9, key=lambda t: -t[3]):
+        _em = "**" if _fs >= _NEED9 else ""
+        w("| %s%s%s | %d | %.2f | %s%.0f×%s | %s | %s | %s | %d |"
+          % (_em, _s, _em, _n, _sp, _em, _fs, _em,
+             "**yes**" if _fs >= _NEED9 else "no",
+             "%.4g" % _r if _r else "—",
+             "%.0f×" % (_r / _PH9) if _r else "—", _iv))
+    _ok9 = [r for r in _rows9 if r[3] >= _NEED9]
+    _ld9 = [r for r in _rows9 if r[4]]
+    _xs = [_m9.log10(r[4]) for r in _ld9]
+    _ys = [r[2] for r in _ld9]
+    _mx, _my = _s9.mean(_xs), _s9.mean(_ys)
+    _rk = lambda v: [sorted(v).index(x) + 1 for x in v]
+    _rx, _ry = _rk(_xs), _rk(_ys)
+    _nn = len(_rx)
+    _rho = 1 - 6 * sum((a - b) ** 2 for a, b in zip(_rx, _ry)) / (_nn * (_nn ** 2 - 1))
+    w("""
+**Only %s clears the arithmetic requirement** (%.0f× against the %.0f×
+needed). Chen and Li are short by %.1f× and %.1f× before any parameter is
+fitted — narrower margins than the raw half-life range would suggest, and
+consistent with the head-to-head in Table S10, where Chen's worst case
+lands within 11 per cent of Fischer's.
+
+**Loading explains why.** Albumin has one high-affinity PFAS site and several
+weaker ones; at or above 1:1 the strong site saturates and the fitted
+constant becomes a less structure-selective average. Across the %d studies
+reporting a ligand:protein ratio, log loading against log $K$ span gives
+Spearman %+.2f, a slope of %.2f log of span lost per decade. Fischer is the
+only candidate near physiological loading; a constant measured a
+thousandfold above it is a different and flatter quantity.
+
+Per log of span Fischer is also the most internally consistent series: its
+single chain-length inversion is the PFHpS→PFOS step, against four each for
+the two full-coverage candidates. The section *Why Fischer, out of twenty studies* carries the full
+derivation, including the paired bovine/human comparison that licenses the
+Allendorf graft for PFBA.
+""" % (", ".join(r[0] for r in _ok9), _ok9[0][3], _NEED9,
+       _NEED9 / sorted((r[3] for r in _rows9), reverse=True)[1],
+       _NEED9 / sorted((r[3] for r in _rows9), reverse=True)[2],
+       _nn, _rho,
+       sum((a - _mx) * (b - _my) for a, b in zip(_xs, _ys))
+       / sum((a - _mx) ** 2 for a in _xs)))
+
+    # ---- Table S10: the three-way head-to-head, per compound -----------
+    import build_source_headtohead as _hh
+    _, _h10 = _bsc.load()
+    _K10 = {_s: dict(_gg.groupby("PFAS")[_bsc.LCOL].mean())
+            for _s, _gg in _h10.groupby("study")}
+    _CA = _hh.CAND
+    _COM = [c for c in FIT if all(c in _K10[_s] for _s in _CA)]
+    _K10["Fischer 2024"] = dict(_K10["Fischer 2024"])
+    _K10["Fischer 2024"]["PFBA"] = LOGK["PFBA"]
+    _KGL = g["C_ALB_KG_L"]
+    _fu10 = lambda lk: 1.0 / (1.0 + 10 ** lk * _KGL)
+    _URS, _clt, _vd10 = g["URINARY_SHARE"], g["cl_total"], g["vd"]
+
+    def _sc10(pool):
+        _R = {}
+        for _s in _CA:
+            _f = lambda c: _fu10(_K10[_s][c])
+            _Ti = {c: _clt(c) * _URS.get(c, 1.0) / (_f(c) * g["GFR_HUMAN"])
+                   for c in pool}
+            _R[_s] = {"Ti": _Ti, "That": g["gmean"](_Ti.values()), "rows": {}}
+            for c in pool:
+                _Tl = g["gmean"](_Ti[x] for x in pool if x != c)
+                _p = (g["LN2"] * _vd10(c)
+                      / (_f(c) * g["GFR_HUMAN"] * _Tl))
+                _R[_s]["rows"][c] = (_p, g["fold"](_p, PHG.loc[c, "t_half_d"]))
+            # Held-out compounds get an out-of-sample row from the T-hat
+            # the pool fitted; they never enter _Ti or That.
+            for _v in g["VALIDATION"]:
+                if _v in _K10[_s] and _v not in _R[_s]["rows"]:
+                    _pv = (g["LN2"] * _vd10(_v)
+                           / (_f(_v) * g["GFR_HUMAN"] * _R[_s]["That"]))
+                    _R[_s]["rows"][_v] = (
+                        _pv, g["fold"](_pv, PHG.loc[_v, "t_half_d"]))
+        return _R
+
+    w("\n## Table S10. The same model on three binding sources, per compound\n")
+    w("One model, one set of targets, one set of volumes; the only thing "
+      "that changes is which study supplies log $K$. Because $\\hat T$ is a "
+      "single shared number, the fold error of this model is exactly "
+      "$T_i/(s_i\\hat T)$ — $V_d$, GFR and the absolute scale of $f_u$ all "
+      "cancel — so these columns measure one thing: how nearly constant each "
+      "study's log $K$ makes $T_i$ across compounds.\n")
+    for _tag, _pool, _ttl in (
+            ("A", _COM, "only the %d compounds all three report" % len(_COM)),
+            ("B", FIT, "all %d fitted, each study using its own PFBA "
+                       "(Fischer's is the Allendorf graft)" % len(FIT))):
+        _R = _sc10(_pool)
+        _sp = (max(PHG.loc[c, "t_half_d"] for c in _pool)
+               / min(PHG.loc[c, "t_half_d"] for c in _pool))
+        w("\n**Set %s — %s.** Observed half-lives span %.0f-fold.\n"
+          % (_tag, _ttl, _sp))
+        w("| PFAS | observed | Fischer 2024 | Chen 2025 | Li 2021 |")
+        w("|---|---|---|---|---|")
+        for c in _pool:
+            _v = [_R[_s]["rows"][c][1] for _s in _CA]
+            _b = min(_v)
+            w("| %s | %.0f d | %s |"
+              % (c, PHG.loc[c, "t_half_d"],
+                 " | ".join("%s%.1f×%s" % ("**" if x == _b else "", x,
+                                           "**" if x == _b else "")
+                            for x in _v)))
+        for _lab, _fn in (("median", _s9.median), ("worst", max),
+                          ("geometric mean", g["gmean"])):
+            w("| **%s** | | %s |" % (_lab, " | ".join(
+                "%.1f×" % _fn([_R[_s]["rows"][c][1] for c in _pool])
+                for _s in _CA)))
+        w("| **$T_i$ spread** | | %s |" % " | ".join(
+            "%.2f log" % _m9.log10(max(_R[_s]["Ti"][c] for c in _pool)
+                                   / min(_R[_s]["Ti"][c] for c in _pool))
+            for _s in _CA))
+    _RA, _RB = _sc10(_COM), _sc10(FIT)
+    w("""
+**The ranking holds on both sets, but the margin over Chen is narrower than
+the span comparison in Table S9 implies**, and it is concentrated in PFBA.
+On set A, Chen's worst case is within %.0f%% of Fischer's; on set B, PFBA
+alone runs %.1f× (Fischer), %.1f× (Chen) and %.1f× (Li). PFBA's half-life is
+15× shorter than anything else in the set, so it is the only compound that
+needs the far end of the scale — which is where a compressed scale fails.
+A short span is a necessary condition for failure, not a sufficient one.
+
+**Li fails for a second and independent reason.** It assigns PFHpA a higher
+log $K$ (%.2f) than PFHxS (%.2f), PFOS (%.2f) and PFHpS (%.2f) — a
+chain-length inversion that no value of $\\hat T$ can rescue — and misses
+PFHpA by %.0f×.
+
+**Chen predicts PFHpS better than Fischer does** (%.1f× against %.1f×, from
+log $K$ %.2f against %.2f). That is the fourth independent indication that
+Fischer's PFHpS is the wrong entry, alongside its breaking Fischer's own
+chain-length progression, its being Fischer's second-largest bovine/human
+discrepancy, and its carrying the largest fitted $T_i$. Fischer is the better
+scale and PFHpS is its worst value; both hold.
+""" % (100 * (max(_RA["Chen 2025"]["rows"][c][1] for c in _COM)
+              / max(_RA["Fischer 2024"]["rows"][c][1] for c in _COM) - 1),
+       _RB["Fischer 2024"]["rows"]["PFBA"][1],
+       _RB["Chen 2025"]["rows"]["PFBA"][1],
+       _RB["Li 2021"]["rows"]["PFBA"][1],
+       _K10["Li 2021"]["PFHpA"], _K10["Li 2021"]["PFHxS"],
+       _K10["Li 2021"]["PFOS"], _K10["Li 2021"]["PFHpS"],
+       _RB["Li 2021"]["rows"]["PFHpA"][1],
+       _RA["Chen 2025"]["rows"]["PFHpS"][1],
+       _RA["Fischer 2024"]["rows"]["PFHpS"][1],
+       _K10["Chen 2025"]["PFHpS"], _K10["Fischer 2024"]["PFHpS"]))
+
+    # ---- Table S11: pooling vs the single source ------------------------
+    import build_pooling_and_database as _pd11
+    _per11 = {_s: dict(_gg.groupby("PFAS")[_bsc.LCOL].mean())
+              for _s, _gg in _bsc.load()[1].groupby("study")}
+    _fis11 = _per11["Fischer 2024"]
+    _KGL11 = g["C_ALB_KG_L"]
+    _fu11 = lambda lk: 1.0 / (1.0 + 10 ** lk * _KGL11)
+
+    def _pool11(kind, rescale=False):
+        _o = {}
+        for c in FIT:
+            _v = []
+            for _s, _m in _per11.items():
+                if c not in _m:
+                    continue
+                if rescale:
+                    _sh = [x for x in _m if x in _fis11 and x != "PFUnDA"]
+                    if len(_sh) < 3:
+                        continue
+                    _v.append(_m[c] - _s9.median([_m[x] - _fis11[x]
+                                                  for x in _sh]))
+                else:
+                    _v.append(_m[c])
+            if _v:
+                _o[c] = _s9.mean(_v) if kind == "mean" else _s9.median(_v)
+        return _o
+
+    _SC11 = [("**Fischer only**", dict(_fis11, PFBA=LOGK["PFBA"])),
+             ("mean log $K$, all", _pool11("mean")),
+             ("median log $K$, all", _pool11("median")),
+             ("mean $K$, linear",
+              {c: _m9.log10(_s9.mean([10 ** _m[c] for _m in _per11.values()
+                                      if c in _m])) for c in FIT}),
+             ("mean log $K$, offsets removed", _pool11("mean", True))]
+    w("\n## Table S11. Pooling the collection against the single source\n")
+    w("Same model throughout (M1, leave-one-out, one fitted $\\hat T$); only "
+      "the log $K$ scale changes. Every pooling rule is worse than the best "
+      "single source.\n")
+    w("| scale | median | worst | geomean | $f_u$ span |")
+    w("|---|---|---|---|---|")
+    _R11 = {}
+    for _lab, _K in _SC11:
+        _p = [c for c in FIT if c in _K]
+        _f = lambda c: _fu11(_K[c])
+        _Ti = {c: g["cl_total"](c) * g["URINARY_SHARE"].get(c, 1.0)
+               / (_f(c) * g["GFR_HUMAN"]) for c in _p}
+        _r = {}
+        for c in _p:
+            _Tl = g["gmean"](_Ti[x] for x in _p if x != c)
+            _r[c] = g["fold"](g["LN2"] * g["vd"](c)
+                              / (_f(c) * g["GFR_HUMAN"] * _Tl),
+                              PHG.loc[c, "t_half_d"])
+        _R11[_lab] = _r
+        w("| %s | %.2f× | %.2f× | %.2f× | %.0f× |"
+          % (_lab, _s9.median(list(_r.values())), max(_r.values()),
+             g["gmean"](_r.values()),
+             max(_fu11(_K[c]) for c in _p) / min(_fu11(_K[c]) for c in _p)))
+    w("\n| PFAS | observed | " + " | ".join(l.replace("**", "")
+                                             for l, _ in _SC11) + " |")
+    w("|---" * (len(_SC11) + 2) + "|")
+    for c in FIT:
+        w("| %s | %.0f d | %s |"
+          % (c, PHG.loc[c, "t_half_d"],
+             " | ".join("%.1f×" % _R11[l][c] for l, _ in _SC11)))
+    _rows11 = [(r["study"], r["PFAS"], r[_bsc.LCOL])
+               for _, r in _bsc.load()[1].iterrows() if r["PFAS"] in _bsc.SCOPE]
+    _mu, _a, _b, _res = _pd11.decompose(_rows11)
+    _fs = _s9.pvariance([_a[s] for s, _, _ in _rows11])
+    _fc = _s9.pvariance([_b[c] for _, c, _ in _rows11])
+    _vr = _s9.pvariance(_res)
+    _dn = _fs + _fc + _vr
+    w("""
+**Why.** Decomposing the %d in-scope measurements as
+$\\log K_{sc} = \\mu + a_s + b_c + e$: **%.0f%% of the variance is
+between-study offset**, which cancels into $\\hat T$; %.0f%% is the
+between-compound signal the model uses; %.0f%% is residual. Averaging a
+scale with the required dynamic range into six compressed ones produces a
+compressed scale, and removing the offsets first — the statistically correct
+way to combine scales differing by a constant — is the *worst* option,
+because what then remains to be averaged is precisely the differences in
+shape. The residual SD of %.3f log is comparable to the %.4f log scatter in
+$T$, so binding-measurement uncertainty is not negligible beside the model's
+own; see the section *One source or the pooled database?*.
+""" % (len(_rows11), 100 * _fs / _dn, 100 * _fc / _dn, 100 * _vr / _dn,
+       _m9.sqrt(_vr), 0.3484))
 
     OUT.write_text("\n".join(L) + "\n")
     print("wrote %s  (%d lines)" % (OUT.relative_to(HERE.parent), len(L)))

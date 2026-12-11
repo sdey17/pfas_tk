@@ -126,7 +126,7 @@ def main():
     BUILD.mkdir(exist_ok=True)
 
     # ---------------- 1. the four lines of evidence --------------------
-    L = ["## Is $T$ tubular? Four human datasets, and a bounded hypothesis\n",
+    L = ["# Is $T$ tubular? Four human datasets, and a bounded hypothesis\n",
          "The reading used throughout this report is the direct one: "
          "$T_i$ is the fraction of the filtered load that escapes "
          "reabsorption, and $\\hat T = %.4f$ says that about %.0f%% of "
@@ -250,9 +250,11 @@ def main():
           "all, so it defaults to $s = 1$, and the measurement is "
           "%.1f-fold lower. A default was doing real work.\n"
           % (1.0 / AND["L-PFOS"]),
-          "It also adjudicates the disagreement set out in *Faecal "
-          "elimination, from human bile*, where the residual route and "
-          "the bile route differ %.0f-fold on PFOS:\n"
+          "It also adjudicates a disagreement this analysis could not "
+          "previously settle. Two indirect routes to the same quantity "
+          "exist — the residual (total minus faecal) and a bile-flux "
+          "calculation from measured bile:serum ratios — and they "
+          "differ %.0f-fold on PFOS:\n"
           % (1.0 / BILE["PFOS"]),
           "| | residual (Abraham / default) | bile route (PHG) | "
           "**measured (Andersson)** |", "|---|---|---|---|"]
@@ -263,11 +265,12 @@ def main():
     L += ["",
           "The measurement lands between the two for both compounds — "
           "nearer the bile route for PFOS, nearer the residual for "
-          "PFOA. The report's existing heading, *PFOS is 5%% renal*, is "
-          "the bile estimate; the measured value is %.0f%%, %.0f-fold "
-          "higher. The qualitative claim it was making survives intact: "
-          "most of PFOS leaves by the gut.\n"
-          % (100 * AND["L-PFOS"], AND["L-PFOS"] / BILE["PFOS"]),
+          "PFOA. The bile calculation put PFOS at %.0f%% renal; the "
+          "measured value is %.0f%%, %.0f-fold higher. The qualitative "
+          "claim survives intact either way: most of PFOS leaves by the "
+          "gut.\n"
+          % (100 * BILE["PFOS"], 100 * AND["L-PFOS"],
+             AND["L-PFOS"] / BILE["PFOS"]),
           "**What it supports.** Directly, that PFOS leaves mostly by "
           "the gut: %.0f%% of its elimination is faecal against PFOA's "
           "%.0f%%. Coverage is two compounds of nine, from one cohort, "
@@ -316,7 +319,7 @@ def main():
                                       PFOS=AND["L-PFOS"])),
             ("all-urinary $s_i = 1$ (the naive default)",
              {c: 1.0 for c in FIT})]
-    M = ["## Adopting the measured route split\n",
+    M = ["# Adopting the measured route split\n",
          "$T_i$ is linear in $s_i$, so a measured share moves the "
          "compound's own $T_i$ and, through $\\hat T$, every other "
          "compound's prediction. The swap is not a free improvement.\n",
@@ -349,7 +352,7 @@ def main():
     (BUILD / "ROUTE_SPLIT_TABLE.md").write_text("\n".join(M) + "\n")
 
     # ---------------- 3. Argoul reconciliation -------------------------
-    R = ["## An independent computation of $T$, and why it differs\n",
+    R = ["# An independent computation of $T$, and why it differs\n",
          "Argoul 2026 computes this report's quantity from different "
          "inputs: net tubular reabsorption as a percentage of filtration "
          "clearance, which is $1 - T$. Their values run 97.3 to 99.0%% "
