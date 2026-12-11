@@ -82,8 +82,6 @@ half-life published for any compound outside those eight that also has an
 albumin binding constant**. That is not a gap that is closing. It is the
 practical problem this paper addresses.
 
-### What is currently done, and why it is unsatisfying
-
 In the absence of a measured half-life, the usual substitute is structural
 read-across: assign the untested compound the kinetics of a tested one of
 similar chain length and head group, or regress half-life on carbon number.
@@ -100,8 +98,6 @@ compound that has never been given to a person.
 **The question this paper asks is therefore a practical one: can a one-day
 in-vitro measurement stand in for a multi-year cohort, and with what honest
 uncertainty?**
-
-### Approach
 
 We assembled the eight PFAS for which a human half-life, a defensible human
 volume of distribution and an albumin binding constant all exist, and
@@ -128,8 +124,6 @@ assessor needs: **predicted half-lives with 95% intervals for ten further
 PFAS**, unbound fractions for eleven more that have binding data but no
 applicable volume, and an explicit statement of what the interval is made of
 and what would narrow it.
-
-### Three commitments that shaped every number
 
 **Sources were admitted by a test, not by judgement.** PFAS kinetic parameters
 from different laboratories disagree, often by more than the effect under
@@ -1686,7 +1680,7 @@ So the rat's 20–44× sex differences for PFOA, PFHxS and PFNA sit on a transpo
 
 ---
 
-## Limitations
+### Limitations
 
 **The sample is eight.** This is the entire set for which the three required
 quantities exist, but it is small, and we have reported drop-one behaviour for
@@ -1840,7 +1834,7 @@ section *Why Fischer, out of twenty studies* give every number.
 
 ---
 
-### The targets carry an exposure dependence we cannot remove
+#### The targets carry an exposure dependence we cannot remove
 
 A final limitation concerns the targets themselves rather than the model: a half-life is reported as one number per cohort, and that number moves with the cohort's exposure level.
 
@@ -1944,3 +1938,61 @@ Each figure and its caption occupy one page.
 <p class="cap"><strong>Figure S2.</strong> Compound-specific $T_i$ relative to the fitted $\hat T$, with the 95% CI on $\hat T$ shaded. The 18-fold span between PFNA and PFHpA is the error floor of the method.</p>
 
 </div>
+
+---
+
+## References
+
+<!-- GENERATED:references -->
+
+<!-- 23 references, generated from db/citations.csv -->
+
+> **This list is incomplete and is marked as such deliberately.** It is generated from `db/citations.csv`, and 16 citation keys in the text have no entry there, so they are omitted rather than invented: California's 2024, Chiu 2022, Dzierlenga 2020, EPA 2021, Heuvel 1991, Kemper 2003, Li 2017e, Li 2018, Li 2018c, Lyu 2026, NHANES 2017, O'Flaherty 1981, Russell 2013, Xu 2020, Yu 2021, Zhao 2017. Adding them is a matter of putting verified metadata into that file; the generator will pick them up. An attempt to recover them automatically by matching surnames and years across the project's data files was discarded, because it returned confidently wrong DOIs — a 2023 identifier for a 2020 paper among them.
+
+Abraham K; Mertens H; Richter L; Mielke H; Schwerdtle T; Monien BH (2024). Kinetics of 15 per- and polyfluoroalkyl substances (PFAS) after single oral application as a mixture - A pilot investigation in a male volunteer. *Environ Int* **193**, 109047. doi:10.1016/j.envint.2024.109047
+
+Allendorf F; Berger U; Goss KU; Ulrich N (2019). Partition coefficients of four perfluoroalkyl acid alternatives between bovine serum albumin (BSA) and water in comparison to ten classical perfluoroalkyl acids. *Environ Sci Process Impacts* **21**, 1852-1863. doi:10.1039/c9em00290a
+
+Andersson AG; Fletcher T; Xu Y; Karrman A; Pineda D; Nilsson CA; Lindh CH; Jakobsson K; Li Y (2025). The relative importance of fecal and urinary excretion of perfluorooctane sulfonic acid and perfluorooctanoic acid after high exposure - an observational study in Ronneby, Sweden. *Environ. Res.* **285**, 122487. doi:10.1016/j.envres.2025.122487
+
+Argoul CM; Toutain PL; Berard S; Picard-Hagen N; Gayrard V; Lacroix MZ (2025). Structure-related differences in plasma protein binding of per- and polyfluoroalkyl substances in mice and humans. *Environmental Toxicology and Pharmacology* **120**, 104879. doi:10.1016/j.etap.2025.104879
+
+Argoul CML; Toutain PL; Picard-Hagen N; Klukovits A; Koncsos G; Gayrard V; Lacroix MZ (2026). Comparative in vitro study of structure related uptake of ten perfluoroalkyl substances by human and rat renal transporters. *Arch. Toxicol.* **100**, 5151-5158. doi:10.1007/s00204-026-04508-7
+
+Batzella E; Rosato I; Pitter G; Da Re F; Russo F; Canova C; Fletcher T (2024). Determinants of PFOA serum half-life after end of exposure: a longitudinal study on highly exposed subjects in the Veneto region. *Environ. Health Perspect.* **132**. doi:10.1289/EHP13152
+
+Chang SC; Das K; Ehresman DJ; Ellefson ME; Gorman GS; Hart JA; Noker PE; Tan YM; Lieder PH; Lau C; Olsen GW; Butenhoff JL (2008). Comparative pharmacokinetics of perfluorobutyrate in rats, mice, monkeys, and humans and relevance to human exposure via drinking water. *Toxicological Sciences* **104**, 40-53. doi:10.1093/toxsci/kfn057
+
+Chen R; Muensterman D; Field J; Ng C (2025). Deriving Membrane-Water and Protein-Water Partition Coefficients from In Vitro Experiments for Per- and Polyfluoroalkyl Substances (PFAS). *Environ Sci Technol* **59**, 82-91. doi:10.1021/acs.est.4c06734
+
+Dawson DE; Lau C; Pradeep P; Sayre RR; Judson RS; Tornero-Velez R; Wambaugh JF (2023). A machine learning model to estimate toxicokinetic half-lives of per- and polyfluoro-alkyl substances (PFAS) in multiple species. *Toxics* **11**, 98. doi:10.3390/toxics11020098
+
+Fischer FC; Ludtke S; Thackray C; Pickard HM; Haque F; Dassuncao C; Endo S; Schaider L; Sunderland EM (2024). Binding of Per- and Polyfluoroalkyl Substances (PFAS) to Serum Proteins: Implications for Toxicokinetics in Humans. *Environ Sci Technol* **58**, 1055-1063. doi:10.1021/acs.est.3c07415
+
+Kudo N; Katakura M; Sato Y; Kawashima Y (2002). Sex hormone-regulated renal transport of perfluorooctanoic acid. *Chem Biol Interact* **139**, 301-316. doi:10.1016/s0009-2797(02)00006-6
+
+Li W; Hu Y; Bischel HN (2021). In-Vitro and In-Silico Assessment of Per- and Polyfluoroalkyl Substances (PFAS) in Aqueous Film-Forming Foam (AFFF) Binding to Human Serum Albumin. *Toxics* **9**. doi:10.3390/toxics9030063
+
+Li Y; Andersson A; Xu Y; Pineda D; Nilsson CA; Lindh CH; Jakobsson K; Fletcher T (2022). Determinants of serum half-lives for linear and branched perfluoroalkyl substances after long-term high exposure - a study in Ronneby, Sweden. *Environ. Int.* **163**, 107198. doi:10.1016/j.envint.2022.107198
+
+Louisse J; Dellafiora L; van den Heuvel JJMW; Rijkers D; Leenders L; Dorne JCM; Punt A; Russel FGM; Koenderink JB (2023). Perfluoroalkyl substances (PFASs) are substrates of the renal human organic anion transporter 4 (OAT4). *Arch. Toxicol.* **97**, 685-696. doi:10.1007/s00204-022-03428-6
+
+Nilsson S; Smurthwaite K; Aylward LL; Kay M; Toms LM; King L; Marrington S; Barnes C; Kirk MD; Mueller JF; Braunig J (2022). Serum concentration trends and apparent half-lives of per- and polyfluoroalkyl substances (PFAS) in Australian firefighters. *Int. J. Hyg. Environ. Health* **246**, 114040. doi:10.1016/j.ijheh.2022.114040
+
+Ohmori K; Kudo N; Katayama K; Kawashima Y (2003). Comparison of the toxicokinetics between perfluorocarboxylic acids with different carbon chain length. *Toxicology* **184**, 135-140. doi:10.1016/s0300-483x(02)00573-5
+
+Rosato I; Bonato T; Fletcher T; Batzella E; Canova C (2024). Estimation of per- and polyfluoroalkyl substances (PFAS) half-lives in human studies: a systematic review and meta-analysis. *Environ. Res.* **242**, 117743. doi:10.1016/j.envres.2023.117743
+
+Ryu S; Burchett W; Zhang S; Jia X; Modaresi SMS; Agudelo Areiza J; Rodrigues D; Zhu H; Sunderland EM; Fischer FC; Slitt AL (2024). Unbound Fractions of PFAS in Human and Rodent Tissues: Rat Liver a Suitable Proxy for Evaluating Emerging PFAS?. *Environ Sci Technol* **58**, 14641-14650. doi:10.1021/acs.est.4c04050
+
+Sinclair G; Charest N; Wetmore BA; Frazier O; Fisher HA; Tornero-Velez R (2025). Prediction of fraction unbound in human plasma for per- and polyfluoroalkyl substances: evaluating transfer learning as an algorithmic solution to the problem of sparse data. *J. Chem. Inf. Model.* **65**, 7994-8005. doi:10.1021/acs.jcim.5c01040
+
+Smeltz M; Wambaugh JF; Wetmore BA (2023). Plasma protein binding evaluations of per- and polyfluoroalkyl substances for category-based toxicokinetic assessment. *Chem. Res. Toxicol.* **36**, 870-881. doi:10.1021/acs.chemrestox.3c00003
+
+Thompson J; Lorber M; Toms LL; Kato K; Calafat AM; Mueller JF (2010). Use of simple pharmacokinetic modeling to characterize exposure of Australians to perfluorooctanoic acid and perfluorooctane sulfonic acid. *Environ. Int.* **36**, 390-397. doi:10.1016/j.envint.2010.02.008
+
+Wu Y; Bao J; Liu Y; Wang X; Lu X; Wang K (2024). In Vitro and In Silico Analysis of the Bindings between Legacy and Novel Per- and Polyfluoroalkyl Substances and Human Serum Albumin. *Toxics* **12**. doi:10.3390/toxics12010046
+
+Yang CH; Glover KP; Han X (2010). Characterization of cellular uptake of perfluorooctanoate via organic anion-transporting polypeptide 1A2, organic anion transporter 4, and urate transporter 1 for their potential roles in mediating human renal reabsorption of perfluorocarboxylates. *Toxicol. Sci.* **117**, 294-302. doi:10.1093/toxsci/kfq219
+
+<!-- /GENERATED:references -->
