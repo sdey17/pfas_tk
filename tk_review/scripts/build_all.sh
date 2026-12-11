@@ -93,6 +93,10 @@ pdf() {                             # pdf <in.md> <out.pdf> [--toc]
 $P scripts/check_fu_consistency.py  # fails the build on a bad f_u row
 $P scripts/build_two_model_notebook.py
 $P scripts/reorder_report.py        # reading order first
+$P scripts/build_logk_pooling.py          # supplies sigma to the MC
+$P scripts/build_uncertainty_mc.py
+$P scripts/check_binding_consistency.py
+$P scripts/build_insilico_appraisal.py
 $P scripts/build_species_closure.py
 $P scripts/build_validation_and_covariates.py
 $P scripts/build_route_evidence.py

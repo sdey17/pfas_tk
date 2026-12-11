@@ -1,0 +1,7 @@
+scenario,median_fold_p50,p5,p95
+"all inputs, independent + shared",2.552,1.543,4.544
+shared terms only (these cancel),1.465,1.441,1.471
+logK alone,2.332,1.515,4.238
+V_d alone,1.826,1.418,2.399
+target half-life alone,1.479,1.357,1.618
+route split alone,1.476,1.294,1.674

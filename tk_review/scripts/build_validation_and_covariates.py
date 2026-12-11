@@ -84,6 +84,7 @@ def main():
     t_half, fu_binding, vd = g["t_half"], g["fu_binding"], g["vd"]
     fold, median, LOGK = g["fold"], g["median"], g["LOGK"]
     fitted_T_model, That = g["fitted_T_model"], g["That"]
+    COLES = _coles()
     BUILD.mkdir(exist_ok=True)
 
     # ---------------- 1. the held-out compound -------------------------

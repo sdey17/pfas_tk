@@ -1,0 +1,3 @@
+component,value,meaning
+tau,1.1476,"SD of the per-study offset; shared across compounds, so it cancels into T-hat"
+sigma,0.4067,"residual SD after removing study offsets; compound-specific, so it does NOT cancel"

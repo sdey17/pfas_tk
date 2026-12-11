@@ -736,6 +736,38 @@ moves $\hat T$ and not the predictions; only the compound-to-compound pattern
 matters, and a measured faecal route exists for three compounds of eight.
 We therefore report the discrepancy and do not correct for it.
 
+### What the inputs' own uncertainty does to the prediction
+
+The interval above is built from between-compound scatter and assumes the inputs are exact. They are not, and their published uncertainties can be propagated.
+
+<!-- GENERATED:uncertainty_mc -->
+
+The prediction interval quoted elsewhere is built from between-compound scatter in $T$. It answers *how far from $\hat T$ is a new compound likely to sit*, and says nothing about how well any single compound's inputs are known. This section answers the second question by Monte Carlo, 2,000 draws per scenario, every input perturbed on its own published uncertainty.
+
+#### Why shared and independent error must be separated
+
+$\hat T$ is fitted from the same inputs it is then used with. An error **shared** by every compound cancels exactly — multiply every $V_d$ by three and the predictions do not move, which is the cancellation this report relies on throughout. An error **specific to one compound** does not cancel. Treating the two alike is the largest mistake available here, and it is the reason the $\log K$ term below uses $\sigma = 0.407$ — the residual disagreement between studies *after* their systematic offsets are removed — rather than the raw between-study spread of about 1.3 log, which is mostly offset and mostly cancels.
+
+#### Result
+
+| perturbation | median fold | 5th–95th |
+|---|---|---|
+| **none (the adopted fit)** | **1.46×** | — |
+| all inputs, independent + shared | 2.55× | 1.54–4.54× |
+| shared terms only (these cancel) | 1.46× | 1.44–1.47× |
+| $\log K$ alone | 2.33× | 1.51–4.24× |
+| $V_d$ alone | 1.83× | 1.42–2.40× |
+| target half-life alone | 1.48× | 1.36–1.62× |
+| route split alone | 1.48× | 1.29–1.67× |
+
+**The shared row is the control and it behaves as it must**: 1.46× against the unperturbed 1.46×, confirming numerically that a common multiplicative error in $V_d$, $\log K$ or GFR leaves the prediction untouched. Every other row is real uncertainty.
+
+**Input uncertainty is not a second-order effect here.** With every input perturbed on its own published uncertainty the median fold error rises from 1.46× to 2.55×, so what the inputs do not pin down is comparable to — in fact slightly larger than — what the model gets wrong with perfect inputs. Any statement of this model's accuracy that quotes 1.46× without saying it assumes exact inputs is overstating the case by about 74%.
+
+Among the individual terms **$\log K$ alone contributes most** (2.33×). That ordering is useful for anyone deciding what to measure next: it says a better \log K buys more than a better anything else on this list, and that none of them buys very much.
+
+<!-- /GENERATED:uncertainty_mc -->
+
 ### Is the fitted $T$ tubular at all?
 
 The section above treats $T$ as a tubular quantity and reports a discrepancy in its magnitude. A prior question is whether it is tubular at all. Four human datasets published since these targets were set bear on it, and none is decisive alone, so we state the competing reading as a bounded hypothesis and keep the tubular reading as primary.
@@ -986,6 +1018,186 @@ That value is itself the anomaly this analysis flags separately: Fischer's PFHpS
 > **What to conclude.** The model's one out-of-sample prediction is wrong by 5.19×, against an in-fit median of 1.46×. Read honestly, that says the 95% prediction interval quoted elsewhere is the right order of claim and the point estimate should not be trusted to better than a factor of a few — which is what the interval already says.
 
 <!-- /GENERATED:held_out -->
+
+### Pooling the binding constants instead of admitting them
+
+The held-out miss points at one binding constant. That suspicion can be tested without reference to any half-life, by asking what the other nineteen studies in the binding database say about the same compound once their systematic offsets are removed.
+
+<!-- GENERATED:logk_pooling -->
+
+Twenty studies report albumin binding for these compounds and they disagree by 0.7 to 1.5 log units — a factor of 5 to 32 in $K$. The graft test handles that by admitting or rejecting each source on the constancy of its offset. That is a binary decision taken on a continuous quantity, so this section estimates the offset instead.
+
+$$y_{sc} = \mu_c + \beta_s + \varepsilon,\qquad \beta_s \sim N(0,\tau^2),\quad \varepsilon \sim N(0,\sigma^2)$$
+
+$\mu_c$ is the compound's underlying constant, $\beta_s$ the study's systematic offset. $\beta_{\text{Fischer}} = 0$ anchors the scale, so every pooled value below is **on Fischer's basis** and reads directly against the adopted $\log K$.
+
+#### Most of the disagreement is between studies, not about compounds
+
+| | log units |
+|---|---|
+| between-study SD, $\tau$ | **1.148** |
+| residual SD after removing study offsets, $\sigma$ | **0.407** |
+| raw SD across sources, median compound | 1.342 |
+
+**89% of the variance is the study, not the chemistry.** That is the quantitative form of what the graft test already assumes when it rescales a donor by a constant: studies disagree mostly about where zero is, and much less about the ordering of compounds. It is also why a source with a large offset is still worth keeping — once $\beta_s$ is removed, what remains agrees to 0.407 log.
+
+#### The fitted study offsets
+
+| study | $n$ | offset $\beta_s$ (log) |
+|---|---|---|
+| Wu | 10 | -3.958 |
+| Starnes | 49 | -2.973 |
+| Jia | 6 | -2.599 |
+| Gao | 14 | -2.068 |
+| Hebert | 9 | -1.913 |
+| Li | 27 | -1.307 |
+| Sheng | 2 | -1.131 |
+| Chi | 2 | -0.947 |
+| Moro | 4 | -0.719 |
+| Chen | 62 | -0.658 |
+| Bischel | 11 | -0.332 |
+| Allendorf | 14 | -0.231 |
+| Beesoon | 4 | -0.230 |
+| Qin | 16 | -0.156 |
+| Peng | 6 | -0.114 |
+| **Fischer (anchor)** | 28 | +0.000 |
+| Muensterman | 82 | +0.060 |
+
+#### Pooled against adopted
+
+| PFAS | reports | pooled (Fischer basis) | SE | adopted | difference |
+|---|---|---|---|---|---|
+| PFBA | 8 | 3.42 | 0.144 | 2.52 | +0.90 |
+| PFBS | 10 | 4.09 | 0.129 | 3.26 | +0.83 |
+| PFPeS | 4 | 4.07 | 0.203 | 3.98 | +0.09 |
+| PFHxS | 11 | 4.58 | 0.123 | 4.77 | -0.19 |
+| PFHpA | 11 | 4.28 | 0.123 | 4.10 | +0.18 |
+| PFOA | 14 | 4.24 | 0.109 | 4.48 | -0.24 |
+| PFOS | 13 | 4.54 | 0.113 | 4.62 | -0.08 |
+| PFNA | 11 | 4.41 | 0.123 | 4.49 | -0.08 |
+| **PFHpS** | 4 | 4.77 | 0.203 | 5.49 | -0.72 |
+
+The adopted values are Fischer's own, so a difference here is the other nineteen studies disagreeing with Fischer about that compound *after* their offsets are removed. The largest is **PFBA at +0.90 log**.
+
+#### The held-out compound
+
+PFHpS is the compound this analysis has flagged as a likely bad constant, on the grounds that Fischer's value sits above its own PFOS. Pooling is an independent check, because it never looks at half-lives:
+
+| | $\log K$ |
+|---|---|
+| Fischer, adopted | 5.49 |
+| pooled over 4 reports | **4.77 ± 0.203** |
+| difference | **-0.72 log** |
+
+Fischer's PFHpS sits 3.5 standard errors above the pooled estimate. That is a large discrepancy and it agrees in sign with the half-life evidence: the model over-predicts PFHpS's half-life because its $f_u$ is too small, which is what too high a $\log K$ does.
+
+#### Does the pooled value fix the held-out miss?
+
+This is the test worth running, because the two analyses are independent: the pooling never looks at a half-life, and the held-out prediction never looks at the binding database beyond its own adopted constant.
+
+| $\log K$ basis | $\hat T$ | median | worst | PFHpS predicted | fold |
+|---|---|---|---|---|---|
+| adopted (Fischer) | 0.1095 | 1.46× | 5.15× | 23.6 y | **5.19×** |
+| adopted, **pooled PFHpS only** | 0.1095 | 1.46× | 5.15× | 4.5 y | **1.01×** |
+| pooled throughout | 0.1629 | 3.35× | 17.61× | 3.0 y | **1.50×** |
+
+**Correcting one constant takes the held-out prediction from 5.19× to 1.01×, and changes nothing else** — $\hat T$, the median and the worst case are identical, because PFHpS is not in the fit. Three independent lines now agree that the constant is the problem and the chain is not: the held-out miss, the chain-length inversion against its own PFOS, and a pooled estimate 3.5 standard errors below it.
+
+**Do not read 1.01× as the model's accuracy.** The pooled constant carries SE 0.203 log, which is a factor of 1.6 on the predicted half-life on its own, so the honest statement is that the corrected prediction lands within its own uncertainty of the observed value — not that it is right to one per cent.
+
+**And pooling is a diagnostic, not a replacement.** Adopting pooled values for every compound makes the fit markedly worse (3.35× median against 1.46×), because pooling changes the compound-to-compound *pattern* and it is the pattern, not the level, that the chain is calibrated against. The pooled series earns its place by flagging one value as discrepant, not by replacing the series.
+
+<!-- /GENERATED:logk_pooling -->
+
+### Consistency checks on the binding database
+
+Finding a bad constant after a prediction fails is the wrong order. These four rules run over the whole database every build; none of them looks at a half-life.
+
+<!-- GENERATED:binding_consistency -->
+
+Four rules, run over 516 partition rows and 351 constants in 20 studies. None of them looks at a half-life, so none can be accused of selecting inputs to fit the answer.
+
+| check | what it means | findings |
+|---|---|---|
+| 1. log scale | units say *log*, value cannot be one | **47** |
+| 2. ambiguous pick | several protein rows, last one silently wins | **11** |
+| 3. wrong protein | not albumin, in an albumin series | **80** |
+| 4. series order | longer chain binds weaker | **61** |
+
+#### 1. Values labelled *log* that are not logs
+
+| study | compound | value | log10 | units |
+|---|---|---|---|---|
+| Qin et al. | 6:2 FTSA | 7.24e+03 | 3.86 | log D_BSA/w at Cw = 1 umol/L (L_water per L_pr |
+| Qin et al. | 6:2 FTSA | 6.17e+03 | 3.79 | log D_medium/w at Cw = 1 umol/L (L_water per L |
+| Qin et al. | 6:2 FTSA | 4.57e+03 | 3.66 | log D_plasma/w at Cw = 1 umol/L (L_water per L |
+| Qin et al. | 6:2 FTSA | 1.29e+04 | 4.11 | log D_plasma/w at Cw = 1 umol/L (L_water per L |
+| Qin et al. | HFPO-DA | 2.75e+03 | 3.44 | log D_BSA/w at Cw = 1 umol/L (L_water per L_pr |
+| Qin et al. | HFPO-DA | 3.72e+03 | 3.57 | log D_medium/w at Cw = 1 umol/L (L_water per L |
+| Qin et al. | HFPO-DA | 2.57e+03 | 3.41 | log D_plasma/w at Cw = 1 umol/L (L_water per L |
+| Qin et al. | HFPO-DA | 1.58e+03 | 3.20 | log D_plasma/w at Cw = 1 umol/L (L_water per L |
+| Qin et al. | PFBA | 813 | 2.91 | log D_BSA/w at Cw = 1 umol/L (L_water per L_pr |
+| Qin et al. | PFBA | 398 | 2.60 | log D_medium/w at Cw = 1 umol/L (L_water per L |
+| Qin et al. | PFBA | 631 | 2.80 | log D_plasma/w at Cw = 1 umol/L (L_water per L |
+| Qin et al. | PFHpA | 8.91e+03 | 3.95 | log D_BSA/w at Cw = 1 umol/L (L_water per L_pr |
+| Qin et al. | PFHpA | 1.62e+03 | 3.21 | log D_medium/w at Cw = 1 umol/L (L_water per L |
+| Qin et al. | PFHpA | 6.17e+03 | 3.79 | log D_plasma/w at Cw = 1 umol/L (L_water per L |
+
+All 47 are Qin et al. rows. The value is the partition coefficient itself where the units string promises its logarithm. None of these reaches an adopted number — the adopted $\log K$ is Fischer's throughout — but they corrupt any pooled or learned estimate, which is how they were found.
+
+#### 2. Which row wins is decided by file order
+
+`donors()` assigns with `out[study][compound] = value`, so for a study reporting several protein-phase rows the **last one in the file wins**. These pairs span more than 3-fold, so the choice matters:
+
+| study | compound | rows | min | max | kept | kept protein |
+|---|---|---|---|---|---|---|
+| Qin | 6:2 FTSA | 5 | 3.39 | 7.24e+03 | 3.39 | structural protein of HEK293H cell |
+| Qin | HFPO-DA | 2 | 2.77 | 2.75e+03 | 2.77 | structural protein of HEK293H cell |
+| Qin | PFBA | 7 | 1.35 | 813 | 2.11 | structural protein of HEK293H cell |
+| Qin | PFHpA | 7 | 2.65 | 8.91e+03 | 2.65 | structural protein of HEK293H cell |
+| Qin | PFHxA | 7 | 2.45 | 2.69e+03 | 2.45 | structural protein of HEK293H cell |
+| Qin | PFHxS | 7 | 2.92 | 1.91e+04 | 2.95 | structural protein of HEK293H cell |
+| Qin | PFNA | 5 | 3.39 | 3.31e+04 | 3.39 | structural protein of HEK293H cell |
+| Qin | PFOA | 7 | 3.14 | 2.4e+04 | 3.14 | structural protein of HEK293H cell |
+| Qin | PFOS | 8 | 3.94 | 5.5e+04 | 3.94 | structural protein of HEK293H cell |
+| Qin | PFOSA | 5 | 3.52 | 1.91e+04 | 3.52 | structural protein of HEK293H cell |
+| Qin | PFUnA | 2 | 3.97 | 5.62e+04 | 3.97 | structural protein of HEK293H cell |
+
+#### 3. Rows that are not albumin
+
+`donors()` filters on `phase == "protein"` and its docstring says *only human albumin … plus the partition studies' bovine series*. The filter does not enforce it:
+
+| protein | rows |
+|---|---|
+| gamma-globulin | 28 |
+| human plasma (protein + lipid) | 23 |
+| trout plasma (protein + lipid) | 18 |
+| structural protein of HEK293H cells | 11 |
+
+**Combined with finding 2 this is the consequential one.** Where a study reports both an albumin value and a non-albumin one, the non-albumin row can be the one kept, purely because of where it sits in the file.
+
+#### 4. Chain-length inversions within a series
+
+Within one study and one head group, a longer perfluorocarbon chain binding *more weakly* than a shorter one is not impossible, but it is the signature the PFHpS problem showed. Sorted by size:
+
+| study | head group | shorter | longer | inversion (log) |
+|---|---|---|---|---|
+| Chen | sulfonate | PFBS (C4) 4.99 | PFPeS (C5) 2.94 | **2.05** |
+| Chen | sulfonate | PFOS (C8) 5.06 | PFNS (C9) 3.36 | **1.70** |
+| Chen | carboxylate | PFDoDA (C11) 4.26 | PFTrDA (C12) 2.68 | **1.58** |
+| Chen | carboxylate | PFHpA (C6) 3.38 | PFOA (C7) 1.83 | **1.56** |
+| Chen | ether carboxylate | PFMBA (C4) 4.83 | HFPO-DA (C5) 3.36 | **1.48** |
+| Chen | carboxylate | PFNA (C8) 3.60 | PFDA (C9) 2.34 | **1.26** |
+| Chen | carboxylate | PFBA (C3) 4.22 | PFPeA (C4) 2.97 | **1.25** |
+| Peng | carboxylate | PFOA (C7) 4.53 | PFNA (C8) 3.48 | **1.04** |
+| Li | sulfonate | PFHpS (C7) 2.81 | PFOS (C8) 1.88 | **0.93** |
+| Fischer | sulfonate | PFHpS (C7) 5.49 | PFOS (C8) 4.62 | **0.87** |
+| Chen | phosphate diester | 6:2 diPAP (C6) 3.74 | 8:2 diPAP (C8) 3.02 | **0.73** |
+| Fischer | carboxylate | PFTrDA (C12) 4.54 | PFTeDA (C13) 3.87 | **0.67** |
+
+**The check catches the known case.** Fischer's largest inversion is PFHpS (C7) at 5.49 against PFOS (C8) at 4.62, a gap of 0.87 log — the constant the held-out test independently implicated.
+
+<!-- /GENERATED:binding_consistency -->
 
 ### External validation: the search, and what it found
 
@@ -1246,6 +1458,62 @@ $K_m$ differs 6.6-fold and $V_{max}$ 8.3-fold, but the two errors cancel and the
 So the covariate fails on dynamic range and coverage, not on measurement quality. The three fitted compounds with no OAT4 kinetics at all are PFBA, PFBS, PFPeS, and they are the short chains, where $T_i$ is highest — PFBA carries the second-largest $T_i$ in the set. A carrier dataset that stops before the compounds the carrier is least likely to handle cannot settle whether the carrier sets $T$.
 
 <!-- /GENERATED:oat4_covariate -->
+
+### Why this is not a machine-learning model
+
+A one-parameter mechanistic chain invites the question of why the problem is not simply learned. The inventory this project built while surveying in-silico PFAS models answers it.
+
+<!-- GENERATED:insilico_appraisal -->
+
+The reasonable question about a chain with one fitted parameter is why it is not learned instead. This project examined 21 in-silico and machine-learning models of PFAS binding, clearance and half-life, and recorded for each the number such papers rarely lead with: **how many compounds were in the training set.**
+
+| study | endpoint | model | $n$ train |
+|---|---|---|---|
+| Wu et al. 2024 | HSA binding energy, kcal/mol | molecular docking, AutoDock Vina, PDB 4E99 | **10** |
+| Dawson et al. 2023 | in vivo elimination half-life, as 4 bins (<12 h, <1 we | random forest classifier | **11** |
+| Ryu et al. 2024 | unbound fraction (f_unbound) in liver, brain, heart, k | partial least squares regression, four separat | **16** |
+| Starnes et al. 2025 | HSA binding affinity (Ka) and binary bind/no-bind, fro | 7 classifiers and 9 regressors (python/sklearn | **57** |
+
+The largest training set in the table is 57 compounds. The smallest is 10.
+
+#### The state of the art on this exact endpoint
+
+Dawson et al. 2023 is the closest comparator: a random forest for in vivo elimination half-life, the quantity this report predicts.
+
+| | |
+|---|---|
+| training set | **11 compounds**, four species |
+| what it predicts | in vivo elimination half-life, as 4 bins (<12 h, <1 week, <2 months, >2 months) |
+| performance | 86.1 % accuracy against 32.2 % for the y-randomised null |
+| applied to | 3,890 compounds |
+
+**It predicts a bin, not a number.** The four classes are under 12 hours, under a week, under two months, and over two months — boundaries an order of magnitude apart. That is not a criticism of the authors; it is what eleven training compounds support, and binning was the honest response to it. The mechanistic chain here predicts a half-life to a median 1.46-fold on the same kind of endpoint, because it spends its single parameter on the one quantity that cannot be measured and takes everything else from measurement.
+
+#### The standard remedy for small $n$ has been tried, and it lost
+
+The algorithmic answer to a small training set is transfer learning: pretrain on a large, related corpus and fine-tune on the small target set. Sinclair et al. 2025 did exactly that for fraction unbound in human plasma — the quantity this report derives from binding — and compared it against the same group's earlier global random forest.
+
+> fine-tuning improved performance on other similarly small chemical families, but for PFAS the prior GLOBAL model remained the most competitive
+
+The authors close by setting out which measurements would have to exist before the approach becomes viable for PFAS. This is not an argument from outside the field against machine learning; it is the field's best-resourced group reporting that the data are not yet there.
+
+#### And capacity is already past its optimum here
+
+The question can also be settled locally, without reference to anyone else's data: this report's own ladder scores models of increasing capacity on the same 8 compounds under the same leave-one-out protocol.
+
+| fitted parameters | best model at that size | median fold |
+|---|---|---|
+| 0 | NULL | **6.77×** |
+| 1 | M1 | **1.46×** |
+| 2 | QK1 | **1.27×** |
+| 3 | QK3 | **1.28×** |
+| 4 | QK4 | **1.75×** |
+
+Accuracy is best at 2 fitted parameters and is worse by 4 parameters (1.75× against 1.27×). A neural network has thousands. On this dataset the binding constant is not a feature to be learned from — it **is** the model, and the remaining degree of freedom is one scalar describing the kidney.
+
+> **The position this report takes.** Machine learning is not unsuitable for PFAS toxicokinetics in principle, and the models in the table above are not careless. The constraint is the one every entry shares: human half-lives exist for a handful of compounds, and no architecture manufactures data. The literature search reported elsewhere in this document found no human half-life published for any compound with binding data that is not already in the fitted set. Until that changes, mechanism is how one gets a number instead of a bin.
+
+<!-- /GENERATED:insilico_appraisal -->
 
 ### Why binding predicts within a species and fails between them
 
