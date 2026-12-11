@@ -55,9 +55,39 @@ def donors(fischer):
     for r in csv.DictReader(open(HERE.parent / "db" / "partition_basis.csv")):
         if r["phase"] != "protein" or not r["value"]:
             continue
+        # ALBUMIN ONLY. The docstring above always said so; the filter did
+        # not enforce it, and partition_basis.csv carries 80 protein-phase
+        # rows that are not albumin -- structural protein of HEK293H cells
+        # among them. None of them is currently selected, because the
+        # albumin row happens to come first for every study/compound pair,
+        # so this changes no number today. It is here so that the
+        # selection is a rule rather than an accident of row order.
+        if not any(a in (r["protein"] or "").lower()
+                   for a in ("albumin", "hsa", "bsa")):
+            continue
+        try:
+            v = float(r["value"])
+        except ValueError:
+            continue
+        # A LOG PARTITION COEFFICIENT IS NOT 56,200. Qin's HFPO-DA and
+        # PFUnA rows carry the coefficient itself under a units string
+        # promising its logarithm. These two ARE selected, and they are
+        # the only defect in this file that reaches the donor matrix.
+        # Neither compound is in scope, so no adopted number moves.
+        if not (-3.0 < v < 9.0):
+            continue
         s = r["study"].split()[0]
         if s != "Fischer":
-            out.setdefault(s, {}).setdefault(r["chemical"], float(r["value"]))
+            # FIRST ROW WINS, AND THAT IS DELIBERATE. Several studies
+            # report more than one albumin row per compound -- specific
+            # and nonspecific binding, BSA and plasma. They are different
+            # quantities, not replicates, so averaging them would mix
+            # specific with nonspecific. The tables are assembled with the
+            # primary measurement first, and that is the one taken. Using
+            # the median instead moves Allendorf from FAIL to BORDERLINE
+            # on the graft test, which is a reason to be explicit about
+            # the convention rather than to change it.
+            out.setdefault(s, {}).setdefault(r["chemical"], v)
     return out
 
 

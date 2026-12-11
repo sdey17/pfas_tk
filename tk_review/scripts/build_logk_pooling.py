@@ -52,64 +52,6 @@ ANCHOR = "Fischer"
 MIN_SHARED = 2          # a source needs this many compounds to get an offset
 
 
-def clean_donors(fischer, donors_fn):
-    """donors(), with the three defects the consistency check found removed.
-
-    check_binding_consistency.py reports that the donor matrix as built
-    admits (1) values whose units say "log" but whose magnitude says
-    otherwise, (2) several protein-phase rows per study/compound, of which
-    whichever is LAST in the file silently wins, and (3) rows whose protein
-    is not albumin at all -- structural protein of HEK293H cells among them.
-
-    Those defects do not touch any adopted number, because the adopted
-    log K is Fischer's throughout. They would wreck a pooled estimate,
-    which is the whole point of this file, so the matrix is rebuilt here:
-    albumin only, implausible values dropped, and where a study still has
-    several rows for one compound the MEDIAN is taken rather than the last,
-    which removes the dependence on file order.
-
-    donors_fn is passed in rather than imported again so that the two
-    matrices can be compared in one process.
-    """
-    import collections
-    base = donors_fn(fischer)
-    keep = collections.defaultdict(list)
-    for r in csv.DictReader(open(DB / "partition_basis.csv")):
-        if r.get("phase") != "protein":
-            continue
-        prot = (r.get("protein") or "").lower()
-        if not any(a in prot for a in ("albumin", "hsa", "bsa")):
-            continue
-        try:
-            v = float(r["value"])
-        except (TypeError, ValueError, KeyError):
-            continue
-        if abs(v) > 100:                      # units say log, value does not
-            continue
-        s = r["study"].split()[0]
-        if s == "Fischer":                    # the anchor comes in whole
-            continue
-        keep[(s, r["chemical"])].append(v)
-    out = {s: dict(d) for s, d in base.items()}
-    for (s, c), vs in keep.items():
-        out.setdefault(s, {})[c] = st.median(vs)
-    # The same log-scale defect also reaches the matrix through
-    # albumin_kd_to_k.csv, so the plausibility window is applied to the
-    # whole thing rather than to one input file. A log partition
-    # coefficient outside (-3, 9) is not one.
-    dropped = []
-    for s in list(out):
-        for c in list(out[s]):
-            if not (-3.0 < out[s][c] < 9.0):
-                dropped.append((s, c, out[s][c]))
-                del out[s][c]
-    if dropped:
-        print("  dropped %d implausible value(s) before pooling:" % len(dropped))
-        for s, c, v in dropped:
-            print("    %-12s %-10s %.4g" % (s, c, v))
-    return out
-
-
 def fit(D, anchor=ANCHOR, iters=200, tol=1e-10):
     """EM for y[s][c] = mu[c] + beta[s] + eps, beta ~ N(0, tau^2).
 
@@ -159,7 +101,9 @@ def main():
     FIT, VAL = g["FIT"], list(g["VALIDATION"])
     ALL = FIT + VAL
     LOGK = g["LOGK"]
-    D = clean_donors(dict(g["LOGK_ALL"]), donors)
+    # donors() now filters to albumin and drops values that are not
+    # logs, so the local cleanup this file used to carry is gone.
+    D = donors(dict(g["LOGK_ALL"]))
     D = {s: v for s, v in D.items() if len(v) >= MIN_SHARED}
     mu, beta, sigma, tau, n_obs, se = fit(D)
     BUILD.mkdir(exist_ok=True)

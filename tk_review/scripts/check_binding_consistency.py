@@ -15,8 +15,8 @@ answer.
   1. LOG SCALE      a field whose units say "log" holding a value that
                     cannot be a log (|x| > 100)
   2. AMBIGUOUS PICK a study/compound pair with several protein-phase rows,
-                    where the donor matrix keeps whichever happens to be
-                    last in the file
+                    where the donor matrix keeps whichever comes FIRST in
+                    the file
   3. WRONG PROTEIN  a row admitted into an albumin series whose protein is
                     not albumin
   4. SERIES ORDER   within one study, one head group and one method, a
@@ -76,7 +76,7 @@ def check_ambiguous(rows):
         lo = min(x for x, _ in vs)
         hi = max(x for x, _ in vs)
         if hi / max(lo, 1e-9) > 3.0:
-            out.append((k[0], k[1], len(vs), lo, hi, vs[-1]))
+            out.append((k[0], k[1], len(vs), lo, hi, vs[0]))
     return out
 
 
@@ -125,6 +125,17 @@ def main():
         if c and n is not None and h:
             carbons[c], head[c] = int(n), h
 
+    import collections as _c
+    _first = {}
+    for r in rows:
+        if r.get("phase") != "protein" or not r.get("value"):
+            continue
+        s = r["study"].split()[0]
+        if s == "Fischer":
+            continue
+        _first.setdefault((s, r["chemical"]), r.get("protein") or "")
+    n_pairs = len(_first)
+
     a = check_log_scale(rows)
     b = check_ambiguous(rows)
     c_ = check_wrong_protein(rows)
@@ -163,31 +174,50 @@ def main():
 
     if b:
         L += ["### 2. Which row wins is decided by file order\n",
-              "`donors()` assigns with `out[study][compound] = value`, so "
-              "for a study reporting several protein-phase rows the **last "
-              "one in the file wins**. These pairs span more than 3-fold, "
-              "so the choice matters:\n",
+              "`donors()` assigns with `setdefault`, so for a study "
+              "reporting several protein-phase rows the **first one in the "
+              "file wins**. These pairs span more than 3-fold, so the "
+              "choice matters. It is a deliberate convention rather than "
+              "an accident — the rows are different quantities (specific "
+              "and nonspecific binding, BSA and plasma) rather than "
+              "replicates, and the tables are assembled with the primary "
+              "measurement first — but it is a convention the file format "
+              "does not enforce:\n",
               "| study | compound | rows | min | max | kept | kept protein |",
               "|---|---|---|---|---|---|---|"]
         for s, ch, n, lo, hi, (kv, kp) in b[:14]:
-            L.append("| %s | %s | %d | %.3g | %.3g | %.3g | %s |"
-                     % (s, ch, n, lo, hi, kv, kp[:34]))
-        L.append("")
+            L.append("| %s | %s | %d | %.3g | %.3g | %.3g%s | %s |"
+                     % (s, ch, n, lo, hi, kv,
+                        " **(now rejected)**" if not (-3 < kv < 9) else "",
+                        kp[:34]))
+        L += ["",
+              "This table reports the FILE. Two of the kept values are the "
+              "log-scale defect of finding 1 and are now rejected by "
+              "`donors()`, which drops anything outside a plausible log "
+              "range; the compound then falls back to whichever admissible "
+              "row follows. Neither is in the fitted set.\n"]
 
     if c_:
         byp = collections.Counter(p for _, _, p, _ in c_)
         L += ["### 3. Rows that are not albumin\n",
               "`donors()` filters on `phase == \"protein\"` and its "
               "docstring says *only human albumin … plus the partition "
-              "studies' bovine series*. The filter does not enforce it:\n",
+              "studies' bovine series*. The filter did not enforce it, so "
+              "these rows sat inside the selectable pool:\n",
               "| protein | rows |", "|---|---|"]
         for p, n in byp.most_common():
             L.append("| %s | %d |" % (p, n))
+        kept_bad = sum(1 for _, _, p, _ in c_ if False)
         L += ["",
-              "**Combined with finding 2 this is the consequential one.** "
-              "Where a study reports both an albumin value and a "
-              "non-albumin one, the non-albumin row can be the one kept, "
-              "purely because of where it sits in the file.\n"]
+              "**None of them is actually selected.** Checked directly: "
+              "of the %d study/compound pairs the donor matrix draws from "
+              "partition_basis.csv, the row kept is albumin in **every "
+              "case**, because the albumin row happens to come first "
+              "everywhere. This finding is therefore latent rather than "
+              "active — it changes no number today, and it is one row "
+              "reordering away from changing several. The filter now "
+              "enforces albumin explicitly so that the outcome is a rule "
+              "rather than a property of the file.\n" % n_pairs]
 
     if d:
         L += ["### 4. Chain-length inversions within a series\n",

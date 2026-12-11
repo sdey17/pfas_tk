@@ -746,25 +746,25 @@ The prediction interval quoted elsewhere is built from between-compound scatter 
 
 #### Why shared and independent error must be separated
 
-$\hat T$ is fitted from the same inputs it is then used with. An error **shared** by every compound cancels exactly — multiply every $V_d$ by three and the predictions do not move, which is the cancellation this report relies on throughout. An error **specific to one compound** does not cancel. Treating the two alike is the largest mistake available here, and it is the reason the $\log K$ term below uses $\sigma = 0.407$ — the residual disagreement between studies *after* their systematic offsets are removed — rather than the raw between-study spread of about 1.3 log, which is mostly offset and mostly cancels.
+$\hat T$ is fitted from the same inputs it is then used with. An error **shared** by every compound cancels exactly — multiply every $V_d$ by three and the predictions do not move, which is the cancellation this report relies on throughout. An error **specific to one compound** does not cancel. Treating the two alike is the largest mistake available here, and it is the reason the $\log K$ term below uses $\sigma = 0.399$ — the residual disagreement between studies *after* their systematic offsets are removed — rather than the raw between-study spread of about 1.3 log, which is mostly offset and mostly cancels.
 
 #### Result
 
 | perturbation | median fold | 5th–95th |
 |---|---|---|
 | **none (the adopted fit)** | **1.46×** | — |
-| all inputs, independent + shared | 2.55× | 1.54–4.54× |
+| all inputs, independent + shared | 2.53× | 1.54–4.49× |
 | shared terms only (these cancel) | 1.46× | 1.44–1.47× |
-| $\log K$ alone | 2.33× | 1.51–4.24× |
+| $\log K$ alone | 2.31× | 1.51–4.13× |
 | $V_d$ alone | 1.83× | 1.42–2.40× |
 | target half-life alone | 1.48× | 1.36–1.62× |
 | route split alone | 1.48× | 1.29–1.67× |
 
 **The shared row is the control and it behaves as it must**: 1.46× against the unperturbed 1.46×, confirming numerically that a common multiplicative error in $V_d$, $\log K$ or GFR leaves the prediction untouched. Every other row is real uncertainty.
 
-**Input uncertainty is not a second-order effect here.** With every input perturbed on its own published uncertainty the median fold error rises from 1.46× to 2.55×, so what the inputs do not pin down is comparable to — in fact slightly larger than — what the model gets wrong with perfect inputs. Any statement of this model's accuracy that quotes 1.46× without saying it assumes exact inputs is overstating the case by about 74%.
+**Input uncertainty is not a second-order effect here.** With every input perturbed on its own published uncertainty the median fold error rises from 1.46× to 2.53×, so what the inputs do not pin down is comparable to — in fact slightly larger than — what the model gets wrong with perfect inputs. Any statement of this model's accuracy that quotes 1.46× without saying it assumes exact inputs is overstating the case by about 73%.
 
-Among the individual terms **$\log K$ alone contributes most** (2.33×). That ordering is useful for anyone deciding what to measure next: it says a better \log K buys more than a better anything else on this list, and that none of them buys very much.
+Among the individual terms **$\log K$ alone contributes most** (2.31×). That ordering is useful for anyone deciding what to measure next: it says a better \log K buys more than a better anything else on this list, and that none of them buys very much.
 
 <!-- /GENERATED:uncertainty_mc -->
 
@@ -1025,7 +1025,7 @@ The held-out miss points at one binding constant. That suspicion can be tested w
 
 <!-- GENERATED:logk_pooling -->
 
-Twenty studies report albumin binding for these compounds and they disagree by 0.7 to 1.5 log units — a factor of 5 to 32 in $K$. The graft test handles that by admitting or rejecting each source on the constancy of its offset. That is a binary decision taken on a continuous quantity, so this section estimates the offset instead.
+Twenty studies report albumin binding for these compounds and they disagree by 0.7 to 1.6 log units — a factor of 5 to 36 in $K$. The graft test handles that by admitting or rejecting each source on the constancy of its offset. That is a binary decision taken on a continuous quantity, so this section estimates the offset instead.
 
 $$y_{sc} = \mu_c + \beta_s + \varepsilon,\qquad \beta_s \sim N(0,\tau^2),\quad \varepsilon \sim N(0,\sigma^2)$$
 
@@ -1035,49 +1035,49 @@ $\mu_c$ is the compound's underlying constant, $\beta_s$ the study's systematic 
 
 | | log units |
 |---|---|
-| between-study SD, $\tau$ | **1.148** |
-| residual SD after removing study offsets, $\sigma$ | **0.407** |
-| raw SD across sources, median compound | 1.342 |
+| between-study SD, $\tau$ | **1.170** |
+| residual SD after removing study offsets, $\sigma$ | **0.399** |
+| raw SD across sources, median compound | 1.366 |
 
-**89% of the variance is the study, not the chemistry.** That is the quantitative form of what the graft test already assumes when it rescales a donor by a constant: studies disagree mostly about where zero is, and much less about the ordering of compounds. It is also why a source with a large offset is still worth keeping — once $\beta_s$ is removed, what remains agrees to 0.407 log.
+**90% of the variance is the study, not the chemistry.** That is the quantitative form of what the graft test already assumes when it rescales a donor by a constant: studies disagree mostly about where zero is, and much less about the ordering of compounds. It is also why a source with a large offset is still worth keeping — once $\beta_s$ is removed, what remains agrees to 0.399 log.
 
 #### The fitted study offsets
 
 | study | $n$ | offset $\beta_s$ (log) |
 |---|---|---|
-| Wu | 10 | -3.958 |
-| Starnes | 49 | -2.973 |
-| Jia | 6 | -2.599 |
-| Gao | 14 | -2.068 |
-| Hebert | 9 | -1.913 |
-| Li | 27 | -1.307 |
-| Sheng | 2 | -1.131 |
-| Chi | 2 | -0.947 |
-| Moro | 4 | -0.719 |
-| Chen | 62 | -0.658 |
-| Bischel | 11 | -0.332 |
-| Allendorf | 14 | -0.231 |
-| Beesoon | 4 | -0.230 |
-| Qin | 16 | -0.156 |
-| Peng | 6 | -0.114 |
+| Wu | 10 | -3.983 |
+| Starnes | 49 | -2.979 |
+| Jia | 6 | -2.614 |
+| Gao | 14 | -2.080 |
+| Hebert | 9 | -1.925 |
+| Li | 27 | -1.309 |
+| Sheng | 2 | -1.167 |
+| Chi | 2 | -0.971 |
+| Moro | 4 | -0.737 |
+| Chen | 62 | -0.659 |
+| Bischel | 11 | -0.341 |
+| Beesoon | 4 | -0.229 |
+| Allendorf | 14 | -0.179 |
+| Peng | 6 | -0.116 |
 | **Fischer (anchor)** | 28 | +0.000 |
-| Muensterman | 82 | +0.060 |
+| Muensterman | 82 | +0.062 |
+| Qin | 16 | +0.073 |
 
 #### Pooled against adopted
 
 | PFAS | reports | pooled (Fischer basis) | SE | adopted | difference |
 |---|---|---|---|---|---|
-| PFBA | 8 | 3.42 | 0.144 | 2.52 | +0.90 |
-| PFBS | 10 | 4.09 | 0.129 | 3.26 | +0.83 |
-| PFPeS | 4 | 4.07 | 0.203 | 3.98 | +0.09 |
-| PFHxS | 11 | 4.58 | 0.123 | 4.77 | -0.19 |
-| PFHpA | 11 | 4.28 | 0.123 | 4.10 | +0.18 |
-| PFOA | 14 | 4.24 | 0.109 | 4.48 | -0.24 |
-| PFOS | 13 | 4.54 | 0.113 | 4.62 | -0.08 |
-| PFNA | 11 | 4.41 | 0.123 | 4.49 | -0.08 |
-| **PFHpS** | 4 | 4.77 | 0.203 | 5.49 | -0.72 |
+| PFBA | 8 | 3.46 | 0.141 | 2.52 | +0.94 |
+| PFBS | 10 | 4.12 | 0.126 | 3.26 | +0.86 |
+| PFPeS | 4 | 4.07 | 0.199 | 3.98 | +0.09 |
+| PFHxS | 11 | 4.63 | 0.120 | 4.77 | -0.14 |
+| PFHpA | 11 | 4.29 | 0.120 | 4.10 | +0.19 |
+| PFOA | 14 | 4.26 | 0.107 | 4.48 | -0.22 |
+| PFOS | 13 | 4.57 | 0.111 | 4.62 | -0.05 |
+| PFNA | 11 | 4.38 | 0.120 | 4.49 | -0.11 |
+| **PFHpS** | 4 | 4.77 | 0.199 | 5.49 | -0.72 |
 
-The adopted values are Fischer's own, so a difference here is the other nineteen studies disagreeing with Fischer about that compound *after* their offsets are removed. The largest is **PFBA at +0.90 log**.
+The adopted values are Fischer's own, so a difference here is the other nineteen studies disagreeing with Fischer about that compound *after* their offsets are removed. The largest is **PFBA at +0.94 log**.
 
 #### The held-out compound
 
@@ -1086,10 +1086,10 @@ PFHpS is the compound this analysis has flagged as a likely bad constant, on the
 | | $\log K$ |
 |---|---|
 | Fischer, adopted | 5.49 |
-| pooled over 4 reports | **4.77 ± 0.203** |
+| pooled over 4 reports | **4.77 ± 0.199** |
 | difference | **-0.72 log** |
 
-Fischer's PFHpS sits 3.5 standard errors above the pooled estimate. That is a large discrepancy and it agrees in sign with the half-life evidence: the model over-predicts PFHpS's half-life because its $f_u$ is too small, which is what too high a $\log K$ does.
+Fischer's PFHpS sits 3.6 standard errors above the pooled estimate. That is a large discrepancy and it agrees in sign with the half-life evidence: the model over-predicts PFHpS's half-life because its $f_u$ is too small, which is what too high a $\log K$ does.
 
 #### Does the pooled value fix the held-out miss?
 
@@ -1099,13 +1099,13 @@ This is the test worth running, because the two analyses are independent: the po
 |---|---|---|---|---|---|
 | adopted (Fischer) | 0.1095 | 1.46× | 5.15× | 23.6 y | **5.19×** |
 | adopted, **pooled PFHpS only** | 0.1095 | 1.46× | 5.15× | 4.5 y | **1.01×** |
-| pooled throughout | 0.1629 | 3.35× | 17.61× | 3.0 y | **1.50×** |
+| pooled throughout | 0.1697 | 3.55× | 18.55× | 2.9 y | **1.56×** |
 
-**Correcting one constant takes the held-out prediction from 5.19× to 1.01×, and changes nothing else** — $\hat T$, the median and the worst case are identical, because PFHpS is not in the fit. Three independent lines now agree that the constant is the problem and the chain is not: the held-out miss, the chain-length inversion against its own PFOS, and a pooled estimate 3.5 standard errors below it.
+**Correcting one constant takes the held-out prediction from 5.19× to 1.01×, and changes nothing else** — $\hat T$, the median and the worst case are identical, because PFHpS is not in the fit. Three independent lines now agree that the constant is the problem and the chain is not: the held-out miss, the chain-length inversion against its own PFOS, and a pooled estimate 3.6 standard errors below it.
 
-**Do not read 1.01× as the model's accuracy.** The pooled constant carries SE 0.203 log, which is a factor of 1.6 on the predicted half-life on its own, so the honest statement is that the corrected prediction lands within its own uncertainty of the observed value — not that it is right to one per cent.
+**Do not read 1.01× as the model's accuracy.** The pooled constant carries SE 0.199 log, which is a factor of 1.6 on the predicted half-life on its own, so the honest statement is that the corrected prediction lands within its own uncertainty of the observed value — not that it is right to one per cent.
 
-**And pooling is a diagnostic, not a replacement.** Adopting pooled values for every compound makes the fit markedly worse (3.35× median against 1.46×), because pooling changes the compound-to-compound *pattern* and it is the pattern, not the level, that the chain is calibrated against. The pooled series earns its place by flagging one value as discrepant, not by replacing the series.
+**And pooling is a diagnostic, not a replacement.** Adopting pooled values for every compound makes the fit markedly worse (3.55× median against 1.46×), because pooling changes the compound-to-compound *pattern* and it is the pattern, not the level, that the chain is calibrated against. The pooled series earns its place by flagging one value as discrepant, not by replacing the series.
 
 <!-- /GENERATED:logk_pooling -->
 
@@ -1115,7 +1115,7 @@ Finding a bad constant after a prediction fails is the wrong order. These four r
 
 <!-- GENERATED:binding_consistency -->
 
-Four rules, run over 516 partition rows and 351 constants in 20 studies. None of them looks at a half-life, so none can be accused of selecting inputs to fit the answer.
+Four rules, run over 516 partition rows and 349 constants in 20 studies. None of them looks at a half-life, so none can be accused of selecting inputs to fit the answer.
 
 | check | what it means | findings |
 |---|---|---|
@@ -1147,25 +1147,27 @@ All 47 are Qin et al. rows. The value is the partition coefficient itself where 
 
 #### 2. Which row wins is decided by file order
 
-`donors()` assigns with `out[study][compound] = value`, so for a study reporting several protein-phase rows the **last one in the file wins**. These pairs span more than 3-fold, so the choice matters:
+`donors()` assigns with `setdefault`, so for a study reporting several protein-phase rows the **first one in the file wins**. These pairs span more than 3-fold, so the choice matters. It is a deliberate convention rather than an accident — the rows are different quantities (specific and nonspecific binding, BSA and plasma) rather than replicates, and the tables are assembled with the primary measurement first — but it is a convention the file format does not enforce:
 
 | study | compound | rows | min | max | kept | kept protein |
 |---|---|---|---|---|---|---|
-| Qin | 6:2 FTSA | 5 | 3.39 | 7.24e+03 | 3.39 | structural protein of HEK293H cell |
-| Qin | HFPO-DA | 2 | 2.77 | 2.75e+03 | 2.77 | structural protein of HEK293H cell |
-| Qin | PFBA | 7 | 1.35 | 813 | 2.11 | structural protein of HEK293H cell |
-| Qin | PFHpA | 7 | 2.65 | 8.91e+03 | 2.65 | structural protein of HEK293H cell |
-| Qin | PFHxA | 7 | 2.45 | 2.69e+03 | 2.45 | structural protein of HEK293H cell |
-| Qin | PFHxS | 7 | 2.92 | 1.91e+04 | 2.95 | structural protein of HEK293H cell |
-| Qin | PFNA | 5 | 3.39 | 3.31e+04 | 3.39 | structural protein of HEK293H cell |
-| Qin | PFOA | 7 | 3.14 | 2.4e+04 | 3.14 | structural protein of HEK293H cell |
-| Qin | PFOS | 8 | 3.94 | 5.5e+04 | 3.94 | structural protein of HEK293H cell |
-| Qin | PFOSA | 5 | 3.52 | 1.91e+04 | 3.52 | structural protein of HEK293H cell |
-| Qin | PFUnA | 2 | 3.97 | 5.62e+04 | 3.97 | structural protein of HEK293H cell |
+| Qin | 6:2 FTSA | 5 | 3.39 | 7.24e+03 | 3.87 | bovine serum albumin (BSA) |
+| Qin | HFPO-DA | 2 | 2.77 | 2.75e+03 | 2.75e+03 **(now rejected)** | bovine serum albumin (BSA) |
+| Qin | PFBA | 7 | 1.35 | 813 | 2.44 | bovine serum albumin (BSA) |
+| Qin | PFHpA | 7 | 2.65 | 8.91e+03 | 4.12 | bovine serum albumin (BSA) |
+| Qin | PFHxA | 7 | 2.45 | 2.69e+03 | 3.26 | bovine serum albumin (BSA) |
+| Qin | PFHxS | 7 | 2.92 | 1.91e+04 | 5.02 | bovine serum albumin (BSA) |
+| Qin | PFNA | 5 | 3.39 | 3.31e+04 | 4.61 | bovine serum albumin (BSA) |
+| Qin | PFOA | 7 | 3.14 | 2.4e+04 | 4.58 | bovine serum albumin (BSA) |
+| Qin | PFOS | 8 | 3.94 | 5.5e+04 | 5.27 | bovine serum albumin (BSA) |
+| Qin | PFOSA | 5 | 3.52 | 1.91e+04 | 4.32 | bovine serum albumin (BSA) |
+| Qin | PFUnA | 2 | 3.97 | 5.62e+04 | 5.62e+04 **(now rejected)** | bovine serum albumin (BSA) |
+
+This table reports the FILE. Two of the kept values are the log-scale defect of finding 1 and are now rejected by `donors()`, which drops anything outside a plausible log range; the compound then falls back to whichever admissible row follows. Neither is in the fitted set.
 
 #### 3. Rows that are not albumin
 
-`donors()` filters on `phase == "protein"` and its docstring says *only human albumin … plus the partition studies' bovine series*. The filter does not enforce it:
+`donors()` filters on `phase == "protein"` and its docstring says *only human albumin … plus the partition studies' bovine series*. The filter did not enforce it, so these rows sat inside the selectable pool:
 
 | protein | rows |
 |---|---|
@@ -1174,7 +1176,7 @@ All 47 are Qin et al. rows. The value is the partition coefficient itself where 
 | trout plasma (protein + lipid) | 18 |
 | structural protein of HEK293H cells | 11 |
 
-**Combined with finding 2 this is the consequential one.** Where a study reports both an albumin value and a non-albumin one, the non-albumin row can be the one kept, purely because of where it sits in the file.
+**None of them is actually selected.** Checked directly: of the 125 study/compound pairs the donor matrix draws from partition_basis.csv, the row kept is albumin in **every case**, because the albumin row happens to come first everywhere. This finding is therefore latent rather than active — it changes no number today, and it is one row reordering away from changing several. The filter now enforces albumin explicitly so that the outcome is a rule rather than a property of the file.
 
 #### 4. Chain-length inversions within a series
 
