@@ -88,6 +88,13 @@ def fmt(r):
 def main():
     rows, idx = load_db()
     text = PAPER.read_text()
+    # STOP AT THE REFERENCE LIST. On the second build the list this file
+    # generated is itself in the document, and scanning it turns every
+    # reference into a fresh "citation" -- unmatched went 16 -> 27 that
+    # way, each new one a placeholder generated from a placeholder.
+    cut = text.find("\n## References")
+    if cut > 0:
+        text = text[:cut]
     # do not scan inside html blocks or image paths
     scan = re.sub(r"<[^>]+>", " ", text)
     scan = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", scan)
@@ -114,23 +121,32 @@ def main():
             refs.append((sur.lower(), yr, f))
     refs.sort()
 
+    # Citations with no database entry are emitted as a first-author and
+    # year placeholder rather than dropped, so the list is complete as a
+    # list and each gap is visible in place. They are NOT invented: an
+    # earlier attempt to recover them by matching surnames and years
+    # across the project's data files returned confidently wrong
+    # identifiers -- a 2023 DOI for a 2020 paper, Louisse's DOI for Yang
+    # 2010 -- and was discarded. A placeholder is honest; a wrong DOI is
+    # not.
+    for (sur, yr) in unmatched:
+        refs.append((sur.lower(), yr,
+                     "%s (%s). *[citation to be completed]*" % (sur, yr)))
+    refs.sort()
+
     L = ["<!-- %d references, generated from db/citations.csv -->\n"
          % len(refs)]
     if unmatched:
-        L += ["> **This list is incomplete and is marked as such "
-              "deliberately.** It is generated from `db/citations.csv`, "
-              "and %d citation key%s in the text %s no entry there, so "
-              "%s omitted rather than invented: %s. Adding them is a "
-              "matter of putting verified metadata into that file; the "
-              "generator will pick them up. An attempt to recover them "
-              "automatically by matching surnames and years across the "
-              "project's data files was discarded, because it returned "
-              "confidently wrong DOIs — a 2023 identifier for a 2020 "
-              "paper among them.\n"
-              % (len(unmatched), "" if len(unmatched) == 1 else "s",
-                 "has" if len(unmatched) == 1 else "have",
-                 "it is" if len(unmatched) == 1 else "they are",
-                 ", ".join("%s %s" % k for k in sorted(unmatched)))]
+        L += ["> **%d of these %d entries are placeholders.** They are "
+              "marked *[citation to be completed]* and carry only first "
+              "author and year, because `db/citations.csv` holds no "
+              "verified metadata for them. They are deliberately not "
+              "filled in by inference: an attempt to recover them by "
+              "matching surnames and years across the project's data "
+              "files returned confidently wrong identifiers — a 2023 DOI "
+              "for a 2020 paper among them — and was discarded. Adding "
+              "verified metadata to that file completes them "
+              "automatically.\n" % (len(unmatched), len(refs))]
     for _, _, f in refs:
         L.append(f + "\n")
     BUILD.mkdir(exist_ok=True)

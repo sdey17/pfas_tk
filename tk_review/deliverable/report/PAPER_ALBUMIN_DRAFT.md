@@ -217,15 +217,13 @@ error in $V_d$, a uniform misassignment of the route split, a different
 assumed albumin concentration — cancels into $\hat T$ and cannot move a
 prediction. Only compound-to-compound *pattern* matters.
 
-### Physiological constants
+### Inputs: constants, binding data, targets and volumes
 
 GFR was taken as 113.7 mL/min in an 82 kg subject (1997 mL/d/kg), the
 creatinine clearance Abraham et al. (2024) measured twice in the volunteer
 whose route-split and clearance data we use; using the same subject's GFR
 keeps the chain internally consistent. Serum albumin was 0.0383 kg/L
 (580 µM, MW 66,463).
-
-### Binding data
 
 Albumin binding constants are from Fischer et al. (2024), measured by C18
 solid-phase microextraction on human serum albumin, covering 28 PFAS. Using a
@@ -254,8 +252,6 @@ Bovine and human albumin were checked rather than assumed interchangeable:
 paired within Fischer over 27 compounds, bovine minus human is **+0.02 log**,
 a factor of 1.0.
 
-### Half-life targets
-
 Targets are observed population half-lives selected under the criteria the
 California OEHHA applies in its 2024 PFOA/PFOS Public Health Goal (§4.7).
 PFOA (2.7 y) and PFOS (3.4 y) are OEHHA's own stated choices. The underlying
@@ -275,8 +271,6 @@ that does not, and while it was fitted it was also pulling $\hat T$ for every
 other compound. Holding it out removes that influence and buys the only
 genuine out-of-sample test in this work. The test fails, and we report it.
 
-### Volumes of distribution
-
 There is no measured human $V_d$ for PFBA, PFBS or PFHpA; EPA's IRIS review of
 PFBA states the human value as "not available". <!-- GENERATED:vd_provenance -->
 
@@ -292,8 +286,6 @@ steady-state serum, but $V_d$ requires an absolute dose and an absolute
 concentration in the same subject. A runnable demonstration is included in the
 released package. The cancellation property above limits the damage: only
 compound-specific $V_d$ error propagates.
-
-### A coherence constraint
 
 $V_d$, $CL$ and $t_{1/2}$ are tied by equation (1). Mixing sources per
 compound can produce a triple that violates it. We built total clearance as
@@ -327,7 +319,7 @@ binding-derived $f_u$ used elsewhere. A cross-species comparison must be like
 for like, and setting a derived human value against a measured rat one would
 confound the species difference with the derivation.
 
-### Admitting a source: the graft test
+### Source admission: the graft test and the coherence constraint
 
 Values from a donor source were allowed into a host series only if the donor's
 offset from the host was **constant** across the compounds both covered,
@@ -497,8 +489,6 @@ is worth accuracy rather than costing it. M0's error is the price of assuming
 the filtered load is excreted — that is, the magnitude of the reabsorption
 the fitted models absorb.
 
-### Measuring $f_u$ directly does not help
-
 M2 replaces the binding-derived $f_u$ with a measured one and scores 1.5×
 against M1's 1.3×. The harder input does not pay, and we tested the stronger
 version of the idea — making the measured value the primary input wherever
@@ -606,8 +596,6 @@ than the input.
 
 *(Figure 3, at end.)*
 
-### Structure added to a measured log *K* makes it worse
-
 Adding structural descriptors to a measured log *K* degrades the model
 monotonically: 2.3× (log *K* alone) → 2.6× (+ head group), 2.4× (+ chain
 length), 3.5× (+ both) (Figure 3b). At *n* = 8 part of this is overfitting,
@@ -639,7 +627,7 @@ leave-one-out error in predicting log *K* is 0.95 log (median) from chain
 length and 0.51 log with head group added. If you must predict binding rather
 than measure it, predict the half-life directly instead.
 
-### How well is the fitted parameter pinned down?
+### How well the fitted parameter is pinned down
 
 $\hat T = <!--v:That-->0.1095<!--/v-->$ with a 95% CI of **<!--v:That_ci-->0.062–0.192<!--/v-->**; a 20,000-draw bootstrap over
 compounds agrees, and both are tabulated in the SI. The value should be read
@@ -676,8 +664,6 @@ Drop-one refits span a median of 1.22–1.69× and a worst case of
 carries the result. PFNA moves $\hat T$ most, by +23%: it carries the
 smallest $T_i$ in the set, 0.23× of $\hat T$.
 
-### The prediction interval, and what sets it
-
 The 95% prediction interval for a new compound is **a factor of 7.5**. (An
 earlier version of this analysis quoted 4.0, which omitted the $(1+1/n)$ term
 for $\hat T$ being estimated and used a normal quantile where $\hat\sigma$
@@ -708,7 +694,7 @@ sample-size question.**
 
 *(Figure S2, at end.)*
 
-### The fitted $T$ understates reabsorption, and we can say why
+### What the fitted $T$ is made of
 
 Four compounds have a directly measured human renal clearance, from which
 reabsorption follows with nothing fitted:
@@ -730,9 +716,7 @@ moves $\hat T$ and not the predictions; only the compound-to-compound pattern
 matters, and a measured faecal route exists for three compounds of eight.
 We therefore report the discrepancy and do not correct for it.
 
-### What the inputs' own uncertainty does to the prediction
-
-The interval above is built from between-compound scatter and assumes the inputs are exact. They are not, and their published uncertainties can be propagated.
+That interval is built from between-compound scatter and assumes the inputs are exact. They are not, and their published uncertainties can be propagated.
 
 <!-- GENERATED:uncertainty_mc -->
 
@@ -762,9 +746,7 @@ Among the individual terms **$\log K$ alone contributes most** (2.31×). That or
 
 <!-- /GENERATED:uncertainty_mc -->
 
-### Is the fitted $T$ tubular at all?
-
-The section above treats $T$ as a tubular quantity and reports a discrepancy in its magnitude. A prior question is whether it is tubular at all. Four human datasets published since these targets were set bear on it, and none is decisive alone, so we state the competing reading as a bounded hypothesis and keep the tubular reading as primary.
+So far $T$ has been treated as a tubular quantity, with a discrepancy reported in its magnitude. A prior question is whether it is tubular at all. Four human datasets published since these targets were set bear on it, and none is decisive alone, so we state the competing reading as a bounded hypothesis and keep the tubular reading as primary.
 
 <!-- GENERATED:route_evidence -->
 
@@ -850,8 +832,6 @@ So the honest summary is two weak independent lines plus one well-measured popul
 
 <!-- /GENERATED:route_evidence -->
 
-### What adopting the measured route split costs
-
 Two of the urinary shares are now measured rather than bounded. Because $T_i$ is linear in $s_i$, adopting them moves $\hat T$ and every prediction, so the change is priced here against the alternatives rather than asserted as an improvement.
 
 <!-- GENERATED:route_split_table -->
@@ -871,8 +851,6 @@ $T_i$ is linear in $s_i$, so a measured share moves the compound's own $T_i$ and
 There is also a provenance objection to the middle rows: mixing Andersson's two measured shares with Abraham's residuals puts two cohorts and two methods in one vector, which is the kind of silent blend this project exists to catch. The honest options are all-Abraham, or Andersson for the two it covers with the bound retained elsewhere and the mixture declared.
 
 <!-- /GENERATED:route_split_table -->
-
-### An independent computation of $T$
 
 A second group has since computed the same quantity from different inputs. The comparison is the clearest available test of this paper's central methodological claim — that disagreements in this literature are about which terms were measured and which assumed.
 
@@ -897,8 +875,6 @@ This is the report's thesis applied to someone else's arithmetic. Two groups usi
 Note also which direction it runs. Argoul's assumption $s_i = 1$ is the same default this report carries for PFOS, and Andersson's measurement says it is 5.0-fold wrong. Correcting it would push their reabsorption fractions higher still, not lower.
 
 <!-- /GENERATED:argoul_reconcile -->
-
-### An added clearance route, measured rather than modelled
 
 If a substantial share of elimination is enterohepatic, blocking gut reabsorption should shorten the half-life, and by most for the compound with the largest faecal share. That experiment has been done in people.
 
@@ -978,7 +954,7 @@ PFCA nor the PFSA class, so no class volume applies and no half-life can be
 predicted. Their unbound fractions are reported (Table S2) as the quantity
 this analysis can supply for them.
 
-### The held-out compound
+### The held-out compound, and the binding constant it implicates
 
 Leave-one-out still refits on data containing the held-out compound's neighbours. One compound was therefore removed from the fit entirely and predicted blind.
 
@@ -1012,8 +988,6 @@ That value is itself the anomaly this analysis flags separately: Fischer's PFHpS
 > **What to conclude.** The model's one out-of-sample prediction is wrong by 5.19×, against an in-fit median of 1.46×. Read honestly, that says the 95% prediction interval quoted elsewhere is the right order of claim and the point estimate should not be trusted to better than a factor of a few — which is what the interval already says.
 
 <!-- /GENERATED:held_out -->
-
-### Pooling the binding constants instead of admitting them
 
 The held-out miss points at one binding constant. That suspicion can be tested without reference to any half-life, by asking what the other nineteen studies in the binding database say about the same compound once their systematic offsets are removed.
 
@@ -1102,8 +1076,6 @@ This is the test worth running, because the two analyses are independent: the po
 **And pooling is a diagnostic, not a replacement.** Adopting pooled values for every compound makes the fit markedly worse (3.55× median against 1.46×), because pooling changes the compound-to-compound *pattern* and it is the pattern, not the level, that the chain is calibrated against. The pooled series earns its place by flagging one value as discrepant, not by replacing the series.
 
 <!-- /GENERATED:logk_pooling -->
-
-### Consistency checks on the binding database
 
 Finding a bad constant after a prediction fails is the wrong order. These four rules run over the whole database every build; none of them looks at a half-life.
 
@@ -1195,7 +1167,7 @@ Within one study and one head group, a longer perfluorocarbon chain binding *mor
 
 <!-- /GENERATED:binding_consistency -->
 
-### External validation: the search, and what it found
+### External validation
 
 Everything above is leave-one-out on the same <!--v:n_fit_word-->eight<!--/v--> compounds. A genuinely
 held-out compound is worth more, and there are two ways to get one: find a
@@ -1227,8 +1199,6 @@ because our PFHxS target is the one source that failed the graft test as a
 donor and was retained only by virtue of being a target; an independent
 Japanese cohort lands 4% from it.
 
-### A second external source, and this one passes
-
 While verifying the PFHpS citation we found that Li et al. (2022) — the
 Ronneby cohort, 114 participants, up to ten samples between 2014 and 2018
 after a dated cessation of exposure — reports half-lives for **four of our
@@ -1251,7 +1221,7 @@ analysis, and it is for the three compounds that carry the most weight.
 **PFHpS was the entire deviation**, at 1.63×, and it is the compound
 independently flagged as weak before this source was seen.
 
-### Why PFHpS now takes the Li 2022 value
+### The PFHpS target, and why it is Li 2022
 
 The PFHpS target was changed to Li 2022's 4.55 y **on provenance, not on
 fit**. The reason is source consistency: Li et al. (2018) — the same Ronneby
@@ -1331,7 +1301,7 @@ quantity rather than to residual variance. That is why we can say the error
 floor is a 22-fold spread in tubular handling and point at the two compounds
 responsible, instead of reporting an unexplained scatter.
 
-### Binding as the channel, not a covariate
+### Binding as the channel, and using the result
 
 Conventional QSAR practice treats available descriptors as complementary and
 adds them. That is not what happens here. **Every variant that adds structure
@@ -1354,8 +1324,6 @@ group) it is <!--v:QS3_median-->3.83×<!--/v--> → <!--v:M1_median-->1.46×<!--
 case. **Roughly twofold on both comparisons** is the honest claim, and the
 gain is concentrated in the tail — which is where a risk assessment is
 exposed.
-
-### Using a predicted half-life in a derivation
 
 Because this is offered as a tool for derivation rather than as a modelling
 exercise, it is worth being explicit about how the output should enter one,
@@ -1419,9 +1387,7 @@ another decade of cohorts, unless the tubular term itself is explained.
 This is a specific, testable follow-up, and it does not require a new human
 cohort.
 
-### The transporter covariate, tested
-
-The preceding section argues that a transporter covariate is the highest-value follow-up. Enough kinetic data now exists to attempt it, so we report the attempt and its failure rather than leaving the suggestion untested.
+The variance decomposition points to a transporter covariate as the highest-value follow-up. Enough kinetic data now exists to attempt it, so we report the attempt and its failure rather than leaving the suggestion untested.
 
 <!-- GENERATED:oat4_covariate -->
 
@@ -1454,8 +1420,6 @@ $K_m$ differs 6.6-fold and $V_{max}$ 8.3-fold, but the two errors cancel and the
 So the covariate fails on dynamic range and coverage, not on measurement quality. The three fitted compounds with no OAT4 kinetics at all are PFBA, PFBS, PFPeS, and they are the short chains, where $T_i$ is highest — PFBA carries the second-largest $T_i$ in the set. A carrier dataset that stops before the compounds the carrier is least likely to handle cannot settle whether the carrier sets $T$.
 
 <!-- /GENERATED:oat4_covariate -->
-
-### Why this is not a machine-learning model
 
 A one-parameter mechanistic chain invites the question of why the problem is not simply learned. The inventory this project built while surveying in-silico PFAS models answers it.
 
@@ -1608,9 +1572,7 @@ does not resolve. The bovine–human comparison and the within-rat sex
 difference are the stronger legs of the argument, because neither depends on
 cross-species $f_u$ estimation.
 
-### The sex difference is the species diagnostic
-
-The interspecies decomposition above pools over sex. Separating by sex identifies the mechanism, because the quantity that distinguishes the species is not the size of the sex difference but how much it varies from compound to compound.
+That decomposition pools over sex. Separating by sex identifies the mechanism, because the quantity that distinguishes the species is not the size of the sex difference but how much it varies from compound to compound.
 
 <!-- GENERATED:species_sex -->
 
@@ -1649,8 +1611,6 @@ Childbirth supplies 1.43× of it and the residual — menstruation, and whatever
 > **The closure.** The rat's sex difference is transporter-driven and compound-specific. The human's is physical-loss-driven and compound-general. They are different mechanisms that happen to point the same way, so the rat is not a model for the human sex difference, and the human sex difference is not evidence about transporters.
 
 <!-- /GENERATED:species_sex -->
-
-### Why the rat differs: a different carrier set
 
 The sex analysis implies the rat's difference is carrier-mediated. Renal transporter proteomics says which carriers, and the answer is that human and rodent kidneys do not express the same set.
 
@@ -1945,9 +1905,9 @@ Each figure and its caption occupy one page.
 
 <!-- GENERATED:references -->
 
-<!-- 23 references, generated from db/citations.csv -->
+<!-- 39 references, generated from db/citations.csv -->
 
-> **This list is incomplete and is marked as such deliberately.** It is generated from `db/citations.csv`, and 16 citation keys in the text have no entry there, so they are omitted rather than invented: California's 2024, Chiu 2022, Dzierlenga 2020, EPA 2021, Heuvel 1991, Kemper 2003, Li 2017e, Li 2018, Li 2018c, Lyu 2026, NHANES 2017, O'Flaherty 1981, Russell 2013, Xu 2020, Yu 2021, Zhao 2017. Adding them is a matter of putting verified metadata into that file; the generator will pick them up. An attempt to recover them automatically by matching surnames and years across the project's data files was discarded, because it returned confidently wrong DOIs — a 2023 identifier for a 2020 paper among them.
+> **16 of these 39 entries are placeholders.** They are marked *[citation to be completed]* and carry only first author and year, because `db/citations.csv` holds no verified metadata for them. They are deliberately not filled in by inference: an attempt to recover them by matching surnames and years across the project's data files returned confidently wrong identifiers — a 2023 DOI for a 2020 paper among them — and was discarded. Adding verified metadata to that file completes them automatically.
 
 Abraham K; Mertens H; Richter L; Mielke H; Schwerdtle T; Monien BH (2024). Kinetics of 15 per- and polyfluoroalkyl substances (PFAS) after single oral application as a mixture - A pilot investigation in a male volunteer. *Environ Int* **193**, 109047. doi:10.1016/j.envint.2024.109047
 
@@ -1961,15 +1921,33 @@ Argoul CML; Toutain PL; Picard-Hagen N; Klukovits A; Koncsos G; Gayrard V; Lacro
 
 Batzella E; Rosato I; Pitter G; Da Re F; Russo F; Canova C; Fletcher T (2024). Determinants of PFOA serum half-life after end of exposure: a longitudinal study on highly exposed subjects in the Veneto region. *Environ. Health Perspect.* **132**. doi:10.1289/EHP13152
 
+California's (2024). *[citation to be completed]*
+
 Chang SC; Das K; Ehresman DJ; Ellefson ME; Gorman GS; Hart JA; Noker PE; Tan YM; Lieder PH; Lau C; Olsen GW; Butenhoff JL (2008). Comparative pharmacokinetics of perfluorobutyrate in rats, mice, monkeys, and humans and relevance to human exposure via drinking water. *Toxicological Sciences* **104**, 40-53. doi:10.1093/toxsci/kfn057
 
 Chen R; Muensterman D; Field J; Ng C (2025). Deriving Membrane-Water and Protein-Water Partition Coefficients from In Vitro Experiments for Per- and Polyfluoroalkyl Substances (PFAS). *Environ Sci Technol* **59**, 82-91. doi:10.1021/acs.est.4c06734
 
+Chiu (2022). *[citation to be completed]*
+
 Dawson DE; Lau C; Pradeep P; Sayre RR; Judson RS; Tornero-Velez R; Wambaugh JF (2023). A machine learning model to estimate toxicokinetic half-lives of per- and polyfluoro-alkyl substances (PFAS) in multiple species. *Toxics* **11**, 98. doi:10.3390/toxics11020098
+
+Dzierlenga (2020). *[citation to be completed]*
+
+EPA (2021). *[citation to be completed]*
 
 Fischer FC; Ludtke S; Thackray C; Pickard HM; Haque F; Dassuncao C; Endo S; Schaider L; Sunderland EM (2024). Binding of Per- and Polyfluoroalkyl Substances (PFAS) to Serum Proteins: Implications for Toxicokinetics in Humans. *Environ Sci Technol* **58**, 1055-1063. doi:10.1021/acs.est.3c07415
 
+Heuvel (1991). *[citation to be completed]*
+
+Kemper (2003). *[citation to be completed]*
+
 Kudo N; Katakura M; Sato Y; Kawashima Y (2002). Sex hormone-regulated renal transport of perfluorooctanoic acid. *Chem Biol Interact* **139**, 301-316. doi:10.1016/s0009-2797(02)00006-6
+
+Li (2017e). *[citation to be completed]*
+
+Li (2018). *[citation to be completed]*
+
+Li (2018c). *[citation to be completed]*
 
 Li W; Hu Y; Bischel HN (2021). In-Vitro and In-Silico Assessment of Per- and Polyfluoroalkyl Substances (PFAS) in Aqueous Film-Forming Foam (AFFF) Binding to Human Serum Albumin. *Toxics* **9**. doi:10.3390/toxics9030063
 
@@ -1977,11 +1955,19 @@ Li Y; Andersson A; Xu Y; Pineda D; Nilsson CA; Lindh CH; Jakobsson K; Fletcher T
 
 Louisse J; Dellafiora L; van den Heuvel JJMW; Rijkers D; Leenders L; Dorne JCM; Punt A; Russel FGM; Koenderink JB (2023). Perfluoroalkyl substances (PFASs) are substrates of the renal human organic anion transporter 4 (OAT4). *Arch. Toxicol.* **97**, 685-696. doi:10.1007/s00204-022-03428-6
 
+Lyu (2026). *[citation to be completed]*
+
+NHANES (2017). *[citation to be completed]*
+
 Nilsson S; Smurthwaite K; Aylward LL; Kay M; Toms LM; King L; Marrington S; Barnes C; Kirk MD; Mueller JF; Braunig J (2022). Serum concentration trends and apparent half-lives of per- and polyfluoroalkyl substances (PFAS) in Australian firefighters. *Int. J. Hyg. Environ. Health* **246**, 114040. doi:10.1016/j.ijheh.2022.114040
+
+O'Flaherty (1981). *[citation to be completed]*
 
 Ohmori K; Kudo N; Katayama K; Kawashima Y (2003). Comparison of the toxicokinetics between perfluorocarboxylic acids with different carbon chain length. *Toxicology* **184**, 135-140. doi:10.1016/s0300-483x(02)00573-5
 
 Rosato I; Bonato T; Fletcher T; Batzella E; Canova C (2024). Estimation of per- and polyfluoroalkyl substances (PFAS) half-lives in human studies: a systematic review and meta-analysis. *Environ. Res.* **242**, 117743. doi:10.1016/j.envres.2023.117743
+
+Russell (2013). *[citation to be completed]*
 
 Ryu S; Burchett W; Zhang S; Jia X; Modaresi SMS; Agudelo Areiza J; Rodrigues D; Zhu H; Sunderland EM; Fischer FC; Slitt AL (2024). Unbound Fractions of PFAS in Human and Rodent Tissues: Rat Liver a Suitable Proxy for Evaluating Emerging PFAS?. *Environ Sci Technol* **58**, 14641-14650. doi:10.1021/acs.est.4c04050
 
@@ -1993,6 +1979,12 @@ Thompson J; Lorber M; Toms LL; Kato K; Calafat AM; Mueller JF (2010). Use of sim
 
 Wu Y; Bao J; Liu Y; Wang X; Lu X; Wang K (2024). In Vitro and In Silico Analysis of the Bindings between Legacy and Novel Per- and Polyfluoroalkyl Substances and Human Serum Albumin. *Toxics* **12**. doi:10.3390/toxics12010046
 
+Xu (2020). *[citation to be completed]*
+
 Yang CH; Glover KP; Han X (2010). Characterization of cellular uptake of perfluorooctanoate via organic anion-transporting polypeptide 1A2, organic anion transporter 4, and urate transporter 1 for their potential roles in mediating human renal reabsorption of perfluorocarboxylates. *Toxicol. Sci.* **117**, 294-302. doi:10.1093/toxsci/kfq219
+
+Yu (2021). *[citation to be completed]*
+
+Zhao (2017). *[citation to be completed]*
 
 <!-- /GENERATED:references -->
