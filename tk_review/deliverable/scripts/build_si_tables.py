@@ -14,6 +14,32 @@ HERE = pathlib.Path(__file__).resolve().parent
 NB = HERE.parent / "notebooks" / "00_TWO_MODELS.ipynb"
 OUT = HERE.parent / "report" / "PAPER_ALBUMIN_SI.md"
 
+import itertools as _it9
+import re as _re9
+
+# Supporting analyses moved out of the Results, in the order the Results
+# now refers to them. Each entry is a build/ artifact and the title it gets
+# as an SI table. Numbering continues from the hand-written S1-S11 above,
+# and check_report_counts.py fails the build if a Table S-number cited in
+# the manuscript has no heading here.
+MOVED = [
+    ("DROPONE_TABLE.md", "Drop-one refits"),
+    ("VARIANCE_TABLE.md", "What sets the width of the prediction interval"),
+    ("UNCERTAINTY_MC.md", "Monte Carlo propagation of input uncertainty"),
+    ("ROUTE_EVIDENCE.md", "Is $T$ tubular? Four human datasets"),
+    ("ROUTE_SPLIT_TABLE.md", "The adopted urinary route split"),
+    ("ARGOUL_RECONCILE.md",
+     "An independent computation of $T$, and why it differs"),
+    ("COLESEVELAM.md", "An added clearance route, measured"),
+    ("HELD_OUT.md", "The held-out compound"),
+    ("LOGK_POOLING.md", "Hierarchical pooling of log $K$ across sources"),
+    ("BINDING_CONSISTENCY.md",
+     "Automated consistency checks over the binding database"),
+    ("PFHPS_TARGET_TABLE.md", "The PFHpS target candidates"),
+]
+N_HANDWRITTEN_S = 11
+SN = _it9.count(N_HANDWRITTEN_S + 1)
+
 
 try:
     from tdist import t_crit
@@ -916,6 +942,30 @@ $T$, so binding-measurement uncertainty is not negligible beside the model's
 own; see the section *One source or the pooled database?*.
 """ % (len(_rows11), 100 * _fs / _dn, 100 * _fc / _dn, 100 * _vr / _dn,
        _m9.sqrt(_vr), sigma_logT(g)[0]))
+
+    # ---- S12 onward: the supporting analyses moved out of the Results ----
+    # The manuscript's Results carried 28 tables, 24 of them dumped straight
+    # out of a generated block with no number and no caption. A Results
+    # section is an argument, not a table dump, so only three tables stay
+    # there -- the inputs, the model ladder and the forward predictions --
+    # and the supporting analyses live here, where a reader who wants the
+    # detail can find it. The blocks are the SAME build/ artifacts the
+    # technical report splices, so nothing is maintained twice and nothing
+    # can drift from the code.
+    for key, title in MOVED:
+        src = HERE.parent / "build" / key
+        if not src.exists():
+            print("  MISSING %s -- run assemble_report.py first" % key)
+            continue
+        body = src.read_text().rstrip().split("\n")
+        if body and body[0].startswith("# "):           # drop its own title
+            body = body[1:]
+            while body and not body[0].strip():
+                body = body[1:]
+        w("\n## Table S%d. %s\n" % (next(SN), title))
+        # demote its internal headings so they sit under the S-heading
+        for ln in body:
+            w(("#" + ln) if _re9.match(r"^#{1,5} ", ln) else ln)
 
     OUT.write_text("\n".join(L) + "\n")
     print("wrote %s  (%d lines)" % (OUT.relative_to(HERE.parent), len(L)))

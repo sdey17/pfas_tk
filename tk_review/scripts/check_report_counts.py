@@ -163,6 +163,57 @@ def main():
                                 "compound, but %s is held out: %s"
                                 % (", ".join(VAL), ln.strip()[:70])))
 
+    # ---- 5. table and figure numbering ----------------------------------
+    # The manuscript once carried two tables both labelled "Table 1", 24
+    # tables with no number at all, a Methods citation pointing at a table
+    # that had been renumbered, a figure caption quoting a different
+    # interval from the figure it captioned, and a Figure S1 nothing cited.
+    # Numbering is mechanical, so check it mechanically: every label unique,
+    # main-text labels gapless from 1 and in order of appearance, every
+    # citation resolving to a label that exists, and every label cited.
+    PAPER = HERE.parent / "report" / "PAPER_ALBUMIN_DRAFT.md"
+    SI = HERE.parent / "report" / "PAPER_ALBUMIN_SI.md"
+    if PAPER.exists():
+        ptxt = PAPER.read_text()
+        si = SI.read_text() if SI.exists() else ""
+        # labels: "**Table 3.**", "<strong>Figure 2.</strong>", "## Table S7."
+        lab, order = {}, []
+        for m in re.finditer(r"(?:\*\*|<strong>|^##\s+)(Table|Figure)\s+"
+                             r"(S?\d+)\.", ptxt, re.M):
+            k = "%s %s" % (m.group(1), m.group(2))
+            i = ptxt[:m.start()].count("\n") + 1
+            if k in lab:
+                bad.append((PAPER.name, i, "duplicate label %r (already at "
+                            "line %d)" % (k, lab[k])))
+            else:
+                lab[k] = i
+                order.append(k)
+        for m in re.finditer(r"^##\s+(Table|Figure)\s+(S\d+)\.", si, re.M):
+            lab["%s %s" % (m.group(1), m.group(2))] = 0
+        # main-text numbering gapless from 1, in order of appearance
+        for kind in ("Table", "Figure"):
+            seq = [int(k.split()[1]) for k in order
+                   if k.startswith(kind) and not k.split()[1].startswith("S")]
+            if seq and seq != list(range(1, len(seq) + 1)):
+                bad.append((PAPER.name, lab["%s %d" % (kind, seq[0])],
+                            "%s labels are %s; expected 1..%d in order of "
+                            "appearance" % (kind, seq, len(seq))))
+        # every citation resolves; collect which labels are cited
+        cited = set()
+        for i, ln in enumerate(ptxt.split("\n"), 1):
+            if re.match(r"\s*(?:\*\*|<p|##)", ln):      # a caption, not a cite
+                continue
+            for m in re.finditer(r"\b(Table|Figure)s?\s+(S?\d+)[ab]?\b", ln):
+                k = "%s %s" % (m.group(1), m.group(2))
+                cited.add(k)
+                if k not in lab:
+                    bad.append((PAPER.name, i, "cites %r, which has no "
+                                "caption in the paper or the SI" % k))
+        for k, i in lab.items():
+            if i and k not in cited:
+                bad.append((PAPER.name, i, "%r has a caption but is never "
+                            "cited in the text" % k))
+
     print("=" * 78)
     print("REPORT CONSISTENCY: the prose against the fit")
     print("=" * 78)
@@ -171,7 +222,8 @@ def main():
     print()
     if not bad:
         print("  OK    no stale compound count, no stale \\hat T, no stale "
-              "$\\hat T$ table column and no held-out contradiction, over "
+              "$\\hat T$ table column, no held-out contradiction and "
+              "consistent table/figure numbering, over "
               "%d lines of hand-written body plus every table in %d "
               "documents"
               % (sum(1 for _, _, ln in lines if ln.strip()),
