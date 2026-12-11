@@ -183,9 +183,9 @@ def main():
           "empty — not low, absent. The reabsorption step that the "
           "fitted $T$ is supposed to describe has no rodent orthologue.",
           "3. **OAT2 runs in opposite directions.** Human OAT2 is "
-          "annotated %s and rat Oat2 %s, so the same gene name is a "
+          "annotated %s and rat OAT2 %s, so the same gene name is a "
           "different sign of the same term. The rat also carries "
-          "Oatp1a1, which humans have no orthologue for at all, and "
+          "OATP1A1, which humans have no orthologue for at all, and "
           "which is the carrier most often invoked for the rat's "
           "testosterone-regulated PFOA handling."
           % (E[("oat2", "human")][1] or "secretion",

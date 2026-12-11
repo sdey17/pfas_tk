@@ -168,7 +168,7 @@ Li et al. 2022 is **now the source of the PFHpS target**, adopted on consistency
 The adopted value is not the one that flatters the model: Nilsson's longer target would make the miss 3.19× instead of 5.19×. The target was fixed on provenance — Li 2022 is the same cohort and method as the PFOS and PFHxS targets — before any score was examined.
 
 
-**What the target choice moves, and what it does not.** The mechanistic median is 1.3× under every variant. The regression comparison is not invariant: the chain-length-to-binding advantage is 1.8-fold under the adopted target and 3.2-fold under the alternative. A reader who prefers the alternative should narrow every interval in the main text from ×/÷ 7.5 to ×/÷ 5.8.
+**What the target choice moves, and what it does not.** PFHpS is held out of the fit, so no candidate target moves $\hat T$, the median, the worst case or the prediction interval: the mechanistic median is 1.46× and the interval ×/÷ 5.4 under every variant. What the choice does price is the fold error of the held-out prediction, tabulated above, and the regression comparison, where the chain-length-to-binding advantage is 1.8-fold under the adopted target and 3.2-fold under the alternative.
 
 
 ## Table S7. Interspecies decomposition: inputs and sources
@@ -399,7 +399,7 @@ scale with the required dynamic range into six compressed ones produces a
 compressed scale, and removing the offsets first — the statistically correct
 way to combine scales differing by a constant — is the *worst* option,
 because what then remains to be averaged is precisely the differences in
-shape. The residual SD of 0.307 log is comparable to the 0.3484 log scatter in
+shape. The residual SD of 0.307 log is comparable to the 0.2931 log scatter in
 $T$, so binding-measurement uncertainty is not negligible beside the model's
 own; see the section *One source or the pooled database?*.
 

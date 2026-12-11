@@ -201,7 +201,12 @@ prediction this model makes.
     GOOD = {"Fischer 2024", "Chen 2025", "Li 2021"}
     _, ag, bg, rg = decompose([r for r in rows if r[0] in GOOD])
     SDG = math.sqrt(st.pvariance(rg))
-    SDT, n, t = 0.3484, len(FIT), 2.3646
+    # Live, not typed: SDT was 0.3484 and t was 2.3646 from a
+    # nine-compound fit, and both went stale when PFHpS was held out.
+    from build_si_tables import sigma_logT
+    from tdist import t_crit
+    SDT, n = sigma_logT(g)[0], len(FIT)
+    t = t_crit(n - 1)
     iv = lambda sd: 10 ** (t * sd * math.sqrt(1 + 1.0 / n))
     w("\n## 3. Yes — the distribution is useful, for one specific thing\n")
     w("Not for the point estimate: section 1 settles that. For the "

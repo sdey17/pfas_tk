@@ -413,12 +413,15 @@ def main():
           "cohort and method as the PFOS and PFHxS targets — before any "
           "score was examined.\n"
           % (g["fold"](_pv, 7.40 * 365.25), g["fold"](_pv, 4.55 * 365.25)))
-    w("\n**What the target choice moves, and what it does not.** The "
-      "mechanistic median is 1.3× under every variant. The regression "
-      "comparison is not invariant: the chain-length-to-binding advantage is "
-      "1.8-fold under the adopted target and 3.2-fold under the alternative. "
-      "A reader who prefers the alternative should narrow every interval in "
-      "the main text from ×/÷ 7.5 to ×/÷ 5.8.\n")
+    w("\n**What the target choice moves, and what it does not.** PFHpS is "
+      "held out of the fit, so no candidate target moves $\\hat T$, the "
+      "median, the worst case or the prediction interval: the mechanistic "
+      "median is %.2f× and the interval ×/÷ %.1f under every variant. What "
+      "the choice does price is the fold error of the held-out prediction, "
+      "tabulated above, and the regression comparison, where the "
+      "chain-length-to-binding advantage is 1.8-fold under the adopted "
+      "target and 3.2-fold under the alternative.\n"
+      % (g["median"](sorted(g["SCORES"]["M1"])), g["K95"]))
 
     # ---- S7 --------------------------------------------------------------
     w("\n## Table S7. Interspecies decomposition: inputs and sources\n")
@@ -912,7 +915,7 @@ shape. The residual SD of %.3f log is comparable to the %.4f log scatter in
 $T$, so binding-measurement uncertainty is not negligible beside the model's
 own; see the section *One source or the pooled database?*.
 """ % (len(_rows11), 100 * _fs / _dn, 100 * _fc / _dn, 100 * _vr / _dn,
-       _m9.sqrt(_vr), 0.3484))
+       _m9.sqrt(_vr), sigma_logT(g)[0]))
 
     OUT.write_text("\n".join(L) + "\n")
     print("wrote %s  (%d lines)" % (OUT.relative_to(HERE.parent), len(L)))

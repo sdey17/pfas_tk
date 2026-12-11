@@ -120,6 +120,41 @@ def demote(md):
                       for ln in lines)
 
 
+BOLD = re.compile(r"\*\*(.+?)\*\*", re.S)
+LABEL = re.compile(r"^(\s*>?\s*)(\*\*(?:Table|Figure|Fig\.)\s*[^*]*\*\*)")
+
+
+def plain_prose(md):
+    """Strip bold emphasis from a block's PROSE before it enters the paper.
+
+    Toxicological Sciences runs its Results and Discussion as continuous
+    prose; the generators emphasise their conclusions because the technical
+    report is read by scanning. Measured on the manuscript, that habit put
+    12 bold spans per 1000 words into the Discussion and 12 into the Results
+    against roughly 4 elsewhere, which is emphasis doing work that sentence
+    construction should do.
+
+    The generators keep their emphasis -- the technical report still gets it
+    -- and the manuscript gets plain prose, so neither document is written
+    twice. Three things are left alone: table rows, where bold marks the
+    adopted row rather than shouting; table and figure labels, where bold is
+    the journal's own convention; and headings.
+    """
+    out = []
+    for ln in md.split("\n"):
+        st = ln.lstrip()
+        if st.startswith("|") or st.startswith("#"):
+            out.append(ln)
+            continue
+        m = LABEL.match(ln)
+        if m:                                  # keep "**Table 3.**", strip rest
+            head, rest = ln[:m.end()], ln[m.end():]
+            out.append(head + BOLD.sub(r"\1", rest))
+            continue
+        out.append(BOLD.sub(r"\1", ln))
+    return "\n".join(out)
+
+
 def main():
     BUILD.mkdir(exist_ok=True)
     text = {t: t.read_text() for t in TARGETS}
@@ -149,7 +184,8 @@ def main():
         for t in TARGETS:
             if a in text[t] and b in text[t]:
                 i, j = text[t].index(a) + len(a), text[t].index(b)
-                text[t] = text[t][:i] + "\n\n" + body + "\n\n" + text[t][j:]
+                b2 = plain_prose(body) if t == PAPER else body
+                text[t] = text[t][:i] + "\n\n" + b2 + "\n\n" + text[t][j:]
                 where.append(t.stem.split("_")[0].lower())
         if not where:
             print("marker %s missing from both targets -- skipped" % key)

@@ -74,6 +74,47 @@ def values(g):
                                    That * 10 ** (tq * se)))
     v["pred_interval"] = "×/÷ %.1f" % g["K95"]
     v["K95"] = "%.1f" % g["K95"]
+
+    # --- the outer bound, computed rather than typed -----------------------
+    # The published interval propagates only the between-compound scatter in
+    # T. Binding-measurement uncertainty is a second, comparable term. Both
+    # legs were hand-typed in the prose (7.5 and 15, from a nine-compound
+    # fit) and went stale the moment the fitted set changed; they are
+    # computed here so a change of target propagates into every sentence
+    # that quotes an interval.
+    import statistics as _st
+    import build_source_choice as _bsc
+    import build_pooling_and_database as _pdb
+    _rows = [(r["study"], r["PFAS"], r[_bsc.LCOL])
+             for _, r in _bsc.load()[1].iterrows() if r["PFAS"] in _bsc.SCOPE]
+    _sdk = math.sqrt(_st.pvariance(_pdb.decompose(_rows)[3]))
+    _GOOD = {"Fischer 2024", "Chen 2025", "Li 2021"}
+    _sdg = math.sqrt(_st.pvariance(
+        _pdb.decompose([r for r in _rows if r[0] in _GOOD])[3]))
+    _iv = lambda sd: 10 ** (tq * sd * math.sqrt(1.0 + 1.0 / n))
+    v["sigma_logK"] = "%.3f" % _sdk
+    v["sigma_logK_three"] = "%.3f" % _sdg
+    v["K95_total"] = "%.1f" % _iv(math.sqrt(sigma ** 2 + _sdk ** 2))
+    v["K95_total_three"] = "%.1f" % _iv(math.sqrt(sigma ** 2 + _sdg ** 2))
+    v["n_logk_rows"] = "%d" % len(_rows)
+    # what another decade of cohorts would buy: n = 8 -> n = 20
+    v["K95_n20"] = "%.1f" % (10 ** (t_crit(19) * sigma
+                                    * math.sqrt(1.0 + 1.0 / 20.0)))
+
+    # --- head-to-head gains, computed from the live scores ------------------
+    # "roughly twofold" and "a fivefold improvement in the tail" were typed
+    # against a nine-compound fit. Derive them instead.
+    _qs = {m: median(sorted(SCORES[m])) for m in SCORES if m.startswith("QS")}
+    _best = min(_qs, key=_qs.get)
+    v["QS_best"] = _best
+    v["QS_best_median"] = "%.2f×" % _qs[_best]
+    v["QS_best_worst"] = "%.2f×" % max(SCORES[_best])
+    for lab, a, b in (("QS1_QK1", "QS1", "QK1"),
+                      ("QSbest_M1", _best, "M1")):
+        v["gain_%s_median" % lab] = "%.1f-fold" % (
+            median(sorted(SCORES[a])) / median(sorted(SCORES[b])))
+        v["gain_%s_worst" % lab] = "%.1f-fold" % (
+            max(SCORES[a]) / max(SCORES[b]))
     v["variance_share_scatter"] = "%.0f%%" % (100 * n / (n + 1.0))
     v["variance_share_That"] = "%.0f%%" % (100 / (n + 1.0))
     v["Ti_span"] = "%.0f-fold" % (max(Ti.values()) / min(Ti.values()))

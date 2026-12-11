@@ -2259,15 +2259,15 @@ The residual SD is **0.307 log, a 2.0-fold uncertainty** on any single compound-
 
 | $\sigma$ used in $t_{n-1}\sigma\sqrt{1+1/n}$ | log | interval |
 |---|---|---|
-| $T$ scatter alone — **as published** | 0.3484 | ×/÷ 7.5 |
+| $T$ scatter alone — **as published** | 0.2931 | ×/÷ 5.4 |
 | binding residual alone, all studies | 0.3072 | ×/÷ 5.9 |
 | binding residual alone, the three serious studies | 0.3619 | ×/÷ 8.1 |
-| both, in quadrature (all studies) | 0.4645 | ×/÷ 14.6 |
-| both, in quadrature (three studies) | 0.5023 | ×/÷ 18.2 |
+| both, in quadrature (all studies) | 0.4246 | ×/÷ 11.6 |
+| both, in quadrature (three studies) | 0.4657 | ×/÷ 14.7 |
 
 **Binding-measurement uncertainty is comparable to the model's own error,
-not negligible beside it** — 0.307 log against 0.3484. Propagating it would
-widen the published interval from ×/÷ 7.5 to roughly ×/÷ 15. The paper's
+not negligible beside it** — 0.307 log against 0.2931. Propagating it would
+widen the published interval from ×/÷ 5.4 to roughly ×/÷ 12. The paper's
 interval covers only the scatter in $T$; it does not include uncertainty in
 log $K$, and that is a real omission the database makes visible.
 
@@ -2276,7 +2276,7 @@ single values *across* studies, so it carries method heterogeneity —
 loading, matrix, technique — that we have argued is systematic bias in the
 compressed studies rather than noise in Fischer's value. Fischer's own
 replicate SD is not in the collection, so the defensible statement is that
-the true interval lies between ×/÷ 7.5 and ×/÷ 18, and that narrowing it
+the true interval lies between ×/÷ 5.4 and ×/÷ 15, and that narrowing it
 requires replicate measurements rather than more studies.
 
 **Note which way the restriction runs.** Limiting the residual to the three
@@ -4328,7 +4328,7 @@ Three differences matter, and they all run the same way:
 
 1. **The rat has 6.8× the human's OAT1** (32.8 against 4.8), the main secretory uptake carrier. More secretion, faster clearance, and a bigger lever for anything that regulates it.
 2. **OAT4 is human-only.** It is the apical carrier that takes PFAS back out of the pre-urine, and the rodent columns are empty — not low, absent. The reabsorption step that the fitted $T$ is supposed to describe has no rodent orthologue.
-3. **OAT2 runs in opposite directions.** Human OAT2 is annotated renal secretion (step 1 of 2) and rat Oat2 renal reabsorption (step 1 of 2), so the same gene name is a different sign of the same term. The rat also carries Oatp1a1, which humans have no orthologue for at all, and which is the carrier most often invoked for the rat's testosterone-regulated PFOA handling.
+3. **OAT2 runs in opposite directions.** Human OAT2 is annotated renal secretion (step 1 of 2) and rat OAT2 renal reabsorption (step 1 of 2), so the same gene name is a different sign of the same term. The rat also carries OATP1A1, which humans have no orthologue for at all, and which is the carrier most often invoked for the rat's testosterone-regulated PFOA handling.
 
 So the rat's 20–44× sex differences for PFOA, PFHxS and PFNA sit on a transporter set the human does not have, and the human's reabsorption sits on a carrier the rat does not have. That is the mechanistic reason the half-life ratio between species is 9–731× while the binding ratio is 1.02–1.62×: **binding is a property of albumin, which is conserved; clearance is a property of the kidney's carrier set, which is not.**
 
