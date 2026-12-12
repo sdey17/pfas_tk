@@ -143,8 +143,8 @@ def main():
               "verified metadata for them. They are deliberately not "
               "filled in by inference: an attempt to recover them by "
               "matching surnames and years across the project's data "
-              "files returned confidently wrong identifiers — a 2023 DOI "
-              "for a 2020 paper among them — and was discarded. Adding "
+              "files returned confidently wrong identifiers (a 2023 DOI "
+              "for a 2020 paper among them) and was discarded. Adding "
               "verified metadata to that file completes them "
               "automatically.\n" % (len(unmatched), len(refs))]
     for _, _, f in refs:

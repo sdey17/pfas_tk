@@ -1306,8 +1306,8 @@ calibrated for PFOA and is applied to PFBA and PFHpA by convention, not by
 measurement; 0.23 L/kg is the PFOS value applied to PFHpS the same way. The
 $V_d$ range across the whole fitted set is only 2.5-fold, against a
 656-fold range in half-life, so $V_d$ is not what separates these
-compounds — but an error in one compound's $V_d$ does not cancel, and that
-is the exposure.
+compounds. An error in a single compound's $V_d$ does not cancel, however,
+and that is where the exposure lies.
 
 **$V_d$ is also not identifiable from serum decay alone.** A decay curve
 fixes $t_{1/2}$, and clearance follows from dose and steady-state serum,

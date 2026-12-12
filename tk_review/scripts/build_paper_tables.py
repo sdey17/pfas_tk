@@ -180,8 +180,8 @@ def main():
     span = max(vd(c) for c in FIT) / min(vd(c) for c in FIT)
     W.append("The set spans %.1f-fold (%.0f to %.0f mL/kg), against a "
              "%s range in half-life, so $V_d$ is not what separates these "
-             "compounds — but an error in one compound's $V_d$ does not "
-             "cancel, and that is the exposure.\n"
+             "compounds. An error in a single compound's $V_d$ does not "
+             "cancel, however, and that is where the exposure lies.\n"
              % (span, min(vd(c) for c in FIT), max(vd(c) for c in FIT),
                 "%.0f-fold" % (max(t_half(c) for c in FIT)
                                / min(t_half(c) for c in FIT))))
