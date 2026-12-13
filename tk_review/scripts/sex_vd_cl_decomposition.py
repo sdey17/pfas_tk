@@ -159,6 +159,40 @@ def main():
               "pregnancy data), so read this as a decomposition of "
               "magnitudes rather than a fitted partition.\n")
 
+    # ---- the measured constraint on R_CL(renal) --------------------------
+    w("\n## A measured constraint on the clearance side\n")
+    w("The sweep above leaves $R_{CL}$ unpinned, but renal clearance has "
+      "been measured in both sexes. Harada et al. (2005a, 2007), as "
+      "tabulated by ATSDR (2024, Table 3-4 and §3.1.4):\n")
+    w("| PFAS | renal CL, men | renal CL, women | ratio |")
+    w("|---|---|---|---|")
+    w("| PFOA | 2.12 ± 0.80 mL/d (*n* = 5) | 1.15 ± 0.33 mL/d (*n* = 5) "
+      "| 1.84 |")
+    w("| PFOS | 0.66 ± 0.48 mL/d (*n* = 5) | 0.91 ± 0.56 mL/d (*n* = 5) "
+      "| 0.73 |")
+    w("\nATSDR's own reading of these is explicit: *\"Renal clearance was "
+      "not different in males and females.\"* The two compounds point in "
+      "opposite directions, the groups are five people each, and the "
+      "standard deviations are a third to a half of the means. So there is "
+      "no consistent sex difference in renal clearance, against a "
+      "consistent 1.39-1.61-fold sex difference in half-life for the same "
+      "two compounds plus PFHxS.\n")
+    w("That is the human analogue of the rat experiment this report already "
+      "leans on. In the rat, Ohmori found plasma protein binding above 98% "
+      "in both sexes alongside a 70-fold half-life difference, which rules "
+      "binding out. In humans, Harada found renal clearance the same in "
+      "both sexes alongside a 1.5-fold half-life difference, which rules "
+      "the kidney out. Taken with the sweep, the residual has to be a "
+      "non-renal route, and childbirth is the one the cohort can name.\n")
+    w("Two cautions. The Harada clearances are absolute (mL/day, not per "
+      "kg), so part of the PFOA ratio is simply that men are larger; per "
+      "kg it falls to roughly 1.5. And *n* = 5 per sex cannot exclude a "
+      "real difference of this size, so this is an absence of evidence "
+      "argument on PFOA alone. It is the PFOS reversal that makes it "
+      "usable, because a carrier-mediated sex difference should not "
+      "change sign between two compounds that are both above 99% "
+      "albumin-bound and 0.14 log apart in binding constant.\n")
+
     w("\n## What would settle it\n")
     w("One measurement: a sex-stratified $V_d$ for any PFAS. None exists. "
       "Abraham 2024 is the only direct human $V_d$ (dose absorbed over "
