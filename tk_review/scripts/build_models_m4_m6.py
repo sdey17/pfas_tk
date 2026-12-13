@@ -80,12 +80,22 @@ def main():
             v = float(r["clint_uL_min_mg"])
         except ValueError:
             continue
-        if r["transporter"] in ("OAT1", "OAT3"):
-            leg[r["chemical"]].setdefault("sec", []).append(v)
-        elif r["transporter"] == "OAT4":
-            leg[r["chemical"]].setdefault("reab", []).append(v)
+        # Key by TRANSPORTER, not by leg: several studies report the same
+        # transporter for the same compound (PFOA has three OAT1 values), and
+        # summing those treats replicate measurements as separate carriers.
+        # Average within a transporter first, then sum across transporters.
+        if r["transporter"] in ("OAT1", "OAT3", "OAT4"):
+            leg[r["chemical"]].setdefault(r["transporter"], []).append(v)
+    import statistics as _st
+
+    def legs(c):
+        d = leg.get(c, {})
+        sec = sum(_st.mean(d[t]) for t in ("OAT1", "OAT3") if t in d)
+        return sec, (_st.mean(d["OAT4"]) if "OAT4" in d else None)
+
     have = sorted(c for c in FIT
-                  if "sec" in leg.get(c, {}) and "reab" in leg.get(c, {}))
+                  if "OAT4" in leg.get(c, {})
+                  and ({"OAT1", "OAT3"} & set(leg.get(c, {}))))
     w("%d of the %d fitted compounds carry a human intrinsic clearance "
       "for both legs. " % (len(have), len(FIT)) + " Secretion is the sum over OAT1 and OAT3 (both "
       "basolateral uptake from blood), reabsorption is OAT4 (apical uptake "
@@ -95,7 +105,7 @@ def main():
     w("|---|---|---|---|---|---|")
     bal, Ti = [], []
     for c in have:
-        s_, r_ = sum(leg[c]["sec"]), sum(leg[c]["reab"])
+        s_, r_ = legs(c)
         w("| %s | %.3g | %.3g | %.3g | %.4f | %.2f× |"
           % (c, s_, r_, s_ / r_, T[c], T[c] / That))
         bal.append(math.log10(s_ / r_)); Ti.append(math.log10(T[c]))
