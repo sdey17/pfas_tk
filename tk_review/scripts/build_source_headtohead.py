@@ -73,19 +73,19 @@ def main():
       "$\\hat T$ fitted on the other compounds (leave-one-out), so no "
       "compound helps predict itself.\n")
     w("Because $\\hat T$ is one shared number, the fold error of this model "
-      "is exactly $T_i/(s_i\\hat T)$ — the ratio of a compound's own tubular "
+      "is exactly $T_i/(s_i\\hat T)$, the ratio of a compound's own tubular "
       "term to the pooled one. $V_d$, GFR and the absolute scale of $f_u$ "
       "all cancel. **So these columns measure one thing: how nearly constant "
       "each study's log $K$ makes $T_i$ across compounds.**\n")
 
     for tag, pool, title, note in (
         ("A", COMMON,
-         "Set A — only the compounds all three studies report",
+         "Set A: only the compounds all three studies report",
          "%s %s excluded: Fischer does not report %s."
          % (", ".join(MISSING), "is" if len(MISSING) == 1 else "are",
             "it" if len(MISSING) == 1 else "them")),
         ("B", FIT,
-         "Set B — all eight fitted compounds, each study using its own PFBA",
+         "Set B: all eight fitted compounds, each study using its own PFBA",
          "Fischer's PFBA comes from the Allendorf graft (log $K$ %.2f); Chen "
          "and Li report their own (%.2f and %.2f). This is the comparison "
          "that matters for the paper, since the model is fitted on eight."
@@ -183,7 +183,7 @@ as a general claim.
 
 **3. Li fails in a way that is not about scale at all.** Its PFHpA error
 (%.0f×) comes from giving PFHpA a *higher* log $K$ than PFHxS, PFOS and
-PFHpS — a chain-length inversion. An inverted scale cannot be rescued by any
+PFHpS, a chain-length inversion. An inverted scale cannot be rescued by any
 $\\hat T$, and Li's $T_i$ spread (%.2f log against Fischer's %.2f) is the
 direct measure of that.
 
@@ -199,7 +199,7 @@ PFHpS is its worst entry; both things are true.
 **5. What this does not show.** All three columns are fitted and scored on
 the same compounds, so this compares scale *shape*, not out-of-sample skill.
 A study can only be judged this way where half-lives exist, which is seven or
-eight compounds — the same small-$n$ limit that governs everything else in
+eight compounds, the same small-$n$ limit that governs everything else in
 this analysis.
 """ % (mdA["Fischer 2024"], mdA["Chen 2025"], mdA["Li 2021"],
        woA["Fischer 2024"], woA["Chen 2025"], woA["Li 2021"],

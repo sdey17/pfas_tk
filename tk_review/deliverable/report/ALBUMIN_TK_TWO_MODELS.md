@@ -580,7 +580,7 @@ The curated albumin table holds **288 rows from 20 studies**. Thirteen report hu
 Every test below is **intrinsic to the candidate study**. None asks whether a study agrees with Fischer, because that would assume the answer.
 
 
-### 1. Coverage does not select Fischer — it argues against it
+### 1. Coverage does not select Fischer; it argues against it
 
 | study | compounds reported | of the 14 in scope | missing in scope |
 |---|---|---|---|
@@ -597,7 +597,7 @@ Every test below is **intrinsic to the candidate study**. None asks whether a st
 
 ### 2. Can the scale span the half-lives?
 
-Combining (1) and (2), $t_{1/2} = \ln 2\,V_d/(f_u\,\mathrm{GFR}\,\hat T\,s)$ with **one shared** $\hat T$. Because $\hat T$ multiplies every compound equally, it cannot stretch a compressed $f_u$ scale — so the spread in the inputs has to supply the spread in the half-lives.
+Combining (1) and (2), $t_{1/2} = \ln 2\,V_d/(f_u\,\mathrm{GFR}\,\hat T\,s)$ with **one shared** $\hat T$. Because $\hat T$ multiplies every compound equally, it cannot stretch a compressed $f_u$ scale, so the spread in the inputs has to supply the spread in the half-lives.
 
 **But $f_u$ does not have to supply all of it.** $V_d$ and the route split $s$ vary too, and they carry part of the range. The bound is
 
@@ -616,14 +616,14 @@ An earlier version of this section used the half-life range itself, 656×, as th
 |---|---|---|---|---|
 | **Chen 2025** | 14 | 1.95 | **79×** | **yes** |
 | **Fischer 2024** | 13 | 3.33 | **1811×** | **yes** |
-| Gao 2019 | 10 | 1.04 | 7× | no — short by 7.6× |
-| Hebert 2010 | 8 | 0.98 | 8× | no — short by 6.6× |
-| Li 2021 | 14 | 1.43 | 24× | no — short by 2.2× |
-| Starnes 2024 | 5 | 0.58 | 2× | no — short by 34.4× |
-| Starnes 2025 | 10 | 0.76 | 2× | no — short by 27.6× |
+| Gao 2019 | 10 | 1.04 | 7× | no, short by 7.6× |
+| Hebert 2010 | 8 | 0.98 | 8× | no, short by 6.6× |
+| Li 2021 | 14 | 1.43 | 24× | no, short by 2.2× |
+| Starnes 2024 | 5 | 0.58 | 2× | no, short by 34.4× |
+| Starnes 2025 | 10 | 0.76 | 2× | no, short by 27.6× |
 
 **Fischer clears it with room to spare; Chen and Li do not.** Chen spans
-79-fold and Li 24-fold against the 52-fold needed — short by 0.7× and
+79-fold and Li 24-fold against the 52-fold needed, short by 0.7× and
 2.2×. Those margins are much narrower than the earlier, inflated threshold
 implied, and that matters: it is why the direct head-to-head (section *The
 three candidate sources, head to head*) finds Chen's worst case within 11
@@ -643,7 +643,7 @@ argument about PFBA and is stated that way here.
 
 ### 3. Why the other scales are compressed: loading
 
-Albumin carries one high-affinity PFAS site and several weaker ones. Load it near 1:1 or above and the strong site saturates, so the fitted constant becomes an average dominated by low-affinity sites — which discriminate much less between compounds. Compression is the predicted consequence, and it is what the collection shows.
+Albumin carries one high-affinity PFAS site and several weaker ones. Load it near 1:1 or above and the strong site saturates, so the fitted constant becomes an average dominated by low-affinity sites, which discriminate much less between compounds. Compression is the predicted consequence, and it is what the collection shows.
 
 **What the reference ratio is.** The column below divides each study's ligand:protein molar ratio by the same ratio in serum, so it asks how many PFAS molecules there are per albumin molecule relative to a real person. Two anchors are given, because the choice matters and the generous one flatters every study:
 
@@ -667,7 +667,7 @@ Across the 6 studies that state a loading ratio, the correlation between log loa
 
 **Fischer is by a wide margin the closest to physiological loading,
 and it is still above it.** At 60× the occupational anchor and 672× the
-general-population one, Fischer is not *at* physiological loading — no
+general-population one, Fischer is not *at* physiological loading. No
 candidate is, and it would be wrong to claim otherwise. What is true is the
 margin: the next closest (Li 2021) is 25-fold further out, and Hebert 2010 is 15000
 thousand-fold beyond that. A binding constant measured at 10 million times
@@ -682,7 +682,7 @@ quoted: **Fischer is 60× the ratio in a highly exposed cohort and 672×
 the general-population one**, and an earlier version of this section said
 2×, which came from a round 1 µM (414 ng/mL) chosen for the arithmetic and
 labelled as occupational. It was not a measurement; Ronneby's PFOA is
-16 ng/mL, and 372 ng/mL — the number 414 was near — is Ronneby's *PFOS*.
+16 ng/mL, and 372 ng/mL (the number 414 was near) is Ronneby's *PFOS*.
 
 
 ### 3b. Do the candidates even measure the same quantity? No
@@ -717,8 +717,8 @@ the same 4.1774 bridge used throughout this analysis. **The conversion needs $n$
 | Starnes 2025 | 19 | $K_D$, converted | 1 | n = 1 by single-site model |
 
 **Fischer and Chen are not measuring the same thing.** Fischer reports a
-partition coefficient directly — no $K_D$, no $n$, route recorded as
-"measured directly" — which is precisely the quantity equation (3) requires.
+partition coefficient directly, with no $K_D$, no $n$ and route recorded as
+"measured directly", which is precisely the quantity equation (3) requires.
 Chen reports $K_D$ from a **single-site model with $n = 1$**, and its log $K$
 is a derived number. So is Li's.
 
@@ -726,19 +726,19 @@ That matters in two ways:
 
 1. **The $n = 1$ assumption is mostly offset, and offset cancels.** If the
    true site count is $n$, assuming 1 understates log $K$ by $\log n$. Where
-   studies did fit $n$ they got values well above 1 — Han 2003 gives 7.2,
-   Chen 2009 gives 5.8 and 14, Sheng 2020 3.3–3.8, Bischel 2010 1.4–4.6 — so
+   studies did fit $n$ they got values well above 1 (Han 2003 gives 7.2,
+   Chen 2009 gives 5.8 and 14, Sheng 2020 3.3–3.8, Bischel 2010 1.4–4.6), so
    the understatement could be up to about a log. **But a site count that is
    the same for every compound is a constant, and a constant cancels into
    $\hat T$.** It is not a reason to reject Chen.
 2. **Variation in the true $n$ between compounds does *not* cancel.** The
    fitted values above are not constant across compounds, so forcing $n = 1$
-   on all of them injects a compound-specific error — a *shape* error, which
+   on all of them injects a compound-specific error, a *shape* error, which
    $\hat T$ cannot absorb. This is the second mechanism, alongside loading,
    by which a $K_D$-based scale loses shape.
 
 **Only four of the twenty studies report $K$ directly, and the two this
-analysis uses are both among them** — Fischer for the scale and Allendorf
+analysis uses are both among them**: Fischer for the scale and Allendorf
 for the PFBA graft. That was not a selection criterion when they were
 chosen; it is a consequence of choosing on loading and dynamic range, and it
 is reassuring that the two agree.
@@ -755,7 +755,7 @@ non-uniformly. That is why loading damages shape rather than offset.
 
 ### 3c. Why not Allendorf 2019, which also has low loading?
 
-Allendorf passes both of the tests above. Its ligand:protein ratio is 0.0087, only about twice Fischer's, so **loading does not separate the two**; and it reports $K$ directly, so like Fischer it needs no assumption about $n$. It is bovine, but Fischer's own paired comparison (section 5) shows no systematic species offset, so that is not disqualifying either. It is the one donor admissible onto Fischer's scale, and this analysis does use it — for PFBA.
+Allendorf passes both of the tests above. Its ligand:protein ratio is 0.0087, only about twice Fischer's, so **loading does not separate the two**; and it reports $K$ directly, so like Fischer it needs no assumption about $n$. It is bovine, but Fischer's own paired comparison (section 5) shows no systematic species offset, so that is not disqualifying either. It is the one donor admissible onto Fischer's scale, and this analysis does use it, for PFBA.
 
 Run as the scale in its own right, through the identical model:
 
@@ -774,7 +774,7 @@ arguing for Allendorf on accuracy alone would have a case.
 **Two things decide it, and neither is loading.**
 
 1. *Dynamic range, but only just.* Allendorf's scale implies an $f_u$ span
-   of 299-fold against the 52-fold required — it **clears the threshold**,
+   of 299-fold against the 52-fold required, so it **clears the threshold**,
    unlike Chen and Li, but with a margin of 5.8× where Fischer's grafted
    scale has 3.2×. So this is a difference of degree, not a disqualifier.
 2. *Coverage.* Allendorf reports 9 of the 14 in-scope compounds against
@@ -783,7 +783,7 @@ arguing for Allendorf on accuracy alone would have a case.
    Allendorf's scale most of them could not be made at all.
 
 **One caveat on that comparison, in Allendorf's favour.** Part of its
-better worst case is that **it does not report PFHpS** — the compound
+better worst case is that **it does not report PFHpS**, the compound
 flagged elsewhere in this report as Fischer's single worst value. Allendorf
 is scored on a set that excludes the hardest compound, and Fischer is not.
 Scored on Fischer's own seven, which include PFHpS but not PFBA, Fischer's
@@ -814,7 +814,7 @@ A flat scale cannot invert much, so the count is only meaningful beside the span
 | Li 2021 | 7 | 2 | 7 | 2 | 4 | 1.43 | 2.80 |
 
 Gao and Starnes 2024 post zero inversions on raw count, but their scales span
-only 1.04 and 0.58 log — there is barely anything to invert. Per log of span
+only 1.04 and 0.58 log, so there is barely anything to invert. Per log of span
 **Fischer is the most consistent series in the collection**, and its one
 inversion is the PFHpS→PFOS step flagged elsewhere: a real defect, and the
 only one.
@@ -826,7 +826,7 @@ chain binds more tightly cannot be relied on to order half-lives.
 
 ### 5. The paired-species check, which licenses the one graft
 
-Fischer measured **both** bovine and human albumin on the same platform — the only candidate that publishes the paired comparison. Over the 27 compounds reported in both, bovine minus human is a median of +0.02 log (1.05×).
+Fischer measured **both** bovine and human albumin on the same platform, the only candidate that publishes the paired comparison. Over the 27 compounds reported in both, bovine minus human is a median of +0.02 log (1.05×).
 
 **There is no systematic species difference**, and that is what licenses grafting Allendorf's bovine PFBA onto a human scale at all. Without this check the graft would rest on an assumption; with it, it rests on a paired measurement.
 
@@ -838,7 +838,7 @@ But the agreement is not tight per compound, and the two loosest compounds in th
 | PFHpS | 5.49 | 4.88 | **-0.61** | **yes** |
 | 5:3 FTCA | 3.48 | 2.90 | **-0.58** | — |
 
-Over the 12 in-scope compounds the paired offset has a median of -0.07 log but a spread of **1.13 log** — a 10-fold species disagreement on PFBS, inside one laboratory on one platform. Drop PFBS and the spread falls to 0.76 log.
+Over the 12 in-scope compounds the paired offset has a median of -0.07 log but a spread of **1.13 log**, a 10-fold species disagreement on PFBS, inside one laboratory on one platform. Drop PFBS and the spread falls to 0.76 log.
 
 **So this check supports the graft in aggregate and warns against trusting any single cross-species value.** It is also the second independent sign that PFHpS is the weak point: PFHpS is both the one inversion in Fischer's own series and the second-largest species discrepancy in it. Two different internal tests single out the same compound.
 
@@ -1999,10 +1999,10 @@ so the only difference is the binding scale.
 
 One model, one set of targets, one set of volumes. **The only thing that changes between the three columns is which study supplies log $K$.** Model M1: $f_u = 1/(1+K[\mathrm{Alb}])$, then $t_{1/2} = \ln 2\,V_d/(f_u\,\mathrm{GFR}\,\hat T)$ with a single $\hat T$ fitted on the other compounds (leave-one-out), so no compound helps predict itself.
 
-Because $\hat T$ is one shared number, the fold error of this model is exactly $T_i/(s_i\hat T)$ — the ratio of a compound's own tubular term to the pooled one. $V_d$, GFR and the absolute scale of $f_u$ all cancel. **So these columns measure one thing: how nearly constant each study's log $K$ makes $T_i$ across compounds.**
+Because $\hat T$ is one shared number, the fold error of this model is exactly $T_i/(s_i\hat T)$, the ratio of a compound's own tubular term to the pooled one. $V_d$, GFR and the absolute scale of $f_u$ all cancel. **So these columns measure one thing: how nearly constant each study's log $K$ makes $T_i$ across compounds.**
 
 
-### Set A — only the compounds all three studies report
+### Set A: only the compounds all three studies report
 
 PFBA is excluded: Fischer does not report it.
 
@@ -2055,7 +2055,7 @@ Observed half-lives over this set span **45-fold** (44 d to 1969 d), which is wh
 Fischer is the best of the three on **3 of the 7 compounds**, Chen on 2, Li on 2.
 
 
-### Set B — all eight fitted compounds, each study using its own PFBA
+### Set B: all eight fitted compounds, each study using its own PFBA
 
 Fischer's PFBA comes from the Allendorf graft (log $K$ 2.52); Chen and Li report their own (2.25 and 2.27). This is the comparison that matters for the paper, since the model is fitted on eight.
 
@@ -2131,7 +2131,7 @@ as a general claim.
 
 **3. Li fails in a way that is not about scale at all.** Its PFHpA error
 (36×) comes from giving PFHpA a *higher* log $K$ than PFHxS, PFOS and
-PFHpS — a chain-length inversion. An inverted scale cannot be rescued by any
+PFHpS, a chain-length inversion. An inverted scale cannot be rescued by any
 $\hat T$, and Li's $T_i$ spread (2.50 log against Fischer's 1.25) is the
 direct measure of that.
 
@@ -2147,7 +2147,7 @@ PFHpS is its worst entry; both things are true.
 **5. What this does not show.** All three columns are fitted and scored on
 the same compounds, so this compares scale *shape*, not out-of-sample skill.
 A study can only be judged this way where half-lives exist, which is seven or
-eight compounds — the same small-$n$ limit that governs everything else in
+eight compounds, the same small-$n$ limit that governs everything else in
 this analysis.
 
 <!-- /GENERATED:headtohead -->
@@ -2163,7 +2163,7 @@ empirical footing.
 Three questions, answered in order: does pooling beat the best single source; what does collecting twenty studies buy if only one is used; and is the distribution of values useful for anything.
 
 
-### 1. Pooling is worse than the best single source — every way of doing it
+### 1. Pooling is worse than the best single source, every way of doing it
 
 Same model throughout (M1, leave-one-out, one fitted $\hat T$); only the log $K$ scale changes.
 
@@ -2195,7 +2195,7 @@ flat scale, and $\hat T$ cannot stretch it back out.
 
 **The most principled pooling is the worst.** Removing each study's offset
 before averaging is the statistically correct way to combine scales that
-differ by a constant — and it collapses the span to 12-fold and the worst
+differ by a constant, and it collapses the span to 12-fold and the worst
 case to 19.9×, because once the offsets are gone what remains to be averaged
 is precisely the differences in *shape*. Offset removal cannot help: the
 offsets were never the problem.
@@ -2215,8 +2215,8 @@ measured.
 
 | component | variance | share | what it does to a prediction |
 |---|---|---|---|
-| between COMPOUNDS | 0.144 | 12% | **the signal** — this is what the model uses |
-| between STUDIES | 0.970 | **80%** | a scale offset — **cancels into $\hat T$** |
+| between COMPOUNDS | 0.144 | 12% | **the signal**: this is what the model uses |
+| between STUDIES | 0.970 | **80%** | a scale offset that **cancels into $\hat T$** |
 | residual | 0.094 | 8% | irreducible per-value uncertainty |
 
 **80 per cent of all the disagreement in this database is between-study
@@ -2225,8 +2225,8 @@ to. Only 12 per cent is the between-compound signal the model runs on, and
 8 per cent is residual.
 
 That single number reframes the whole collection. The database looks
-alarmingly inconsistent — log $K$ for PFOS ranges across more than three
-log units — and four-fifths of that inconsistency is irrelevant to any
+alarmingly inconsistent, since log $K$ for PFOS ranges across more than three
+log units, and four-fifths of that inconsistency is irrelevant to any
 prediction this model makes.
 
 
@@ -2251,7 +2251,7 @@ The fitted study offsets, which are what cancels:
 Fischer sits +1.43 log above the grand mean, second only to a single-compound study. On the cancellation argument that position costs nothing; what matters is that its *shape* is right.
 
 
-### 3. Yes — the distribution is useful, for one specific thing
+### 3. Yes: the distribution is useful, for one specific thing
 
 Not for the point estimate: section 1 settles that. For the **uncertainty** on it, which is what a risk assessment actually needs.
 
@@ -2259,21 +2259,21 @@ The residual SD is **0.307 log, a 2.0-fold uncertainty** on any single compound-
 
 | $\sigma$ used in $t_{n-1}\sigma\sqrt{1+1/n}$ | log | interval |
 |---|---|---|
-| $T$ scatter alone — **as published** | 0.2931 | ×/÷ 5.4 |
+| $T$ scatter alone, **as published** | 0.2931 | ×/÷ 5.4 |
 | binding residual alone, all studies | 0.3072 | ×/÷ 5.9 |
 | binding residual alone, the three serious studies | 0.3619 | ×/÷ 8.1 |
 | both, in quadrature (all studies) | 0.4246 | ×/÷ 11.6 |
 | both, in quadrature (three studies) | 0.4657 | ×/÷ 14.7 |
 
 **Binding-measurement uncertainty is comparable to the model's own error,
-not negligible beside it** — 0.307 log against 0.2931. Propagating it would
+not negligible beside it**: 0.307 log against 0.2931. Propagating it would
 widen the published interval from ×/÷ 5.4 to roughly ×/÷ 12. The paper's
 interval covers only the scatter in $T$; it does not include uncertainty in
 log $K$, and that is a real omission the database makes visible.
 
 **It is an upper bound, not a correction.** The residual is the scatter of
-single values *across* studies, so it carries method heterogeneity —
-loading, matrix, technique — that we have argued is systematic bias in the
+single values *across* studies, so it carries method heterogeneity
+(loading, matrix, technique) that we have argued is systematic bias in the
 compressed studies rather than noise in Fischer's value. Fischer's own
 replicate SD is not in the collection, so the defensible statement is that
 the true interval lies between ×/÷ 5.4 and ×/÷ 15, and that narrowing it
@@ -2300,12 +2300,12 @@ Each of these is impossible with one study, and each is load-bearing somewhere i
 
 5. **It bounds the uncertainty on the value used.** Section 3. This is the quantitative contribution a regulatory assessment most needs and the one a single study cannot provide at all.
 
-6. **It is what makes the negative results credible.** That measured $f_u$ does not beat derived, that pooling does not beat one source, that species scaling fails — each is a claim about alternatives, and each needs the alternatives in hand.
+6. **It is what makes the negative results credible.** That measured $f_u$ does not beat derived, that pooling does not beat one source, that species scaling fails. Each is a claim about alternatives, and each needs the alternatives in hand.
 
 
 **The honest summary.** The database does not improve the central estimate
 and was never going to: pooling is strictly worse, for a reason that is now
-understood. Its value is in *selection, diagnosis and uncertainty* — it
+understood. Its value is in *selection, diagnosis and uncertainty*: it
 tells us which source to use, which of that source's values to distrust, and
 how wrong the answer might be. Those are not secondary; the first two are
 why the model works and the third is what a risk assessment is for.
@@ -4076,13 +4076,13 @@ That is worse than any compound inside the fit, and reporting it is the point of
 | Li 2022 Ronneby | 4.55 | 5.19× | ADOPTED; n=114, same cohort and method as the PFOS and PFHxS targets |
 | Nilsson 2022a | 7.40 | 3.19× | adequate follow-up, used in an earlier version |
 
-Against the longest published value the miss is 3.19×, against the shortest 16.19×. A compound whose literature disagrees this much cannot discriminate between a model that works and one that does not — which is exactly why it was the right one to give up from the fit, and exactly why its miss is weak evidence.
+Against the longest published value the miss is 3.19×, against the shortest 16.19×. A compound whose literature disagrees this much cannot discriminate between a model that works and one that does not, which is exactly why it was the right one to give up from the fit, and exactly why its miss is weak evidence.
 
 **Second, the error is in the binding constant, not the kidney.** The prediction is long because PFHpS's $\log K$ of 5.49 is the highest in the set, giving $f_u = 8.45 \times 10^{-5}$, and the chain is inversely proportional to $f_u$. To land on the adopted target the model would need $\log K = 4.77$, 0.72 log units lower.
 
 That value is itself the anomaly this analysis flags separately: Fischer's PFHpS sits *above* its own PFOS, and a C7 sulfonate binding more tightly than a C8 is the wrong way round for every other pair in the series. The held-out test does not discover a new problem; it prices one already on the record, and puts the price at 5.19×.
 
-> **What to conclude.** The model's one out-of-sample prediction is wrong by 5.19×, against an in-fit median of 1.46×. Read honestly, that says the 95% prediction interval quoted elsewhere is the right order of claim and the point estimate should not be trusted to better than a factor of a few — which is what the interval already says.
+> **What to conclude.** The model's one out-of-sample prediction is wrong by 5.19×, against an in-fit median of 1.46×. Read honestly, that says the 95% prediction interval quoted elsewhere is the right order of claim and the point estimate should not be trusted to better than a factor of a few, which is what the interval already says.
 
 <!-- /GENERATED:held_out -->
 
@@ -4092,7 +4092,7 @@ The held-out miss points at one binding constant. That suspicion can be tested w
 
 <!-- GENERATED:logk_pooling -->
 
-Twenty studies report albumin binding for these compounds and they disagree by 0.7 to 1.6 log units — a factor of 5 to 36 in $K$. The graft test handles that by admitting or rejecting each source on the constancy of its offset. That is a binary decision taken on a continuous quantity, so this section estimates the offset instead.
+Twenty studies report albumin binding for these compounds and they disagree by 0.7 to 1.6 log units, a factor of 5 to 36 in $K$. The graft test handles that by admitting or rejecting each source on the constancy of its offset. That is a binary decision taken on a continuous quantity, so this section estimates the offset instead.
 
 $$y_{sc} = \mu_c + \beta_s + \varepsilon,\qquad \beta_s \sim N(0,\tau^2),\quad \varepsilon \sim N(0,\sigma^2)$$
 
@@ -4106,7 +4106,7 @@ $\mu_c$ is the compound's underlying constant, $\beta_s$ the study's systematic 
 | residual SD after removing study offsets, $\sigma$ | **0.399** |
 | raw SD across sources, median compound | 1.366 |
 
-**90% of the variance is the study, not the chemistry.** That is the quantitative form of what the graft test already assumes when it rescales a donor by a constant: studies disagree mostly about where zero is, and much less about the ordering of compounds. It is also why a source with a large offset is still worth keeping — once $\beta_s$ is removed, what remains agrees to 0.399 log.
+**90% of the variance is the study, not the chemistry.** That is the quantitative form of what the graft test already assumes when it rescales a donor by a constant: studies disagree mostly about where zero is, and much less about the ordering of compounds. It is also why a source with a large offset is still worth keeping: once $\beta_s$ is removed, what remains agrees to 0.399 log.
 
 #### The fitted study offsets
 
@@ -4168,9 +4168,9 @@ This is the test worth running, because the two analyses are independent: the po
 | adopted, **pooled PFHpS only** | 0.1095 | 1.46× | 5.15× | 4.5 y | **1.01×** |
 | pooled throughout | 0.1697 | 3.55× | 18.55× | 2.9 y | **1.56×** |
 
-**Correcting one constant takes the held-out prediction from 5.19× to 1.01×, and changes nothing else** — $\hat T$, the median and the worst case are identical, because PFHpS is not in the fit. Three independent lines now agree that the constant is the problem and the chain is not: the held-out miss, the chain-length inversion against its own PFOS, and a pooled estimate 3.6 standard errors below it.
+**Correcting one constant takes the held-out prediction from 5.19× to 1.01×, and changes nothing else**. $\hat T$, the median and the worst case are identical, because PFHpS is not in the fit. Three independent lines now agree that the constant is the problem and the chain is not: the held-out miss, the chain-length inversion against its own PFOS, and a pooled estimate 3.6 standard errors below it.
 
-**Do not read 1.01× as the model's accuracy.** The pooled constant carries SE 0.199 log, which is a factor of 1.6 on the predicted half-life on its own, so the honest statement is that the corrected prediction lands within its own uncertainty of the observed value — not that it is right to one per cent.
+**Do not read 1.01× as the model's accuracy.** The pooled constant carries SE 0.199 log, which is a factor of 1.6 on the predicted half-life on its own, so the honest statement is that the corrected prediction lands within its own uncertainty of the observed value, not that it is right to one per cent.
 
 **And pooling is a diagnostic, not a replacement.** Adopting pooled values for every compound makes the fit markedly worse (3.55× median against 1.46×), because pooling changes the compound-to-compound *pattern* and it is the pattern, not the level, that the chain is calibrated against. The pooled series earns its place by flagging one value as discrepant, not by replacing the series.
 
@@ -4210,11 +4210,11 @@ Four rules, run over 516 partition rows and 349 constants in 20 studies. None of
 | Qin et al. | PFHpA | 1.62e+03 | 3.21 | log D_medium/w at Cw = 1 umol/L (L_water per L |
 | Qin et al. | PFHpA | 6.17e+03 | 3.79 | log D_plasma/w at Cw = 1 umol/L (L_water per L |
 
-All 47 are Qin et al. rows. The value is the partition coefficient itself where the units string promises its logarithm. None of these reaches an adopted number — the adopted $\log K$ is Fischer's throughout — but they corrupt any pooled or learned estimate, which is how they were found.
+All 47 are Qin et al. rows. The value is the partition coefficient itself where the units string promises its logarithm. None of these reaches an adopted number, since the adopted $\log K$ is Fischer's throughout, but they corrupt any pooled or learned estimate, which is how they were found.
 
 #### 2. Which row wins is decided by file order
 
-`donors()` assigns with `setdefault`, so for a study reporting several protein-phase rows the **first one in the file wins**. These pairs span more than 3-fold, so the choice matters. It is a deliberate convention rather than an accident — the rows are different quantities (specific and nonspecific binding, BSA and plasma) rather than replicates, and the tables are assembled with the primary measurement first — but it is a convention the file format does not enforce:
+`donors()` assigns with `setdefault`, so for a study reporting several protein-phase rows the **first one in the file wins**. These pairs span more than 3-fold, so the choice matters. It is a deliberate convention rather than an accident: the rows are different quantities (specific and nonspecific binding, BSA and plasma) rather than replicates, and the tables are assembled with the primary measurement first, but it is a convention the file format does not enforce:
 
 | study | compound | rows | min | max | kept | kept protein |
 |---|---|---|---|---|---|---|
@@ -4243,7 +4243,7 @@ This table reports the FILE. Two of the kept values are the log-scale defect of 
 | trout plasma (protein + lipid) | 18 |
 | structural protein of HEK293H cells | 11 |
 
-**None of them is actually selected.** Checked directly: of the 125 study/compound pairs the donor matrix draws from partition_basis.csv, the row kept is albumin in **every case**, because the albumin row happens to come first everywhere. This finding is therefore latent rather than active — it changes no number today, and it is one row reordering away from changing several. The filter now enforces albumin explicitly so that the outcome is a rule rather than a property of the file.
+**None of them is actually selected.** Checked directly: of the 125 study/compound pairs the donor matrix draws from partition_basis.csv, the row kept is albumin in **every case**, because the albumin row happens to come first everywhere. This finding is therefore latent rather than active: it changes no number today, and it is one row reordering away from changing several. The filter now enforces albumin explicitly so that the outcome is a rule rather than a property of the file.
 
 #### 4. Chain-length inversions within a series
 
@@ -4264,7 +4264,7 @@ Within one study and one head group, a longer perfluorocarbon chain binding *mor
 | Chen | phosphate diester | 6:2 diPAP (C6) 3.74 | 8:2 diPAP (C8) 3.02 | **0.73** |
 | Fischer | carboxylate | PFTrDA (C12) 4.54 | PFTeDA (C13) 3.87 | **0.67** |
 
-**The check catches the known case.** Fischer's largest inversion is PFHpS (C7) at 5.49 against PFOS (C8) at 4.62, a gap of 0.87 log — the constant the held-out test independently implicated.
+**The check catches the known case.** Fischer's largest inversion is PFHpS (C7) at 5.49 against PFOS (C8) at 4.62, a gap of 0.87 log, and the constant the held-out test independently implicated.
 
 <!-- /GENERATED:binding_consistency -->
 
@@ -4344,7 +4344,7 @@ The prediction interval quoted elsewhere is built from between-compound scatter 
 
 #### Why shared and independent error must be separated
 
-$\hat T$ is fitted from the same inputs it is then used with. An error **shared** by every compound cancels exactly — multiply every $V_d$ by three and the predictions do not move, which is the cancellation this report relies on throughout. An error **specific to one compound** does not cancel. Treating the two alike is the largest mistake available here, and it is the reason the $\log K$ term below uses $\sigma = 0.399$ — the residual disagreement between studies *after* their systematic offsets are removed — rather than the raw between-study spread of about 1.3 log, which is mostly offset and mostly cancels.
+$\hat T$ is fitted from the same inputs it is then used with. An error **shared** by every compound cancels exactly, multiply every $V_d$ by three and the predictions do not move, which is the cancellation this report relies on throughout. An error **specific to one compound** does not cancel. Treating the two alike is the largest mistake available here, and it is the reason the $\log K$ term below uses $\sigma = 0.399$ (the residual disagreement between studies *after* their systematic offsets are removed) rather than the raw between-study spread of about 1.3 log, which is mostly offset and mostly cancels.
 
 #### Result
 
@@ -4360,7 +4360,7 @@ $\hat T$ is fitted from the same inputs it is then used with. An error **shared*
 
 **The shared row is the control and it behaves as it must**: 1.46× against the unperturbed 1.46×, confirming numerically that a common multiplicative error in $V_d$, $\log K$ or GFR leaves the prediction untouched. Every other row is real uncertainty.
 
-**Input uncertainty is not a second-order effect here.** With every input perturbed on its own published uncertainty the median fold error rises from 1.46× to 2.53×, so what the inputs do not pin down is comparable to — in fact slightly larger than — what the model gets wrong with perfect inputs. Any statement of this model's accuracy that quotes 1.46× without saying it assumes exact inputs is overstating the case by about 73%.
+**Input uncertainty is not a second-order effect here.** With every input perturbed on its own published uncertainty the median fold error rises from 1.46× to 2.53×, so what the inputs do not pin down is comparable to, and in fact slightly larger than, what the model gets wrong with perfect inputs. Any statement of this model's accuracy that quotes 1.46× without saying it assumes exact inputs is overstating the case by about 73%.
 
 Among the individual terms **$\log K$ alone contributes most** (2.31×). That ordering is useful for anyone deciding what to measure next: it says a better \log K buys more than a better anything else on this list, and that none of them buys very much.
 
@@ -4401,11 +4401,11 @@ Probenecid inhibits the secretory OATs (1 and 3) and the reabsorptive ones (OAT4
 
 Blocking the entire OAT system changes urinary excretion by 12–21% for the two sulfonates and not at all for PFOA. This is the human counterpart of M3's result that the fitted secretion term goes to zero.
 
-**What it supports.** That OAT-mediated secretion is a minor net contributor to urinary excretion. $n$ is 12, and the design cannot separate secretion from reabsorption — a null is also consistent with the two cancelling.
+**What it supports.** That OAT-mediated secretion is a minor net contributor to urinary excretion. $n$ is 12, and the design cannot separate secretion from reabsorption, so a null is also consistent with the two cancelling.
 
 #### (c) Reabsorption does not track passive permeability
 
-If the returning flux were passive diffusion, $T_i$ would fall as permeability rises. Ryu 2024b measured $P_{app}$ in MDCKII monolayers for 14 PFAS, covering 7 of the 8 fitted compounds, over a 15.1-fold span against $T_i$'s 17.9-fold — a well matched descriptor.
+If the returning flux were passive diffusion, $T_i$ would fall as permeability rises. Ryu 2024b measured $P_{app}$ in MDCKII monolayers for 14 PFAS, covering 7 of the 8 fitted compounds, over a 15.1-fold span against $T_i$'s 17.9-fold, a well matched descriptor.
 
 Overall $r(\log T_i, \log P_{app}) = -0.787$: the right sign, but it survives neither control. Split by head group:
 
@@ -4420,7 +4420,7 @@ PFBS and PFOS differ 10.2-fold in permeability and 80% in $T_i$. Within either h
 
 #### (d) The route split, measured rather than assumed
 
-The urinary shares used in this report come from Abraham 2024, where urinary clearance was *not detected* for the long-chain compounds, so $s_i$ is computed as total minus faecal — a residual, and therefore an upper bound. Andersson 2025 (*Environ Res* 285:122487) measured both routes directly in 147 people.
+The urinary shares used in this report come from Abraham 2024, where urinary clearance was *not detected* for the long-chain compounds, so $s_i$ is computed as total minus faecal, a residual and therefore an upper bound. Andersson 2025 (*Environ Res* 285:122487) measured both routes directly in 147 people.
 
 | | $s_i$ here (upper bound) | Andersson, measured |
 |---|---|---|
@@ -4429,24 +4429,24 @@ The urinary shares used in this report come from Abraham 2024, where urinary cle
 
 Both measurements sit below the bound, as they must. PFOS is the striking one: the model carries no route datum for it at all, so it defaults to $s = 1$, and the measurement is 5.0-fold lower. A default was doing real work.
 
-It also adjudicates a disagreement this analysis could not previously settle. Two indirect routes to the same quantity exist — the residual (total minus faecal) and a bile-flux calculation from measured bile:serum ratios — and they differ 20-fold on PFOS:
+It also adjudicates a disagreement this analysis could not previously settle. Two indirect routes to the same quantity exist, the residual (total minus faecal) and a bile-flux calculation from measured bile:serum ratios, and they differ 20-fold on PFOS:
 
 | | residual (Abraham / default) | bile route (PHG) | **measured (Andersson)** |
 |---|---|---|---|
 | PFOA renal share | 63% | 34% | **63%** |
 | PFOS renal share | 20% | 5% | **20%** |
 
-The measurement lands between the two for both compounds — nearer the bile route for PFOS, nearer the residual for PFOA. The bile calculation put PFOS at 5% renal; the measured value is 20%, 4-fold higher. The qualitative claim survives intact either way: most of PFOS leaves by the gut.
+The measurement lands between the two for both compounds, nearer the bile route for PFOS, nearer the residual for PFOA. The bile calculation put PFOS at 5% renal; the measured value is 20%, 4-fold higher. The qualitative claim survives intact either way: most of PFOS leaves by the gut.
 
-**What it supports.** Directly, that PFOS leaves mostly by the gut: 80% of its elimination is faecal against PFOA's 37%. Coverage is two compounds of nine, from one cohort, on spot rather than 24-hour samples — the authors flag that this may underestimate daily elimination.
+**What it supports.** Directly, that PFOS leaves mostly by the gut: 80% of its elimination is faecal against PFOA's 37%. Coverage is two compounds of nine, from one cohort, on spot rather than 24-hour samples, and the authors flag that this may underestimate daily elimination.
 
 #### How independent are these four?
 
 Not as independent as four datasets sounds, and the convergence should be discounted accordingly.
 
-**(b) and (d) are the same cohort and the same group.** Both are Ronneby. The observational route-split study drew 147 people from the Ronneby Biomarker cohort; the intervention trial sent invitation letters to 20–45 year olds who had attended *that same cohort* or the Ronneby COVID-19 vaccination cohort, so its 12 participants are drawn from the same frame and some are likely the same people. The two papers share a first author and most of their authorship, appeared the same year, and rest on one exposure source — firefighting foam in one Swedish municipality's drinking water. They are two measurements on one population, not two populations agreeing.
+**(b) and (d) are the same cohort and the same group.** Both are Ronneby. The observational route-split study drew 147 people from the Ronneby Biomarker cohort; the intervention trial sent invitation letters to 20–45 year olds who had attended *that same cohort* or the Ronneby COVID-19 vaccination cohort, so its 12 participants are drawn from the same frame and some are likely the same people. The two papers share a first author and most of their authorship, appeared the same year, and rest on one exposure source. firefighting foam in one Swedish municipality's drinking water. They are two measurements on one population, not two populations agreeing.
 
-That leaves **two genuinely independent lines**: Batzella's Veneto cohort, which is a different country, a different exposure route and a different group, and Ryu's in vitro permeability, which is not a human study at all. Each is individually weak — one null at $p = 0.112$, one negative correlation that dies under control.
+That leaves **two genuinely independent lines**: Batzella's Veneto cohort, which is a different country, a different exposure route and a different group, and Ryu's in vitro permeability, which is not a human study at all. Each is individually weak: one null at $p = 0.112$, one negative correlation that dies under control.
 
 So the honest summary is two weak independent lines plus one well-measured population studied twice. That is enough to say the renal-only chain's $\phi = 1$ is unlikely; it is not enough to replace $\hat T$'s tubular reading, which is why this section prices the alternative rather than adopting it.
 
@@ -4466,7 +4466,7 @@ $T_i$ is linear in $s_i$, so a measured share moves the compound's own $T_i$ and
 | + Andersson both | 1.46× | 5.15× | 0.1095 | 0.2931 |
 | all-urinary $s_i = 1$ (the naive default) | 1.36× | 3.39× | 0.1579 | 0.2783 |
 
-**The measured split is a trade, not a win.** It improves the typical compound from 1.46× to 1.46× and worsens the hardest from 5.15× to 5.15×, leaving $\sigma$ — and so the prediction interval — essentially where it was (0.2931 against 0.2931). The naive $s_i = 1$ has the best tail of the three and the worst median.
+**The measured split is a trade, not a win.** It improves the typical compound from 1.46× to 1.46× and worsens the hardest from 5.15× to 5.15×, leaving $\sigma$, and so the prediction interval, essentially where it was (0.2931 against 0.2931). The naive $s_i = 1$ has the best tail of the three and the worst median.
 
 There is also a provenance objection to the middle rows: mixing Andersson's two measured shares with Abraham's residuals puts two cohorts and two methods in one vector, which is the kind of silent blend this project exists to catch. The honest options are all-Abraham, or Andersson for the two it covers with the bound retained elsewhere and the mixture declared.
 
@@ -4478,7 +4478,7 @@ There is also a provenance objection to the middle rows: mixing Andersson's two 
 
 Argoul 2026 computes this report's quantity from different inputs: net tubular reabsorption as a percentage of filtration clearance, which is $1 - T$. Their values run 97.3 to 99.0% for every compound but PFHxA. Ours run 86 to 97%. The gap is large and it is entirely provenance.
 
-They use GFR = 2600 mL/kg/d (O'Flaherty 1981) against our 1997, their own $f_u$, Abraham 2024's clearances, and — for every compound where renal clearance was not reported — the assumption that renal clearance *equals* total clearance, i.e. $s_i = 1$.
+They use GFR = 2600 mL/kg/d (O'Flaherty 1981) against our 1997, their own $f_u$, Abraham 2024's clearances, and, for every compound where renal clearance was not reported, the assumption that renal clearance *equals* total clearance, i.e. $s_i = 1$.
 
 | | $T$ here | $T$ Argoul | ratio | product of the four input ratios |
 |---|---|---|---|---|
@@ -4488,7 +4488,7 @@ They use GFR = 2600 mL/kg/d (O'Flaherty 1981) against our 1997, their own $f_u$,
 | PFNA | 0.0256 | 0.0150 | 0.59 | 0.59 |
 | PFOS | 0.0286 | 0.0210 | 0.73 | 0.74 |
 
-The last two columns agree to the printed precision for all five. Nothing physiological separates the two calculations: clearance, $f_u$, GFR and the urinary share account for the whole of it, and the largest single term differs by compound — clearance for PFBS, PFHxS and PFOA, the urinary share for PFNA, $f_u$ for PFOS.
+The last two columns agree to the printed precision for all five. Nothing physiological separates the two calculations: clearance, $f_u$, GFR and the urinary share account for the whole of it, and the largest single term differs by compound clearance for PFBS, PFHxS and PFOA, the urinary share for PFNA, $f_u$ for PFOS.
 
 This is the report's thesis applied to someone else's arithmetic. Two groups using the same equation on the same compounds differ 3.6-fold in the headline quantity (geometric mean over the five), and the disagreement is about which inputs were measured and which were assumed.
 
@@ -4526,7 +4526,7 @@ Two groups measured OAT4 with PFOA and disagree sharply on the constants:
 
 $K_m$ differs 6.6-fold and $V_{max}$ 8.3-fold, but the two errors cancel and the efficiencies agree to 1.26-fold. That matters because **efficiency is the only parameter that acts in vivo**: serum PFOA at 10 ng/mL is 0.0242 µM against a $K_m$ of 47–310 µM, so $[S]/K_m \approx 10^{-4}$ and transport is first-order throughout. $v = (V_{max}/K_m)[S]$ to within a tenth of a per cent, and $K_m$ alone carries no information.
 
-So the covariate fails on dynamic range and coverage, not on measurement quality. The three fitted compounds with no OAT4 kinetics at all are PFBA, PFBS, PFPeS, and they are the short chains, where $T_i$ is highest — PFBA carries the second-largest $T_i$ in the set. A carrier dataset that stops before the compounds the carrier is least likely to handle cannot settle whether the carrier sets $T$.
+So the covariate fails on dynamic range and coverage, not on measurement quality. The three fitted compounds with no OAT4 kinetics at all are PFBA, PFBS, PFPeS, and they are the short chains, where $T_i$ is highest, and PFBA carries the second-largest $T_i$ in the set. A carrier dataset that stops before the compounds the carrier is least likely to handle cannot settle whether the carrier sets $T$.
 
 <!-- /GENERATED:oat4_covariate -->
 
@@ -4590,7 +4590,7 @@ Accuracy is best at 2 fitted parameters and is worse by 4 parameters (1.75× aga
 
 <!-- GENERATED:colesevelam -->
 
-Adding a route to the chain and asking what happens to the half-life is an ordinary scenario calculation — it is how lactational transfer is usually handled. Andersson 2025 ran that experiment in people instead of calculating it: colesevelam binds bile acids in the gut and blocks the reabsorption of what the liver excretes, which adds a clearance route and nothing else.
+Adding a route to the chain and asking what happens to the half-life is an ordinary scenario calculation; it is how lactational transfer is usually handled. Andersson 2025 ran that experiment in people instead of calculating it: colesevelam binds bile acids in the gut and blocks the reabsorption of what the liver excretes, which adds a clearance route and nothing else.
 
 | | $t_{1/2}$ on treatment (y) | faecal excretion | serum at 12 weeks |
 |---|---|---|---|
@@ -4625,6 +4625,6 @@ That is a **1.48-fold** span, within one cohort, one laboratory and one analysis
 
 Two readings, and the report cannot choose between them on this evidence. Saturable reabsorption would do it: at higher burden a greater share of the filtered load escapes the carrier, which should *shorten* the half-life, so the observed direction is the wrong way round for simple saturation and would need the carrier to be on the secretory side instead. Regression to the mean and differential exposure cessation would also do it, and are not distinguishable here.
 
-**What it costs this work.** The adopted targets are pooled across cohorts at different exposure levels, so a 1.48-fold exposure effect is folded into them silently. It is smaller than the model's own 3.8-fold prediction interval, so it does not change any conclusion — but it is a floor on how well any model of this kind can do, and it is a reason the fold errors should not be read to two significant figures.
+**What it costs this work.** The adopted targets are pooled across cohorts at different exposure levels, so a 1.48-fold exposure effect is folded into them silently. It is smaller than the model's own 3.8-fold prediction interval, so it does not change any conclusion, but it is a floor on how well any model of this kind can do, and it is a reason the fold errors should not be read to two significant figures.
 
 <!-- /GENERATED:exposure_dependence -->

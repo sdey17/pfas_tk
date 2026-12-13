@@ -193,7 +193,7 @@ def main():
              max(100 * (1 - PROB[c][0]) for c in ("PFOS", "PFHxS"))),
           "**What it supports.** That OAT-mediated secretion is a minor "
           "net contributor to urinary excretion. $n$ is 12, and the "
-          "design cannot separate secretion from reabsorption — a null "
+          "design cannot separate secretion from reabsorption, so a null "
           "is also consistent with the two cancelling.\n"]
 
     # -- (c) permeability
@@ -208,7 +208,7 @@ def main():
           "If the returning flux were passive diffusion, $T_i$ would fall "
           "as permeability rises. Ryu 2024b measured $P_{app}$ in MDCKII "
           "monolayers for 14 PFAS, covering %d of the %d fitted "
-          "compounds, over a %.1f-fold span against $T_i$'s %.1f-fold — "
+          "compounds, over a %.1f-fold span against $T_i$'s %.1f-fold, "
           "a well matched descriptor.\n"
           % (len(cov), len(FIT), sp(cov, P), sp(cov, g["T"])),
           "Overall $r(\\log T_i, \\log P_{app}) = %+.3f$: the right sign, "
@@ -236,7 +236,7 @@ def main():
           "The urinary shares used in this report come from Abraham "
           "2024, where urinary clearance was *not detected* for the "
           "long-chain compounds, so $s_i$ is computed as total minus "
-          "faecal — a residual, and therefore an upper bound. Andersson "
+          "faecal, a residual and therefore an upper bound. Andersson "
           "2025 (*Environ Res* 285:122487) measured both routes directly "
           "in 147 people.\n",
           "| | $s_i$ here (upper bound) | Andersson, measured |",
@@ -252,8 +252,8 @@ def main():
           % (1.0 / AND["L-PFOS"]),
           "It also adjudicates a disagreement this analysis could not "
           "previously settle. Two indirect routes to the same quantity "
-          "exist — the residual (total minus faecal) and a bile-flux "
-          "calculation from measured bile:serum ratios — and they "
+          "exist, the residual (total minus faecal) and a bile-flux "
+          "calculation from measured bile:serum ratios, and they "
           "differ %.0f-fold on PFOS:\n"
           % (1.0 / BILE["PFOS"]),
           "| | residual (Abraham / default) | bile route (PHG) | "
@@ -263,7 +263,7 @@ def main():
         L.append("| %s renal share | %.0f%% | %.0f%% | **%.0f%%** |"
                  % (c, 100 * URS0.get(c, 1.0), 100 * BILE[c], 100 * a))
     L += ["",
-          "The measurement lands between the two for both compounds — "
+          "The measurement lands between the two for both compounds, "
           "nearer the bile route for PFOS, nearer the residual for "
           "PFOA. The bile calculation put PFOS at %.0f%% renal; the "
           "measured value is %.0f%%, %.0f-fold higher. The qualitative "
@@ -274,7 +274,7 @@ def main():
           "**What it supports.** Directly, that PFOS leaves mostly by "
           "the gut: %.0f%% of its elimination is faecal against PFOA's "
           "%.0f%%. Coverage is two compounds of nine, from one cohort, "
-          "on spot rather than 24-hour samples — the authors flag that "
+          "on spot rather than 24-hour samples, and the authors flag that "
           "this may underestimate daily elimination.\n"
           % (100 * (1 - AND["L-PFOS"]), 100 * (1 - AND["PFOA"]))]
 
@@ -290,7 +290,7 @@ def main():
           "vaccination cohort, so its 12 participants are drawn from "
           "the same frame and some are likely the same people. The two "
           "papers share a first author and most of their authorship, "
-          "appeared the same year, and rest on one exposure source — "
+          "appeared the same year, and rest on one exposure source. "
           "firefighting foam in one Swedish municipality's drinking "
           "water. They are two measurements on one population, not two "
           "populations agreeing.\n",
@@ -298,7 +298,7 @@ def main():
           "Veneto cohort, which is a different country, a different "
           "exposure route and a different group, and Ryu's in vitro "
           "permeability, which is not a human study at all. Each is "
-          "individually weak — one null at $p = 0.112$, one negative "
+          "individually weak: one null at $p = 0.112$, one negative "
           "correlation that dies under control.\n",
           "So the honest summary is two weak independent lines plus one "
           "well-measured population studied twice. That is enough to "
@@ -337,8 +337,8 @@ def main():
     M += ["",
           "**The measured split is a trade, not a win.** It improves the "
           "typical compound from %.2f× to %.2f× and worsens the hardest "
-          "from %.2f× to %.2f×, leaving $\\sigma$ — and so the prediction "
-          "interval — essentially where it was (%.4f against %.4f). The "
+          "from %.2f× to %.2f×, leaving $\\sigma$, and so the prediction "
+          "interval, essentially where it was (%.4f against %.4f). The "
           "naive $s_i = 1$ has the best tail of the three and the worst "
           "median.\n"
           % (base[0], both[0], base[1], both[1], both[3], base[3]),
@@ -361,8 +361,8 @@ def main():
          % (100 * (1 - max(g["T"][c] for c in ARGOUL)),
             100 * (1 - min(g["T"][c] for c in ARGOUL))),
          "They use GFR = %.0f mL/kg/d (O'Flaherty 1981) against our "
-         "%.0f, their own $f_u$, Abraham 2024's clearances, and — for "
-         "every compound where renal clearance was not reported — the "
+         "%.0f, their own $f_u$, Abraham 2024's clearances, and, for "
+         "every compound where renal clearance was not reported, the "
          "assumption that renal clearance *equals* total clearance, "
          "i.e. $s_i = 1$.\n" % (GFR_A, GFR),
          "| | $T$ here | $T$ Argoul | ratio | product of the four input "
@@ -381,7 +381,7 @@ def main():
           "five. Nothing physiological separates the two calculations: "
           "clearance, $f_u$, GFR and the urinary share account for the "
           "whole of it, and the largest single term differs by compound "
-          "— clearance for PFBS, PFHxS and PFOA, the urinary share for "
+          "clearance for PFBS, PFHxS and PFOA, the urinary share for "
           "PFNA, $f_u$ for PFOS.\n",
           "This is the report's thesis applied to someone else's "
           "arithmetic. Two groups using the same equation on the same "

@@ -88,7 +88,7 @@ def main():
       "and is the distribution of values useful for anything.\n")
 
     # ---- Q1 ---------------------------------------------------------------
-    w("\n## 1. Pooling is worse than the best single source — every way of "
+    w("\n## 1. Pooling is worse than the best single source, every way of "
       "doing it\n")
     w("Same model throughout (M1, leave-one-out, one fitted $\\hat T$); only "
       "the log $K$ scale changes.\n")
@@ -129,7 +129,7 @@ flat scale, and $\\hat T$ cannot stretch it back out.
 
 **The most principled pooling is the worst.** Removing each study's offset
 before averaging is the statistically correct way to combine scales that
-differ by a constant — and it collapses the span to %.0f-fold and the worst
+differ by a constant, and it collapses the span to %.0f-fold and the worst
 case to %.1f×, because once the offsets are gone what remains to be averaged
 is precisely the differences in *shape*. Offset removal cannot help: the
 offsets were never the problem.
@@ -167,9 +167,9 @@ measured.
       % (len(rows), len({s for s, _, _ in rows}), len({c for _, c, _ in rows})))
     w("| component | variance | share | what it does to a prediction |")
     w("|---|---|---|---|")
-    w("| between COMPOUNDS | %.3f | %.0f%% | **the signal** — this is what "
+    w("| between COMPOUNDS | %.3f | %.0f%% | **the signal**: this is what "
       "the model uses |" % (fit_c, 100 * fit_c / den))
-    w("| between STUDIES | %.3f | **%.0f%%** | a scale offset — **cancels "
+    w("| between STUDIES | %.3f | **%.0f%%** | a scale offset that **cancels "
       "into $\\hat T$** |" % (fit_s, 100 * fit_s / den))
     w("| residual | %.3f | %.0f%% | irreducible per-value uncertainty |"
       % (vr, 100 * vr / den))
@@ -180,8 +180,8 @@ to. Only %.0f per cent is the between-compound signal the model runs on, and
 %.0f per cent is residual.
 
 That single number reframes the whole collection. The database looks
-alarmingly inconsistent — log $K$ for PFOS ranges across more than three
-log units — and four-fifths of that inconsistency is irrelevant to any
+alarmingly inconsistent, since log $K$ for PFOS ranges across more than three
+log units, and four-fifths of that inconsistency is irrelevant to any
 prediction this model makes.
 """ % (100 * fit_s / den, 100 * fit_c / den, 100 * vr / den))
     w("\nThe fitted study offsets, which are what cancels:\n")
@@ -208,7 +208,7 @@ prediction this model makes.
     SDT, n = sigma_logT(g)[0], len(FIT)
     t = t_crit(n - 1)
     iv = lambda sd: 10 ** (t * sd * math.sqrt(1 + 1.0 / n))
-    w("\n## 3. Yes — the distribution is useful, for one specific thing\n")
+    w("\n## 3. Yes: the distribution is useful, for one specific thing\n")
     w("Not for the point estimate: section 1 settles that. For the "
       "**uncertainty** on it, which is what a risk assessment actually "
       "needs.\n")
@@ -219,7 +219,7 @@ prediction this model makes.
       "predicted half-life.\n" % (SDK, 10 ** SDK))
     w("| $\\sigma$ used in $t_{n-1}\\sigma\\sqrt{1+1/n}$ | log | interval |")
     w("|---|---|---|")
-    for lab, sd in (("$T$ scatter alone — **as published**", SDT),
+    for lab, sd in (("$T$ scatter alone, **as published**", SDT),
                     ("binding residual alone, all studies", SDK),
                     ("binding residual alone, the three serious studies", SDG),
                     ("both, in quadrature (all studies)",
@@ -229,14 +229,14 @@ prediction this model makes.
         w("| %s | %.4f | ×/÷ %.1f |" % (lab, sd, iv(sd)))
     w("""
 **Binding-measurement uncertainty is comparable to the model's own error,
-not negligible beside it** — %.3f log against %.4f. Propagating it would
+not negligible beside it**: %.3f log against %.4f. Propagating it would
 widen the published interval from ×/÷ %.1f to roughly ×/÷ %.0f. The paper's
 interval covers only the scatter in $T$; it does not include uncertainty in
 log $K$, and that is a real omission the database makes visible.
 
 **It is an upper bound, not a correction.** The residual is the scatter of
-single values *across* studies, so it carries method heterogeneity —
-loading, matrix, technique — that we have argued is systematic bias in the
+single values *across* studies, so it carries method heterogeneity
+(loading, matrix, technique) that we have argued is systematic bias in the
 compressed studies rather than noise in Fischer's value. Fischer's own
 replicate SD is not in the collection, so the defensible statement is that
 the true interval lies between ×/÷ %.1f and ×/÷ %.0f, and that narrowing it
@@ -281,14 +281,14 @@ few values happen to sit near the consensus.
          "at all."),
         ("It is what makes the negative results credible.",
          "That measured $f_u$ does not beat derived, that pooling does not "
-         "beat one source, that species scaling fails — each is a claim "
+         "beat one source, that species scaling fails. Each is a claim "
          "about alternatives, and each needs the alternatives in hand."),
     ], 1):
         w("%d. **%s** %s\n" % (i, hd, tx))
     w("""
 **The honest summary.** The database does not improve the central estimate
 and was never going to: pooling is strictly worse, for a reason that is now
-understood. Its value is in *selection, diagnosis and uncertainty* — it
+understood. Its value is in *selection, diagnosis and uncertainty*: it
 tells us which source to use, which of that source's values to distrust, and
 how wrong the answer might be. Those are not secondary; the first two are
 why the model works and the third is what a risk assessment is for.

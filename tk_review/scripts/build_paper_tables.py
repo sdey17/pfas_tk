@@ -412,8 +412,8 @@ def main():
           "**The adopted target is not the one that flatters the model.** "
           "Nilsson's longer value would make the miss %.2f× instead of "
           "%.2f×. The target was fixed on provenance before any score was "
-          "looked at — Li 2022 is the same cohort and method as the PFOS "
-          "and PFHxS targets — and selecting it by fit would be the "
+          "looked at (Li 2022 is the same cohort and method as the PFOS "
+          "and PFHxS targets), and selecting it by fit would be the "
           "circularity this analysis rejects elsewhere.\n"
           % (fold(pred, CAND[2][1]), fold(pred, CAND[1][1])),
           "The miss is large against all three, which is the honest "

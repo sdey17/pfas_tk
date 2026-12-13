@@ -119,7 +119,7 @@ def main():
           "Against the longest published value the miss is %.2f×, "
           "against the shortest %.2f×. A compound whose literature "
           "disagrees this much cannot discriminate between a model that "
-          "works and one that does not — which is exactly why it was the "
+          "works and one that does not, which is exactly why it was the "
           "right one to give up from the fit, and exactly why its miss "
           "is weak evidence.\n"
           % (fold(pred, max(t for _, t, _ in PFHPS_TARGETS) * 365.25),
@@ -144,7 +144,7 @@ def main():
           "%.2f×. Read honestly, that says the %.0f%% prediction "
           "interval quoted elsewhere is the right order of claim and "
           "the point estimate should not be trusted to better than a "
-          "factor of a few — which is what the interval already says.\n"
+          "factor of a few, which is what the interval already says.\n"
           % (fold(pred, obs),
              median(sorted(fold(fitted_T_model(x, fu_binding, FIT),
                                 t_half(x)) for x in FIT)), 95)]
@@ -213,7 +213,7 @@ def main():
          "So the covariate fails on dynamic range and coverage, not on "
          "measurement quality. The three fitted compounds with no OAT4 "
          "kinetics at all are %s, and they are the short chains, where "
-         "$T_i$ is highest — %s carries the second-largest $T_i$ in the "
+         "$T_i$ is highest, and %s carries the second-largest $T_i$ in the "
          "set. A carrier dataset that stops before the compounds the "
          "carrier is least likely to handle cannot settle whether the "
          "carrier sets $T$.\n"
@@ -225,7 +225,7 @@ def main():
     # ---------------- 3. colesevelam ----------------------------------
     C = ["# An added clearance route, measured: bile-acid sequestrant\n",
          "Adding a route to the chain and asking what happens to the "
-         "half-life is an ordinary scenario calculation — it is how "
+         "half-life is an ordinary scenario calculation; it is how "
          "lactational transfer is usually handled. Andersson 2025 ran "
          "that experiment in people instead of calculating it: "
          "colesevelam binds bile acids in the gut and blocks the "
@@ -289,7 +289,7 @@ def main():
           "across cohorts at different exposure levels, so a %.2f-fold "
           "exposure effect is folded into them silently. It is smaller "
           "than the model's own %.1f-fold prediction interval, so it "
-          "does not change any conclusion — but it is a floor on how "
+          "does not change any conclusion, but it is a floor on how "
           "well any model of this kind can do, and it is a reason the "
           "fold errors should not be read to two significant figures.\n"
           % (max(y for _, y, _, _ in q) / min(y for _, y, _, _ in q),

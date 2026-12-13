@@ -167,8 +167,8 @@ def main():
         L += ["",
               "All %d are %s rows. The value is the partition coefficient "
               "itself where the units string promises its logarithm. None "
-              "of these reaches an adopted number — the adopted $\\log K$ "
-              "is Fischer's throughout — but they corrupt any pooled or "
+              "of these reaches an adopted number, since the adopted $\\log K$ "
+              "is Fischer's throughout, but they corrupt any pooled or "
               "learned estimate, which is how they were found.\n"
               % (len(a), ", ".join(sorted({s for s, _, _, _ in a})))]
 
@@ -178,10 +178,10 @@ def main():
               "reporting several protein-phase rows the **first one in the "
               "file wins**. These pairs span more than 3-fold, so the "
               "choice matters. It is a deliberate convention rather than "
-              "an accident — the rows are different quantities (specific "
+              "an accident: the rows are different quantities (specific "
               "and nonspecific binding, BSA and plasma) rather than "
               "replicates, and the tables are assembled with the primary "
-              "measurement first — but it is a convention the file format "
+              "measurement first, but it is a convention the file format "
               "does not enforce:\n",
               "| study | compound | rows | min | max | kept | kept protein |",
               "|---|---|---|---|---|---|---|"]
@@ -214,7 +214,7 @@ def main():
               "partition_basis.csv, the row kept is albumin in **every "
               "case**, because the albumin row happens to come first "
               "everywhere. This finding is therefore latent rather than "
-              "active — it changes no number today, and it is one row "
+              "active: it changes no number today, and it is one row "
               "reordering away from changing several. The filter now "
               "enforces albumin explicitly so that the outcome is a rule "
               "rather than a property of the file.\n" % n_pairs]
@@ -237,7 +237,7 @@ def main():
             worst = max(fis, key=lambda x: x[8])
             L.append("**The check catches the known case.** Fischer's "
                      "largest inversion is %s (C%d) at %.2f against %s "
-                     "(C%d) at %.2f, a gap of %.2f log — the constant the "
+                     "(C%d) at %.2f, a gap of %.2f log, and the constant the "
                      "held-out test independently implicated.\n"
                      % (worst[2], worst[3], worst[4], worst[5], worst[6],
                         worst[7], worst[8]))

@@ -167,7 +167,7 @@ def main():
     w("# Supplementary Material\n")
     w("**One measured albumin binding constant predicts human PFAS "
       "elimination half-life better than any structural descriptor**\n")
-    w("Souvik Dey — Office of Environmental Health Hazard Assessment, "
+    w("Souvik Dey, Office of Environmental Health Hazard Assessment, "
       "California EPA\n")
     w("*Every table here is generated directly from the executable notebook "
       "released with this paper (`scripts/build_si_tables.py`). No value is "
@@ -250,7 +250,7 @@ def main():
     w("\n## Table S3. Every model scored, leave-one-out\n")
     w("The full version of Figure 1. Ordered by number of fitted parameters, "
       "then by median. *Requires* states what must be in hand to apply the "
-      "model to a new compound — the column that matters in practice.\n")
+      "model to a new compound, which is the column that matters in practice.\n")
     need = {"NULL": "nothing", "M0": "log $K$, $V_d$", "M1": "log $K$, $V_d$",
             "M2": "measured $f_u$, $V_d$", "M3": "log $K$, $V_d$"}
     w("| model | fitted | median | worst | requires |")
@@ -294,7 +294,7 @@ def main():
     for sp, md, n, st, o in sorted(aud):
         w("| %s | %d | %+.2f | %.2f | %s |"
           % (st, n, md, sp,
-             "**passes**" if sp < 0.25 else "fails — not a common scale"))
+             "**passes**" if sp < 0.25 else "fails: not a common scale"))
     w("\n**Per-compound offsets** ($\\log_{10}$ donor ÷ adopted):\n")
     w("| source | " + " | ".join(FIT) + " |")
     w("|---" * (len(FIT) + 1) + "|")
@@ -303,8 +303,8 @@ def main():
             ("%+.2f" % o[c]) if c in o else "—" for c in FIT)))
     w("\n**Two of our own target sources fail this test.** Xu 2020 (the "
       "source of the PFBS and PFHpA targets) has a spread of 0.50; its PFBS "
-      "and PFHpA survive on the resolvability argument — a 152-day follow-up "
-      "resolves those two half-lives and not the others — which defends two "
+      "and PFHpA survive on the resolvability argument: a 152-day follow-up "
+      "resolves those two half-lives and not the others, which defends two "
       "values, not the series. Batzella 2024 (PFHxS) has a spread of 0.42 on "
       "two compounds; its PFOS is 7.45 y against the 3.4 y adopted here. "
       "Neither source is rescaled; both are used only as the targets they "
@@ -367,7 +367,7 @@ def main():
       "is a ratio so his scale cancels from it). OEHHA's selected clearances "
       "(held back as an external check: PFOA corroborates at 1.08×, PFOS "
       "disagrees at 2.18×, both reported). Any animal value, except where an "
-      "agency adopted one for humans and said so — PFBS, macaque — which is "
+      "agency adopted one for humans and said so (PFBS, macaque), which is "
       "flagged in Table S1.\n")
 
     # ---- S6 -------------------------------------------------------------
@@ -382,10 +382,10 @@ def main():
       "what motivated it.\n")
     for name, cite, dd, note in (
         ("Li et al. 2022", "Ronneby, n=114, up to ten samples 2014–2018, "
-         "dated cessation, linear mixed models — compared against the "
+         "dated cessation, linear mixed models, compared against the "
          "PREVIOUS target set",
          {"PFOA": 2.47, "PFOS": 2.73, "PFHxS": 4.52, "PFHpS": 4.55},
-         "**Passed.** The three unchanged targets agree to within 0.057 log — "
+         "**Passed.** The three unchanged targets agree to within 0.057 log, "
          "a 1.14× spread across three independently chosen sources. PFHpS, "
          "already flagged weak, was the entire deviation at 1.63×, and its "
          "target was subsequently changed to this source."),
@@ -393,13 +393,13 @@ def main():
          "paired 2020/2023 draws, background-subtracted",
          {"PFOS": 2.7, "PFHxS": 5.6, "PFOA": 5.1},
          "**Fails**, driven entirely by PFOA. Cannot move a target, but "
-         "corroborates PFHxS at 1.04× — and PFHxS is the target whose source "
+         "corroborates PFHxS at 1.04×, and PFHxS is the target whose source "
          "fails the graft test as a donor.")):
         _prev = {"PFHpS": 7.40 * Y}      # the target this source replaced
         o = {c: math.log10(y * Y / _prev.get(c, t_half(c)))
              for c, y in dd.items()}
         sp = max(o.values()) - min(o.values())
-        w("\n**%s** — %s\n" % (name, cite))
+        w("\n**%s**: %s\n" % (name, cite))
         w("| PFAS | reported (d) | target (d) | ratio | log offset |")
         w("|---|---|---|---|---|")
         for c, y in sorted(dd.items(), key=lambda kv: t_half(kv[0])):
@@ -408,7 +408,7 @@ def main():
             _t = _prev.get(c, t_half(c))
             w("| %s | %.0f | %.0f | %.2f× | %+.3f |"
               % (c, y * Y, _t, y * Y / _t, o[c]))
-        w("| | | | **spread** | **%.3f — %s** |"
+        w("| | | | **spread** | **%.3f, %s** |"
           % (sp, "passes" if sp < 0.25 else "fails"))
         w("\n%s\n" % note)
     # THIS TABLE WAS HAND-TYPED AND WENT STALE. It carried T-hat = 0.1589,
@@ -435,8 +435,8 @@ def main():
             w("| %s | %.2f× |" % (_lab, g["fold"](_pv, _y * 365.25)))
         w("\nThe adopted value is not the one that flatters the model: "
           "Nilsson's longer target would make the miss %.2f× instead of "
-          "%.2f×. The target was fixed on provenance — Li 2022 is the same "
-          "cohort and method as the PFOS and PFHxS targets — before any "
+          "%.2f×. The target was fixed on provenance (Li 2022 is the same "
+          "cohort and method as the PFOS and PFHxS targets) before any "
           "score was examined.\n"
           % (g["fold"](_pv, 7.40 * 365.25), g["fold"](_pv, 4.55 * 365.25)))
     w("\n**What the target choice moves, and what it does not.** PFHpS is "
@@ -534,7 +534,7 @@ def main():
       "series has no single provenance and the admission test could not "
       "be applied to it.\n" % (_gapR, _gapA, _nR, _nA, len(g["FIT"])))
 
-    w("\n**Fitting — within each pair the input is the only thing that "
+    w("\n**Fitting.** Within each pair the input is the only thing that "
       "changes.**\n")
     w("| basis | n | $\\hat T$ | median | worst | 95% interval |")
     w("|---|---|---|---|---|---|")
@@ -559,7 +559,7 @@ def main():
       "same compounds. The harder input does not pay in either case: the "
       "median does not improve and the interval does not narrow.\n")
 
-    w("\n**Predicting — compounds with a measured $f_u$, a class volume and "
+    w("\n**Predicting.** Compounds with a measured $f_u$, a class volume and "
       "a published half-life that entered no fit.**\n")
     w("| series | PFAS | pred, measured | pred, derived | published | "
       "measured | derived |")
@@ -587,7 +587,7 @@ def main():
     w("\nA measured basis is worse out of sample for both series, and the "
       "two fail on different compounds.\n")
 
-    w("\n**Why — the admission test, which asks whether the offset is "
+    w("\n**Why.** The admission test, which asks whether the offset is "
       "*constant*, not whether it is small.**\n")
     w("A constant offset cancels into $\\hat T$ and moves no prediction, "
       "however large it is. Closeness to the derived values is *not* a "
@@ -618,7 +618,7 @@ def main():
                 if der8(c) is not None)
     ra = [_m.log10(WIDE["Ryu"][c] / WIDE["Argoul"][c]) for c in bo]
     w("""
-**Argoul wins on the fitted set and only there** — %.3f log against %.3f —
+**Argoul wins on the fitted set and only there**, %.3f log against %.3f.
 which is why it is the primary comparator: that is the pool M2 runs on. On
 every wider pool Ryu is the better behaved (%.3f against %.3f in scope,
 %.3f against %.3f overall), and Argoul's in-scope failure is one compound,
@@ -628,7 +628,7 @@ PFOS. It has no half-life and cannot enter any fit.
 
 **Both series exceed the 0.25 log threshold on every pool, so neither is
 admissible as an input**, and over the wider pools both fail on the
-long-chain compounds — precisely those a measured-$f_u$ basis would be
+long-chain compounds, precisely those a measured-$f_u$ basis would be
 extended to. Adopting one would graft a relationship across the one place it
 is known to break.
 
@@ -681,7 +681,7 @@ work.
     w("In-scope observed half-lives span %.0f d to %.0f d, a **%.0f-fold "
       "range**. Because $\\hat T$ is one shared number it multiplies every "
       "compound equally and cannot stretch a compressed scale, so the inputs "
-      "must supply that spread \u2014 but $f_u$ need not supply all of it. "
+      "must supply that spread. $f_u$ need not supply all of it, "
       "$V_d$ spans %.1f\u00d7 and the route split %.1f\u00d7, so the "
       "requirement is $\\mathrm{range}(t_{1/2})/[\\mathrm{range}(V_d)"
       "\\cdot\\mathrm{range}(1/s)] = $ **%.0f\u00d7**, not %.0f\u00d7. "
@@ -730,7 +730,7 @@ work.
     w("""
 **Only %s clears the arithmetic requirement** (%.0f× against the %.0f×
 needed). Chen and Li are short by %.1f× and %.1f× before any parameter is
-fitted — narrower margins than the raw half-life range would suggest, and
+fitted. These are narrower margins than the raw half-life range would suggest, and
 consistent with the head-to-head in Table S10, where Chen's worst case
 lands within 11 per cent of Fischer's.
 
@@ -793,8 +793,8 @@ Allendorf graft for PFBA.
     w("One model, one set of targets, one set of volumes; the only thing "
       "that changes is which study supplies log $K$. Because $\\hat T$ is a "
       "single shared number, the fold error of this model is exactly "
-      "$T_i/(s_i\\hat T)$ — $V_d$, GFR and the absolute scale of $f_u$ all "
-      "cancel — so these columns measure one thing: how nearly constant each "
+      "$T_i/(s_i\\hat T)$, in which $V_d$, GFR and the absolute scale of $f_u$ "
+      "all cancel, so these columns measure one thing: how nearly constant each "
       "study's log $K$ makes $T_i$ across compounds.\n")
     for _tag, _pool, _ttl in (
             ("A", _COM, "only the %d compounds all three report" % len(_COM)),
@@ -803,7 +803,7 @@ Allendorf graft for PFBA.
         _R = _sc10(_pool)
         _sp = (max(PHG.loc[c, "t_half_d"] for c in _pool)
                / min(PHG.loc[c, "t_half_d"] for c in _pool))
-        w("\n**Set %s — %s.** Observed half-lives span %.0f-fold.\n"
+        w("\n**Set %s: %s.** Observed half-lives span %.0f-fold.\n"
           % (_tag, _ttl, _sp))
         w("| PFAS | observed | Fischer 2024 | Chen 2025 | Li 2021 |")
         w("|---|---|---|---|---|")
@@ -831,12 +831,12 @@ the span comparison in Table S9 implies**, and it is concentrated in PFBA.
 On set A, Chen's worst case is within %.0f%% of Fischer's; on set B, PFBA
 alone runs %.1f× (Fischer), %.1f× (Chen) and %.1f× (Li). PFBA's half-life is
 15× shorter than anything else in the set, so it is the only compound that
-needs the far end of the scale — which is where a compressed scale fails.
+needs the far end of the scale, which is where a compressed scale fails.
 A short span is a necessary condition for failure, not a sufficient one.
 
 **Li fails for a second and independent reason.** It assigns PFHpA a higher
-log $K$ (%.2f) than PFHxS (%.2f), PFOS (%.2f) and PFHpS (%.2f) — a
-chain-length inversion that no value of $\\hat T$ can rescue — and misses
+log $K$ (%.2f) than PFHxS (%.2f), PFOS (%.2f) and PFHpS (%.2f), a
+chain-length inversion that no value of $\\hat T$ can rescue, and misses
 PFHpA by %.0f×.
 
 **Chen predicts PFHpS better than Fischer does** (%.1f× against %.1f×, from
@@ -934,8 +934,8 @@ $\\log K_{sc} = \\mu + a_s + b_c + e$: **%.0f%% of the variance is
 between-study offset**, which cancels into $\\hat T$; %.0f%% is the
 between-compound signal the model uses; %.0f%% is residual. Averaging a
 scale with the required dynamic range into six compressed ones produces a
-compressed scale, and removing the offsets first — the statistically correct
-way to combine scales differing by a constant — is the *worst* option,
+compressed scale, and removing the offsets first, which is the statistically
+correct way to combine scales differing by a constant, is the *worst* option,
 because what then remains to be averaged is precisely the differences in
 shape. The residual SD of %.3f log is comparable to the %.4f log scatter in
 $T$, so binding-measurement uncertainty is not negligible beside the model's

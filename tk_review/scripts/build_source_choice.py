@@ -122,7 +122,7 @@ def main():
       "answer.\n")
 
     # ---- coverage ---------------------------------------------------------
-    w("\n## 1. Coverage does not select Fischer — it argues against it\n")
+    w("\n## 1. Coverage does not select Fischer; it argues against it\n")
     w("| study | compounds reported | of the 14 in scope | missing in scope |")
     w("|---|---|---|---|")
     cov = []
@@ -158,7 +158,7 @@ def main():
     w("Combining (1) and (2), $t_{1/2} = \\ln 2\\,V_d/"
       "(f_u\\,\\mathrm{GFR}\\,\\hat T\\,s)$ with **one shared** "
       "$\\hat T$. Because $\\hat T$ multiplies every compound equally, it "
-      "cannot stretch a compressed $f_u$ scale — so the spread in the inputs "
+      "cannot stretch a compressed $f_u$ scale, so the spread in the inputs "
       "has to supply the spread in the half-lives.\n")
     w("**But $f_u$ does not have to supply all of it.** $V_d$ and the route "
       "split $s$ vary too, and they carry part of the range. The bound is\n")
@@ -195,10 +195,10 @@ def main():
         w("| %s%s%s | %d | %.2f | %s%.0f×%s | %s |"
           % ("**" if okk else "", s2, "**" if okk else "", len(ins), hi - lo,
              "**" if okk else "", fs, "**" if okk else "",
-             "**yes**" if okk else "no — short by %.1f×" % (THRESH / fs)))
+             "**yes**" if okk else "no, short by %.1f×" % (THRESH / fs)))
     w("""
 **Fischer clears it with room to spare; Chen and Li do not.** Chen spans
-%.0f-fold and Li %.0f-fold against the %.0f-fold needed — short by %.1f× and
+%.0f-fold and Li %.0f-fold against the %.0f-fold needed, short by %.1f× and
 %.1f×. Those margins are much narrower than the earlier, inflated threshold
 implied, and that matters: it is why the direct head-to-head (section *The
 three candidate sources, head to head*) finds Chen's worst case within 11
@@ -221,7 +221,7 @@ argument about PFBA and is stated that way here.
     w("\n## 3. Why the other scales are compressed: loading\n")
     w("Albumin carries one high-affinity PFAS site and several weaker ones. "
       "Load it near 1:1 or above and the strong site saturates, so the "
-      "fitted constant becomes an average dominated by low-affinity sites — "
+      "fitted constant becomes an average dominated by low-affinity sites, "
       "which discriminate much less between compounds. Compression is the "
       "predicted consequence, and it is what the collection shows.\n")
     w("**What the reference ratio is.** The column below divides each study's "
@@ -274,7 +274,7 @@ argument about PFBA and is stated that way here.
     lo = sorted(pts, key=lambda t: t[1])
     w("""**Fischer is by a wide margin the closest to physiological loading,
 and it is still above it.** At %.0f× the occupational anchor and %.0f× the
-general-population one, Fischer is not *at* physiological loading — no
+general-population one, Fischer is not *at* physiological loading. No
 candidate is, and it would be wrong to claim otherwise. What is true is the
 margin: the next closest (%s) is %.0f-fold further out, and %s is %.0f
 thousand-fold beyond that. A binding constant measured at %s million times
@@ -289,7 +289,7 @@ quoted: **Fischer is %.0f× the ratio in a highly exposed cohort and %.0f×
 the general-population one**, and an earlier version of this section said
 2×, which came from a round 1 µM (414 ng/mL) chosen for the arithmetic and
 labelled as occupational. It was not a measurement; Ronneby's PFOA is
-16 ng/mL, and 372 ng/mL — the number 414 was near — is Ronneby's *PFOS*.\n"""
+16 ng/mL, and 372 ng/mL (the number 414 was near) is Ronneby's *PFOS*.\n"""
       % (lo[0][1] / PHYS_RATIO, lo[0][1] / PHYS_RATIO_GP, lo[1][0],
          lo[1][1] / lo[0][1], lo[-1][0], lo[-1][1] / lo[0][1],
          "%.0f" % (lo[-1][1] / PHYS_RATIO_GP / 1e6),
@@ -324,8 +324,8 @@ labelled as occupational. It was not a measurement; Ronneby's PFOA is
              sorted(set(gg["Route"].astype(str)))[0][:34]))
     w("""
 **Fischer and Chen are not measuring the same thing.** Fischer reports a
-partition coefficient directly — no $K_D$, no $n$, route recorded as
-"measured directly" — which is precisely the quantity equation (3) requires.
+partition coefficient directly, with no $K_D$, no $n$ and route recorded as
+"measured directly", which is precisely the quantity equation (3) requires.
 Chen reports $K_D$ from a **single-site model with $n = 1$**, and its log $K$
 is a derived number. So is Li's.
 
@@ -333,19 +333,19 @@ That matters in two ways:
 
 1. **The $n = 1$ assumption is mostly offset, and offset cancels.** If the
    true site count is $n$, assuming 1 understates log $K$ by $\\log n$. Where
-   studies did fit $n$ they got values well above 1 — Han 2003 gives 7.2,
-   Chen 2009 gives 5.8 and 14, Sheng 2020 3.3–3.8, Bischel 2010 1.4–4.6 — so
+   studies did fit $n$ they got values well above 1 (Han 2003 gives 7.2,
+   Chen 2009 gives 5.8 and 14, Sheng 2020 3.3–3.8, Bischel 2010 1.4–4.6), so
    the understatement could be up to about a log. **But a site count that is
    the same for every compound is a constant, and a constant cancels into
    $\\hat T$.** It is not a reason to reject Chen.
 2. **Variation in the true $n$ between compounds does *not* cancel.** The
    fitted values above are not constant across compounds, so forcing $n = 1$
-   on all of them injects a compound-specific error — a *shape* error, which
+   on all of them injects a compound-specific error, a *shape* error, which
    $\\hat T$ cannot absorb. This is the second mechanism, alongside loading,
    by which a $K_D$-based scale loses shape.
 
 **Only four of the twenty studies report $K$ directly, and the two this
-analysis uses are both among them** — Fischer for the scale and Allendorf
+analysis uses are both among them**: Fischer for the scale and Allendorf
 for the PFBA graft. That was not a selection criterion when they were
 chosen; it is a consequence of choosing on loading and dynamic range, and it
 is reassuring that the two agree.
@@ -438,7 +438,7 @@ non-uniformly. That is why loading damages shape rather than offset.
       "assumption about $n$. It is bovine, but Fischer's own paired "
       "comparison (section 5) shows no systematic species offset, so that is "
       "not disqualifying either. It is the one donor admissible onto "
-      "Fischer's scale, and this analysis does use it — for PFBA.\n"
+      "Fischer's scale, and this analysis does use it, for PFBA.\n"
       % _AL_RATIO)
     w("Run as the scale in its own right, through the identical model:\n")
     w("| scale | n | f_u span | needed | median | worst |")
@@ -455,7 +455,7 @@ arguing for Allendorf on accuracy alone would have a case.
 **Two things decide it, and neither is loading.**
 
 1. *Dynamic range, but only just.* Allendorf's scale implies an $f_u$ span
-   of %.0f-fold against the %.0f-fold required — it **clears the threshold**,
+   of %.0f-fold against the %.0f-fold required, so it **clears the threshold**,
    unlike Chen and Li, but with a margin of %.1f× where Fischer's grafted
    scale has %.1f×. So this is a difference of degree, not a disqualifier.
 2. *Coverage.* Allendorf reports %d of the 14 in-scope compounds against
@@ -464,7 +464,7 @@ arguing for Allendorf on accuracy alone would have a case.
    Allendorf's scale most of them could not be made at all.
 
 **One caveat on that comparison, in Allendorf's favour.** Part of its
-better worst case is that **it does not report PFHpS** — the compound
+better worst case is that **it does not report PFHpS**, the compound
 flagged elsewhere in this report as Fischer's single worst value. Allendorf
 is scored on a set that excludes the hardest compound, and Fischer is not.
 Scored on Fischer's own seven, which include PFHpS but not PFBA, Fischer's
@@ -521,7 +521,7 @@ this analysis uses.
              SPANLOG[s2], em, rate[s2], em))
     w("""
 Gao and Starnes 2024 post zero inversions on raw count, but their scales span
-only %.2f and %.2f log — there is barely anything to invert. Per log of span
+only %.2f and %.2f log, so there is barely anything to invert. Per log of span
 **Fischer is the most consistent series in the collection**, and its one
 inversion is the PFHpS→PFOS step flagged elsewhere: a real defect, and the
 only one.
@@ -541,7 +541,7 @@ chain binds more tightly cannot be relied on to order half-lives.
     off = [fb[c] - fh[c] for c in sh]
     w("\n## 5. The paired-species check, which licenses the one graft\n")
     w("Fischer measured **both** bovine and human albumin on the same "
-      "platform — the only candidate that publishes the paired comparison. "
+      "platform, the only candidate that publishes the paired comparison. "
       "Over the %d compounds reported in both, bovine minus human is a "
       "median of %+.2f log (%.2f×).\n"
       % (len(sh), st.median(off), 10 ** st.median(off)))
@@ -561,7 +561,7 @@ chain binds more tightly cannot be relied on to order half-lives.
     vv = [o for _, o in insc]
     vn = [o for c, o in insc if c != "PFBS"]
     w("\nOver the %d in-scope compounds the paired offset has a median of "
-      "%+.2f log but a spread of **%.2f log** — a %.0f-fold species "
+      "%+.2f log but a spread of **%.2f log**, a %.0f-fold species "
       "disagreement on PFBS, inside one laboratory on one platform. Drop "
       "PFBS and the spread falls to %.2f log.\n"
       % (len(vv), st.median(vv), max(vv) - min(vv),

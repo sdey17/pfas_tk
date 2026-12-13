@@ -175,14 +175,14 @@ def main():
          "uncertainty.\n" % "{:,}".format(NDRAW // 10),
          "### Why shared and independent error must be separated\n",
          "$\\hat T$ is fitted from the same inputs it is then used with. "
-         "An error **shared** by every compound cancels exactly — "
+         "An error **shared** by every compound cancels exactly, "
          "multiply every $V_d$ by three and the predictions do not move, "
          "which is the cancellation this report relies on throughout. An "
          "error **specific to one compound** does not cancel. Treating "
          "the two alike is the largest mistake available here, and it is "
          "the reason the $\\log K$ term below uses $\\sigma = %.3f$ "
-         "— the residual disagreement between studies *after* their "
-         "systematic offsets are removed — rather than the raw "
+         "(the residual disagreement between studies *after* their "
+         "systematic offsets are removed) rather than the raw "
          "between-study spread of about 1.3 log, which is mostly offset "
          "and mostly cancels.\n" % sig_logk,
          "### Result\n",
@@ -201,8 +201,8 @@ def main():
           "**Input uncertainty is not a second-order effect here.** With "
           "every input perturbed on its own published uncertainty the "
           "median fold error rises from %.2f× to %.2f×, so what the "
-          "inputs do not pin down is comparable to — in fact slightly "
-          "larger than — what the model gets wrong with perfect inputs. "
+          "inputs do not pin down is comparable to, and in fact slightly "
+          "larger than, what the model gets wrong with perfect inputs. "
           "Any statement of this model's accuracy that quotes %.2f× "
           "without saying it assumes exact inputs is overstating the "
           "case by about %.0f%%.\n"

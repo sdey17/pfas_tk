@@ -134,7 +134,7 @@ def main():
 
     L = ["# Pooling the binding constants instead of admitting them\n",
          "Twenty studies report albumin binding for these compounds and "
-         "they disagree by %.1f to %.1f log units — a factor of %.0f to "
+         "they disagree by %.1f to %.1f log units, a factor of %.0f to "
          "%.0f in $K$. The graft test handles that by admitting or "
          "rejecting each source on the constancy of its offset. That is a "
          "binary decision taken on a continuous quantity, so this section "
@@ -165,7 +165,7 @@ def main():
          "assumes when it rescales a donor by a constant: studies "
          "disagree mostly about where zero is, and much less about the "
          "ordering of compounds. It is also why a source with a large "
-         "offset is still worth keeping — once $\\beta_s$ is removed, "
+         "offset is still worth keeping: once $\\beta_s$ is removed, "
          "what remains agrees to %.3f log.\n"
          % (100 * tau ** 2 / (tau ** 2 + sigma ** 2), sigma),
          "### The fitted study offsets\n",
@@ -251,7 +251,7 @@ def main():
                      % (lab, r[0], r[1], r[2], r[3] / 365.25, r[4]))
         L += ["",
               "**Correcting one constant takes the held-out prediction "
-              "from %.2f× to %.2f×, and changes nothing else** — $\\hat "
+              "from %.2f× to %.2f×, and changes nothing else**. $\\hat "
               "T$, the median and the worst case are identical, because "
               "%s is not in the fit. Three independent lines now agree "
               "that the constant is the problem and the chain is not: the "
@@ -263,7 +263,7 @@ def main():
               "constant carries SE %.3f log, which is a factor of %.1f on "
               "the predicted half-life on its own, so the honest statement "
               "is that the corrected prediction lands within its own "
-              "uncertainty of the observed value — not that it is right to "
+              "uncertainty of the observed value, not that it is right to "
               "one per cent.\n" % (one[4], se[v], 10 ** se[v]),
               "**And pooling is a diagnostic, not a replacement.** Adopting "
               "pooled values for every compound makes the fit markedly "
