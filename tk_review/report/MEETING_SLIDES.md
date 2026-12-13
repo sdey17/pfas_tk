@@ -1,6 +1,6 @@
-# Slide content — Vd, routes, and three new models
+# Slide content — Vd, routes, three new models, next steps
 
-Five slides. Every number below is in the repo and regenerable; the script
+Six slides. Every number below is in the repo and regenerable; the script
 behind each is named on the slide.
 
 ---
@@ -246,3 +246,60 @@ transporter literature currently permits, not because we declined to
 decompose it.
 
 *scripts/albumin_facilitated_uptake.py, apical_efflux_gap.py*
+
+---
+
+## Slide 6 — Next steps
+
+**Headline:** The transporter route is blocked by data, not by modelling. Three
+things are still actionable, and one decision is the group's.
+
+**Blocked, and not by us**
+
+| what | why | who could unblock it |
+|---|---|---|
+| Decomposing T into secretion and reabsorption | every clearance is a half-reaction; MRP4 untested with any PFAS | a lab with vesicle capacity + a selective probe for the RAF |
+| Net secretory or reabsorptive clearance | no transcellular flux measurement in a polarised tubule monolayer for any PFAS | same |
+| Splitting the sex difference cleanly | no sex-stratified Vd exists for any PFAS | a cohort with paired dose and C0, or a PBPK reanalysis |
+
+Worth saying plainly: three mechanistic extensions failed this week, and none
+of them failed because the model was wrong. Adding a fourth is not the move.
+
+**Actionable without new experiments — in priority order**
+
+1. **Resolve the PFOA route split.** Harada 20% against Andersson 63% is the
+   single largest unexplained discrepancy left, it is one compound, and it
+   moves the fit (1.46×/5.15× → 1.58×/6.07×). Both are published; this is a
+   careful read of two primary sources, not a new measurement. If Harada is
+   right, every T_i for the long-chain compounds shifts.
+2. **Fill the CL column for all twelve compounds and extend the three-way
+   audit.** `human_parameter_reconciliation.py` currently covers four. CL
+   follows from ln2·Vd/t½ for any row that has the other two, and where a
+   source's three terms do not close, that identifies which one it assumed.
+   This is the project's own thesis made into a table, and it is a week of
+   work on data already in hand.
+3. **Address the susceptible-population Vd gap.** Every Vd is a healthy
+   adult; PHGs protect infants. Vd tracks body water, ~75% of mass at birth
+   against ~60% in adults, so the dose–serum conversion for an infant is not
+   the adult one. Currently the manuscript only states that the predictions
+   carry no information about susceptible subpopulations. This is the
+   question an OEHHA reviewer asks first.
+
+**The decision for the group**
+
+T stays a fitted residual, and the case for publishing on that basis is now
+documented rather than assumed: the completing step of renal handling has
+never been measured for any PFAS, so no model built from current transporter
+data can do better. The alternative is to wait on measurements nobody has
+scheduled.
+
+Either way, two edits follow from this week. The Discussion currently says the
+human sex difference "has to be a bulk route … accounting for almost all of
+the 1.49× gap"; that is defensible pooled but overstated once childbirth is
+separated, and body composition should be named as a second term. And the
+transporter paragraph should say that *T* is unresolved because the data are
+half-reactions, not merely that OAT4 correlated poorly.
+
+*scripts/apical_efflux_gap.py, human_parameter_reconciliation.py,
+sex_vd_cl_decomposition.py*
+
