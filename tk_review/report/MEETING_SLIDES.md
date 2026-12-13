@@ -38,14 +38,17 @@ disagreeing 4.6× on Vd. Vd is whatever falls out of the clearance and
 half-life a source accepts.
 
 **Talking points**
+
 - Eight of the twelve rows in last week's table used a 170 or 230 mL/kg class
   default. Thompson 2010 did not measure it: the script reproduces both of
   their published values to three figures from their own Table S1 using their
   assigned k = 0.0008/day, which is a 2.37-year half-life. Nine of 42
   regulatory clearance factors inherit it.
+
 - Abraham 2024 is the only direct measurement of human Vd and is n = 1. Its
   four values were missing from our own inventory file until this week; they
   were hard-coded inside the reconciliation script.
+
 - Why the model survives it: M1's fold error is exactly T_i/(s_i·T̂), so a Vd
   error shared by all compounds cancels into T̂. A compound-specific error
   does not, and four of the eight fitted compounds carry one.
@@ -76,12 +79,14 @@ via ATSDR 2024 Table 3-4):
 | PFOS | 0.106 | 0.015 | 2.98 | **14%** | 20% | 1.4× |
 
 **Talking points**
+
 - PFOS agrees to 1.4×. The conflict is one compound, not the method.
 - Biliary clearance exceeds *total body* clearance by 7× (PFOA) and 28×
   (PFOS). That is only possible because 89% and 97% of biliary secretion is
   reabsorbed enterohepatically. A faecal *share* and a biliary *clearance*
   are different quantities and must never be compared directly — and this is
   the mechanism the colesevelam result tests.
+
 - It is not a free choice: swapping Harada's PFOA share moves the fit from
   1.46×/5.15× to 1.58×/6.07×. We keep Andersson because it measured both
   routes in one cohort as ng/day; Harada's share is a ratio of separately
@@ -133,11 +138,14 @@ ATSDR's own reading: *"renal clearance was not different in males and
 females."* The two compounds point opposite ways.
 
 **Talking points**
+
 - This is the human counterpart of Ohmori's rat experiment. There: binding
   identical, half-life 70× apart → not binding. Here: renal clearance the
   same, half-life 1.5× apart → not the kidney.
+
 - So the human sex difference reads as childbirth (1.43×) plus lean mass
   (54.8 vs 37.5 kg), with little left for the tubule.
+
 - Caveat to say before someone else does: the 1.20 rests on ICRP reference
   values plus the assumption that a 95%-albumin-bound anion distributes with
   extracellular fluid. n = 5 per sex also cannot exclude a real difference.
@@ -208,11 +216,14 @@ amplifies uptake of highly bound anions. Tested it.
 - **The effect is asymmetric.** OAT1/OAT3 are basolateral and face plasma at
   40 g/L albumin. OAT4/URAT1 are apical and face filtrate at ~17 mg/L —
   2400× lower. So the apical assays are right and the basolateral ones are not.
+
 - **It scales with binding.** Tan 2024, unbound held constant:
   log R = a + b·log f_u gives b = −0.81 for OAT1 (R² = 0.90) and −0.57 for
   OAT3 (R² = 0.79). Extrapolated, PFOA gets ~300× on OAT1.
+
 - **It does not rescue M4**: r −0.127 → −0.120. And it is not circular — the
   corrected balance correlates with log(1/f_u) at only −0.084.
+
 - **But it creates a contradiction.** Corrected, every compound is net
   *secretory* by 11–451×, while the fitted T̂ = 0.1095 requires net
   *reabsorption* of 89%. Both cannot be true.
@@ -235,8 +246,10 @@ candidate. Niu 2026 does give P-gp and BCRP kinetics, but with no REF or RAF
 they cannot be scaled to kidney and so cannot enter a balance.
 
 **What would settle it**
+
 1. MRP4 vesicle kinetics for the eight fitted compounds, with a relative
    activity factor so it scales.
+
 2. Net transcellular flux in a polarised proximal-tubule monolayer, 4%
    albumin basolateral only — which returns a net clearance rather than a
    half-reaction, i.e. T itself.
@@ -272,12 +285,14 @@ of them failed because the model was wrong. Adding a fourth is not the move.
    moves the fit (1.46×/5.15× → 1.58×/6.07×). Both are published; this is a
    careful read of two primary sources, not a new measurement. If Harada is
    right, every T_i for the long-chain compounds shifts.
+
 2. **Fill the CL column for all twelve compounds and extend the three-way
    audit.** `human_parameter_reconciliation.py` currently covers four. CL
    follows from ln2·Vd/t½ for any row that has the other two, and where a
    source's three terms do not close, that identifies which one it assumed.
    This is the project's own thesis made into a table, and it is a week of
    work on data already in hand.
+
 3. **Address the susceptible-population Vd gap.** Every Vd is a healthy
    adult; PHGs protect infants. Vd tracks body water, ~75% of mass at birth
    against ~60% in adults, so the dose–serum conversion for an infant is not
