@@ -208,14 +208,17 @@ def main():
 
     # ================= PART 3: sex ====================================
     w("\n## 3. The sex difference, decomposed\n")
-    w("Full working in `build/SEX_VD_CL.md`. In short: $R_t = R_{V_d} / "
-      "R_{CL}$, and $R_{V_d}$ is not measured for any PFAS, so every "
-      "statement that the human sex difference is renal rests on "
-      "$R_{V_d} = 1$ being assumed. Sweeping it over the plausible "
-      "body-composition range, volume can account for at most 20-29% of "
-      "the pooled 1.39-1.61-fold gap. But against women who did *not* "
-      "give birth the gap is only 1.14-fold, and body composition alone "
-      "could account for about 72% of that.\n")
+    w("Full working in `build/SEX_VD_CL.md`. $R_t = R_{V_d} / R_{CL}$, and "
+      "$R_{V_d}$ is not measured for any PFAS, so every statement that the "
+      "human sex difference is renal rests on $R_{V_d} = 1$ being assumed. "
+      "Anchoring it in ICRP 89 instead: plasma volume per kg gives "
+      "$R_{V_d}$ = 1.03, extracellular fluid and total body water both "
+      "give 1.20, and PFAS volumes of 121-430 mL/kg sit in the "
+      "extracellular band. At 1.20, body composition accounts for 38-56% "
+      "of the pooled 1.39-1.61-fold gap. Against women who did *not* give "
+      "birth the gap is only 1.14-fold, which 1.20 would more than cover, "
+      "implying no clearance difference at all between men and women who "
+      "have not recently been pregnant.\n")
     w("Harada measured renal clearance in both sexes: PFOA 2.12 against "
       "1.15 mL/day, PFOS 0.66 against 0.91, *n* = 5 each. ATSDR's reading "
       "is \"renal clearance was not different in males and females\", and "

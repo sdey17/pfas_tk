@@ -43,13 +43,57 @@ HERE = pathlib.Path(__file__).resolve().parent
 DB = HERE.parent / "db" / "batzella2024_stratified.csv"
 OUT = HERE.parent / "build" / "SEX_VD_CL.md"
 
-# R_Vd values to sweep, with what each corresponds to physiologically.
-SWEEP = [(1.00, "V_d identical per kg (what every source assumes)"),
-         (1.05, "scales with plasma volume"),
-         (1.10, "scales with extracellular water"),
-         (1.15, "between extracellular and total body water"),
-         (1.20, "scales with total body water"),
-         (1.25, "above any plausible body-composition difference")]
+# ---- ICRP Publication 89 reference values (Ann ICRP 32(3-4), 2002) --------
+# Table 2.9 body mass; Table 2.8 adipose tissue; Table 2.12 plasma and red
+# cell volumes; Table 2.10 water content of lean body mass; Section 4.3.2
+# (after Forbes 1987) the extracellular share of body water. These are the
+# reference adult values, so they carry no uncertainty of their own; they
+# describe a reference man and woman, not a cohort.
+ICRP = dict(mass_m=73.0, mass_f=60.0,          # kg, Table 2.9
+            fat_m=18.2, fat_f=22.5,            # kg, Table 2.8
+            plasma_m=3000.0, plasma_f=2400.0,  # mL, Table 2.12
+            rbc_m=2300.0, rbc_f=1500.0,        # mL, Table 2.12
+            water_of_lbm=0.73,                 # Table 2.10
+            ecf_share=0.450)                   # Section 4.3.2
+
+
+def icrp_spaces():
+    """Per-kg physiological volumes and their male/female ratios."""
+    I = ICRP
+    lbm_m = I["mass_m"] - I["fat_m"]
+    lbm_f = I["mass_f"] - I["fat_f"]
+    tbw_m = lbm_m * I["water_of_lbm"] * 1000.0      # mL
+    tbw_f = lbm_f * I["water_of_lbm"] * 1000.0
+    out = [
+        ("plasma volume", I["plasma_m"] / I["mass_m"],
+         I["plasma_f"] / I["mass_f"]),
+        ("blood volume", (I["plasma_m"] + I["rbc_m"]) / I["mass_m"],
+         (I["plasma_f"] + I["rbc_f"]) / I["mass_f"]),
+        ("extracellular fluid", tbw_m * I["ecf_share"] / I["mass_m"],
+         tbw_f * I["ecf_share"] / I["mass_f"]),
+        ("total body water", tbw_m / I["mass_m"], tbw_f / I["mass_f"]),
+    ]
+    return [(lab, a, b, a / b) for lab, a, b in out]
+
+
+# R_Vd values to sweep. The first is the assumption every source makes; the
+# rest are the ICRP ratios above, so the sweep is anchored in reference
+# physiology rather than in a guess.
+def _sweep():
+    seen, out = {}, [(1.00, "$V_d$ identical per kg (what every source "
+                            "assumes)")]
+    for lab, _, _, r in icrp_spaces():
+        seen.setdefault(round(r, 3), []).append(lab)
+    for r, labs in sorted(seen.items()):
+        out.append((r, "scales with %s (ICRP 89)" % " or ".join(labs)))
+    return out
+
+
+SWEEP = _sweep()
+# The anchor used in the prose: PFAS volumes (121-430 mL/kg) sit in the
+# extracellular band, so that ratio is the defensible one to quote.
+R_ANCHOR = round([r for lab, _, _, r in icrp_spaces()
+                  if lab == "extracellular fluid"][0], 3)
 
 
 def ratios():
@@ -82,6 +126,30 @@ def main():
 
     obs, birth, g = ratios()
 
+    w("\n## The physiological spaces, from ICRP 89\n")
+    w("$V_d$ for a highly albumin-bound anion is a distribution space, so "
+      "its sex ratio is bounded by the spaces it could occupy. ICRP "
+      "Publication 89 gives the reference adult values.\n")
+    w("| space | male (mL/kg) | female (mL/kg) | $R_{V_d}$ if $V_d$ tracks "
+      "it |")
+    w("|---|---|---|---|")
+    for lab, a, b, r in icrp_spaces():
+        w("| %s | %.1f | %.1f | **%.3f** |" % (lab, a, b, r))
+    w("\n*Derived from ICRP 89 Tables 2.8, 2.9, 2.10 and 2.12 and Section "
+      "4.3.2: reference mass 73 and 60 kg, adipose 18.2 and 22.5 kg, water "
+      "73% of lean body mass, extracellular 45.0% of body water, plasma "
+      "3000 and 2400 mL.*\n")
+    w("Two features matter. Plasma volume per kg is almost identical "
+      "between the sexes (1.03), because women's smaller plasma volume is "
+      "divided by their smaller mass. Extracellular fluid and total body "
+      "water give the same ratio (1.20), because ICRP treats the "
+      "extracellular share as a constant 45% of body water with no sex "
+      "difference; the whole ratio therefore comes from lean mass, which "
+      "is 54.8 kg against 37.5 kg. PFAS volumes in this project span 121 "
+      "to 430 mL/kg, against plasma at 40 and extracellular fluid at "
+      "205-247, so the extracellular band is the closest match and 1.20 is "
+      "the more defensible anchor of the two.\n")
+
     w("\n## The observed half-life ratios\n")
     w("| PFAS | male $t_{1/2}$ (y) | female $t_{1/2}$ (y) | $R_t$ |")
     w("|---|---|---|---|")
@@ -113,10 +181,14 @@ def main():
         cells = " | ".join("%.0f%%" % (100 * math.log10(rv) / math.log10(r))
                            for *_, r in obs)
         w("| %.2f | %s |" % (rv, cells))
-    w("\nEven at the top of the plausible range, volume accounts for under a "
-      "third of the sex difference in every compound. The conclusion that "
-      "the difference is mostly a clearance difference survives, but it is "
-      "not the 100% that a sex-pooled $V_d$ silently asserts.\n")
+    sh = ["%.0f%%" % (100 * math.log10(R_ANCHOR) / math.log10(r))
+          for *_, r in obs]
+    w("\nAt the extracellular anchor ($R_{V_d}$ = %.2f) volume accounts for "
+      "%s of the gap for %s respectively, so roughly half of what has been "
+      "read as a clearance difference is body composition. The conclusion "
+      "that clearance carries the larger share survives, but it is a long "
+      "way from the 100%% that a sex-pooled $V_d$ silently asserts.\n"
+      % (R_ANCHOR, ", ".join(sh), ", ".join(c for c, *_ in obs)))
 
     # ---- the childbirth stratification, which changes the answer ----------
     if birth:
@@ -145,15 +217,27 @@ def main():
                          "%.0f%%" % (100 * math.log10(rv) / math.log10(r_nb)))
                 w("| %.2f | %.3f | %s |" % (rv, rv / r_nb, share))
             w("\nThis is the result worth carrying forward. The male/female "
-              "gap among women who did **not** give birth is only %.2f-fold. "
-              "If $V_d$ scales with extracellular water ($R_{V_d}$ = 1.10), "
-              "that alone accounts for %.0f%% of it and the implied "
-              "clearance ratio is %.2f, i.e. essentially no clearance "
-              "difference at all. On this reading the human PFOA sex "
-              "difference is childbirth (%.2f-fold) plus body composition, "
-              "with little left for the kidney.\n"
-              % (r_nb, 100 * math.log10(1.10) / math.log10(r_nb),
-                 1.10 / r_nb, nb / yb if yb else float("nan")))
+              "gap among women who did **not** give birth is only "
+              "%.2f-fold, and at the extracellular anchor ($R_{V_d}$ = "
+              "%.2f) body composition would account for %.0f%% of it. The "
+              "implied clearance ratio is %.2f, i.e. slightly *above* 1, "
+              "so on these reference values men and women who have not "
+              "recently been pregnant clear PFOA at the same rate or "
+              "marginally faster in men. On this reading the human PFOA "
+              "sex difference is childbirth (%.2f-fold) plus lean-mass "
+              "difference, with nothing left for the kidney at all.\n"
+              % (r_nb, R_ANCHOR,
+                 100 * math.log10(R_ANCHOR) / math.log10(r_nb),
+                 R_ANCHOR / r_nb, nb / yb if yb else float("nan")))
+            w("That is a stronger claim than the pooled comparison "
+              "supports, and it rests on two reference numbers rather than "
+              "on any PFAS measurement: ICRP's 54.8 kg against 37.5 kg of "
+              "lean mass, and the assumption that a 95%-albumin-bound "
+              "anion distributes with extracellular fluid. Either could be "
+              "wrong. What it does establish is that the volume term is "
+              "not negligible at this scale, so a 1.14-fold half-life gap "
+              "cannot be attributed to clearance without measuring "
+              "$V_d$.\n")
             w("The two strata come from different Batzella tables with "
               "different denominators (S2 is age 30+, S5 is women with "
               "pregnancy data), so read this as a decomposition of "
