@@ -101,16 +101,37 @@ def main():
       "basolateral uptake from blood), reabsorption is OAT4 (apical uptake "
       "from pre-urine).\n")
     w("| PFAS | secretory $CL_{int}$ | reabsorptive $CL_{int}$ | balance "
-      "sec/reab | $T_i$ | $T_i/\\hat T$ |")
-    w("|---|---|---|---|---|---|")
+      "sec/reab | studies OAT1/OAT3/OAT4 | $T_i$ | $T_i/\\hat T$ |")
+    w("|---|---|---|---|---|---|---|")
     bal, Ti = [], []
     for c in have:
         s_, r_ = legs(c)
-        w("| %s | %.3g | %.3g | %.3g | %.4f | %.2f× |"
-          % (c, s_, r_, s_ / r_, T[c], T[c] / That))
+        d = leg.get(c, {})
+        nstud = "/".join(str(len(d.get(t, []))) for t in
+                         ("OAT1", "OAT3", "OAT4"))
+        w("| %s | %.3g | %.3g | %.3g | %s | %.4f | %.2f× |"
+          % (c, s_, r_, s_ / r_, nstud, T[c], T[c] / That))
         bal.append(math.log10(s_ / r_)); Ti.append(math.log10(T[c]))
+    nsec = {c: sum(1 for t in ("OAT1", "OAT3") if t in leg.get(c, {}))
+            for c in have}
+    both = [c for c in have if nsec[c] == 2]
     w("\n*µL/min/mg, scaled to human kidney as recorded in "
-      "`db/transporter_clearance_stage3.csv`.*\n")
+      "`db/transporter_clearance_stage3.csv`. Clearances are averaged "
+      "within a transporter before being summed across transporters: PFOA "
+      "carries three OAT1 studies and two OAT3, and summing those would "
+      "count replicate measurements as separate carriers.*\n")
+    w("\nThe study counts expose a second weakness, independent of the "
+      "half-reaction problem below. Only %s %s both OAT1 and OAT3; for the "
+      "other %d the secretory leg rests on a single transporter (%s). So "
+      "the balance compares a two-transporter sum against a "
+      "one-transporter value from compound to compound, which would put "
+      "spurious structure into the descriptor even if every measurement "
+      "were right.\n"
+      % (" and ".join(both), "carry" if len(both) != 1 else "carries",
+         len(have) - len(both),
+         ", ".join("%s: %s only" % (c, next(t for t in ("OAT1", "OAT3")
+                                            if t in leg.get(c, {})))
+                   for c in have if nsec[c] == 1)))
     rb = pearson(bal, Ti)
     nc = [CARB[c] for c in have]
     rc = (pearson([float(x) for x in nc], Ti)
