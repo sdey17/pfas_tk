@@ -99,30 +99,52 @@ meeting.*
 
 *`route_split_independent.py`*
 
-## 4. Gao's isomers: the one test with no chain-length confound
+## 4. PFOS isomers: the one test with no chain-length confound — and it closes
 
 Every comparison above is across compounds, where binding and chain length
-move together. Gao reports renal clearance **separately for the linear and
-branched isomers of each compound** — same formula, same molecular weight,
-same head group, same cohort, only the branch position differs. Gao's own
-HSA docking makes the linear isomer the stronger binder in every case.
+move together. PFOS isomers hold formula, molecular weight, head group and
+cohort fixed; only the branch position moves. And the renal leg closes with
+no half-life and no volume: $CL_{renal} = f_u\,GFR\,T$, so at fixed $T$,
+$CL_{br}/CL_{lin} = f_{u,br}/f_{u,lin}$. Both sides are measured.
 
-| PFAS | linear CL | branched CL | ratio |
-|---|---|---|---|
-| PFOS | 0.01 | 0.02–0.11 | 2–11× |
-| PFOA | 0.09 | 0.07–1.19 | 0.8–13× |
-| PFHxS | 0.04 | 0.18 | 4.5× |
+**Binding — two sources, three orders of magnitude apart:**
 
-mL/day/kg, geometric means. **Nine of ten branched isomers clear faster than
-their linear parent** (the exception, 3m-PFOA at 0.07 against 0.09, is a
-near-tie). The isomer that binds albumin less tightly is the one the kidney
-clears faster — the model's mechanism tested with chain length held fixed.
+| source | conditions | $K_{lin}/K_{br}$ |
+|---|---|---|
+| Beesoon & Martin 2015 | ultrafiltration, HSA, **pH 6.4 water, 2–10% methanol** | 1,000–5,000× |
+| Li et al. 2021 | equilibrium dialysis, HSA, **PBS pH 7.4**, 108 h | **1.64×** |
 
-It is support, not a quantitative check: no isomer-resolved $f_u$ and no
-isomer-resolved half-life, so the chain cannot be closed. A docking score is
-a rank, not a binding constant. **Measuring $K$ and $t_{1/2}$ for linear
-versus branched PFOS in the same people is the cleanest experiment this
-model has available, and nobody has done it.**
+Beesoon's linear PFOS $K_d$ of 8 × 10⁻⁸ M is +2.48 log units from the log
+$K$ = 4.62 this report adopts — a factor of 300, and far outside the rest of
+the binding database. Li's linear isomer is +0.12.
+
+**Clearance — two cohorts:**
+
+| cohort | branched/linear, PFOS | n per isomer |
+|---|---|---|
+| Zhang 2013, male + older female | **1.21×** | 53–66 |
+| Zhang 2013, young female | **1.11×** | 13–20 |
+| Gao 2015, occupational | 4.31× | 12–52 |
+
+**The clearance referees the binding.** Against Zhang's pooled 1.16×, Li
+predicts 1.64× (a factor of 1.42 out); Beesoon predicts 998–4,948× (wrong by
+~10³). pH 7.4 buffered dialysis agrees with human clearance; unbuffered pH
+6.4 water does not. This is an independent check on a binding source, on a
+pair where chain length cannot be doing the work.
+
+Two caveats, both mine from last week: **1m-PFOS runs the *other* way in
+Zhang** (0.39× and 0.35×, on 53 and 13 pairs) where Gao put it at 11× on
+four pairs — so "nine of ten branched isomers clear faster" was Gao-only and
+rests partly on n = 4. And the test assumes $T$ is equal across isomers; if
+branching changes OAT affinity too, part of the ratio belongs to $T$.
+
+Still missing: an isomer-resolved **half-life**. Zhang's own isomer
+half-lives assume $CL_{total} = CL_{renal}$, so using them reintroduces the
+circularity. **Measuring $K$ and $t_{1/2}$ for linear versus branched PFOS
+in the same people remains the cleanest experiment available, and nobody has
+done it.**
+
+*`isomer_binding_closure.py`*
 
 ## 5. The sex difference is not the kidney
 
