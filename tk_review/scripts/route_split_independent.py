@@ -28,6 +28,7 @@ Writes build/ROUTE_INDEPENDENT.md.
 
 Run from tk_review/ :  python3 -I scripts/route_split_independent.py
 """
+import itertools
 import math
 import pathlib
 import statistics
@@ -398,6 +399,153 @@ def main():
       "has measured its faecal elimination except Andersson's "
       "cholestyramine arm, which perturbs the route rather than "
       "observing it.")
+
+    # ---- 7. is the share noise, or is the model's structure wrong? ----
+    w("\n## 7. Too few and too noisy, tested three ways\n")
+    w("\nSection 5 showed every measured share set fits worse than no "
+      "split at all. Two readings: the shares are right and the model "
+      "fits $\\hat T$ with $s$ in but predicts with $s$ out, or the "
+      "shares are too few and too uncertain to earn their place. Three "
+      "tests, all pointing the same way.\n")
+
+    # 7a. how well is any one share actually known?
+    w("\n### 7a. A share is known to a factor of three\n")
+    w("\nEvery independent estimate of the same compound's urinary "
+      "share. Rows marked 'our CL' divide a measured renal clearance "
+      "by the total this report adopts, so they inherit its half-life; "
+      "they are shown because they bound the spread, not because they "
+      "are independent of us.\n")
+    est = {
+        "PFOA": [("Andersson 2025, both legs", 0.634),
+                 ("Fujii 2015, own total", FUJII["PFOA"][0] / FUJII["PFOA"][3]),
+                 ("Zhang 2013 / our CL", ZHANG["PFOA"][1] / cl_tot("PFOA")),
+                 ("Gao 2015 / our CL", GAO["PFOA"][0] / cl_tot("PFOA"))],
+        "PFOS": [("Andersson 2025, both legs", 0.200),
+                 ("Zhang 2013 / our CL", ZHANG["PFOS"][1] / cl_tot("PFOS")),
+                 ("Gao 2015 / our CL", GAO["PFOS"][0] / cl_tot("PFOS"))],
+        "PFNA": [("Abraham 2024, residual", 0.421),
+                 ("Fujii 2015, own total", FUJII["PFNA"][0] / FUJII["PFNA"][3]),
+                 ("Zhang 2013 / our CL", ZHANG["PFNA"][1] / cl_tot("PFNA"))],
+        "PFHxS": [("the model's assumption", 1.0),
+                  ("Zhang 2013 / our CL", ZHANG["PFHxS"][1] / cl_tot("PFHxS")),
+                  ("Gao 2015 / our CL", GAO["PFHxS"][0] / cl_tot("PFHxS"))],
+        "PFHpA": [("the model's assumption", 1.0),
+                  ("Zhang 2013 / our CL", ZHANG["PFHpA"][1] / cl_tot("PFHpA")),
+                  ("Fujii 2015 / our CL", FUJII["PFHpA"][0] / cl_tot("PFHpA"))],
+    }
+    w("| compound | estimates | range | spread |")
+    w("|---|---|---|---|")
+    spreads = []
+    for c, rows in est.items():
+        vs = [v for _, v in rows]
+        spreads.append(max(vs) / min(vs))
+        w("| %s | %s | %.2f to %.2f | %.1fx |"
+          % (c, "; ".join("%.2f (%s)" % (v, k) for k, v in rows),
+             min(vs), max(vs), max(vs) / min(vs)))
+    _med0 = statistics.median(
+        [math.exp(abs(math.log(cl_tot(c) / (fu(c) * GFR * That))))
+         for c in FIT])
+    w("\nNo compound's share is pinned to better than a factor of "
+      "%.1f, and the worst runs to %.1f. The model's own median error "
+      "is %.2f-fold. An input known to three-fold cannot be used to "
+      "repair a %.2f-fold discrepancy: the correction is coarser than "
+      "the thing it corrects. That is the whole argument, and it does "
+      "not depend on any of the mechanism below."
+      % (min(spreads), max(spreads), _med0, _med0))
+
+    # 7b. the colinearity claim does not survive its own sample size
+    w("\n### 7b. The colinearity in section 5 is not significant\n")
+    meas = [(c, US[c]) for c in FIT if c in US and US[c] != 1.0]
+    xs = [math.log10(fu(c)) for c, _ in meas]
+    ys = [math.log10(sv) for _, sv in meas]
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    cov = sum((a - mx) * (b - my) for a, b in zip(xs, ys))
+    r = cov / math.sqrt(sum((a - mx) ** 2 for a in xs)
+                        * sum((b - my) ** 2 for b in ys))
+    nn = len(meas)
+    tstat = r * math.sqrt((nn - 2) / (1 - r * r))
+    pval = 1 - (2 / math.pi) * math.atan(tstat)      # two-tailed, 1 df
+    w("\nSection 5 explained the degradation by a steep correlation "
+      "between log $s$ and log $f_u$. At n = %d that correlation is "
+      "r = %.2f, t = %.2f on 1 degree of freedom, two-tailed p = %.2f. "
+      "It is not significant, and it should not be leaned on. The "
+      "simpler reading in 7a needs no mechanism at all."
+      % (nn, r, tstat, pval))
+
+    # 7c. permutation test
+    w("\n### 7c. Permuting the shares across compounds\n")
+    vals = [v for _, v in meas]
+
+    def renal_score(shares):
+        T2 = {c: cl_tot(c) * shares.get(c, 1.0) / (fu(c) * GFR)
+              for c in FIT}
+        Tt = gmean(T2.values())
+        B = [math.exp(abs(math.log(T2[c] / Tt))) for c in FIT]
+        return statistics.median(B)
+
+    perms = [renal_score(dict(zip(trio, vals)))
+             for trio in itertools.permutations(FIT, len(vals))]
+    real = renal_score(US)
+    better = sum(1 for v in perms if v < real)
+    w("\nIf the shares carried compound-specific signal, putting them "
+      "on the right compounds should beat putting them on the wrong "
+      "ones. Under the report's own total-clearance reading the "
+      "question cannot even be asked: all %d assignments give an "
+      "identical fit, because only gmean(s) enters. Under the "
+      "renal-only reading the real assignment scores %.2f-fold against "
+      "a permuted range of %.2f to %.2f, and %.0f percent of random "
+      "assignments do better. The real one ranks %d of %d."
+      % (len(perms), real, min(perms), max(perms),
+         100 * better / len(perms), better + 1, len(perms)))
+    w("\nRanking below chance is not evidence of an anti-signal; at "
+      "the precision of 7a it is what a coin looks like.")
+
+    # 7d. what dropping the split costs and buys
+    w("\n### 7d. What dropping the split would do\n")
+    from tdist import t_crit as _tc
+
+    def headline(shares):
+        T2 = {c: cl_tot(c) * shares.get(c, 1.0) / (fu(c) * GFR)
+              for c in FIT}
+        Tt = gmean(T2.values())
+        res = []
+        for c in FIT:
+            Tm = gmean([T2[d] for d in FIT if d != c])
+            res.append(math.log10(LN2 * vd(c) / (fu(c) * GFR * Tm)
+                                  / t_half(c)))
+        sig = statistics.pstdev(res)
+        k95 = 10 ** (_tc(len(FIT) - 1) * sig
+                     * math.sqrt(1 + 1 / len(FIT)))
+        fo = [math.exp(abs(math.log(cl_tot(c) / (fu(c) * GFR * Tt))))
+              for c in FIT]
+        v = "PFHpS"
+        pv = LN2 * vd(v) / (fu(v) * GFR * Tt)
+        return (Tt, sig, k95, statistics.median(fo), max(fo),
+                max(pv / t_half(v), t_half(v) / pv))
+
+    w("| | T-hat | sigma | K95 | median | worst | held-out PFHpS |")
+    w("|---|---|---|---|---|---|---|")
+    for name, sh in (("as built, shares in the fit", US),
+                     ("shares dropped, s = 1", {})):
+        t, sg, k, md, wo, vv = headline(sh)
+        w("| %s | %.4f | %.4f | x/div %.2f | %.2fx | %.2fx | %.2fx |"
+          % (name, t, sg, k, md, wo, vv))
+    w("\nEvery column improves, and the one that matters most is the "
+      "last: PFHpS is not in the fit, and dropping the split takes its "
+      "error from %.2f to %.2f-fold. A change that helps a held-out "
+      "compound is not curve-fitting."
+      % (headline(US)[5], headline({})[5]))
+    w("\nThe cost is interpretive, and it is a cost worth paying. With "
+      "the shares in, $\\hat T$ = %.4f was read as %.0f percent "
+      "tubular reabsorption. With them out, $\\hat T$ = %.4f says "
+      "only that %.0f percent of the filtered load does not reach "
+      "urine, and leaves it unresolved how much of that is "
+      "reabsorption and how much is the gut. That is a weaker claim "
+      "and a truer one: nothing in the human literature separates the "
+      "two, and section 2 showed the one paper that appears to "
+      "separate them got its split from a half-life."
+      % (headline(US)[0], 100 * (1 - headline(US)[0]),
+         headline({})[0], 100 * (1 - headline({})[0])))
 
     BUILD.mkdir(exist_ok=True)
     (BUILD / "ROUTE_INDEPENDENT.md").write_text("\n".join(L) + "\n")
