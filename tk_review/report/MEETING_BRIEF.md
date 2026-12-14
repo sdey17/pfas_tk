@@ -2,8 +2,13 @@
 
 Souvik Dey · OEHHA · prepared for this week's meeting
 
-Six findings. Every number is regenerable from the named script; the fuller
-working, with caveats and sources, is in `MEETING_HANDOUT.md`.
+Seven findings. Every number is regenerable from the named script; the
+fuller working, with caveats and sources, is in `MEETING_HANDOUT.md`.
+
+**The headline, if there is only time for one thing:** the urinary/faecal
+route split reaches the model through a single scalar, no compound's share
+is known to better than three-fold, and taking the split out of the fit
+improves every headline including the held-out compound. Section 3.
 
 ## 1. Almost no human volume of distribution is a measurement
 
@@ -34,23 +39,92 @@ about which term was assumed rather than a dispute about physiology.
 
 *`human_parameter_reconciliation.py`, `thompson_vd_circularity.py`*
 
-## 3. Two of eight route splits are measured
+## 3. The route split: four human datasets, and it should come out of the fit
 
-| PFAS | Harada 2007 | Andersson 2025 | |
+**Three new human datasets.** Fujii 2015 (*J Occup Health* 57:1–12) is the
+only human study that measures the biliary leg — bile from five drainage
+patients, urine from ten volunteers, C7–C14. Zhang 2013 and Gao 2015 add
+paired serum/urine renal clearances in 86 Canadians and 36 Chinese plant
+workers.
+
+**Fujii's split is circular, and the circle is our own thesis.** Its faecal
+clearances are not measured: they are bile × (1 − *R*) with *R* = 0.98
+assumed, and *R* is back-calculated from Olsen's 3.8-year PFOA half-life at
+a mouse-derived 200 mL/kg — the half-life demands CL 0.100, measured urinary
+is 0.044, so the gut must carry 0.056 against a measured biliary 2.62, giving
+*R* = 0.979. Then applied unchanged to C7–C14. **A route split from Fujii
+cannot be used to explain a half-life.** What survives is the measured ratio:
+bile carries 32–654× what urine carries, rising with chain length — which is
+possible only because ~98% is reabsorbed enterohepatically, and is why a
+biliary clearance and a faecal share are not interchangeable.
+
+**The share reaches the model through exactly one number.** $\hat T$
+factorises as $\mathrm{gmean}(CL/f_u\mathrm{GFR}) \times \mathrm{gmean}(s)$
+— 0.15792 × 0.6933 = 0.10949, to every digit. The prediction carries no $s$,
+so the split can only slide every prediction the same way; it cannot change
+which compounds the model gets right. **All 336 ways of assigning the three
+measured shares to compounds give an identical fit.**
+
+**And no share is known well enough to use.** Every independent estimate:
+
+| PFAS | estimates | spread |
+|---|---|---|
+| PFOA | 0.63 Andersson, 0.46 Fujii, 0.89 Zhang, 0.33 Gao | 2.7× |
+| PFOS | 0.20 Andersson, 0.13 Zhang, 0.06 Gao | 3.6× |
+| PFNA | 0.42 Abraham, 0.61 Fujii, 0.98 Zhang | 2.3× |
+| PFHxS | **1.00 assumed**, 0.18 Zhang, 0.49 Gao | 5.7× |
+| PFHpA | **1.00 assumed**, 0.21 Zhang, 0.36 Fujii | 4.9× |
+
+The model's median error is 1.46×. **An input known to three-fold cannot
+repair a 1.46-fold discrepancy.** The two shares we assume to be 1 are the
+two the data most clearly contradicts.
+
+**What dropping it would do** (leave-one-out, directly comparable with the
+paper's M1 row):
+
+| | $\hat T$ | K95 | median | worst | **held-out PFHpS** |
+|---|---|---|---|---|---|
+| as built | 0.1095 | ×/÷ 5.43 | 1.46× | 5.15× | 5.19× |
+| $s = 1$ | 0.1579 | ×/÷ 4.99 | 1.36× | 3.39× | **3.60×** |
+
+Every headline improves, including the compound the fit never saw. Per
+compound it is **4 better, 4 worse** — PFBA, PFBS, PFHpA and PFOA gain;
+PFPeS, PFHxS, PFOS and PFNA lose slightly. The gain is aggregate, not
+universal. The cost is interpretive and worth paying: $\hat T$ stops meaning
+"89% tubular reabsorption" and starts meaning "84% of the filtered load does
+not reach urine, tubule versus gut unresolved." Weaker, and true.
+
+*Carried as a documented sensitivity for now; model change after this
+meeting.*
+
+*`route_split_independent.py`*
+
+## 4. Gao's isomers: the one test with no chain-length confound
+
+Every comparison above is across compounds, where binding and chain length
+move together. Gao reports renal clearance **separately for the linear and
+branched isomers of each compound** — same formula, same molecular weight,
+same head group, same cohort, only the branch position differs. Gao's own
+HSA docking makes the linear isomer the stronger binder in every case.
+
+| PFAS | linear CL | branched CL | ratio |
 |---|---|---|---|
-| PFOA | 20% urinary | 63% urinary | **3.2× apart** |
-| PFOS | 14% urinary | 20% urinary | 1.4× apart |
+| PFOS | 0.01 | 0.02–0.11 | 2–11× |
+| PFOA | 0.09 | 0.07–1.19 | 0.8–13× |
+| PFHxS | 0.04 | 0.18 | 4.5× |
 
-PFOS agrees; the conflict is one compound, not the method. Biliary clearance
-exceeds *total body* clearance by 7-fold for PFOA and 28-fold for PFOS,
-which is only possible because 89% and 97% of biliary secretion is
-reabsorbed enterohepatically — so a faecal *share* and a biliary *clearance*
-are different quantities. Substituting Harada's PFOA share moves the fit
-from 1.46×/5.15× to 1.58×/6.07×, so the choice is not free.
+mL/day/kg, geometric means. **Nine of ten branched isomers clear faster than
+their linear parent** (the exception, 3m-PFOA at 0.07 against 0.09, is a
+near-tie). The isomer that binds albumin less tightly is the one the kidney
+clears faster — the model's mechanism tested with chain length held fixed.
 
-*`meeting_brief_vd_and_routes.py`*
+It is support, not a quantitative check: no isomer-resolved $f_u$ and no
+isomer-resolved half-life, so the chain cannot be closed. A docking score is
+a rank, not a binding constant. **Measuring $K$ and $t_{1/2}$ for linear
+versus branched PFOS in the same people is the cleanest experiment this
+model has available, and nobody has done it.**
 
-## 4. The sex difference is not the kidney
+## 5. The sex difference is not the kidney
 
 $t_{1/2} = \ln 2\,V_d/\mathrm{CL}$, so $R_t = R_{V_d}/R_{CL}$ — and $R_{V_d}$
 has never been measured for any PFAS. Every human Vd is sex-pooled; ATSDR
@@ -72,7 +146,7 @@ rules out the kidney.
 
 *`sex_vd_cl_decomposition.py`*
 
-## 5. Three new models, all three fail
+## 6. Three new models, all three fail
 
 | model | result |
 |---|---|
@@ -86,7 +160,7 @@ because the model was wrong.
 
 *`build_models_m4_m6.py`*
 
-## 6. Why M4 could not have worked
+## 7. Why M4 could not have worked
 
 Correcting the OAT assays for albumin-facilitated uptake does not rescue it
 (*r* −0.13 → −0.12) but does expose the real problem: corrected, every
@@ -114,8 +188,11 @@ sex-stratified Vd exists either.
 
 Actionable without new experiments, in priority order:
 
-1. Resolve the PFOA route split. One compound, both papers published, and it
-   moves the fit.
+1. ~~Resolve the PFOA route split.~~ **Answered, and the answer is that it
+   cannot be resolved and need not be.** Four datasets disagree 2.7-fold on
+   PFOA, the split enters through one scalar, and the fit is better without
+   it. Take it out of the model after this meeting and report it as a
+   sensitivity on the interpretation of $\hat T$ instead.
 2. Fill the CL column for all twelve compounds and extend the three-way
    audit from the four it covers. CL follows from $\ln 2\,V_d/t_{1/2}$
    wherever two terms exist, and where a source's three do not close, that
@@ -124,6 +201,13 @@ Actionable without new experiments, in priority order:
    infants; Vd tracks body water, ~75% of mass at birth against ~60% in
    adults.
 
-The decision for the group: publish with $T$ as a fitted residual, now that
-the reason is documented rather than assumed, or wait on measurements nobody
-has scheduled.
+Two decisions for the group:
+
+- **Publish with $T$ as a fitted residual**, now that the reason is
+  documented rather than assumed, or wait on measurements nobody has
+  scheduled.
+- **Take the route split out of the fit.** It improves $\hat T$, K95, the
+  median, the worst case and the held-out compound, and it replaces a
+  claim about tubular reabsorption with a weaker claim that the data
+  actually supports. The cost is that we stop using Andersson's
+  measurement, which we deliberately adopted three weeks ago.

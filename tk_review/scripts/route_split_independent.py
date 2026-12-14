@@ -505,36 +505,54 @@ def main():
     from tdist import t_crit as _tc
 
     def headline(shares):
+        """Leave-one-out, matching build_model_ladder.py exactly, so the
+        numbers here are comparable with the paper's M1 row."""
         T2 = {c: cl_tot(c) * shares.get(c, 1.0) / (fu(c) * GFR)
               for c in FIT}
         Tt = gmean(T2.values())
-        res = []
+        fo, res = {}, []
         for c in FIT:
-            Tm = gmean([T2[d] for d in FIT if d != c])
-            res.append(math.log10(LN2 * vd(c) / (fu(c) * GFR * Tm)
-                                  / t_half(c)))
+            Tl = gmean([T2[d] for d in FIT if d != c])
+            pred = LN2 * vd(c) / (fu(c) * GFR * Tl)
+            fo[c] = max(pred / t_half(c), t_half(c) / pred)
+            res.append(math.log10(pred / t_half(c)))
         sig = statistics.pstdev(res)
         k95 = 10 ** (_tc(len(FIT) - 1) * sig
                      * math.sqrt(1 + 1 / len(FIT)))
-        fo = [math.exp(abs(math.log(cl_tot(c) / (fu(c) * GFR * Tt))))
-              for c in FIT]
         v = "PFHpS"
         pv = LN2 * vd(v) / (fu(v) * GFR * Tt)
-        return (Tt, sig, k95, statistics.median(fo), max(fo),
-                max(pv / t_half(v), t_half(v) / pv))
+        return (Tt, sig, k95, statistics.median(sorted(fo.values())),
+                max(fo.values()), max(pv / t_half(v), t_half(v) / pv), fo)
 
     w("| | T-hat | sigma | K95 | median | worst | held-out PFHpS |")
     w("|---|---|---|---|---|---|---|")
     for name, sh in (("as built, shares in the fit", US),
                      ("shares dropped, s = 1", {})):
-        t, sg, k, md, wo, vv = headline(sh)
+        t, sg, k, md, wo, vv, _ = headline(sh)
         w("| %s | %.4f | %.4f | x/div %.2f | %.2fx | %.2fx | %.2fx |"
           % (name, t, sg, k, md, wo, vv))
-    w("\nEvery column improves, and the one that matters most is the "
-      "last: PFHpS is not in the fit, and dropping the split takes its "
-      "error from %.2f to %.2f-fold. A change that helps a held-out "
-      "compound is not curve-fitting."
+    _fa, _fb = headline(US)[6], headline({})[6]
+    w("\nLeave-one-out throughout, so these are directly comparable "
+      "with the paper's M1 row. Every headline improves, and the one "
+      "that matters most is the last: PFHpS is not in the fit at all, "
+      "and dropping the split takes its error from %.2f to %.2f-fold. "
+      "A change that helps a held-out compound is not curve-fitting."
       % (headline(US)[5], headline({})[5]))
+    w("\nPer compound it is not uniform, and the losers should be on "
+      "the record:\n")
+    w("| compound | shares in | s = 1 | |")
+    w("|---|---|---|---|")
+    for c in FIT:
+        arrow = "better" if _fb[c] < _fa[c] else "worse"
+        w("| %s | %.2fx | %.2fx | %s |" % (c, _fa[c], _fb[c], arrow))
+    w("\n%d of %d improve. PFHpA, the worst compound either way, comes "
+      "down from %.2f to %.2f-fold; PFNA goes the other way, from %.2f "
+      "to %.2f. The gain is real but it is not every compound, and it "
+      "is smaller on the median (%.2f to %.2f) than the full-fit "
+      "numbers in section 5 suggested."
+      % (sum(1 for c in FIT if _fb[c] < _fa[c]), len(FIT),
+         _fa["PFHpA"], _fb["PFHpA"], _fa["PFNA"], _fb["PFNA"],
+         headline(US)[3], headline({})[3]))
     w("\nThe cost is interpretive, and it is a cost worth paying. With "
       "the shares in, $\\hat T$ = %.4f was read as %.0f percent "
       "tubular reabsorption. With them out, $\\hat T$ = %.4f says "

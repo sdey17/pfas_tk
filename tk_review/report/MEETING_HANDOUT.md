@@ -59,10 +59,12 @@ meeting_brief_vd_and_routes.py*
 
 ---
 
-## 2. Urinary vs faecal: two of eight shares are measured
+## 2. Urinary vs faecal: the split should come out of the fit
 
-**Headline:** The route split is mostly inferred, and the one real conflict is
-PFOA.
+**Headline (revised since the last version of this handout):** four human
+datasets now bear on the split, none pins a share to better than three-fold,
+the split reaches the model through a single scalar, and the fit is better
+without it. Full working in `build/ROUTE_INDEPENDENT.md`.
 
 | PFAS | urinary share | basis |
 |---|---|---|
@@ -89,11 +91,40 @@ via ATSDR 2024 Table 3-4):
   the mechanism the colesevelam result tests.
 
 - It is not a free choice: swapping Harada's PFOA share moves the fit from
-  1.46×/5.15× to 1.58×/6.07×. We keep Andersson because it measured both
-  routes in one cohort as ng/day; Harada's share is a ratio of separately
-  estimated clearances in five people.
+  1.46×/5.15× to 1.58×/6.07×. Andersson was preferred because it measured
+  both routes in one cohort as ng/day, where Harada's share is a ratio of
+  separately estimated clearances in five people.
 
-*scripts/meeting_brief_vd_and_routes.py*
+**What changed.** Three further datasets — Fujii 2015 (the only human study
+that measures the biliary leg, C7–C14), Zhang 2013 and Gao 2015 — put the
+spread on a single compound's urinary share at 2.3× to 5.7×:
+
+| PFAS | estimates | spread |
+|---|---|---|
+| PFOA | 0.63 Andersson, 0.46 Fujii, 0.89 Zhang, 0.33 Gao | 2.7× |
+| PFOS | 0.20 Andersson, 0.13 Zhang, 0.06 Gao | 3.6× |
+| PFNA | 0.42 Abraham, 0.61 Fujii, 0.98 Zhang | 2.3× |
+| PFHxS | **1.00 assumed**, 0.18 Zhang, 0.49 Gao | 5.7× |
+| PFHpA | **1.00 assumed**, 0.21 Zhang, 0.36 Fujii | 4.9× |
+
+Fujii's own faecal clearances are not measured: they are bile × (1 − *R*)
+with *R* = 0.98 back-calculated from Olsen's PFOA half-life, so that paper's
+split cannot be used to explain a half-life.
+
+Two results follow. **(i)** $\hat T$ factorises exactly as
+gmean(CL/f_u·GFR) × gmean(s) = 0.15792 × 0.6933 = 0.10949, so the whole
+route-split literature enters through one scalar and cannot change which
+compounds the model gets right; all 336 assignments of the three measured
+shares give an identical fit. **(ii)** Dropping the split improves every
+headline (leave-one-out): $\hat T$ 0.1095 → 0.1579, K95 ×/÷ 5.43 → 4.99,
+median 1.46× → 1.36×, worst 5.15× → 3.39×, and the held-out PFHpS 5.19× →
+3.60×. Per compound it is 4 better and 4 worse, so the gain is aggregate.
+
+The cost: $\hat T$ stops meaning 89% tubular reabsorption and starts meaning
+84% of the filtered load not reaching urine, tubule versus gut unresolved.
+**Carried as a sensitivity for now; model change after this meeting.**
+
+*scripts/meeting_brief_vd_and_routes.py, scripts/route_split_independent.py*
 
 ---
 
@@ -281,11 +312,13 @@ of them failed because the model was wrong. Adding a fourth is not the move.
 
 **Actionable without new experiments — in priority order**
 
-1. **Resolve the PFOA route split.** Harada 20% against Andersson 63% is the
-   single largest unexplained discrepancy left, it is one compound, and it
-   moves the fit (1.46×/5.15× → 1.58×/6.07×). Both are published; this is a
-   careful read of two primary sources, not a new measurement. If Harada is
-   right, every T_i for the long-chain compounds shifts.
+1. ~~**Resolve the PFOA route split.**~~ **Answered: it cannot be resolved,
+   and it need not be.** Four human datasets disagree 2.7-fold on PFOA's
+   share and 5.7-fold on PFHxS's, against a model whose own median error is
+   1.46×. The split enters through a single scalar and the fit is better
+   without it. Action: take it out of the model after this meeting and
+   report it as a sensitivity on the interpretation of $\hat T$. See
+   section 2.
 
 2. **Fill the CL column for all twelve compounds and extend the three-way
    audit.** `human_parameter_reconciliation.py` currently covers four. CL
