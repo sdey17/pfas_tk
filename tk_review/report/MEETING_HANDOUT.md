@@ -1,7 +1,7 @@
 # Handout — Vd, routes, three new models, next steps
 
-Backing detail for the slides, in the same order. Slides 1 and 2 both draw on
-section 1; otherwise the numbering lines up. Every number is in the repo and
+Fuller working behind `MEETING_BRIEF.md`, in the same order, with the
+talking points and caveats spelled out. Every number is in the repo and
 regenerable, and the script behind each section is named at its end.
 
 ---
