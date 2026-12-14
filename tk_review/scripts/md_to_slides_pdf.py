@@ -28,53 +28,45 @@ CHROMIUM = "/opt/pw-browsers/chromium"
 MATHJAX = "file:///usr/share/javascript/mathjax/MathJax.js?config=TeX-AMS_CHTML"
 
 CSS = """
-@page { size: A4 landscape; margin: 9mm 11mm 7mm; }
-body { font-family: Georgia, "Times New Roman", serif; font-size: 10.2pt;
-       line-height: 1.26; color: #14110e; margin: 0; max-width: none; }
+@page { size: A4 landscape; margin: 16mm 20mm 14mm; }
+body { font-family: Georgia, "Times New Roman", serif; font-size: 16pt;
+       line-height: 1.42; color: #14110e; margin: 0; max-width: none; }
 
-/* the title block is its own page */
-h1 { font-size: 24pt; line-height: 1.15; margin: 0 0 6pt;
+/* title page */
+h1 { font-size: 34pt; line-height: 1.12; margin: 54pt 0 10pt;
      color: #14110e; }
-h1 + p { color: #6a645c; font-size: 12pt; margin: 0 0 14pt;
+h1 + p { color: #6a645c; font-size: 15pt; margin: 0;
          page-break-after: always; }
 
 /* one slide per page */
-h2 { font-size: 15pt; line-height: 1.15; margin: 0 0 6pt;
-     padding-bottom: 3pt; border-bottom: 1.2pt solid #c8623a;
+h2 { font-size: 25pt; line-height: 1.16; margin: 0 0 16pt;
+     padding-bottom: 7pt; border-bottom: 1.6pt solid #c8623a;
      color: #14110e; page-break-before: always; page-break-after: avoid; }
-h3 { font-size: 11pt; margin: 7pt 0 2pt; page-break-after: avoid; }
 
-p { margin: 4pt 0; }
+p { margin: 11pt 0; }
 strong { font-weight: 700; }
 em { font-style: italic; }
 
-/* "**Headline:**" and the other run-in labels carry the slide */
-p > strong:first-child { color: #a84c26; }
+ul { margin: 10pt 0 10pt 22pt; padding: 0; }
+li { margin: 7pt 0; }
 
-ul, ol { margin: 3pt 0 3pt 15pt; padding: 0; }
-li { margin: 1.8pt 0; }
-
-table { border-collapse: collapse; width: 100%; margin: 5pt 0;
-        font-size: 9.2pt; page-break-inside: avoid; }
-th { text-align: left; font-weight: 700; border-bottom: 0.9pt solid #14110e;
-     padding: 2pt 6pt 2pt 0; }
-td { padding: 1.8pt 6pt 1.8pt 0; border-bottom: 0.4pt solid #ddd7cf;
-     vertical-align: top; }
+table { border-collapse: collapse; width: 100%; margin: 14pt 0;
+        font-size: 15pt; page-break-inside: avoid; }
+th { text-align: left; font-weight: 700; border-bottom: 1.2pt solid #14110e;
+     padding: 6pt 10pt 6pt 0; }
+td { padding: 5.5pt 10pt 5.5pt 0; border-bottom: 0.5pt solid #ddd7cf;
+     vertical-align: baseline; }
 tr:last-child td { border-bottom: none; }
+/* numbers right of the first column read better flush left but tabular */
+td + td, th + th { font-variant-numeric: tabular-nums; }
 
-code { font-family: "DejaVu Sans Mono", monospace; font-size: 10pt;
-       background: #f4f1ec; padding: 0.5pt 3pt; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 13pt;
+       background: #f4f1ec; padding: 1pt 4pt; }
+blockquote { margin: 12pt 0 12pt 16pt; padding-left: 14pt;
+             border-left: 3pt solid #c8623a; color: #403b35; }
 
-blockquote { margin: 5pt 0 5pt 10pt; padding-left: 9pt;
-             border-left: 2.5pt solid #c8623a; color: #403b35; }
-
-/* the script credit at the foot of each slide */
-p > em:only-child { font-size: 9.5pt; color: #7d766c; font-style: normal; }
-
-/* the rules between slides are redundant once each H2 breaks the page */
 hr { display: none; }
-
-.MathJax_Display { margin: 8pt 0 !important; page-break-inside: avoid; }
+.MathJax_Display { margin: 12pt 0 !important; page-break-inside: avoid; }
 """
 
 
