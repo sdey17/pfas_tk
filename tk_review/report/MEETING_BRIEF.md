@@ -428,6 +428,30 @@ It is not a quality score. Abraham's single subject is a more direct measurement
 - **Chiu's priors were Thompson's numbers**, 170 for PFOA and 230 for PFOS, with PFNA assumed equal to PFOA and PFHxS taken from rodent and monkey data plus an assumption that PFHxS matches PFOS. The Chiu row is therefore not independent of the Thompson row in origin. Chiu's own sensitivity analysis shifted those priors by 20 percent either way and reported nearly identical posteriors, so the posteriors are data-driven; the lineage still belongs on the record.
 - **Chiu report their own volumes as high.** Their posteriors are "shifted to larger values as compared with the prior distributions" and "tended to be slightly higher than previously published estimates", which is the same direction every independent estimate in this review points.
 
+### Half-lives, by source
+
+
+The other term in $t_{1/2} = \ln 2\,V_d/CL$, laid out the same way, in years. Studies covering at least two of the model compounds, plus every study supplying an adopted target. **Bold** marks the adopted value. Intervention arms are excluded throughout, because a treated half-life is not a natural one.
+
+
+| study | PFBA | PFBS | PFPeS | PFHxS | PFHpA | PFOA | PFOS | PFNA | PFHpS |
+|---|---|---|---|---|---|---|---|---|---|
+| Xu 2020 Arvidsjaur airport | — | **0.12** | **0.63** | 2.84/2.86 | **0.17** | 1.48/1.77 | 0.73/0.83/0.92/1.04/1.09/1.27/1.69/2.91 | — | 1.35/1.46 |
+| Abraham 2024 controlled oral dose | 0.0114 | 0.139 | — | 4.47 | 0.416 | 5.51 | 3.32 | 3.57 | — |
+| Nilsson 2022a Australian firefighters | — | — | — | 6/7.8 | — | 2/5 | 6.5 | — | 7.4 |
+| Zhang 2013 | — | — | — | 7.1/25 | 0.82/1 | 2.1/2.6 | 5.8/18 | — | — |
+| Batzella 2024 Veneto | — | — | — | **5.39** | — | 1.64/1.78/1.92/2.04/2.36/2.54/2.71/2.83/2.85 | 7.45 | — | — |
+| Lyu 2026 Tokyo Tama | — | — | — | 5.4/5.6/5.7/6.1 | — | 5.1/6.7/8/8.7 | 2.7/3.8/3.9/4 | — | — |
+| Olsen 2007 retired 3M workers | — | — | — | 8.5 | — | 3.8 | 5.4 | — | — |
+| Rosato 2024 meta-analysis | — | — | — | 5.31 | — | 2.73 | 4.7 | — | — |
+| Li 2018 Ronneby | — | — | — | — | — | **2.7** | — | — | — |
+| Chang 2008 PFBA workers | **0.0082** | — | — | — | — | — | — | — | — |
+| Yu 2021 New Jersey PFNA | — | — | — | — | — | — | — | **3.52** | — |
+
+Years. Several values in one cell are several estimates in one study, usually by sex or sub-cohort.
+
+**PFOS, PFHpS have no bold cell**: the study the adopted target comes from is not in `human_halflife_extended.csv` for those compounds, so the target cannot be traced to a row here. Worth closing, since these are adopted targets.
+
 ### Per compound
 
 
@@ -442,6 +466,27 @@ It is not a quality score. Abraham's single subject is a more direct measurement
 | PFOS | **320** | fitted | 93 Andersson, 136 Gao intake, 152 Abraham, 190 Gasiorowski, 199 Egeghy intake, 200 ATSDR, 230 US, 693 OEHHA | 7.5-fold | 1242 d | Li 2018c, Ronneby | 24.7-fold over 23 sources (4 intervention arms excluded) |
 | PFNA | **190** | fitted | 124 Abraham, 200 ATSDR | 1.6-fold | 1286 d | Yu 2021, New Jersey | 2 sources agreeing to 1.02-fold |
 | PFHpS | **230** | class default | none | — | 1662 d | Li 2022, Ronneby | 5.5-fold over 3 sources |
+
+### Other PFAS with human data, outside the model set
+
+
+None of these is in the model, because the model needs a binding constant and a half-life for the same compound. They are listed so the gap is visible: most have a half-life and no volume at all, which is PFPeS's problem again.
+
+
+| compound | human $V_d$ | human $t_{1/2}$, y | source of $t_{1/2}$ |
+|---|---|---|---|
+| 6:2 Cl-PFESA (F-53B) | **none** | 15.3, 280 | Shi 2016 Cl-PFESA |
+| 6:2 FTS | **none** | 0.0113 | Abraham 2024 controlled oral dose |
+| DONA | **none** | 0.095 | Abraham 2024 controlled oral dose |
+| HFPO-DA (GenX) | **none** | 0.0078, 0.0092 | Abraham 2024 controlled oral dose; Chemours occupational GenX data |
+| PFDA | 184 (Abraham 2024) | 2.36 | Abraham 2024 controlled oral dose |
+| PFDoDA | 354 (Abraham 2024) | 0.808 | Abraham 2024 controlled oral dose |
+| PFHxA | **none** | 0.004, 0.0876, 1.63 | Abraham 2024 controlled oral dose; Russell 2013 ski wax technicians; Xu 2020 Arvidsjaur airport |
+| PFPeA | **none** | 0.0014 | Abraham 2024 controlled oral dose |
+| PFUnDA | **none** | 1.6 | Abraham 2024 controlled oral dose |
+| cC6O4 (perfluoro-dioxolane PFOA replacement) | **none** | 0.504 | Fustinoni 2023 cC6O4 workers |
+
+8 of these 10 have no human volume of any kind. Abraham is the only source of one, and only for the compounds he dosed.
 
 ### What the table says
 

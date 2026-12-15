@@ -141,6 +141,34 @@ def main():
     from build_si_tables import namespace
     g = namespace()
     vd0, t_half = g["vd"], g["t_half"]
+    import csv as _csv
+    # A half-life measured while the subject is on cholestyramine, or in
+    # a blood-donation or treatment programme, is not a natural half-life
+    # and must not widen a spread meant to show how much sources disagree
+    # about the untreated one.
+    _INTERVENTION = ("cholestyramine", "colesevelam", "probenecid",
+                     "treatment programme", "treatment program",
+                     "donation", "intervention")
+    _alt, _dropped = {}, {}
+    for _r in _csv.DictReader(open(HERE.parent / "db"
+                                   / "human_halflife_extended.csv")):
+        try:
+            _v = float(_r["halflife_y"])
+        except (ValueError, KeyError):
+            continue
+        _st = _r["study"].split(" (")[0]
+        if any(k in _st.lower() for k in _INTERVENTION):
+            _dropped.setdefault(_r["chemical"], set()).add((_v, _st))
+            continue
+        _alt.setdefault(_r["chemical"], set()).add((_v, _st))
+
+    # Abraham is the only source of a volume for any compound outside
+    # the model set; load his table for the other-PFAS section.
+    own_vd = {}
+    for _r in csv.DictReader(open(DATA / "human_tk.csv")):
+        if _r.get("vd_mL_kg"):
+            own_vd[_r["chemical"]] = float(_r["vd_mL_kg"])
+
 
     pub = {}
     for r in csv.DictReader(open(DATA / "human_vd_sources.csv")):
@@ -272,30 +300,69 @@ def main():
       "previously published estimates\", which is the same direction "
       "every independent estimate in this review points.")
 
+    # ---- half-life matrix ------------------------------------------
+    w("\n## Half-lives, by source\n")
+    w("\nThe other term in $t_{1/2} = \\ln 2\\,V_d/CL$, laid out the "
+      "same way, in years. Studies covering at least two of the model "
+      "compounds, plus every study supplying an adopted target. "
+      "**Bold** marks the adopted value. Intervention arms are "
+      "excluded throughout, because a treated half-life is not a "
+      "natural one.\n")
+    bystudy = {}
+    for _ch, _se in _alt.items():
+        for _v, _st in _se:
+            bystudy.setdefault(_st, {}).setdefault(_ch, []).append(_v)
+    # Match the adopted source by NAME, not by value: three studies can
+    # land within rounding of the adopted half-life without being the
+    # one it was taken from. Years carry edition letters (2018c) in the
+    # target names and not in the study names, so strip them.
+    def _norm(x):
+        out = []
+        for tok in x.replace(",", " ").split():
+            out.append(tok[:4] if (tok[:4].isdigit() and len(tok) > 4)
+                       else tok)
+        return " ".join(out[:2])
+    adopted_by = {c: {_norm(part) for part in v.split(" / ")}
+                  for c, v in THALF_SRC.items()}
+    adopted_studies = {n for ns in adopted_by.values() for n in ns}
+
+    def _keep(st):
+        return (len([c for c in bystudy[st] if c in ORDER]) >= 2
+                or any(st.startswith(a) for a in adopted_studies))
+    studies = sorted((st for st in bystudy if _keep(st)),
+                     key=lambda st: -len([c for c in bystudy[st]
+                                          if c in ORDER]))
+    w("\n| study | " + " | ".join(ORDER) + " |")
+    w("|---|" + "---|" * len(ORDER))
+    for st in studies:
+        cells = []
+        for c in ORDER:
+            vs = bystudy[st].get(c)
+            if not vs:
+                cells.append("—")
+                continue
+            txt = "/".join("%.3g" % x for x in sorted(set(vs)))
+            if _norm(st) in adopted_by.get(c, set()):
+                txt = "**%s**" % txt
+            cells.append(txt)
+        w("| %s | %s |" % (st, " | ".join(cells)))
+    w("\nYears. Several values in one cell are several estimates in "
+      "one study, usually by sex or sub-cohort.")
+    _missing = [c for c in ORDER
+                if not any(_norm(st) in adopted_by.get(c, set())
+                           and c in bystudy[st] for st in studies)]
+    if _missing:
+        w("\n**%s %s no bold cell**: the study the adopted target comes "
+          "from is not in `human_halflife_extended.csv` for %s, so the "
+          "target cannot be traced to a row here. %s"
+          % (", ".join(_missing), "have" if len(_missing) > 1 else "has",
+             "those compounds" if len(_missing) > 1 else "it",
+             "Worth closing, since these are adopted targets."))
+
     # ---- per-compound summary -------------------------------------------
     w("\n## Per compound\n")
     SHORT = {"A": "measured", "B": "derived", "C": "fitted",
              "D": "class default", "E": "inherited", "F": "animal"}
-    import csv as _csv
-    # A half-life measured while the subject is on cholestyramine, or in
-    # a blood-donation or treatment programme, is not a natural half-life
-    # and must not widen a spread meant to show how much sources disagree
-    # about the untreated one.
-    _INTERVENTION = ("cholestyramine", "colesevelam", "probenecid",
-                     "treatment programme", "treatment program",
-                     "donation", "intervention")
-    _alt, _dropped = {}, {}
-    for _r in _csv.DictReader(open(HERE.parent / "db"
-                                   / "human_halflife_extended.csv")):
-        try:
-            _v = float(_r["halflife_y"])
-        except (ValueError, KeyError):
-            continue
-        _st = _r["study"].split(" (")[0]
-        if any(k in _st.lower() for k in _INTERVENTION):
-            _dropped.setdefault(_r["chemical"], set()).add((_v, _st))
-            continue
-        _alt.setdefault(_r["chemical"], set()).add((_v, _st))
     w("\n| compound | adopted $V_d$ | basis of $V_d$ | other $V_d$ "
       "estimates | $V_d$ spread | adopted $t_{1/2}$ | $t_{1/2}$ source "
       "| $t_{1/2}$ spread |")
@@ -340,6 +407,32 @@ def main():
                        for v, lab in sorted(labelled)),
              "%.1f-fold" % (max(others) / min(others))
              if len(others) > 1 else "n/a, one comparator", tail))
+
+    # ---- other PFAS --------------------------------------------------
+    w("\n## Other PFAS with human data, outside the model set\n")
+    extra = sorted(set(_alt) | set(own_vd) - set(ORDER))
+    extra = [c for c in extra if c not in ORDER]
+    if extra:
+        w("\nNone of these is in the model, because the model needs a "
+          "binding constant and a half-life for the same compound. "
+          "They are listed so the gap is visible: most have a "
+          "half-life and no volume at all, which is PFPeS's problem "
+          "again.\n")
+        w("\n| compound | human $V_d$ | human $t_{1/2}$, y | source of "
+          "$t_{1/2}$ |")
+        w("|---|---|---|---|")
+        for c in extra:
+            vv = own_vd.get(c)
+            ts = sorted(_alt.get(c, set()))
+            w("| %s | %s | %s | %s |"
+              % (c,
+                 "%.0f (Abraham 2024)" % vv if vv else "**none**",
+                 ", ".join("%.3g" % v for v, _ in ts) if ts else "none",
+                 "; ".join(sorted({st for _, st in ts})) or "-"))
+        _nov = [c for c in extra if c not in own_vd]
+        w("\n%d of these %d have no human volume of any kind. Abraham "
+          "is the only source of one, and only for the compounds he "
+          "dosed." % (len(_nov), len(extra)))
 
     # ---- the three things the table says ---------------------------------
     w("\n## What the table says\n")
