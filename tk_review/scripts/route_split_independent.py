@@ -21,8 +21,10 @@ The four:
 A renal clearance alone does not give a route split. It gives one of
 the two numbers; the share needs a total. So for Zhang and Gao the
 share below is CL_renal divided by the total clearance THIS report
-adopts, and it inherits every objection to that total. Only Fujii and
-Andersson measure both legs in the same people.
+adopts, and it inherits every objection to that total. Only Andersson
+measures both legs in the same people. Fujii measured bile rather than
+faeces, and Abraham detected only one route per compound, so for Abraham
+the complementary share is a residual rather than a measurement.
 
 Writes build/ROUTE_INDEPENDENT.md.
 
@@ -139,20 +141,67 @@ def main():
       "choice against three human datasets that had no part in setting "
       "it.\n")
 
+    # ---- 0. the complete human faecal inventory ------------------------
+    # Compiled from a systematic PubMed sweep of
+    # Fluorocarbons[MeSH] AND Feces[MeSH] AND Humans[MeSH] (25 hits,
+    # 2026-12-15) plus the project's own reading. Only the first two
+    # rows yield a faecal CLEARANCE; the rest measure the matrix
+    # without converting it to a clearance, or measure bile instead.
+    w("\n## 0. Every human study that measured the faecal leg\n")
+    w("| study | people | faecal matrix | what it yields | compounds |")
+    w("|---|---|---|---|---|")
+    for row in [
+        ("Abraham 2024", "1", "faeces, 450 d",
+         "faecal clearance, one route per compound",
+         "PFOA, PFNA, PFDA, PFUnDA, PFDoDA"),
+        ("Andersson 2025 (Environ Res)", "90-147", "faeces, spot",
+         "faecal AND urinary ng/day in the same people",
+         "PFOA, L-/br-PFOS"),
+        ("Andersson 2025 (Environ Int)", "10", "faeces, spot",
+         "treated/control ratios only, no clearance",
+         "PFHxS, PFOS, PFOA"),
+        ("Beesoon 2012", "7 (one family)", "stool",
+         "qualitative: urine was the primary route, no clearance",
+         "PFHxS, PFOS, PFOA"),
+        ("Fujii 2015", "10", "BILE, not faeces",
+         "faecal clearance = bile x (1 - R), R assumed",
+         "C7-C14"),
+        ("Harada 2007", "4 (gallstone surgery)", "BILE, not faeces",
+         "bile concentration only",
+         "PFOA, PFOS"),
+    ]:
+        w("| %s | %s | %s | %s | %s |" % row)
+    w("\nTwo studies, and only two, put a number on a human faecal "
+      "clearance: Abraham and Andersson. Olsen 2009 (PFBS) and "
+      "Chang 2008 (PFBA) are sometimes read as a third and a fourth, "
+      "but both state that faeces were analysed in rats and mice only, "
+      "not in their human subjects.\n")
+    w("\nNeither of the two measures both legs of the same compound. "
+      "Abraham detected urine but not faeces for PFBA, PFBS and PFHpA, "
+      "and faeces but not urine for PFOA and PFNA, so one side of every "
+      "Abraham share is a residual. Andersson measured both legs as "
+      "ng/day, but reaches only PFOA and PFOS. The two also disagree "
+      "outright on PFOS: Andersson finds 80% of elimination is faecal, "
+      "and Abraham detected no faecal PFOS at all.\n")
+
     # ---- 1. what the model currently assumes ---------------------------
     w("\n## 1. The five assumed shares\n")
     w("| compound | s_i in the model | basis |")
     w("|---|---|---|")
     for c in FIT:
         s = US.get(c, 1.0)
-        basis = "measured (Andersson 2025)" if c in US and s != 1.0 else (
-            "measured (Abraham 2024 residual)" if c in US
-            else "ASSUMED, no faecal route")
+        # PFNA's 0.421 is Abraham's, NOT Andersson's: Andersson reaches
+        # only PFOA and PFOS. Label by source, never by "is it 1".
+        SRC = {"PFOA": "measured both legs (Andersson 2025, n=90)",
+               "PFOS": "measured both legs (Andersson 2025, n=147)",
+               "PFNA": "faecal leg only (Abraham 2024, n=1); "
+                       "urine not quantifiable, so this is a residual"}
+        basis = SRC.get(c, "ASSUMED, no faecal route")
         w(f"| {c} | {s:.3f} | {basis} |")
-    w("\nT-hat is %.4f on these shares, so the fit says 89 percent of the "
+    w("\nT-hat is %.4f on these shares, so the fit says %.0f percent of the "
       "filtered load is reabsorbed. Every assumed s_i that is really "
       "below 1 moves T-hat down and makes that number larger."
-      % That)
+      % (That, 100.0 * (1.0 - That)))
 
     # ---- 2. Fujii, the only measured biliary leg -----------------------
     w("\n## 2. Fujii 2015: the only human study that measures bile\n")

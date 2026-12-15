@@ -88,14 +88,21 @@ def main():
     POOLED = {c: gmean(v) for c, v in EST.items()}
     gm_s = gmean([US.get(c, 1.0) for c in FIT])
 
-    # Abraham 2024 measured BOTH legs in the same subject, so these
-    # shares need no volume, no half-life and no second cohort. Five of
-    # the eight fitted compounds; PFHxS and PFOS had no route detected
-    # either way, and PFPeS was not dosed.
+    # Abraham 2024 detected exactly ONE route per compound, never
+    # both: urine for PFBA, PFBS and PFHpA, with faeces below detection,
+    # and faeces for PFOA and PFNA, with urine not quantifiable. Each
+    # share is therefore one measured leg over a total clearance
+    # measured in the same body, and the OTHER leg is a residual, not a
+    # measurement. That still needs no volume, no half-life and no
+    # second cohort, but it is not a two-legged mass balance. Five of
+    # the eight fitted compounds; PFHxS and PFOS had NO route detected
+    # either way, which for PFOS directly contradicts Andersson's
+    # finding of 80% faecal elimination. PFPeS was not dosed.
     ABRAHAM = {"PFBA": 0.806, "PFBS": 0.626, "PFHpA": 0.697,
                "PFNA": 0.421, "PFOA": 0.833}
-    # Andersson 2025 also measured both legs, in 36-40 people, but
-    # reaches only two compounds.
+    # Andersson 2025 DID measure both legs, as ng/day in the same
+    # people: n = 90 for PFOA and n = 147 for PFOS. It reaches only two
+    # compounds, and the authors dropped PFHxS themselves.
     ANDERSSON = {"PFOA": 0.634, "PFOS": 0.200}
 
     base = score(US, vd0)
@@ -178,7 +185,9 @@ def main():
       % (D["med"], base["med"], D["worst"], base["worst"],
          D["K95"], base["K95"], D["held"], base["held"]))
     w("- **Most of what row C pools is not a measurement.** Only "
-      "Andersson's and Abraham's values measure both legs directly. "
+      "Andersson measures both legs directly in the same people; "
+      "Abraham detected one route per compound and leaves the other as "
+      "a residual. "
       "The Zhang and Gao entries divide a measured renal clearance by "
       "the total THIS report derives from its own volume and "
       "half-life, so they carry our parameters back into our own fit; "
