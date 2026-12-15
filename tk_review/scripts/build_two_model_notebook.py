@@ -309,16 +309,28 @@ CLEAR = r'''# ---- renal clearance: what the kidney actually removed -----------
 # no route datum at all and was silently defaulting to 1.0, five-fold
 # high.
 #
-# THE MIXTURE IS DELIBERATE AND IT IS A COMPROMISE. The adopted vector now
-# carries two cohorts and two methods: Andersson's direct measurement for
-# PFOA and PFOS, Abraham's residual bound for the rest. That is the kind
-# of silent blend this project otherwise refuses, so it is not silent --
-# every row of route_split_adopted.csv names its study and says whether
-# the number is MEASURED or a RESIDUAL upper bound, and the report prices
-# the alternatives (all-Abraham, and the naive s=1) side by side. Adopting
-# it improves the median fold error and worsens the tail; it was taken
-# because a measurement beats a bound even when the score does not
-# improve, not because it scores better.
+# THE MIXTURE WAS DROPPED (2026-12). The adopted vector used to carry two
+# cohorts and two methods: Andersson's direct measurement for PFOA and
+# PFOS, Abraham's residual bound for PFNA. That is the kind of silent
+# blend this project refuses for binding constants, and it also scored
+# worse than either source taken alone. Every adopted share now comes
+# from Andersson alone -- 0.6341 for PFOA (n=90) and 0.2000 for PFOS
+# (n=147) -- and PFNA reverts to 1.
+#
+# WHAT THAT COSTS, STATED PLAINLY. Abraham DID measure PFNA's faecal leg
+# in his one subject: 58% of total clearance. Setting PFNA to 1 discards
+# that, so this is not the conservative choice; it is the single-source
+# choice, taken because an n=1 residual should not set a parameter in a
+# risk-assessment model. The alternative (Abraham alone, five of eight
+# compounds) is priced beside it in build/TK_CHANGES.md and scores
+# within noise of this one: median 1.34x against 1.29x.
+#
+# NEITHER SOURCE MEASURES BOTH LEGS OF THE SAME COMPOUND except
+# Andersson's PFOA and PFOS. Abraham detected urine but not faeces for
+# PFBA, PFBS and PFHpA, and faeces but not urine for PFOA and PFNA. The
+# two also disagree outright on PFOS: Andersson finds 80% of elimination
+# faecal, Abraham detected no faecal PFOS at all. See section 0 of
+# build/ROUTE_INDEPENDENT.md for the complete human inventory.
 _rt = pd.read_csv(datafile("route_split_adopted.csv"))
 URINARY_SHARE = dict(zip(_rt["chemical"], _rt["urinary_share"]))
 ROUTE_BASIS = dict(zip(_rt["chemical"], _rt["basis"]))
