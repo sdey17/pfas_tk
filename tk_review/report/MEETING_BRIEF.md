@@ -5,10 +5,19 @@ Souvik Dey · OEHHA · prepared for this week's meeting
 Seven findings. Every number is regenerable from the named script; the
 fuller working, with caveats and sources, is in `MEETING_HANDOUT.md`.
 
-**The headline, if there is only time for one thing:** the urinary/faecal
-route split reaches the model through a single scalar, no compound's share
-is known to better than three-fold, and taking the split out of the fit
-improves every headline including the held-out compound. Section 3.
+### What to present, in order
+
+| # | say this | section |
+|---|---|---|
+| 1 | **Almost no human Vd is a measurement.** 5 of our 9 are a class default or a monkey — including PFHpS, the compound we validate on. One tier-A measurement exists in the whole literature and it is one 67-year-old man. | 1, appendix |
+| 2 | **Total-body clearance is never measured either.** It is $\ln 2\,V_d/t_{1/2}$ in every table, ours and everyone's. For most compounds only *one* of the three terms is measured — the half-life. | 1 |
+| 3 | **Two unused routes give a measured Vd.** Renal CL × $t_{1/2}$ for the short chains, and intake ÷ $C_{ss}$, which needs neither a volume nor a half-life. Every independent estimate lands below what we adopt. | 4 |
+| 4 | **But the fit cannot see it.** The median is 1.20–1.57× across seven volume sources. Recommendation: keep the adopted set, report the invariance as a result, and make reabsorption a bound (≥89%, 92–98%). | 4 |
+| 5 | **The route split should come out of the model.** It enters through one scalar, no share is known better than three-fold, and removing it improves every headline including the held-out compound. | 3 |
+| 6 | **Three new models, all fail**, and M4 failed for a findable reason: every transporter clearance we have is half a reaction, and MRP4 has never been tested with any PFAS. | 6, 7 |
+
+**If there is time for one thing:** item 4 — the headline is robust to the
+volume, the mechanism's interpretation is not.
 
 ## 1. Almost no human volume of distribution is a measurement
 
@@ -376,3 +385,58 @@ Two decisions for the group:
   claim about tubular reabsorption with a weaker claim that the data
   actually supports. The cost is that we stop using Andersson's
   measurement, which we deliberately adopted three weeks ago.
+
+---
+
+## Appendix. Every human $V_d$, by source
+
+
+mL/kg. Twenty-four published entries plus the two routes this review derives. **Bold** is the value the model adopts.
+
+
+| source | tier | PFBA | PFBS | PFPeS | PFHxS | PFHpA | PFOA | PFOS | PFNA | PFHpS |
+|---|:-:|---|---|---|---|---|---|---|---|---|
+| Abraham 2024 | A | — | — | — | 125 | — | 121 | 152 | 124 | — |
+| Andersson 2025 | B | — | — | — | — | — | 74 | 93 | — | — |
+| renal CL x t-half | B | 76 | 74 | — | 51/142 | 36/35/60 | — | — | — | — |
+| intake / C_ss | B | — | — | — | 107 | — | 221 | 199/136 | — | — |
+| Gasiorowski 2022 | B | — | — | — | 179 | — | 67 | 190 | — | — |
+| Chiu 2022 | C | — | — | — | **290** | — | **430** | **320** | **190** | — |
+| OEHHA 2024 | D | — | — | — | — | — | 225 | 693 | — | — |
+| Thompson 2010 | D | **170** | — | **230** | — | **170** | — | — | — | **230** |
+| Thompson 2010 via Zhang 2013 | D | — | — | — | — | **170** | — | — | — | — |
+| US EPA 2016/2024 | E | — | — | — | — | — | 170 | 230 | — | — |
+| ATSDR 2021 | F | — | — | — | 287 | — | 200 | 200 | 200 | — |
+| EPA IRIS 2022 | F | 485 | — | — | — | — | — | — | — | — |
+| EPA 2021 | F | — | **250** | — | — | — | — | — | — | — |
+
+| tier | what it means |
+|:-:|---|
+| A | measured in a human |
+| B | derived from two human measurements |
+| C | fitted to human serum decay |
+| D | computed with an assumed term, or a class default |
+| E | assumed, inherited |
+| F | animal value adopted for humans |
+
+### Per compound
+
+
+| compound | adopted | tier of adopted | all other estimates | spread | adopted vs others |
+|---|---|---|---|---|---|
+| PFBA | **170** | D | 76, 485 | 6.4-fold | 0.89 x the gmean of the others |
+| PFBS | **250** | F | 74 | n/a, one comparator | highest of all |
+| PFPeS | **230** | D | none | — | — |
+| PFHxS | **290** | C | 51, 107, 125, 142, 179, 287 | 5.6-fold | highest of all |
+| PFHpA | **170** | D | 35, 36, 60 | 1.7-fold | highest of all |
+| PFOA | **430** | C | 67, 74, 121, 170, 200, 221, 225 | 3.4-fold | highest of all |
+| PFOS | **320** | C | 93, 136, 152, 190, 199, 200, 230, 693 | 7.5-fold | 1.62 x the gmean of the others |
+| PFNA | **190** | C | 124, 200 | 1.6-fold | 1.21 x the gmean of the others |
+| PFHpS | **230** | D | none | — | — |
+
+### What the table says
+
+
+1. **One tier-A number exists per compound at most, and only for 4 of the 9 compounds.** All of them are the same 67-year-old man (Abraham 2024). There is no second directly measured human volume for any PFAS.
+2. **Of the 7 compounds that have any alternative at all, the adopted value is the highest for 4** (PFBS, PFHxS, PFHpA, PFOA) **and above the geometric mean of the alternatives for 6** (PFBS, PFHxS, PFHpA, PFOA, PFOS, PFNA). Where the model had a choice it took the larger volume, which gives the larger derived clearance and so the smaller inferred reabsorption. The exception is PFBA, where the gmean is pulled above the adopted value by a monkey number (EPA IRIS 2022, 485 mL/kg for PFBA). PFPeS and PFHpS are excluded, having no alternative to be highest of.
+3. **PFPeS and PFHpS have exactly one entry each**, both the Thompson PFSA class default of 230 mL/kg, and PFHpS is the compound held out to validate the model.

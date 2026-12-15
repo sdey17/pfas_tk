@@ -1,0 +1,211 @@
+"""Every human V_d anyone has published or derived, in one matrix.
+
+Twenty-four published entries from Data/human_vd_sources.csv, plus the
+two routes this review derives from a measured clearance and a measured
+half-life. Laid out compound by source, with each source tagged by what
+kind of evidence it is, because the kind matters more than the number.
+
+Writes build/VD_SOURCE_MATRIX.md.
+
+Run from tk_review/ :  python3 -I scripts/build_vd_source_matrix.py
+"""
+import csv
+import math
+import pathlib
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+BUILD = HERE.parent / "build"
+DATA = HERE.parent.parent / "Data"
+
+ORDER = ["PFBA", "PFBS", "PFPeS", "PFHxS", "PFHpA", "PFOA", "PFOS",
+         "PFNA", "PFHpS"]
+
+# How each source got its number. The tier is the point of the table.
+TIER = {
+    "Abraham 2024": ("A", "measured in a dosed human (n=1)"),
+    "Andersson 2025": ("B", "derived from two measured excretion legs"),
+    "renal CL x t-half": ("B", "derived from measured renal CL and "
+                               "measured t-half (this review)"),
+    "intake / C_ss": ("B", "derived from measured intake and serum "
+                           "(this review)"),
+    "Gasiorowski 2022": ("B", "mass balance from plasma donation"),
+    "Chiu 2022": ("C", "fitted inside a serum-decay model"),
+    "OEHHA 2024": ("D", "computed using an assumed intake or k"),
+    "Thompson 2010 via Zhang 2013": ("D", "class default, calibrated "
+                                          "for PFOA"),
+    "Thompson 2010": ("D", "class default, calibrated for PFOA"),
+    "US EPA 2016/2024": ("E", "assumed, inherited from another agency"),
+    "ATSDR 2021": ("F", "animal value adopted for humans"),
+    "EPA IRIS 2022": ("F", "animal value adopted for humans"),
+    "EPA 2021": ("F", "animal value adopted for humans"),
+}
+TIER_NAME = {
+    "A": "measured in a human",
+    "B": "derived from two human measurements",
+    "C": "fitted to human serum decay",
+    "D": "computed with an assumed term, or a class default",
+    "E": "assumed, inherited",
+    "F": "animal value adopted for humans",
+}
+
+# This review's two derived routes, kept separate from the published
+# file. Several sources per compound where several exist.
+DERIVED = {
+    "renal CL x t-half": {
+        "PFBA": [(76, "Abraham urinary CL")],
+        "PFBS": [(74, "Abraham urinary CL")],
+        "PFHpA": [(36, "Abraham"), (35, "Zhang"), (60, "Fujii")],
+        "PFHxS": [(51, "Zhang"), (142, "Gao")],
+    },
+    "intake / C_ss": {
+        "PFHxS": [(107, "Gao workers")],
+        "PFOA": [(221, "Gao workers")],
+        "PFOS": [(199, "Egeghy & Lorber / NHANES"), (136, "Gao workers")],
+    },
+}
+
+
+def gm(xs):
+    return math.exp(sum(math.log(x) for x in xs) / len(xs))
+
+
+def main():
+    from build_si_tables import namespace
+    g = namespace()
+    vd0 = g["vd"]
+
+    pub = {}
+    for r in csv.DictReader(open(DATA / "human_vd_sources.csv")):
+        pub.setdefault(r["study"], {})[r["chemical"]] = (
+            float(r["vd_mL_kg"]), r["basis"])
+    # The adopted set names Thompson directly for three compounds the
+    # sources file does not carry a Thompson row for.
+    adopted_src = {}
+    for r in csv.DictReader(open(DATA / "human_vd_adopted.csv")):
+        adopted_src[r["chemical"]] = (float(r["vd_mL_kg"]), r["study"])
+    for c, (v, st) in adopted_src.items():
+        if st.startswith("Thompson") and c not in pub.get("Thompson 2010",
+                                                          {}):
+            pub.setdefault("Thompson 2010", {})[c] = (
+                v, "PFSA or PFCA class default")
+
+    L = []
+    w = L.append
+    w("# Every human volume of distribution, by source\n")
+    w("\nmL/kg. Twenty-four published entries plus the two routes this "
+      "review derives. **Bold** is the value the model adopts.\n")
+
+    # ---- the matrix ----------------------------------------------------
+    sources = ([s for s in ("Abraham 2024", "Andersson 2025")
+                if s in pub]
+               + list(DERIVED)
+               + [s for s in ("Gasiorowski 2022", "Chiu 2022",
+                              "OEHHA 2024", "Thompson 2010",
+                              "Thompson 2010 via Zhang 2013",
+                              "US EPA 2016/2024", "ATSDR 2021",
+                              "EPA IRIS 2022", "EPA 2021") if s in pub])
+    w("\n| source | tier | " + " | ".join(ORDER) + " |")
+    w("|---|:-:|" + "---|" * len(ORDER))
+    for s in sources:
+        tier = TIER.get(s, ("?", ""))[0]
+        cells = []
+        for c in ORDER:
+            if s in DERIVED:
+                vals = DERIVED[s].get(c)
+                cell = ("/".join("%.0f" % v for v, _ in vals)
+                        if vals else "—")
+            else:
+                e = pub.get(s, {}).get(c)
+                cell = "%.0f" % e[0] if e else "—"
+            if (cell != "—" and c in adopted_src
+                    and adopted_src[c][1].split()[0] in s
+                    and abs(float(cell.split("/")[0])
+                            - adopted_src[c][0]) < 0.5):
+                cell = "**%s**" % cell
+            cells.append(cell)
+        w("| %s | %s | %s |" % (s, tier, " | ".join(cells)))
+
+    w("\n| tier | what it means |")
+    w("|:-:|---|")
+    for k in sorted(TIER_NAME):
+        w("| %s | %s |" % (k, TIER_NAME[k]))
+
+    # ---- per-compound summary -------------------------------------------
+    w("\n## Per compound\n")
+    w("\n| compound | adopted | tier of adopted | all other estimates | "
+      "spread | adopted vs others |")
+    w("|---|---|---|---|---|---|")
+    for c in ORDER:
+        adv, adst = adopted_src.get(c, (vd0(c), "?"))
+        others = []
+        for s in sources:
+            if s in DERIVED:
+                for v, lab in DERIVED[s].get(c, []):
+                    others.append(float(v))
+            else:
+                e = pub.get(s, {}).get(c)
+                if e and abs(e[0] - adv) > 0.5:
+                    others.append(e[0])
+        tier = TIER.get(adst if adst in TIER else
+                        next((k for k in TIER if adst.startswith(
+                            k.split()[0])), "?"), ("?", ""))[0]
+        if not others:
+            w("| %s | **%.0f** | %s | none | — | — |" % (c, adv, tier))
+            continue
+        w("| %s | **%.0f** | %s | %s | %s | %s |"
+          % (c, adv, tier,
+             ", ".join("%.0f" % v for v in sorted(others)),
+             "%.1f-fold" % (max(others) / min(others))
+             if len(others) > 1 else "n/a, one comparator",
+             "highest of all" if adv >= max(others)
+             else ("lowest of all" if adv <= min(others)
+                   else "%.2f x the gmean of the others"
+                        % (adv / gm(others)))))
+
+    # ---- the three things the table says ---------------------------------
+    w("\n## What the table says\n")
+    n_a = sum(1 for c in ORDER if c in pub.get("Abraham 2024", {}))
+    w("\n1. **One tier-A number exists per compound at most, and only "
+      "for %d of the %d compounds.** All of them are the same 67-year-"
+      "old man (Abraham 2024). There is no second directly measured "
+      "human volume for any PFAS." % (n_a, len(ORDER)))
+    def alts(c):
+        out = []
+        for s in sources:
+            if s in DERIVED:
+                out += [float(v) for v, _ in DERIVED[s].get(c, [])]
+            else:
+                e = pub.get(s, {}).get(c)
+                if e and abs(e[0] - adopted_src.get(c, (0, ""))[0]) > 0.5:
+                    out.append(e[0])
+        return out
+    havealt = [c for c in ORDER if alts(c)]
+    hi = [c for c in havealt if adopted_src[c][0] >= max(alts(c))]
+    above = [c for c in havealt if adopted_src[c][0] > gm(alts(c))]
+    below = [c for c in havealt if c not in above]
+    w("2. **Of the %d compounds that have any alternative at all, the "
+      "adopted value is the highest for %d** (%s) **and above the "
+      "geometric mean of the alternatives for %d** (%s). Where the "
+      "model had a choice it took the larger volume, which gives the "
+      "larger derived clearance and so the smaller inferred "
+      "reabsorption.%s PFPeS and PFHpS are excluded, having no "
+      "alternative to be highest of."
+      % (len(havealt), len(hi), ", ".join(hi), len(above),
+         ", ".join(above),
+         ("" if not below else
+          " The exception is %s, where the gmean is pulled above the "
+          "adopted value by a monkey number (EPA IRIS 2022, 485 mL/kg "
+          "for PFBA)." % ", ".join(below))))
+    w("3. **PFPeS and PFHpS have exactly one entry each**, both the "
+      "Thompson PFSA class default of 230 mL/kg, and PFHpS is the "
+      "compound held out to validate the model.")
+
+    BUILD.mkdir(exist_ok=True)
+    (BUILD / "VD_SOURCE_MATRIX.md").write_text("\n".join(L) + "\n")
+    print("\n".join(L))
+
+
+if __name__ == "__main__":
+    main()
