@@ -431,17 +431,17 @@ It is not a quality score. Abraham's single subject is a more direct measurement
 ### Per compound
 
 
-| compound | adopted | basis of adopted | all other estimates | spread | adopted vs others |
-|---|---|---|---|---|---|
-| PFBA | **170** | class default | 106 Abraham renal, 485 EPA | 4.6-fold | 0.75 x the gmean of the others |
-| PFBS | **250** | animal | 86 Abraham renal | n/a, one comparator | highest of all |
-| PFPeS | **230** | class default | none | — | — |
-| PFHxS | **290** | fitted | 51 Zhang renal, 107 Gao intake, 125 Abraham, 142 Gao renal, 179 Gasiorowski, 287 ATSDR | 5.6-fold | highest of all |
-| PFHpA | **170** | class default | 35 Zhang renal, 60 Fujii renal, 89 Abraham renal | 2.5-fold | highest of all |
-| PFOA | **430** | fitted | 67 Gasiorowski, 74 Andersson, 121 Abraham, 170 US, 200 ATSDR, 221 Gao intake, 225 OEHHA | 3.4-fold | highest of all |
-| PFOS | **320** | fitted | 93 Andersson, 136 Gao intake, 152 Abraham, 190 Gasiorowski, 199 Egeghy intake, 200 ATSDR, 230 US, 693 OEHHA | 7.5-fold | 1.62 x the gmean of the others |
-| PFNA | **190** | fitted | 124 Abraham, 200 ATSDR | 1.6-fold | 1.21 x the gmean of the others |
-| PFHpS | **230** | class default | none | — | — |
+| compound | adopted $V_d$ | basis of $V_d$ | other $V_d$ estimates | $V_d$ spread | adopted $t_{1/2}$ | $t_{1/2}$ source | $t_{1/2}$ spread |
+|---|---|---|---|---|---|---|---|
+| PFBA | **170** | class default | 106 Abraham renal, 485 EPA | 4.6-fold | 3 d | Chang 2008, PFBA workers | 1.4-fold over 2 sources |
+| PFBS | **250** | animal | 86 Abraham renal | n/a, one comparator | 44 d | Xu 2020, Arvidsjaur airport | 2.0-fold over 3 sources |
+| PFPeS | **230** | class default | none | — | 230 d | Xu 2020, Arvidsjaur airport | one source only |
+| PFHxS | **290** | fitted | 51 Zhang renal, 107 Gao intake, 125 Abraham, 142 Gao renal, 179 Gasiorowski, 287 ATSDR | 5.6-fold | 1969 d | Batzella 2024, Veneto | 8.8-fold over 14 sources (2 intervention arms excluded) |
+| PFHpA | **170** | class default | 35 Zhang renal, 60 Fujii renal, 89 Abraham renal | 2.5-fold | 62 d | Xu 2020, Arvidsjaur airport | 5.9-fold over 5 sources |
+| PFOA | **430** | fitted | 67 Gasiorowski, 74 Andersson, 121 Abraham, 170 US, 200 ATSDR, 221 Gao intake, 225 OEHHA | 3.4-fold | 986 d | Li 2017e / Li 2018c, Ronneby | 5.9-fold over 38 sources |
+| PFOS | **320** | fitted | 93 Andersson, 136 Gao intake, 152 Abraham, 190 Gasiorowski, 199 Egeghy intake, 200 ATSDR, 230 US, 693 OEHHA | 7.5-fold | 1242 d | Li 2018c, Ronneby | 24.7-fold over 23 sources (4 intervention arms excluded) |
+| PFNA | **190** | fitted | 124 Abraham, 200 ATSDR | 1.6-fold | 1286 d | Yu 2021, New Jersey | 2 sources agreeing to 1.02-fold |
+| PFHpS | **230** | class default | none | — | 1662 d | Li 2022, Ronneby | 5.5-fold over 3 sources |
 
 ### What the table says
 

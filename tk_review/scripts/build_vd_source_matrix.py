@@ -85,6 +85,20 @@ HOW = {
     "EPA 2021": "macaque value adopted for humans",
 }
 
+# Adopted half-life target and the study it comes from. The volume is
+# the assumed term for most of these compounds; the half-life is not.
+THALF_SRC = {
+    "PFBA": "Chang 2008, PFBA workers",
+    "PFBS": "Xu 2020, Arvidsjaur airport",
+    "PFPeS": "Xu 2020, Arvidsjaur airport",
+    "PFHxS": "Batzella 2024, Veneto",
+    "PFHpA": "Xu 2020, Arvidsjaur airport",
+    "PFOA": "Li 2017e / Li 2018c, Ronneby",
+    "PFOS": "Li 2018c, Ronneby",
+    "PFNA": "Yu 2021, New Jersey",
+    "PFHpS": "Li 2022, Ronneby",
+}
+
 TIER_NAME = {
     "A": "measured in a human",
     "B": "derived from two human measurements",
@@ -126,7 +140,7 @@ def gm(xs):
 def main():
     from build_si_tables import namespace
     g = namespace()
-    vd0 = g["vd"]
+    vd0, t_half = g["vd"], g["t_half"]
 
     pub = {}
     for r in csv.DictReader(open(DATA / "human_vd_sources.csv")):
@@ -262,9 +276,30 @@ def main():
     w("\n## Per compound\n")
     SHORT = {"A": "measured", "B": "derived", "C": "fitted",
              "D": "class default", "E": "inherited", "F": "animal"}
-    w("\n| compound | adopted | basis of adopted | all other estimates | "
-      "spread | adopted vs others |")
-    w("|---|---|---|---|---|---|")
+    import csv as _csv
+    # A half-life measured while the subject is on cholestyramine, or in
+    # a blood-donation or treatment programme, is not a natural half-life
+    # and must not widen a spread meant to show how much sources disagree
+    # about the untreated one.
+    _INTERVENTION = ("cholestyramine", "colesevelam", "probenecid",
+                     "treatment programme", "treatment program",
+                     "donation", "intervention")
+    _alt, _dropped = {}, {}
+    for _r in _csv.DictReader(open(HERE.parent / "db"
+                                   / "human_halflife_extended.csv")):
+        try:
+            _v = float(_r["halflife_y"])
+        except (ValueError, KeyError):
+            continue
+        _st = _r["study"].split(" (")[0]
+        if any(k in _st.lower() for k in _INTERVENTION):
+            _dropped.setdefault(_r["chemical"], set()).add((_v, _st))
+            continue
+        _alt.setdefault(_r["chemical"], set()).add((_v, _st))
+    w("\n| compound | adopted $V_d$ | basis of $V_d$ | other $V_d$ "
+      "estimates | $V_d$ spread | adopted $t_{1/2}$ | $t_{1/2}$ source "
+      "| $t_{1/2}$ spread |")
+    w("|---|---|---|---|---|---|---|---|")
     for c in ORDER:
         adv, adst = adopted_src.get(c, (vd0(c), "?"))
         others, labelled = [], []
@@ -283,19 +318,28 @@ def main():
                         next((k for k in TIER if adst.startswith(
                             k.split()[0])), "?"), ("?", ""))[0]
         tier = SHORT.get(tier, tier)
+        ts = sorted(_alt.get(c, set()))
+        if len(ts) > 1:
+            _f = max(x for x, _ in ts) / min(x for x, _ in ts)
+            tspread = ("%.1f-fold over %d sources" % (_f, len(ts))
+                       if _f > 1.05 else
+                       "%d sources agreeing to %.2f-fold" % (len(ts), _f))
+        else:
+            tspread = "one source only" if ts else "—"
+        if c in _dropped:
+            tspread += " (%d intervention arm%s excluded)" % (
+                len(_dropped[c]), "" if len(_dropped[c]) == 1 else "s")
+        tail = "| %.0f d | %s | %s |" % (t_half(c), THALF_SRC.get(c, "?"),
+                                         tspread)
         if not others:
-            w("| %s | **%.0f** | %s | none | — | — |" % (c, adv, tier))
+            w("| %s | **%.0f** | %s | none | — %s" % (c, adv, tier, tail))
             continue
-        w("| %s | **%.0f** | %s | %s | %s | %s |"
+        w("| %s | **%.0f** | %s | %s | %s %s"
           % (c, adv, tier,
              ", ".join("%.0f %s" % (v, lab)
                        for v, lab in sorted(labelled)),
              "%.1f-fold" % (max(others) / min(others))
-             if len(others) > 1 else "n/a, one comparator",
-             "highest of all" if adv >= max(others)
-             else ("lowest of all" if adv <= min(others)
-                   else "%.2f x the gmean of the others"
-                        % (adv / gm(others)))))
+             if len(others) > 1 else "n/a, one comparator", tail))
 
     # ---- the three things the table says ---------------------------------
     w("\n## What the table says\n")
