@@ -88,9 +88,21 @@ def main():
     POOLED = {c: gmean(v) for c, v in EST.items()}
     gm_s = gmean([US.get(c, 1.0) for c in FIT])
 
+    # Abraham 2024 measured BOTH legs in the same subject, so these
+    # shares need no volume, no half-life and no second cohort. Five of
+    # the eight fitted compounds; PFHxS and PFOS had no route detected
+    # either way, and PFPeS was not dosed.
+    ABRAHAM = {"PFBA": 0.806, "PFBS": 0.626, "PFHpA": 0.697,
+               "PFNA": 0.421, "PFOA": 0.833}
+    # Andersson 2025 also measured both legs, in 36-40 people, but
+    # reaches only two compounds.
+    ANDERSSON = {"PFOA": 0.634, "PFOS": 0.200}
+
     base = score(US, vd0)
     A = score({}, vd0)
     A2 = score({c: gm_s for c in FIT}, vd0)
+    D = score(ABRAHAM, vd0)
+    E = score(ANDERSSON, vd0)
     C = score(POOLED, vd0)
     B = score(US, vdB)
     AB = score({}, vdB)
@@ -141,7 +153,9 @@ def main():
                    ("A1. uniform share, s = 1", A),
                    ("A2. uniform share, s = %.3f (current gmean)" % gm_s,
                     A2),
-                   ("C. pooled best estimate per compound", C),
+                   ("**D. Abraham 2024 alone, 5 of 8**", D),
+                   ("E. Andersson 2025 alone, 2 of 8", E),
+                   ("C. pooled across sources", C),
                    ("B. measured volumes", B),
                    ("A1 + B together", AB)):
         w("| %s | %.4f | %.1f%% | %.4f | %.2f | %.2fx | %.2fx (%s) | "
@@ -150,14 +164,36 @@ def main():
                        r["held"]))
 
     w("\n### Reading it\n")
-    w("\n- **We do have new shares, and using them makes the model "
-      "worse.** Row C pools every estimate now available, including "
-      "the first ever for PFHxS (%.2f) and PFHpA (%.2f), which the "
-      "model currently assumes are 1. The median goes %.2fx to %.2fx "
-      "and the held-out compound %.2fx to %.2fx. The new data does "
-      "not rescue the term; it confirms the term does not work."
-      % (POOLED["PFHxS"], POOLED["PFHpA"], base["med"], C["med"],
-         base["held"], C["held"]))
+    w("\n- **A single source beats the mixture, and the current set "
+      "IS a mixture.** The adopted shares take PFOA and PFOS from "
+      "Andersson and PFNA from Abraham, which is the cross-source "
+      "mixing this project refuses for binding constants. Abraham "
+      "2024 alone covers five of the eight with BOTH legs measured in "
+      "the same subject, needing no volume, no half-life and no "
+      "second cohort, and it beats the mixture on every column: "
+      "median %.2fx against %.2fx, worst %.2fx against %.2fx, K95 "
+      "%.2f against %.2f, held-out %.2fx against %.2fx. Andersson "
+      "alone is better still on the median but reaches only two "
+      "compounds."
+      % (D["med"], base["med"], D["worst"], base["worst"],
+         D["K95"], base["K95"], D["held"], base["held"]))
+    w("- **Most of what row C pools is not a measurement.** Only "
+      "Andersson's and Abraham's values measure both legs directly. "
+      "The Zhang and Gao entries divide a measured renal clearance by "
+      "the total THIS report derives from its own volume and "
+      "half-life, so they carry our parameters back into our own fit; "
+      "Fujii's rest on an R of 0.98 back-calculated from Olsen's "
+      "half-life. For PFHxS and PFHpA every pooled value is of that "
+      "kind, so calling them the first estimates for those compounds "
+      "was wrong: what exists is a measured renal clearance, not a "
+      "measured route split.")
+    w("- **Pooling across sources is the worst option of all**, "
+      "median %.2fx and held-out %.2fx, which is consistent with the "
+      "point above: most of what it pools is our own parameters "
+      "returning through someone else's renal clearance. A pooled "
+      "value that is 3 parts circular and 1 part measured is not more "
+      "realistic than the measured part on its own."
+      % (C["med"], C["held"]))
     w("- **\"Set the share to 1\" is a misleading label, and the "
       "choice of constant is not free.** $s$ enters $\\hat T$ and "
       "not the prediction, so a uniform share does NOT cancel the way "
