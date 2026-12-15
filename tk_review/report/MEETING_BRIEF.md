@@ -24,6 +24,39 @@ reproduces both published values to three figures from Thompson's own
 Table S1 using their assigned *k* = 0.0008/day, a 2.37-year half-life. Nine
 of 42 regulatory clearance factors inherit it.
 
+**This reaches the validation compound, and the paper did not say so.** PFHpS
+is the model's only out-of-sample test, and its Vd is the same Thompson PFSA
+class default of 230 mL/kg given to PFPeS. Because PFHpS is held out it sits
+in neither Table 2 nor the provenance list, so the assumption entered the
+validation result unstated. The prediction is linear in $V_d$, so the held-out
+miss is whatever that choice makes it:
+
+| Vd source | mL/kg | validation miss |
+|---|---|---|
+| Andersson 2025 PFOS, 10th pct | 48 | **1.08×** |
+| Andersson 2025 PFOS, median | 93 | 2.10× |
+| Abraham 2024 PFHxS | 125 | 2.82× |
+| **Thompson class default** | **230** | **5.19×** ← reported |
+| Chiu 2022 PFOS | 320 | 7.23× |
+| OEHHA 2024 PFOS | 693 | 15.6× |
+
+A volume of 44 mL/kg would make it exact. The paper spends a paragraph
+debating which half-life to adopt — worth 5.19× against 3.19× — while the
+volume, unmeasured for this compound, swings it fourteen-fold. The reported
+5.19× is unchanged: revising a volume after seeing the score is the
+circularity we reject elsewhere. But across the whole set, **5 of the 9
+volumes are a class default or a monkey, not a human measurement.**
+
+**And clearance is never measured at all.** Total-body CL is $\ln 2\,V_d/t_{1/2}$
+everywhere — in our table and in Abraham's, identical to twelve decimal
+places. No paper reports a measured total clearance for any PFAS. The one
+exception runs the identity backwards: Andersson 2025 measured both excretion
+legs as ng/day and *derived* Vd as CL/k, which is why their volumes (74–93
+mL/kg) sit far below everyone else's. So for most compounds only **one** of
+the three terms is measured — the half-life.
+
+*`subst_values.py` (live keys), `build_paper_tables.py`*
+
 ## 2. The disagreement is not about Vd
 
 | PFAS | Vd spread | $t_{1/2}$ spread | CL spread |

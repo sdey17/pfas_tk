@@ -177,6 +177,27 @@ def main():
              "provenance in the released data files.\n"
              % ("; ".join(parts[:-1]) + ", and " + parts[-1]
                 if len(parts) > 1 else parts[0]))
+    # The held-out compound is not in FIT, so the sentence above skips it
+    # and its volume entered the one out-of-sample test unstated. Say so,
+    # and count the assumed volumes over the whole set rather than the fit.
+    _held = [c for c in g.get("VALIDATION", []) if c in VD.index]
+    if _held:
+        _all = list(FIT) + _held
+        _assumed = [c for c in _all
+                    if not str(VD.loc[c, "provenance"]).lower()
+                    .startswith("fitted")]
+        W.append(
+            "The held-out compound %s takes the %s of %.0f mL/kg, the same "
+            "value as %s, so %d of the %d volumes in this analysis are a "
+            "class default or a primate surrogate rather than a human "
+            "measurement.\n"
+            % (", ".join(_held),
+               str(VD.loc[_held[0], "provenance"]).split(".")[0]
+               + " (" + str(VD.loc[_held[0], "study"]) + ")",
+               vd(_held[0]),
+               ", ".join(c for c in FIT
+                         if abs(vd(c) - vd(_held[0])) < 1e-9) or "no other",
+               len(_assumed), len(_all)))
     span = max(vd(c) for c in FIT) / min(vd(c) for c in FIT)
     W.append("The set spans %.1f-fold (%.0f to %.0f mL/kg), against a "
              "%s range in half-life, so $V_d$ is not what separates these "
