@@ -231,6 +231,52 @@ moves a score; the scale moves only $\hat T$ and the reabsorption reading.**
    because they are smaller. That is the one thing scale changes, and no
    score in the table tests it.
 
+### The fair comparison, and what to go with
+
+Filling a gap with the *adopted* volume drags a partial set's untouched
+compounds up to the adopted scale. Fill instead at the set's own scale
+(adopted × $k$, where $k$ is that set's geometric mean ratio to adopted over
+the compounds it covers). Now only shape differs — the only thing the fit
+sees:
+
+| volume set | $k$ | $\hat T$ | reabsorption | median | worst | K95 | held-out |
+|---|---|---|---|---|---|---|---|
+| **adopted** | 1.000 | 0.1095 | **89.1%** | 1.46× | 5.15× | 5.43 | 5.19× |
+| Abraham 2024 | 0.532 | 0.0582 | 94.2% | 1.33× | 7.66× | 8.38 | 5.19× |
+| Andersson 2025 | 0.224 | 0.0245 | 97.6% | 1.39× | 5.15× | 5.36 | 5.19× |
+| renal CL × $t_{1/2}$ | 0.313 | 0.0343 | 96.6% | 1.42× | 4.19× | 5.64 | 5.19× |
+| intake / $C_{ss}$ | 0.460 | 0.0504 | 95.0% | 1.57× | 5.15× | 5.69 | 5.19× |
+| flat 170 | 0.696 | 0.0763 | 92.4% | 1.28× | 7.78× | 8.31 | 5.51× |
+| composite | 0.327 | 0.0358 | 96.4% | 1.20× | 4.00× | 4.39 | 5.19× |
+
+**The median spans 1.20–1.57× across seven volume sources.** $\hat T$ spans
+4.5-fold. The headline is insensitive to the volume; the mechanism's
+interpretation is not.
+
+### Recommendation: keep the adopted set, change how it is reported
+
+**Keep it.** Four reasons: the fit is demonstrably insensitive, so switching
+buys nothing measurable; Chiu 2022 is a proper hierarchical fit over 13
+studies and the class defaults are what agencies actually use, so it is the
+set a risk assessor recognises; it is the *conservative* choice, giving the
+smallest reabsorption of any candidate; and switching churns a built, gated
+manuscript for no gain.
+
+**But change three things.**
+
+1. **Promote the invariance to a result.** "The median fold error is 1.20–1.57×
+   across seven independent volume sources" is a far stronger sentence than
+   any single volume choice, and it pre-empts the obvious attack that 5 of 9
+   volumes are a class default. The paper has a Vd sensitivity but not this.
+2. **Make the reabsorption claim a bound.** Not "89%" but **"at least 89%, and
+   92–98% under every independently measured volume set."** The adopted set
+   gives the *lowest* reabsorption of any candidate, so 89% is a floor.
+3. **Keep the §1 disclosure** that 5 of 9 are class defaults and PFHpS — the
+   validation compound — is one of them.
+
+**Do not** adopt the composite (its scale is an accident of which compounds
+happen to have measurements), any partial set, or the flat 170.
+
 *`vd_from_measured_clearance.py`, `vd_set_comparison.py`*
 
 ## 5. The sex difference is not the kidney
