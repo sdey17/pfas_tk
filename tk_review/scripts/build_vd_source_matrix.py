@@ -64,6 +64,27 @@ NPEOPLE = {
     "EPA 2021": "macaques",
 }
 
+# How each row's volume was arrived at, in one phrase.
+HOW = {
+    "Abraham 2024": "absorbed dose / C0, measured",
+    "Andersson 2025": "CL(urine + faeces) / k",
+    "Abraham 2024 (renal CL x own t-half)": "CL_renal x own t-half / ln2",
+    "Zhang 2013 (renal CL x adopted t-half)": "CL_renal x adopted t-half / ln2",
+    "Gao 2015 (renal CL x adopted t-half)": "CL_renal x adopted t-half / ln2",
+    "Fujii 2015 (renal CL x adopted t-half)": "CL_renal x adopted t-half / ln2",
+    "Gao 2015 (intake / C_ss)": "(intake / C_ss) x t-half / ln2",
+    "Egeghy & Lorber 2011 (intake / C_ss)": "(intake / C_ss) x t-half / ln2",
+    "Gasiorowski 2022": "mass removed / fall in serum",
+    "Chiu 2022": "fitted, one-compartment, Thompson priors",
+    "OEHHA 2024": "computed from an assumed intake",
+    "Thompson 2010": "class default, carried from the PFOA calibration",
+    "Thompson 2010 via Zhang 2013": "class default, carried to PFHpA",
+    "US EPA 2016/2024": "inherited: Thompson's PFOA 170, PFOS 230",
+    "ATSDR 2021": "monkey value adopted for humans",
+    "EPA IRIS 2022": "monkey value adopted for humans",
+    "EPA 2021": "macaque value adopted for humans",
+}
+
 TIER_NAME = {
     "A": "measured in a human",
     "B": "derived from two human measurements",
@@ -146,8 +167,9 @@ def main():
                               "Thompson 2010 via Zhang 2013",
                               "US EPA 2016/2024", "ATSDR 2021",
                               "EPA IRIS 2022", "EPA 2021") if s in pub])
-    w("\n| source | humans | " + " | ".join(ORDER) + " |")
-    w("|---|:-:|" + "---|" * len(ORDER))
+    w("\n| source | humans | how the $V_d$ was obtained | "
+      + " | ".join(ORDER) + " |")
+    w("|---|:-:|---|" + "---|" * len(ORDER))
     for s in sources:
         npeople = NPEOPLE.get(s, "?")
         cells = []
@@ -164,7 +186,8 @@ def main():
                             - adopted_src[c][0]) < 0.5):
                 cell = "**%s**" % cell
             cells.append(cell)
-        w("| %s | %s | %s |" % (s, npeople, " | ".join(cells)))
+        w("| %s | %s | %s | %s |"
+              % (s, npeople, HOW.get(s, "?"), " | ".join(cells)))
 
     w("\n**How to read it.** Rows run from the most direct evidence to "
       "the least. The top row is the only volume measured in a dosed "

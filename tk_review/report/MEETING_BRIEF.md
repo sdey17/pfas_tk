@@ -394,25 +394,25 @@ Two decisions for the group:
 mL/kg. Twenty-four published entries plus the two routes this review derives. **Bold** is the value the model adopts.
 
 
-| source | humans | PFBA | PFBS | PFPeS | PFHxS | PFHpA | PFOA | PFOS | PFNA | PFHpS |
-|---|:-:|---|---|---|---|---|---|---|---|---|
-| Abraham 2024 | 1 | — | — | — | 125 | — | 121 | 152 | 124 | — |
-| Andersson 2025 | 36-40 | — | — | — | — | — | 74 | 93 | — | — |
-| Abraham 2024 (renal CL x own t-half) | 1 | 106 | 86 | — | — | 89 | — | — | — | — |
-| Zhang 2013 (renal CL x adopted t-half) | 31-64 | — | — | — | 51 | 35 | — | — | — | — |
-| Gao 2015 (renal CL x adopted t-half) | 57 | — | — | — | 142 | — | — | — | — | — |
-| Fujii 2015 (renal CL x adopted t-half) | 10 | — | — | — | — | 60 | — | — | — | — |
-| Gao 2015 (intake / C_ss) | 36 | — | — | — | 107 | — | 221 | 136 | — | — |
-| Egeghy & Lorber 2011 (intake / C_ss) | NHANES survey | — | — | — | — | — | — | 199 | — | — |
-| Gasiorowski 2022 | 285 | — | — | — | 179 | — | 67 | 190 | — | — |
-| Chiu 2022 | 9 community sites | — | — | — | **290** | — | **430** | **320** | **190** | — |
-| OEHHA 2024 | cohort-level | — | — | — | — | — | 225 | 693 | — | — |
-| Thompson 2010 | 2 US communities | **170** | — | **230** | — | **170** | — | — | — | **230** |
-| Thompson 2010 via Zhang 2013 | 2 US communities | — | — | — | — | **170** | — | — | — | — |
-| US EPA 2016/2024 | none | — | — | — | — | — | 170 | 230 | — | — |
-| ATSDR 2021 | monkeys | — | — | — | 287 | — | 200 | 200 | 200 | — |
-| EPA IRIS 2022 | monkeys | 485 | — | — | — | — | — | — | — | — |
-| EPA 2021 | macaques | — | **250** | — | — | — | — | — | — | — |
+| source | humans | how the $V_d$ was obtained | PFBA | PFBS | PFPeS | PFHxS | PFHpA | PFOA | PFOS | PFNA | PFHpS |
+|---|:-:|---|---|---|---|---|---|---|---|---|---|
+| Abraham 2024 | 1 | absorbed dose / C0, measured | — | — | — | 125 | — | 121 | 152 | 124 | — |
+| Andersson 2025 | 36-40 | CL(urine + faeces) / k | — | — | — | — | — | 74 | 93 | — | — |
+| Abraham 2024 (renal CL x own t-half) | 1 | CL_renal x own t-half / ln2 | 106 | 86 | — | — | 89 | — | — | — | — |
+| Zhang 2013 (renal CL x adopted t-half) | 31-64 | CL_renal x adopted t-half / ln2 | — | — | — | 51 | 35 | — | — | — | — |
+| Gao 2015 (renal CL x adopted t-half) | 57 | CL_renal x adopted t-half / ln2 | — | — | — | 142 | — | — | — | — | — |
+| Fujii 2015 (renal CL x adopted t-half) | 10 | CL_renal x adopted t-half / ln2 | — | — | — | — | 60 | — | — | — | — |
+| Gao 2015 (intake / C_ss) | 36 | (intake / C_ss) x t-half / ln2 | — | — | — | 107 | — | 221 | 136 | — | — |
+| Egeghy & Lorber 2011 (intake / C_ss) | NHANES survey | (intake / C_ss) x t-half / ln2 | — | — | — | — | — | — | 199 | — | — |
+| Gasiorowski 2022 | 285 | mass removed / fall in serum | — | — | — | 179 | — | 67 | 190 | — | — |
+| Chiu 2022 | 9 community sites | fitted, one-compartment, Thompson priors | — | — | — | **290** | — | **430** | **320** | **190** | — |
+| OEHHA 2024 | cohort-level | computed from an assumed intake | — | — | — | — | — | 225 | 693 | — | — |
+| Thompson 2010 | 2 US communities | class default, carried from the PFOA calibration | **170** | — | **230** | — | **170** | — | — | — | **230** |
+| Thompson 2010 via Zhang 2013 | 2 US communities | class default, carried to PFHpA | — | — | — | — | **170** | — | — | — | — |
+| US EPA 2016/2024 | none | inherited: Thompson's PFOA 170, PFOS 230 | — | — | — | — | — | 170 | 230 | — | — |
+| ATSDR 2021 | monkeys | monkey value adopted for humans | — | — | — | 287 | — | 200 | 200 | 200 | — |
+| EPA IRIS 2022 | monkeys | monkey value adopted for humans | 485 | — | — | — | — | — | — | — | — |
+| EPA 2021 | macaques | macaque value adopted for humans | — | **250** | — | — | — | — | — | — | — |
 
 **How to read it.** Rows run from the most direct evidence to the least. The top row is the only volume measured in a dosed human. The next 8 are *derived*: two human measurements combined through $t_{1/2} = \ln 2\,V_d/CL$, which is a result rather than an assumption. Chiu 2022 is fitted inside a one-compartment model of community drinking-water exposure, so the volume is whatever made the curve fit. OEHHA and Thompson compute a volume using an assumed intake or an assumed elimination rate, and Thompson's is then carried to other compounds as a class default. US EPA inherits a number from another agency. The bottom three are monkey or macaque values adopted for humans.
 
