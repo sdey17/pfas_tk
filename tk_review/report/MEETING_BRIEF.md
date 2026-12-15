@@ -398,10 +398,10 @@ mL/kg. Twenty-four published entries plus the two routes this review derives. **
 |---|:-:|---|---|---|---|---|---|---|---|---|
 | Abraham 2024 | 1 | — | — | — | 125 | — | 121 | 152 | 124 | — |
 | Andersson 2025 | 36-40 | — | — | — | — | — | 74 | 93 | — | — |
-| Abraham 2024 (renal CL x t-half) | 1 | 76 | 74 | — | — | 36 | — | — | — | — |
-| Zhang 2013 (renal CL x t-half) | 31-64 | — | — | — | 51 | 35 | — | — | — | — |
-| Gao 2015 (renal CL x t-half) | 57 | — | — | — | 142 | — | — | — | — | — |
-| Fujii 2015 (renal CL x t-half) | 10 | — | — | — | — | 60 | — | — | — | — |
+| Abraham 2024 (renal CL x own t-half) | 1 | 106 | 86 | — | — | 89 | — | — | — | — |
+| Zhang 2013 (renal CL x adopted t-half) | 31-64 | — | — | — | 51 | 35 | — | — | — | — |
+| Gao 2015 (renal CL x adopted t-half) | 57 | — | — | — | 142 | — | — | — | — | — |
+| Fujii 2015 (renal CL x adopted t-half) | 10 | — | — | — | — | 60 | — | — | — | — |
 | Gao 2015 (intake / C_ss) | 36 | — | — | — | 107 | — | 221 | 136 | — | — |
 | Egeghy & Lorber 2011 (intake / C_ss) | NHANES survey | — | — | — | — | — | — | 199 | — | — |
 | Gasiorowski 2022 | 285 | — | — | — | 179 | — | 67 | 190 | — | — |
@@ -418,6 +418,8 @@ mL/kg. Twenty-four published entries plus the two routes this review derives. **
 
 The humans column is the number of people behind the number. Gasiorowski randomised 285 firefighters, 95 to each arm. Chiu pooled nine community drinking-water sites, a mix of individual-level and summary-level serum data. Thompson calibrated against two US drinking-water communities and does not state their size in the abstract or the accessible text.
 
+**Which half-life the clearance is paired with matters, and the derived rows say which.** Abraham measured clearance and half-life in the same subject, so his rows use his own: PFBA 106, PFBS 86, PFHpA 89 mL/kg. Pairing the same clearances with the model's adopted targets instead gives 76, 74 and 36, because the adopted PFHpA half-life is 62 d against Abraham's 152 d. The other derived rows have no same-paper half-life available and so use the adopted one, which mixes cohorts: Zhang's and Gao's own half-lives assume $CL_{total} = CL_{renal}$ with a borrowed volume and cannot be used without reintroducing the circularity.
+
 It is not a quality score. Abraham's single subject is a more direct measurement than Chiu's nine pooled sites, because Abraham measured a dose and Chiu fitted a curve, and a large *n* behind an assumed or inherited value says nothing about the volume. Three specifics are worth more than the counts:
 
 - **Thompson's PFOS 230 was never calibrated to any sulfonate data.** Thompson calibrated 170 for PFOA against two US communities and then obtained PFOS "based on adjustment of the PFOA value". PFPeS and PFHpS inherit that 230, so the volume used for all three sulfonates in this analysis descends from one PFOA calibration.
@@ -429,11 +431,11 @@ It is not a quality score. Abraham's single subject is a more direct measurement
 
 | compound | adopted | basis of adopted | all other estimates | spread | adopted vs others |
 |---|---|---|---|---|---|
-| PFBA | **170** | class default | 76 Abraham renal, 485 EPA | 6.4-fold | 0.89 x the gmean of the others |
-| PFBS | **250** | animal | 74 Abraham renal | n/a, one comparator | highest of all |
+| PFBA | **170** | class default | 106 Abraham renal, 485 EPA | 4.6-fold | 0.75 x the gmean of the others |
+| PFBS | **250** | animal | 86 Abraham renal | n/a, one comparator | highest of all |
 | PFPeS | **230** | class default | none | — | — |
 | PFHxS | **290** | fitted | 51 Zhang renal, 107 Gao intake, 125 Abraham, 142 Gao renal, 179 Gasiorowski, 287 ATSDR | 5.6-fold | highest of all |
-| PFHpA | **170** | class default | 35 Zhang renal, 36 Abraham renal, 60 Fujii renal | 1.7-fold | highest of all |
+| PFHpA | **170** | class default | 35 Zhang renal, 60 Fujii renal, 89 Abraham renal | 2.5-fold | highest of all |
 | PFOA | **430** | fitted | 67 Gasiorowski, 74 Andersson, 121 Abraham, 170 US, 200 ATSDR, 221 Gao intake, 225 OEHHA | 3.4-fold | highest of all |
 | PFOS | **320** | fitted | 93 Andersson, 136 Gao intake, 152 Abraham, 190 Gasiorowski, 199 Egeghy intake, 200 ATSDR, 230 US, 693 OEHHA | 7.5-fold | 1.62 x the gmean of the others |
 | PFNA | **190** | fitted | 124 Abraham, 200 ATSDR | 1.6-fold | 1.21 x the gmean of the others |

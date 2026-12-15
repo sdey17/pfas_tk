@@ -47,10 +47,10 @@ TIER = {
 NPEOPLE = {
     "Abraham 2024": "1",
     "Andersson 2025": "36-40",
-    "Abraham 2024 (renal CL x t-half)": "1",
-    "Zhang 2013 (renal CL x t-half)": "31-64",
-    "Gao 2015 (renal CL x t-half)": "57",
-    "Fujii 2015 (renal CL x t-half)": "10",
+    "Abraham 2024 (renal CL x own t-half)": "1",
+    "Zhang 2013 (renal CL x adopted t-half)": "31-64",
+    "Gao 2015 (renal CL x adopted t-half)": "57",
+    "Fujii 2015 (renal CL x adopted t-half)": "10",
     "Gao 2015 (intake / C_ss)": "36",
     "Egeghy & Lorber 2011 (intake / C_ss)": "NHANES survey",
     "Gasiorowski 2022": "285",
@@ -75,17 +75,22 @@ TIER_NAME = {
 
 # This review's two derived routes, kept separate from the published
 # file. Several sources per compound where several exist.
+# Vd = CL * t_half / ln2. WHICH t_half matters: Abraham measured both
+# the clearance and the half-life in the same subject, so his rows are
+# paired with his own t_half (4.18, 50.59, 151.92 d) rather than the
+# model's adopted target, which comes from other cohorts. Zhang, Gao,
+# Fujii and Egeghy supply a clearance only, so those rows are paired
+# with the model's adopted t_half and carry a cohort-mixing caveat.
+# Values below are mL/kg, computed in check_vd_derivations.py.
 DERIVED = {
-    # Vd = CL_renal * t_half / ln2, one row per paper supplying CL_renal.
-    "Abraham 2024 (renal CL x t-half)": {
-        "PFBA": 76.0, "PFBS": 74.0, "PFHpA": 36.0},
-    "Zhang 2013 (renal CL x t-half)": {
+    "Abraham 2024 (renal CL x own t-half)": {
+        "PFBA": 106.0, "PFBS": 86.0, "PFHpA": 89.0},
+    "Zhang 2013 (renal CL x adopted t-half)": {
         "PFHpA": 35.0, "PFHxS": 51.0},
-    "Gao 2015 (renal CL x t-half)": {
+    "Gao 2015 (renal CL x adopted t-half)": {
         "PFHxS": 142.0},
-    "Fujii 2015 (renal CL x t-half)": {
+    "Fujii 2015 (renal CL x adopted t-half)": {
         "PFHpA": 60.0},
-    # Vd = (intake / C_ss) * t_half / ln2, one row per intake source.
     "Gao 2015 (intake / C_ss)": {
         "PFHxS": 107.0, "PFOA": 221.0, "PFOS": 136.0},
     "Egeghy & Lorber 2011 (intake / C_ss)": {
@@ -179,6 +184,17 @@ def main():
       "individual-level and summary-level serum data. Thompson "
       "calibrated against two US drinking-water communities and does "
       "not state their size in the abstract or the accessible text.")
+    w("\n**Which half-life the clearance is paired with matters, and "
+      "the derived rows say which.** Abraham measured clearance and "
+      "half-life in the same subject, so his rows use his own: PFBA "
+      "106, PFBS 86, PFHpA 89 mL/kg. Pairing the same clearances with "
+      "the model's adopted targets instead gives 76, 74 and 36, "
+      "because the adopted PFHpA half-life is 62 d against Abraham's "
+      "152 d. The other derived rows have no same-paper half-life "
+      "available and so use the adopted one, which mixes cohorts: "
+      "Zhang's and Gao's own half-lives assume $CL_{total} = "
+      "CL_{renal}$ with a borrowed volume and cannot be used without "
+      "reintroducing the circularity.")
     w("\nIt is not a quality score. Abraham's single subject is a more "
       "direct measurement than Chiu's nine pooled sites, because "
       "Abraham measured a dose and Chiu fitted a curve, and a large "
