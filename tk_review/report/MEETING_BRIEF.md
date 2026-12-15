@@ -394,30 +394,25 @@ Two decisions for the group:
 mL/kg. Twenty-four published entries plus the two routes this review derives. **Bold** is the value the model adopts.
 
 
-| source | tier | PFBA | PFBS | PFPeS | PFHxS | PFHpA | PFOA | PFOS | PFNA | PFHpS |
+| source | humans | PFBA | PFBS | PFPeS | PFHxS | PFHpA | PFOA | PFOS | PFNA | PFHpS |
 |---|:-:|---|---|---|---|---|---|---|---|---|
-| Abraham 2024 | A | — | — | — | 125 | — | 121 | 152 | 124 | — |
-| Andersson 2025 | B | — | — | — | — | — | 74 | 93 | — | — |
-| renal CL x t-half | B | 76 | 74 | — | 51/142 | 36/35/60 | — | — | — | — |
-| intake / C_ss | B | — | — | — | 107 | — | 221 | 199/136 | — | — |
-| Gasiorowski 2022 | B | — | — | — | 179 | — | 67 | 190 | — | — |
-| Chiu 2022 | C | — | — | — | **290** | — | **430** | **320** | **190** | — |
-| OEHHA 2024 | D | — | — | — | — | — | 225 | 693 | — | — |
-| Thompson 2010 | D | **170** | — | **230** | — | **170** | — | — | — | **230** |
-| Thompson 2010 via Zhang 2013 | D | — | — | — | — | **170** | — | — | — | — |
-| US EPA 2016/2024 | E | — | — | — | — | — | 170 | 230 | — | — |
-| ATSDR 2021 | F | — | — | — | 287 | — | 200 | 200 | 200 | — |
-| EPA IRIS 2022 | F | 485 | — | — | — | — | — | — | — | — |
-| EPA 2021 | F | — | **250** | — | — | — | — | — | — | — |
+| Abraham 2024 | 1 | — | — | — | 125 | — | 121 | 152 | 124 | — |
+| Andersson 2025 | 36-40 | — | — | — | — | — | 74 | 93 | — | — |
+| renal CL x t-half | 1-64 | 76 | 74 | — | 51/142 | 36/35/60 | — | — | — | — |
+| intake / C_ss | 36, or survey | — | — | — | 107 | — | 221 | 199/136 | — | — |
+| Gasiorowski 2022 | trial, n not recorded here | — | — | — | 179 | — | 67 | 190 | — | — |
+| Chiu 2022 | 13 studies pooled | — | — | — | **290** | — | **430** | **320** | **190** | — |
+| OEHHA 2024 | cohort-level | — | — | — | — | — | 225 | 693 | — | — |
+| Thompson 2010 | none | **170** | — | **230** | — | **170** | — | — | — | **230** |
+| Thompson 2010 via Zhang 2013 | none | — | — | — | — | **170** | — | — | — | — |
+| US EPA 2016/2024 | none | — | — | — | — | — | 170 | 230 | — | — |
+| ATSDR 2021 | monkeys | — | — | — | 287 | — | 200 | 200 | 200 | — |
+| EPA IRIS 2022 | monkeys | 485 | — | — | — | — | — | — | — | — |
+| EPA 2021 | macaques | — | **250** | — | — | — | — | — | — | — |
 
-| tier | what it means |
-|:-:|---|
-| A | measured in a human |
-| B | derived from two human measurements |
-| C | fitted to human serum decay |
-| D | computed with an assumed term, or a class default |
-| E | assumed, inherited |
-| F | animal value adopted for humans |
+**How to read it.** Rows run from the most direct evidence to the least. The top row is the only volume measured in a dosed human. The next four are *derived*: two human measurements combined through $t_{1/2} = \ln 2\,V_d/CL$, which is a result rather than an assumption. Chiu 2022 is fitted inside a serum-decay model, so the volume is whatever made the curve fit. OEHHA and Thompson compute a volume using an assumed intake or an assumed elimination rate, and Thompson's is then carried to other compounds as a class default. US EPA inherits a number from another agency. The bottom three are monkey or macaque values adopted for humans.
+
+The humans column is the number of people behind the number, where this repository records one. It is not a quality score on its own: Abraham's single subject is a more direct measurement than Chiu's thirteen pooled studies, because Abraham measured a dose and Chiu fitted a curve. Read the two columns together, and treat a large *n* behind an assumed or inherited value as telling you nothing about the volume.
 
 ### Per compound
 

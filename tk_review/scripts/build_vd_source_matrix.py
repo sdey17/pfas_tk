@@ -41,6 +41,25 @@ TIER = {
     "EPA IRIS 2022": ("F", "animal value adopted for humans"),
     "EPA 2021": ("F", "animal value adopted for humans"),
 }
+# Humans behind each source. A number appears only where this
+# repository records one; everything else says what it is instead, so
+# no participant count is invented.
+NPEOPLE = {
+    "Abraham 2024": "1",
+    "Andersson 2025": "36-40",
+    "renal CL x t-half": "1-64",
+    "intake / C_ss": "36, or survey",
+    "Gasiorowski 2022": "trial, n not recorded here",
+    "Chiu 2022": "13 studies pooled",
+    "OEHHA 2024": "cohort-level",
+    "Thompson 2010": "none",
+    "Thompson 2010 via Zhang 2013": "none",
+    "US EPA 2016/2024": "none",
+    "ATSDR 2021": "monkeys",
+    "EPA IRIS 2022": "monkeys",
+    "EPA 2021": "macaques",
+}
+
 TIER_NAME = {
     "A": "measured in a human",
     "B": "derived from two human measurements",
@@ -106,10 +125,10 @@ def main():
                               "Thompson 2010 via Zhang 2013",
                               "US EPA 2016/2024", "ATSDR 2021",
                               "EPA IRIS 2022", "EPA 2021") if s in pub])
-    w("\n| source | tier | " + " | ".join(ORDER) + " |")
+    w("\n| source | humans | " + " | ".join(ORDER) + " |")
     w("|---|:-:|" + "---|" * len(ORDER))
     for s in sources:
-        tier = TIER.get(s, ("?", ""))[0]
+        npeople = NPEOPLE.get(s, "?")
         cells = []
         for c in ORDER:
             if s in DERIVED:
@@ -125,12 +144,26 @@ def main():
                             - adopted_src[c][0]) < 0.5):
                 cell = "**%s**" % cell
             cells.append(cell)
-        w("| %s | %s | %s |" % (s, tier, " | ".join(cells)))
+        w("| %s | %s | %s |" % (s, npeople, " | ".join(cells)))
 
-    w("\n| tier | what it means |")
-    w("|:-:|---|")
-    for k in sorted(TIER_NAME):
-        w("| %s | %s |" % (k, TIER_NAME[k]))
+    w("\n**How to read it.** Rows run from the most direct evidence to "
+      "the least. The top row is the only volume measured in a dosed "
+      "human. The next four are *derived*: two human measurements "
+      "combined through $t_{1/2} = \\ln 2\\,V_d/CL$, which is a "
+      "result rather than an assumption. Chiu 2022 is fitted inside a "
+      "serum-decay model, so the volume is whatever made the curve fit. "
+      "OEHHA and Thompson compute a volume using an assumed intake or "
+      "an assumed elimination rate, and Thompson's is then carried to "
+      "other compounds as a class default. US EPA inherits a number "
+      "from another agency. The bottom three are monkey or macaque "
+      "values adopted for humans.")
+    w("\nThe humans column is the number of people behind the number, "
+      "where this repository records one. It is not a quality score on "
+      "its own: Abraham's single subject is a more direct measurement "
+      "than Chiu's thirteen pooled studies, because Abraham measured a "
+      "dose and Chiu fitted a curve. Read the two columns together, "
+      "and treat a large *n* behind an assumed or inherited value as "
+      "telling you nothing about the volume.")
 
     # ---- per-compound summary -------------------------------------------
     w("\n## Per compound\n")
