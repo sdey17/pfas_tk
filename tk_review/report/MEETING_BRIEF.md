@@ -400,19 +400,25 @@ mL/kg. Twenty-four published entries plus the two routes this review derives. **
 | Andersson 2025 | 36-40 | — | — | — | — | — | 74 | 93 | — | — |
 | renal CL x t-half | 1-64 | 76 | 74 | — | 51/142 | 36/35/60 | — | — | — | — |
 | intake / C_ss | 36, or survey | — | — | — | 107 | — | 221 | 199/136 | — | — |
-| Gasiorowski 2022 | trial, n not recorded here | — | — | — | 179 | — | 67 | 190 | — | — |
-| Chiu 2022 | 13 studies pooled | — | — | — | **290** | — | **430** | **320** | **190** | — |
+| Gasiorowski 2022 | 285 | — | — | — | 179 | — | 67 | 190 | — | — |
+| Chiu 2022 | 9 community sites | — | — | — | **290** | — | **430** | **320** | **190** | — |
 | OEHHA 2024 | cohort-level | — | — | — | — | — | 225 | 693 | — | — |
-| Thompson 2010 | none | **170** | — | **230** | — | **170** | — | — | — | **230** |
-| Thompson 2010 via Zhang 2013 | none | — | — | — | — | **170** | — | — | — | — |
+| Thompson 2010 | 2 US communities | **170** | — | **230** | — | **170** | — | — | — | **230** |
+| Thompson 2010 via Zhang 2013 | 2 US communities | — | — | — | — | **170** | — | — | — | — |
 | US EPA 2016/2024 | none | — | — | — | — | — | 170 | 230 | — | — |
 | ATSDR 2021 | monkeys | — | — | — | 287 | — | 200 | 200 | 200 | — |
 | EPA IRIS 2022 | monkeys | 485 | — | — | — | — | — | — | — | — |
 | EPA 2021 | macaques | — | **250** | — | — | — | — | — | — | — |
 
-**How to read it.** Rows run from the most direct evidence to the least. The top row is the only volume measured in a dosed human. The next four are *derived*: two human measurements combined through $t_{1/2} = \ln 2\,V_d/CL$, which is a result rather than an assumption. Chiu 2022 is fitted inside a serum-decay model, so the volume is whatever made the curve fit. OEHHA and Thompson compute a volume using an assumed intake or an assumed elimination rate, and Thompson's is then carried to other compounds as a class default. US EPA inherits a number from another agency. The bottom three are monkey or macaque values adopted for humans.
+**How to read it.** Rows run from the most direct evidence to the least. The top row is the only volume measured in a dosed human. The next four are *derived*: two human measurements combined through $t_{1/2} = \ln 2\,V_d/CL$, which is a result rather than an assumption. Chiu 2022 is fitted inside a one-compartment model of community drinking-water exposure, so the volume is whatever made the curve fit. OEHHA and Thompson compute a volume using an assumed intake or an assumed elimination rate, and Thompson's is then carried to other compounds as a class default. US EPA inherits a number from another agency. The bottom three are monkey or macaque values adopted for humans.
 
-The humans column is the number of people behind the number, where this repository records one. It is not a quality score on its own: Abraham's single subject is a more direct measurement than Chiu's thirteen pooled studies, because Abraham measured a dose and Chiu fitted a curve. Read the two columns together, and treat a large *n* behind an assumed or inherited value as telling you nothing about the volume.
+The humans column is the number of people behind the number. Gasiorowski randomised 285 firefighters, 95 to each arm. Chiu pooled nine community drinking-water sites, a mix of individual-level and summary-level serum data. Thompson calibrated against two US drinking-water communities and does not state their size in the abstract or the accessible text.
+
+It is not a quality score. Abraham's single subject is a more direct measurement than Chiu's nine pooled sites, because Abraham measured a dose and Chiu fitted a curve, and a large *n* behind an assumed or inherited value says nothing about the volume. Three specifics are worth more than the counts:
+
+- **Thompson's PFOS 230 was never calibrated to any sulfonate data.** Thompson calibrated 170 for PFOA against two US communities and then obtained PFOS "based on adjustment of the PFOA value". PFPeS and PFHpS inherit that 230, so the volume used for all three sulfonates in this analysis descends from one PFOA calibration.
+- **Chiu's priors were Thompson's numbers**, 170 for PFOA and 230 for PFOS, with PFNA assumed equal to PFOA and PFHxS taken from rodent and monkey data plus an assumption that PFHxS matches PFOS. The Chiu row is therefore not independent of the Thompson row in origin. Chiu's own sensitivity analysis shifted those priors by 20 percent either way and reported nearly identical posteriors, so the posteriors are data-driven; the lineage still belongs on the record.
+- **Chiu report their own volumes as high.** Their posteriors are "shifted to larger values as compared with the prior distributions" and "tended to be slightly higher than previously published estimates", which is the same direction every independent estimate in this review points.
 
 ### Per compound
 

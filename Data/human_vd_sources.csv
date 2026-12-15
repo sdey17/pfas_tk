@@ -1,5 +1,5 @@
 chemical,vd_mL_kg,study,basis
-PFOA,430,Chiu 2022,"FITTED, Bayesian hierarchical, 13 serum-decay studies"
+PFOA,430,Chiu 2022,"FITTED, Bayesian hierarchical one-compartment model over 9 community drinking-water sites (EHP 2022;130:127001). Vd priors were Thompson 2010 (PFOA 170, PFOS 230), PFNA assumed = PFOA, PFHxS from rodent/monkey data; the authors report posteriors shifted HIGHER than those priors and than previously published values, and show +/-20% prior shifts give near-identical posteriors"
 PFOS,320,Chiu 2022,"FITTED, Bayesian hierarchical"
 PFHxS,290,Chiu 2022,"FITTED, Bayesian hierarchical"
 PFNA,190,Chiu 2022,"FITTED, Bayesian hierarchical"
