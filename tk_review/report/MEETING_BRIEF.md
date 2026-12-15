@@ -57,7 +57,7 @@ the three terms is measured — the half-life.
 
 *`subst_values.py` (live keys), `build_paper_tables.py`*
 
-## 2. The disagreement is not about Vd
+## 2. Across published sources, the disagreement is not about Vd
 
 | PFAS | Vd spread | $t_{1/2}$ spread | CL spread |
 |---|---|---|---|
@@ -69,6 +69,10 @@ For PFOS four independent sources agree on the half-life to 1.0-fold while
 disagreeing 4.6-fold on Vd. Vd is whatever falls out of the clearance and
 half-life a source accepts, so a Vd disagreement is usually bookkeeping
 about which term was assumed rather than a dispute about physiology.
+
+That holds *between published sources*. It does not mean our adopted volumes
+are right — section 4 does the bookkeeping from the other end and finds they
+are systematically too high.
 
 *`human_parameter_reconciliation.py`, `thompson_vd_circularity.py`*
 
@@ -132,52 +136,66 @@ meeting.*
 
 *`route_split_independent.py`*
 
-## 4. PFOS isomers: the one test with no chain-length confound — and it closes
+## 4. A measured volume, from a measured clearance
 
-Every comparison above is across compounds, where binding and chain length
-move together. PFOS isomers hold formula, molecular weight, head group and
-cohort fixed; only the branch position moves. And the renal leg closes with
-no half-life and no volume: $CL_{renal} = f_u\,GFR\,T$, so at fixed $T$,
-$CL_{br}/CL_{lin} = f_{u,br}/f_{u,lin}$. Both sides are measured.
+$t_{1/2} = \ln 2\,V_d/CL$ does not care which two terms you supply. We supply
+the half-life and *assume* the volume. Supply a clearance instead and the
+volume becomes a result. Two routes to a clearance that needs no volume:
 
-**Binding — two sources, three orders of magnitude apart:**
+**A. Renal clearance, where the renal route is the whole route.** Abraham found
+urinary clearance quantifiable for C4–C7 and faecal undetectable, so
+$CL_{total} \approx CL_{renal}$ and both terms are measured:
 
-| source | conditions | $K_{lin}/K_{br}$ |
-|---|---|---|
-| Beesoon & Martin 2015 | ultrafiltration, HSA, **pH 6.4 water, 2–10% methanol** | 1,000–5,000× |
-| Li et al. 2021 | equilibrium dialysis, HSA, **PBS pH 7.4**, 108 h | **1.64×** |
+| compound | $CL_{renal}$ source | $V_d$ implied | adopted | ratio |
+|---|---|---|---|---|
+| PFBA | Abraham, n=1 | 76 | 170 | 0.45 |
+| PFBS | Abraham, n=1 | 74 | 250 | 0.30 |
+| PFHpA | Abraham / Zhang / Fujii | 35–60 | 170 | 0.21–0.36 |
+| PFHxS | Zhang / Gao | 51–142 | 290 | 0.18–0.49 |
 
-Beesoon's linear PFOS $K_d$ of 8 × 10⁻⁸ M is +2.48 log units from the log
-$K$ = 4.62 this report adopts — a factor of 300, and far outside the rest of
-the binding database. Li's linear isomer is +0.12.
+**B. Intake ÷ steady-state serum.** Needs neither a volume nor a half-life —
+the only route independent of both. New Jersey already does this for PFOS and
+marks it `adopted=no`; our arithmetic reproduces their 0.11 mL/d/kg exactly.
 
-**Clearance — two cohorts:**
+| compound | intake | serum | $CL$ | $V_d$ implied | adopted |
+|---|---|---|---|---|---|
+| PFOS | 2.29 ng/d/kg (Egeghy & Lorber) | 20.6 ng/mL (NHANES) | 0.111 | 199 | 320 |
+| PFOS | 105 (Gao workers) | 1386 | 0.076 | 136 | 320 |
+| PFOA | 57.5 (Gao workers) | 371 | 0.155 | 221 | 430 |
+| PFHxS | 32.5 (Gao workers) | 863 | 0.038 | 107 | 290 |
 
-| cohort | branched/linear, PFOS | n per isomer |
-|---|---|---|
-| Zhang 2013, male + older female | **1.21×** | 53–66 |
-| Zhang 2013, young female | **1.11×** | 13–20 |
-| Gao 2015, occupational | 4.31× | 12–52 |
+**C. Every independent route lands below the adopted volume.**
 
-**The clearance referees the binding.** Against Zhang's pooled 1.16×, Li
-predicts 1.64× (a factor of 1.42 out); Beesoon predicts 998–4,948× (wrong by
-~10³). pH 7.4 buffered dialysis agrees with human clearance; unbuffered pH
-6.4 water does not. This is an independent check on a binding source, on a
-pair where chain length cannot be doing the work.
+| compound | adopted | independent estimates | range vs adopted |
+|---|---|---|---|
+| PFOA | 430 | 74, 121, 142, 221, 384 | 0.17–0.89 |
+| PFOS | 320 | 18, 43, 93, 136, 152, 199 | 0.06–0.62 |
+| PFHxS | 290 | 51, 107, 125, 142 | 0.18–0.49 |
+| PFNA | 190 | 124, 185 | 0.65–0.98 |
+| PFHpA | 170 | 35, 36, 60 | 0.21–0.36 |
 
-Two caveats, both mine from last week: **1m-PFOS runs the *other* way in
-Zhang** (0.39× and 0.35×, on 53 and 13 pairs) where Gao put it at 11× on
-four pairs — so "nine of ten branched isomers clear faster" was Gao-only and
-rests partly on n = 4. And the test assumes $T$ is equal across isomers; if
-branching changes OAT affinity too, part of the ratio belongs to $T$.
+Not one independent estimate exceeds the adopted value. For the Chiu-fitted
+volumes the shortfall is systematic, not scattered — a disagreement about the
+volume, not noise around it.
 
-Still missing: an isomer-resolved **half-life**. Zhang's own isomer
-half-lives assume $CL_{total} = CL_{renal}$, so using them reintroduces the
-circularity. **Measuring $K$ and $t_{1/2}$ for linear versus branched PFOS
-in the same people remains the cleanest experiment available, and nobody has
-done it.**
+**It points one way.** Too high a volume makes the derived clearance too high,
+so $T_i$ too high, so $\hat T$ too high and the inferred reabsorption too
+small. **The 89% reabsorption we report is a floor if these estimates hold.**
 
-*`isomer_binding_closure.py`*
+**On Andersson's volumes specifically:** we do not adopt them and no reason is
+recorded. The only criticism in our files is that Andersson *mis-cites*
+Thompson (writing 230 for PFOA and 170 for PFOS, which is the wrong way
+round). That is a flaw in their literature comparison, not in their own
+derived values, which come from two measured excretion legs and a measured
+decay rate. This looks like an oversight rather than a decision.
+
+Caveats: Abraham's undetectable faecal is a null result at a detection limit,
+not a measurement of zero; clearance and half-life come from different
+cohorts; intake/$C_{ss}$ assumes steady state. And **neither route fixes PFPeS
+or PFHpS** — neither has a measured clearance of any kind, so those two stay
+assumed.
+
+*`vd_from_measured_clearance.py`*
 
 ## 5. The sex difference is not the kidney
 
@@ -248,11 +266,21 @@ Actionable without new experiments, in priority order:
    PFOA, the split enters through one scalar, and the fit is better without
    it. Take it out of the model after this meeting and report it as a
    sensitivity on the interpretation of $\hat T$ instead.
-2. Fill the CL column for all twelve compounds and extend the three-way
+2. **Re-derive the volumes from measured clearance (section 4).** This is
+   now the highest-value item: it replaces a class default with two
+   measurements for four compounds, and it moves $\hat T$ and the
+   reabsorption estimate. Decide whether to adopt, and whether to adopt
+   Andersson's volumes while we are there.
+3. Fill the CL column for all twelve compounds and extend the three-way
    audit from the four it covers. CL follows from $\ln 2\,V_d/t_{1/2}$
    wherever two terms exist, and where a source's three do not close, that
    identifies which one it assumed.
-3. Close the infant Vd gap. Every Vd is a healthy adult; PHGs protect
+4. **Ask Campbell or Clewell for the Convertino volume.** The only dosed
+   human PFAS study (49 patients, oral APFO 50–1200 mg weekly, serial plasma
+   PFOA) fits $V$ in a two-compartment model and never reports it, deferring
+   to "Campbell et al., in preparation" — which never appeared. A dosed study
+   is the only design that gives $V_d$ without assuming it. One email.
+5. Close the infant Vd gap. Every Vd is a healthy adult; PHGs protect
    infants; Vd tracks body water, ~75% of mass at birth against ~60% in
    adults.
 
