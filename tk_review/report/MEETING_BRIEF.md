@@ -434,23 +434,45 @@ It is not a quality score. Abraham's single subject is a more direct measurement
 The other term in $t_{1/2} = \ln 2\,V_d/CL$, laid out the same way, in years. Studies covering at least two of the model compounds, plus every study supplying an adopted target. **Bold** marks the adopted value. Intervention arms are excluded throughout, because a treated half-life is not a natural one.
 
 
-| study | PFBA | PFBS | PFPeS | PFHxS | PFHpA | PFOA | PFOS | PFNA | PFHpS |
-|---|---|---|---|---|---|---|---|---|---|
-| Xu 2020 Arvidsjaur airport | — | **0.12** | **0.63** | 2.84/2.86 | **0.17** | 1.48/1.77 | 0.73/0.83/0.92/1.04/1.09/1.27/1.69/2.91 | — | 1.35/1.46 |
-| Abraham 2024 controlled oral dose | 0.0114 | 0.139 | — | 4.47 | 0.416 | 5.51 | 3.32 | 3.57 | — |
-| Nilsson 2022a Australian firefighters | — | — | — | 6/7.8 | — | 2/5 | 6.5 | — | 7.4 |
-| Zhang 2013 | — | — | — | 7.1/25 | 0.82/1 | 2.1/2.6 | 5.8/18 | — | — |
-| Batzella 2024 Veneto | — | — | — | **5.39** | — | 1.64/1.78/1.92/2.04/2.36/2.54/2.71/2.83/2.85 | 7.45 | — | — |
-| Lyu 2026 Tokyo Tama | — | — | — | 5.4/5.6/5.7/6.1 | — | 5.1/6.7/8/8.7 | 2.7/3.8/3.9/4 | — | — |
-| Olsen 2007 retired 3M workers | — | — | — | 8.5 | — | 3.8 | 5.4 | — | — |
-| Rosato 2024 meta-analysis | — | — | — | 5.31 | — | 2.73 | 4.7 | — | — |
-| Li 2018 Ronneby | — | — | — | — | — | **2.7** | — | — | — |
-| Chang 2008 PFBA workers | **0.0082** | — | — | — | — | — | — | — | — |
-| Yu 2021 New Jersey PFNA | — | — | — | — | — | — | — | **3.52** | — |
+| study | where | people | PFBA | PFBS | PFPeS | PFHxS | PFHpA | PFOA | PFOS | PFNA | PFHpS |
+|---|---|:-:|---|---|---|---|---|---|---|---|---|
+| Xu 2020 Arvidsjaur airport | Sweden | 17 | — | **0.12** | **0.63** | 2.84/2.86 | **0.17** | 1.48/1.77 | 0.73/0.83/0.92/1.04/1.09/1.27/1.69/2.91 | — | 1.35/1.46 |
+| Abraham 2024 controlled oral dose | Germany | 1 | 0.0114 | 0.139 | — | 4.47 | 0.416 | 5.51 | 3.32 | 3.57 | — |
+| Zhang 2013 | China | 86 | — | — | — | 7.1/25 | 0.82/1 | 2.1/2.6 | 5.8/18 | — | — |
+| Nilsson 2022a Australian firefighters | Australia | 130 | — | — | — | 6/7.8 | — | 2/5 | 6.5 | — | 7.4 |
+| Batzella 2024 Veneto | Italy | 213-5860 | — | — | — | **5.39** | — | 1.64/1.78/1.92/2.04/2.36/2.54/2.71/2.83/2.85 | 7.45 | — | — |
+| Lyu 2026 Tokyo Tama | Japan | 5-17 | — | — | — | 5.4/5.6/5.7/6.1 | — | 5.1/6.7/8/8.7 | 2.7/3.8/3.9/4 | — | — |
+| Rosato 2024 meta-analysis | Europe 53.8%, USA 30.8%, Australia 15.4% | 13 studies | — | — | — | 5.31 | — | 2.73 | 4.7 | — | — |
+| Olsen 2007 retired 3M workers | USA | 26 | — | — | — | 8.5 | — | 3.8 | 5.4 | — | — |
+| Li 2018 Ronneby | Sweden | 106 | — | — | — | — | — | **2.7** | — | — | — |
+| Chang 2008 PFBA workers | USA | 9 | **0.0082** | — | — | — | — | — | — | — | — |
+| Yu 2021 New Jersey PFNA | USA (New Jersey) | 68 | — | — | — | — | — | — | — | **3.52** | — |
 
 Years. Several values in one cell are several estimates in one study, usually by sex or sub-cohort.
 
 **PFOS, PFHpS have no bold cell**: the study the adopted target comes from is not in `human_halflife_extended.csv` for those compounds, so the target cannot be traced to a row here. Worth closing, since these are adopted targets.
+
+### The populations
+
+
+Who each of those studies followed, and how they were exposed. A half-life is a property of a cohort as much as of a compound, and these cohorts are not alike.
+
+
+| study | country | people | setting | who | exposure |
+|---|---|:-:|---|---|---|
+| Xu 2020 Arvidsjaur airport | Sweden | 17 | occupational drinking water | employees of Arvidsjaur regional airport; both (35% female); median 50 y (range 24-62) | airport drinking water contaminated by firefighting foam at the fire drill area; clean bottled water supplied from 31 Au |
+| Abraham 2024 controlled oral dose | Germany | 1 | controlled oral administration | single healthy male volunteer (self-experiment by the study's own physician); male; 67 y, 82 kg | single oral dose of a mixture of 15 predominantly 13C-labelled PFAS, taken with the volunteer's background PFAS sum belo |
+| Zhang 2013 | China | 86 | general population background exposure | general population, paired serum and urine; both, analysed as 'young females' vs 'all males and older females'; two strata: menstruating young females | background dietary and environmental exposure only - no cessation and no contaminated source |
+| Nilsson 2022a Australian firefighters | Australia | 130 | occupational | current and former employees of an Australian firefighting services corporation; both (3% female); not reported | AFFF used from the 1980s until 2010, then replaced with fluorine-free foam; firefighters continued to work at PFAS-conta |
+| Batzella 2024 Veneto | Italy | 213-5860 | community water | Veneto 'Red Area' residents in the regional health surveillance plan; both (49% male); 14-52 y (median 28) | groundwater contaminated by the Miteni plant (active from the late 1960s); GAC filtration from Aug 2013 |
+| Lyu 2026 Tokyo Tama | Japan | 5-17 | community water | long-term residents of the Tama region, western Tokyo; female (all); 53-83 y (mean 70.2, SD 9.5); all amenorrhoeic | groundwater contaminated via a sewage plant handling wastewater from Yokota Air Force Base; contaminated wells withdrawn |
+| Rosato 2024 meta-analysis | Europe 53.8%, USA 30.8%, Australia 15.4% | 13 studies | review | systematic review and random-effects meta-analysis; mixed; workers predominantly male; mixed; no study analysed children or adolescents separately | drinking water in all five general-population studies; occupational in all eight worker studies |
+| Olsen 2007 retired 3M workers | USA | 26 | occupational | retired fluorochemical production workers, 3M Minnesota; both (7.7% female); mean 61 y (range 55-75) | fluorochemical manufacture; exposure ceased at retirement |
+| Li 2018 Ronneby | Sweden | 106 | community water | Ronneby residents supplied by the Brantafors waterworks; both (53% female); 4-84 y (means given per stratum: 7.9 children, 38.1 women, 55.3 men) | firefighting foam used at the adjacent military airfield F17; clean water supplied from Dec 2013 |
+| Chang 2008 PFBA workers | USA | 9 | occupational | fluorochemical workers removed from the workplace for more than 7 days; both; adult workers | PFBA occupational exposure; workers removed from the workplace for >7 days |
+| Yu 2021 New Jersey PFNA | USA (New Jersey) | 68 | community water | residents of New Jersey communities whose public water systems or private wells had elevated PFNA; both (Rosato: 69.2% female); 20-74 y (Rosato: mean  | PFNA in public water systems and private wells; drinking-water interventions carried out 2014-2016 |
+
+The people column is the range of *n* across that study's rows, which differ because a study often reports a total and then splits it by sex or sub-cohort.
 
 ### Per compound
 

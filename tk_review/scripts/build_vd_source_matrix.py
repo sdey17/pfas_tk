@@ -149,7 +149,7 @@ def main():
     _INTERVENTION = ("cholestyramine", "colesevelam", "probenecid",
                      "treatment programme", "treatment program",
                      "donation", "intervention")
-    _alt, _dropped = {}, {}
+    _alt, _dropped, _meta = {}, {}, {}
     for _r in _csv.DictReader(open(HERE.parent / "db"
                                    / "human_halflife_extended.csv")):
         try:
@@ -161,6 +161,7 @@ def main():
             _dropped.setdefault(_r["chemical"], set()).add((_v, _st))
             continue
         _alt.setdefault(_r["chemical"], set()).add((_v, _st))
+        _meta.setdefault(_st, []).append(_r)
 
     # Abraham is the only source of a volume for any compound outside
     # the model set; load his table for the other-PFAS section.
@@ -332,8 +333,35 @@ def main():
     studies = sorted((st for st in bystudy if _keep(st)),
                      key=lambda st: -len([c for c in bystudy[st]
                                           if c in ORDER]))
-    w("\n| study | " + " | ".join(ORDER) + " |")
-    w("|---|" + "---|" * len(ORDER))
+    def _nrange(st):
+        # The n field is free text: "17 (of 26 employees sampled at
+        # baseline)", "86 blood-urine pairs", "9 (2 female)". Take the
+        # leading integer, which is the analysed cohort in every row
+        # checked; anything in brackets is the larger pool it came from.
+        import re as _re
+        ns, unit = [], "people"
+        for r in _meta.get(st, []):
+            txt = str(r.get("n") or "")
+            # A meta-analysis counts studies, not people; saying "13"
+            # in a people column would understate it by ~70-fold.
+            if "studies" in txt.lower():
+                unit = "studies"
+            m = _re.match(r"\s*(\d+)", txt)
+            if m:
+                ns.append(int(m.group(1)))
+        if not ns:
+            return "?"
+        core = (str(min(ns)) if min(ns) == max(ns)
+                else "%d-%d" % (min(ns), max(ns)))
+        return core + (" studies" if unit == "studies" else "")
+
+    def _where(st):
+        for r in _meta.get(st, []):
+            if r.get("country"):
+                return r["country"]
+        return "?"
+    w("\n| study | where | people | " + " | ".join(ORDER) + " |")
+    w("|---|---|:-:|" + "---|" * len(ORDER))
     for st in studies:
         cells = []
         for c in ORDER:
@@ -345,7 +373,8 @@ def main():
             if _norm(st) in adopted_by.get(c, set()):
                 txt = "**%s**" % txt
             cells.append(txt)
-        w("| %s | %s |" % (st, " | ".join(cells)))
+        w("| %s | %s | %s | %s |"
+          % (st, _where(st), _nrange(st), " | ".join(cells)))
     w("\nYears. Several values in one cell are several estimates in "
       "one study, usually by sex or sub-cohort.")
     _missing = [c for c in ORDER
@@ -358,6 +387,37 @@ def main():
           % (", ".join(_missing), "have" if len(_missing) > 1 else "has",
              "those compounds" if len(_missing) > 1 else "it",
              "Worth closing, since these are adopted targets."))
+
+    # ---- the populations behind those half-lives -------------------
+    w("\n### The populations\n")
+    w("\nWho each of those studies followed, and how they were "
+      "exposed. A half-life is a property of a cohort as much as of a "
+      "compound, and these cohorts are not alike.\n")
+    w("\n| study | country | people | setting | who | exposure |")
+    w("|---|---|:-:|---|---|---|")
+    for st in studies:
+        rows_ = _meta.get(st, [])
+        if not rows_:
+            continue
+        def _first(key):
+            for r in rows_:
+                if r.get(key):
+                    return r[key]
+            return "-"
+        who = _first("population")
+        sex = _first("sex")
+        age = _first("age_group")
+        detail = who if who != "-" else "-"
+        if sex != "-":
+            detail += "; %s" % sex
+        if age != "-":
+            detail += "; %s" % age
+        w("| %s | %s | %s | %s | %s | %s |"
+          % (st, _where(st), _nrange(st), _first("setting"),
+             detail[:150], _first("exposure_source")[:120]))
+    w("\nThe people column is the range of *n* across that study's "
+      "rows, which differ because a study often reports a total and "
+      "then splits it by sex or sub-cohort.")
 
     # ---- per-compound summary -------------------------------------------
     w("\n## Per compound\n")
