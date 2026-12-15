@@ -195,7 +195,43 @@ cohorts; intake/$C_{ss}$ assumes steady state. And **neither route fixes PFPeS
 or PFHpS** — neither has a measured clearance of any kind, so those two stay
 assumed.
 
-*`vd_from_measured_clearance.py`*
+### All seven volume sets, scored the same way
+
+**First, what the fit can see.** The M1 fold error is proportional to
+$V_{d,i}/\mathrm{gmean}(V_d)$ — so a volume set that is uniformly wrong is
+*invisible*. Halving every volume halves $\hat T$ (0.1095 → 0.0547) and leaves
+the median and worst case bit-identical. **Only the shape across compounds
+moves a score; the scale moves only $\hat T$ and the reabsorption reading.**
+
+| volume set | covers | gmean | $\hat T$ | reabs. | median | worst | K95 | held-out |
+|---|---|---|---|---|---|---|---|---|
+| **adopted** | 8/8 | 244 | 0.1095 | 89% | 1.46× | 5.15× | 5.43 | 5.19× |
+| Abraham 2024 (n=1) | 7/8 | 140 | 0.0630 | 94% | 1.67× | 7.00× | 8.66 | 9.02× |
+| Andersson 2025 | 2/8 | 168 | 0.0753 | 92% | 2.26× | 7.90× | 13.50 | 7.55× |
+| renal CL × $t_{1/2}$ | 4/8 | 137 | 0.0613 | 94% | 2.06× | 3.11× | 4.93 | 9.28× |
+| intake / $C_{ss}$ | 3/8 | 182 | 0.0818 | 92% | 1.75× | 7.18× | 9.09 | 6.95× |
+| flat 170 mL/kg | 8/8 | 170 | 0.0763 | 92% | **1.28×** | 7.78× | 8.31 | 5.51× |
+| composite, best per compound | 7/8 | 92 | 0.0411 | 96% | 1.38× | 3.64× | 5.52 | 13.83× |
+
+**Three things to take from it.**
+
+1. **Giving every compound the same 170 mL/kg beats the adopted set in the
+   median** (1.28× vs 1.46×), though it is worse in the tail. Not a proposal
+   to flatten — evidence that the *shape* of the adopted volumes carries
+   little compound-specific information.
+2. **A partial set is penalised by its own gaps, and the penalty is an
+   artefact.** Gaps are filled from the adopted set, so once the rest shrinks
+   the untouched compounds become outliers against their own geometric mean.
+   That is why the renal set's worst case is PFOA — a compound it doesn't
+   cover — and why every alternative scores badly on the held-out PFHpS,
+   which keeps Thompson's 230 while everything around it falls. **Read the
+   median; the worst and held-out columns of the partial sets are
+   uninformative.**
+3. **Every measured set pushes reabsorption up**, 89% → 92–96%, purely
+   because they are smaller. That is the one thing scale changes, and no
+   score in the table tests it.
+
+*`vd_from_measured_clearance.py`, `vd_set_comparison.py`*
 
 ## 5. The sex difference is not the kidney
 
