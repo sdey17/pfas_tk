@@ -9,7 +9,7 @@ fuller working, with caveats and sources, is in `MEETING_HANDOUT.md`.
 
 | # | say this | section |
 |---|---|---|
-| 1 | **Almost no human Vd is a measurement.** 5 of our 9 are a class default or a monkey — including PFHpS, the compound we validate on. One tier-A measurement exists in the whole literature and it is one 67-year-old man. | 1, appendix |
+| 1 | **Almost no human Vd is a measurement.** 5 of our 9 are a class default or a monkey — including PFHpS, the compound we validate on. Only one directly measured human volume exists in the whole literature, and it is one 67-year-old man. | 1, appendix |
 | 2 | **Total-body clearance is never measured either.** It is $\ln 2\,V_d/t_{1/2}$ in every table, ours and everyone's. For most compounds only *one* of the three terms is measured — the half-life. | 1 |
 | 3 | **Two unused routes give a measured Vd.** Renal CL × $t_{1/2}$ for the short chains, and intake ÷ $C_{ss}$, which needs neither a volume nor a half-life. Every independent estimate lands below what we adopt. | 4 |
 | 4 | **But the fit cannot see it.** The median is 1.20–1.57× across seven volume sources. Recommendation: keep the adopted set, report the invariance as a result, and make reabsorption a bound (≥89%, 92–98%). | 4 |
@@ -423,21 +423,21 @@ It is not a quality score. Abraham's single subject is a more direct measurement
 ### Per compound
 
 
-| compound | adopted | tier of adopted | all other estimates | spread | adopted vs others |
+| compound | adopted | basis of adopted | all other estimates | spread | adopted vs others |
 |---|---|---|---|---|---|
-| PFBA | **170** | D | 76, 485 | 6.4-fold | 0.89 x the gmean of the others |
-| PFBS | **250** | F | 74 | n/a, one comparator | highest of all |
-| PFPeS | **230** | D | none | — | — |
-| PFHxS | **290** | C | 51, 107, 125, 142, 179, 287 | 5.6-fold | highest of all |
-| PFHpA | **170** | D | 35, 36, 60 | 1.7-fold | highest of all |
-| PFOA | **430** | C | 67, 74, 121, 170, 200, 221, 225 | 3.4-fold | highest of all |
-| PFOS | **320** | C | 93, 136, 152, 190, 199, 200, 230, 693 | 7.5-fold | 1.62 x the gmean of the others |
-| PFNA | **190** | C | 124, 200 | 1.6-fold | 1.21 x the gmean of the others |
-| PFHpS | **230** | D | none | — | — |
+| PFBA | **170** | class default | 76, 485 | 6.4-fold | 0.89 x the gmean of the others |
+| PFBS | **250** | animal | 74 | n/a, one comparator | highest of all |
+| PFPeS | **230** | class default | none | — | — |
+| PFHxS | **290** | fitted | 51, 107, 125, 142, 179, 287 | 5.6-fold | highest of all |
+| PFHpA | **170** | class default | 35, 36, 60 | 1.7-fold | highest of all |
+| PFOA | **430** | fitted | 67, 74, 121, 170, 200, 221, 225 | 3.4-fold | highest of all |
+| PFOS | **320** | fitted | 93, 136, 152, 190, 199, 200, 230, 693 | 7.5-fold | 1.62 x the gmean of the others |
+| PFNA | **190** | fitted | 124, 200 | 1.6-fold | 1.21 x the gmean of the others |
+| PFHpS | **230** | class default | none | — | — |
 
 ### What the table says
 
 
-1. **One tier-A number exists per compound at most, and only for 4 of the 9 compounds.** All of them are the same 67-year-old man (Abraham 2024). There is no second directly measured human volume for any PFAS.
+1. **A directly measured volume exists for only 4 of the 9 compounds.** All four are the same 67-year-old man (Abraham 2024). There is no second directly measured human volume for any PFAS.
 2. **Of the 7 compounds that have any alternative at all, the adopted value is the highest for 4** (PFBS, PFHxS, PFHpA, PFOA) **and above the geometric mean of the alternatives for 6** (PFBS, PFHxS, PFHpA, PFOA, PFOS, PFNA). Where the model had a choice it took the larger volume, which gives the larger derived clearance and so the smaller inferred reabsorption. The exception is PFBA, where the gmean is pulled above the adopted value by a monkey number (EPA IRIS 2022, 485 mL/kg for PFBA). PFPeS and PFHpS are excluded, having no alternative to be highest of.
 3. **PFPeS and PFHpS have exactly one entry each**, both the Thompson PFSA class default of 230 mL/kg, and PFHpS is the compound held out to validate the model.

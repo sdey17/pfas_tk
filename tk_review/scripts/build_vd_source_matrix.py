@@ -191,7 +191,9 @@ def main():
 
     # ---- per-compound summary -------------------------------------------
     w("\n## Per compound\n")
-    w("\n| compound | adopted | tier of adopted | all other estimates | "
+    SHORT = {"A": "measured", "B": "derived", "C": "fitted",
+             "D": "class default", "E": "inherited", "F": "animal"}
+    w("\n| compound | adopted | basis of adopted | all other estimates | "
       "spread | adopted vs others |")
     w("|---|---|---|---|---|---|")
     for c in ORDER:
@@ -208,6 +210,7 @@ def main():
         tier = TIER.get(adst if adst in TIER else
                         next((k for k in TIER if adst.startswith(
                             k.split()[0])), "?"), ("?", ""))[0]
+        tier = SHORT.get(tier, tier)
         if not others:
             w("| %s | **%.0f** | %s | none | — | — |" % (c, adv, tier))
             continue
@@ -224,8 +227,8 @@ def main():
     # ---- the three things the table says ---------------------------------
     w("\n## What the table says\n")
     n_a = sum(1 for c in ORDER if c in pub.get("Abraham 2024", {}))
-    w("\n1. **One tier-A number exists per compound at most, and only "
-      "for %d of the %d compounds.** All of them are the same 67-year-"
+    w("\n1. **A directly measured volume exists for only "
+      "%d of the %d compounds.** All four are the same 67-year-"
       "old man (Abraham 2024). There is no second directly measured "
       "human volume for any PFAS." % (n_a, len(ORDER)))
     def alts(c):
