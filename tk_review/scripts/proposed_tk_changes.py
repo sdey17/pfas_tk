@@ -79,8 +79,19 @@ def main():
                     held=max(pv / t_half(HELD), t_half(HELD) / pv),
                     folds=fo)
 
+    # Every urinary-share estimate now available, per compound.
+    EST = {"PFOA": [0.634, 0.458, 0.893, 0.331],
+           "PFOS": [0.200, 0.134, 0.056],
+           "PFNA": [0.421, 0.613, 0.976],
+           "PFHxS": [0.176, 0.490],
+           "PFHpA": [0.206, 0.355]}
+    POOLED = {c: gmean(v) for c, v in EST.items()}
+    gm_s = gmean([US.get(c, 1.0) for c in FIT])
+
     base = score(US, vd0)
     A = score({}, vd0)
+    A2 = score({c: gm_s for c in FIT}, vd0)
+    C = score(POOLED, vd0)
     B = score(US, vdB)
     AB = score({}, vdB)
 
@@ -127,15 +138,37 @@ def main():
       "| held-out PFHpS |")
     w("|---|---|---|---|---|---|---|---|")
     for lab, r in (("**0. as built**", base),
-                   ("A. route split out", A),
+                   ("A1. uniform share, s = 1", A),
+                   ("A2. uniform share, s = %.3f (current gmean)" % gm_s,
+                    A2),
+                   ("C. pooled best estimate per compound", C),
                    ("B. measured volumes", B),
-                   ("A + B together", AB)):
+                   ("A1 + B together", AB)):
         w("| %s | %.4f | %.1f%% | %.4f | %.2f | %.2fx | %.2fx (%s) | "
           "%.2fx |" % (lab, r["That"], 100 * (1 - r["That"]), r["sigma"],
                        r["K95"], r["med"], r["worst"], r["worst_c"],
                        r["held"]))
 
     w("\n### Reading it\n")
+    w("\n- **We do have new shares, and using them makes the model "
+      "worse.** Row C pools every estimate now available, including "
+      "the first ever for PFHxS (%.2f) and PFHpA (%.2f), which the "
+      "model currently assumes are 1. The median goes %.2fx to %.2fx "
+      "and the held-out compound %.2fx to %.2fx. The new data does "
+      "not rescue the term; it confirms the term does not work."
+      % (POOLED["PFHxS"], POOLED["PFHpA"], base["med"], C["med"],
+         base["held"], C["held"]))
+    w("- **\"Set the share to 1\" is a misleading label, and the "
+      "choice of constant is not free.** $s$ enters $\\hat T$ and "
+      "not the prediction, so a uniform share does NOT cancel the way "
+      "a uniform volume does. Every signed ratio scales by the "
+      "constant, but folding the errors to at least 1 is not linear, "
+      "so the score changes: s = 1 gives %.2fx and s = %.3f gives "
+      "%.2fx on the same data. Picking 1 because it scores best is "
+      "tuning, and that has to be said plainly. The defence for 1 is "
+      "that it is the only constant that asserts nothing about the "
+      "compounds with no measurement, not that it fits best."
+      % (A["med"], gm_s, A2["med"]))
     w("\n- **A improves every column.** Median %.2fx to %.2fx, worst "
       "%.2fx to %.2fx, K95 %.2f to %.2f, and the held-out compound "
       "%.2fx to %.2fx. A change that helps a compound the fit never "
