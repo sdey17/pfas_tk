@@ -101,6 +101,43 @@ def values(g):
     v["K95_n20"] = "%.1f" % (10 ** (t_crit(19) * sigma
                                     * math.sqrt(1.0 + 1.0 / 20.0)))
 
+    # --- PFHpS: the validation result rests on an ASSUMED volume ------------
+    # PFHpS is the only held-out compound, and its V_d is not a measurement
+    # of PFHpS at all: it is the Thompson 2010 PFSA class default, the same
+    # 230 mL/kg given to PFPeS. The prediction is linear in V_d, so the
+    # validation fold error is whatever the chosen volume makes it. These
+    # keys let the paper say that with live numbers instead of typed ones.
+    _vd, _th, _fu = g["vd"], g["t_half"], g["fu_binding"]
+    _V = "PFHpS"
+    _obs = _th(_V)
+    _pred = g["LN2"] * _vd(_V) / (_fu(_V) * g["GFR_HUMAN"] * That)
+    v["pfhps_vd"] = "%.0f" % _vd(_V)
+    v["pfhps_pred_d"] = "%.0f" % _pred
+    v["pfhps_obs_d"] = "%.0f" % _obs
+    v["pfhps_fold"] = "%.2f×" % (_pred / _obs)
+    # the volume that would make the model exactly right
+    v["pfhps_vd_exact"] = "%.0f" % (_vd(_V) * _obs / _pred)
+    # the span of the validation score across volumes this paper tabulates
+    _alts = {"Andersson 2025 PFOS 10th percentile": 48,
+             "Andersson 2025 PFOS median": 93,
+             "Abraham 2024 PFHxS": 125,
+             "Thompson 2010 PFSA class default": _vd(_V),
+             "Chiu 2022 PFHxS": 290,
+             "Chiu 2022 PFOS": 320,
+             "OEHHA 2024 PFOS": 693}
+    _folds = {}
+    for _k, _vv in _alts.items():
+        _pp = g["LN2"] * _vv / (_fu(_V) * g["GFR_HUMAN"] * That)
+        _folds[_k] = max(_pp / _obs, _obs / _pp)
+    _lo = min(_folds, key=_folds.get)
+    _hi = max(_folds, key=_folds.get)
+    v["pfhps_fold_lo"] = "%.2f×" % _folds[_lo]
+    v["pfhps_fold_hi"] = "%.1f×" % _folds[_hi]
+    v["pfhps_fold_lo_src"] = _lo
+    v["pfhps_fold_hi_src"] = _hi
+    v["pfhps_vd_lo"] = "%d" % _alts[_lo]
+    v["pfhps_vd_hi"] = "%d" % _alts[_hi]
+
     # --- head-to-head gains, computed from the live scores ------------------
     # "roughly twofold" and "a fivefold improvement in the tail" were typed
     # against a nine-compound fit. Derive them instead.

@@ -297,7 +297,7 @@ genuine out-of-sample test in this work. The test fails, and we report it.
 There is no measured human $V_d$ for PFBA, PFBS or PFHpA; EPA's IRIS review of
 PFBA states the human value as "not available". <!-- GENERATED:vd_provenance -->
 
-The adopted set is 4 Bayesian hierarchical fits (Chiu 2022: PFNA 190, PFHxS 290, PFOS 320, PFOA 430); 3 class defaults (Thompson 2010: PFBA 170, PFHpA 170, PFPeS 230), and 1 primate surrogate (EPA 2021: PFBS 250), all in mL/kg. Every row carries its provenance in the released data files.
+The adopted set is 4 Bayesian hierarchical fits (Chiu 2022: PFNA 190, PFHxS 290, PFOS 320, PFOA 430); 3 class defaults (Thompson 2010: PFBA 170, PFHpA 170, PFPeS 230), and 1 primate surrogate (EPA 2021: PFBS 250), all in mL/kg. The held-out compound PFHpS takes the same Thompson PFSA class default of <!--v:pfhps_vd-->230<!--/v-->, so 5 of the 9 volumes in this analysis are a class default or a primate surrogate rather than a human measurement. Every row carries its provenance in the released data files.
 
 The set spans 2.5-fold (170 to 430 mL/kg), against a 656-fold range in half-life, so $V_d$ is not what separates these compounds. An error in a single compound's $V_d$ does not cancel, however, and that is where the exposure lies.
 
@@ -757,6 +757,31 @@ values. What does move is the regression comparison, where the
 chain-length-to-binding advantage is 3.2-fold under the previous target and
 1.8-fold under this one. The claim invariant to the most contested input in this
 analysis is therefore the mechanistic one.
+
+One input in that comparison has gone uncontested, and it should not. PFHpS's
+volume of distribution is not a measurement of PFHpS. It is the Thompson 2010
+PFSA class default of <!--v:pfhps_vd-->230<!--/v--> mL/kg, the same figure
+assigned to PFPeS, and PFHpS appears in neither Table 2 nor the provenance list
+above because it is held out of the fit; its volume therefore enters the one
+out-of-sample test of this paper without ever being stated. The prediction is
+linear in $V_d$, so the validation score is whatever that choice makes it.
+Across the volumes this analysis tabulates for the C6–C8 sulfonates the
+held-out miss runs from <!--v:pfhps_fold_lo-->1.08×<!--/v--> at
+<!--v:pfhps_vd_lo-->48<!--/v--> mL/kg
+(<!--v:pfhps_fold_lo_src-->Andersson 2025 PFOS 10th percentile<!--/v-->) to
+<!--v:pfhps_fold_hi-->15.6×<!--/v--> at <!--v:pfhps_vd_hi-->693<!--/v--> mL/kg
+(<!--v:pfhps_fold_hi_src-->OEHHA 2024 PFOS<!--/v-->), and a volume of
+<!--v:pfhps_vd_exact-->44<!--/v--> mL/kg would make the prediction exact. The
+debate above over which half-life to adopt moves the score from
+<!--v:pfhps_fold-->5.19×<!--/v--> to 3.19×; the volume, which no study has
+measured for this compound, moves it over a fourteen-fold range. We report
+<!--v:pfhps_fold-->5.19×<!--/v--> because the class default is the value
+prescribed before the score was seen, and revising it afterwards is the
+circularity this analysis rejects elsewhere. The honest statement is that the
+single out-of-sample test is not yet a test of the model alone: it is a joint
+test of the model and an assumed volume, and the assumption has the wider
+range. This is the same identifiability problem the paper documents for the
+fitted set, reaching the one compound meant to adjudicate it.
 
 ---
 
