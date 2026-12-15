@@ -297,7 +297,9 @@ genuine out-of-sample test in this work. The test fails, and we report it.
 There is no measured human $V_d$ for PFBA, PFBS or PFHpA; EPA's IRIS review of
 PFBA states the human value as "not available". <!-- GENERATED:vd_provenance -->
 
-The adopted set is 4 Bayesian hierarchical fits (Chiu 2022: PFNA 190, PFHxS 290, PFOS 320, PFOA 430); 3 class defaults (Thompson 2010: PFBA 170, PFHpA 170, PFPeS 230), and 1 primate surrogate (EPA 2021: PFBS 250), all in mL/kg. The held-out compound PFHpS takes the same Thompson PFSA class default of <!--v:pfhps_vd-->230<!--/v-->, so 5 of the 9 volumes in this analysis are a class default or a primate surrogate rather than a human measurement. Every row carries its provenance in the released data files.
+The adopted set is 4 Bayesian hierarchical fits (Chiu 2022: PFNA 190, PFHxS 290, PFOS 320, PFOA 430); 3 class defaults (Thompson 2010: PFBA 170, PFHpA 170, PFPeS 230), and 1 primate surrogate (EPA 2021: PFBS 250), all in mL/kg. Every row carries its provenance in the released data files.
+
+The held-out compound PFHpS takes the PFSA class default (Thompson 2010) of 230 mL/kg, the same value as PFPeS, so 5 of the 9 volumes in this analysis are a class default or a primate surrogate rather than a human measurement.
 
 The set spans 2.5-fold (170 to 430 mL/kg), against a 656-fold range in half-life, so $V_d$ is not what separates these compounds. An error in a single compound's $V_d$ does not cancel, however, and that is where the exposure lies.
 
@@ -1085,13 +1087,15 @@ Each figure and its caption occupy one page.
 
 <!-- GENERATED:references -->
 
-<!-- 24 references, generated from db/citations.csv -->
+<!-- 26 references, generated from db/citations.csv -->
 
-> 11 of these 24 entries are placeholders. They are marked *[citation to be completed]* and carry only first author and year, because `db/citations.csv` holds no verified metadata for them. They are deliberately not filled in by inference: an attempt to recover them by matching surnames and years across the project's data files returned confidently wrong identifiers (a 2023 DOI for a 2020 paper among them) and was discarded. Adding verified metadata to that file completes them automatically.
+> 12 of these 26 entries are placeholders. They are marked *[citation to be completed]* and carry only first author and year, because `db/citations.csv` holds no verified metadata for them. They are deliberately not filled in by inference: an attempt to recover them by matching surnames and years across the project's data files returned confidently wrong identifiers (a 2023 DOI for a 2020 paper among them) and was discarded. Adding verified metadata to that file completes them automatically.
 
 Abraham K; Mertens H; Richter L; Mielke H; Schwerdtle T; Monien BH (2024). Kinetics of 15 per- and polyfluoroalkyl substances (PFAS) after single oral application as a mixture - A pilot investigation in a male volunteer. *Environ Int* 193, 109047. doi:10.1016/j.envint.2024.109047
 
 Allendorf F; Berger U; Goss KU; Ulrich N (2019). Partition coefficients of four perfluoroalkyl acid alternatives between bovine serum albumin (BSA) and water in comparison to ten classical perfluoroalkyl acids. *Environ Sci Process Impacts* 21, 1852-1863. doi:10.1039/c9em00290a
+
+Andersson AG; Fletcher T; Xu Y; Karrman A; Pineda D; Nilsson CA; Lindh CH; Jakobsson K; Li Y (2025). The relative importance of fecal and urinary excretion of perfluorooctane sulfonic acid and perfluorooctanoic acid after high exposure - an observational study in Ronneby, Sweden. *Environ. Res.* 285, 122487. doi:10.1016/j.envres.2025.122487
 
 Argoul CM; Toutain PL; Berard S; Picard-Hagen N; Gayrard V; Lacroix MZ (2025). Structure-related differences in plasma protein binding of per- and polyfluoroalkyl substances in mice and humans. *Environmental Toxicology and Pharmacology* 120, 104879. doi:10.1016/j.etap.2025.104879
 
@@ -1122,6 +1126,8 @@ Louisse J; Dellafiora L; van den Heuvel JJMW; Rijkers D; Leenders L; Dorne JCM; 
 Lyu (2026). *[citation to be completed]*
 
 Nilsson S; Smurthwaite K; Aylward LL; Kay M; Toms LM; King L; Marrington S; Barnes C; Kirk MD; Mueller JF; Braunig J (2022). Serum concentration trends and apparent half-lives of per- and polyfluoroalkyl substances (PFAS) in Australian firefighters. *Int. J. Hyg. Environ. Health* 246, 114040. doi:10.1016/j.ijheh.2022.114040
+
+OEHHA (2024). *[citation to be completed]*
 
 Ohmori K; Kudo N; Katayama K; Kawashima Y (2003). Comparison of the toxicokinetics between perfluorocarboxylic acids with different carbon chain length. *Toxicology* 184, 135-140. doi:10.1016/s0300-483x(02)00573-5
 

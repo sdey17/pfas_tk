@@ -445,16 +445,16 @@ $\hat T$ is fitted from the same inputs it is then used with. An error **shared*
 | perturbation | median fold | 5th–95th |
 |---|---|---|
 | **none (the adopted fit)** | **1.46×** | — |
-| all inputs, independent + shared | 2.53× | 1.54–4.49× |
+| all inputs, independent + shared | 2.55× | 1.54–4.65× |
 | shared terms only (these cancel) | 1.46× | 1.44–1.47× |
 | $\log K$ alone | 2.31× | 1.51–4.13× |
-| $V_d$ alone | 1.83× | 1.42–2.40× |
+| $V_d$ alone | 1.84× | 1.41–2.48× |
 | target half-life alone | 1.48× | 1.36–1.62× |
 | route split alone | 1.48× | 1.29–1.67× |
 
 **The shared row is the control and it behaves as it must**: 1.46× against the unperturbed 1.46×, confirming numerically that a common multiplicative error in $V_d$, $\log K$ or GFR leaves the prediction untouched. Every other row is real uncertainty.
 
-**Input uncertainty is not a second-order effect here.** With every input perturbed on its own published uncertainty the median fold error rises from 1.46× to 2.53×, so what the inputs do not pin down is comparable to, and in fact slightly larger than, what the model gets wrong with perfect inputs. Any statement of this model's accuracy that quotes 1.46× without saying it assumes exact inputs is overstating the case by about 73%.
+**Input uncertainty is not a second-order effect here.** With every input perturbed on its own published uncertainty the median fold error rises from 1.46× to 2.55×, so what the inputs do not pin down is comparable to, and in fact slightly larger than, what the model gets wrong with perfect inputs. Any statement of this model's accuracy that quotes 1.46× without saying it assumes exact inputs is overstating the case by about 74%.
 
 Among the individual terms **$\log K$ alone contributes most** (2.31×). That ordering is useful for anyone deciding what to measure next: it says a better \log K buys more than a better anything else on this list, and that none of them buys very much.
 
