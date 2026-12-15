@@ -398,8 +398,12 @@ mL/kg. Twenty-four published entries plus the two routes this review derives. **
 |---|:-:|---|---|---|---|---|---|---|---|---|
 | Abraham 2024 | 1 | — | — | — | 125 | — | 121 | 152 | 124 | — |
 | Andersson 2025 | 36-40 | — | — | — | — | — | 74 | 93 | — | — |
-| renal CL x t-half | 1-64 | 76 | 74 | — | 51/142 | 36/35/60 | — | — | — | — |
-| intake / C_ss | 36, or survey | — | — | — | 107 | — | 221 | 199/136 | — | — |
+| Abraham 2024 (renal CL x t-half) | 1 | 76 | 74 | — | — | 36 | — | — | — | — |
+| Zhang 2013 (renal CL x t-half) | 31-64 | — | — | — | 51 | 35 | — | — | — | — |
+| Gao 2015 (renal CL x t-half) | 57 | — | — | — | 142 | — | — | — | — | — |
+| Fujii 2015 (renal CL x t-half) | 10 | — | — | — | — | 60 | — | — | — | — |
+| Gao 2015 (intake / C_ss) | 36 | — | — | — | 107 | — | 221 | 136 | — | — |
+| Egeghy & Lorber 2011 (intake / C_ss) | NHANES survey | — | — | — | — | — | — | 199 | — | — |
 | Gasiorowski 2022 | 285 | — | — | — | 179 | — | 67 | 190 | — | — |
 | Chiu 2022 | 9 community sites | — | — | — | **290** | — | **430** | **320** | **190** | — |
 | OEHHA 2024 | cohort-level | — | — | — | — | — | 225 | 693 | — | — |
@@ -410,7 +414,7 @@ mL/kg. Twenty-four published entries plus the two routes this review derives. **
 | EPA IRIS 2022 | monkeys | 485 | — | — | — | — | — | — | — | — |
 | EPA 2021 | macaques | — | **250** | — | — | — | — | — | — | — |
 
-**How to read it.** Rows run from the most direct evidence to the least. The top row is the only volume measured in a dosed human. The next four are *derived*: two human measurements combined through $t_{1/2} = \ln 2\,V_d/CL$, which is a result rather than an assumption. Chiu 2022 is fitted inside a one-compartment model of community drinking-water exposure, so the volume is whatever made the curve fit. OEHHA and Thompson compute a volume using an assumed intake or an assumed elimination rate, and Thompson's is then carried to other compounds as a class default. US EPA inherits a number from another agency. The bottom three are monkey or macaque values adopted for humans.
+**How to read it.** Rows run from the most direct evidence to the least. The top row is the only volume measured in a dosed human. The next 8 are *derived*: two human measurements combined through $t_{1/2} = \ln 2\,V_d/CL$, which is a result rather than an assumption. Chiu 2022 is fitted inside a one-compartment model of community drinking-water exposure, so the volume is whatever made the curve fit. OEHHA and Thompson compute a volume using an assumed intake or an assumed elimination rate, and Thompson's is then carried to other compounds as a class default. US EPA inherits a number from another agency. The bottom three are monkey or macaque values adopted for humans.
 
 The humans column is the number of people behind the number. Gasiorowski randomised 285 firefighters, 95 to each arm. Chiu pooled nine community drinking-water sites, a mix of individual-level and summary-level serum data. Thompson calibrated against two US drinking-water communities and does not state their size in the abstract or the accessible text.
 
@@ -425,14 +429,14 @@ It is not a quality score. Abraham's single subject is a more direct measurement
 
 | compound | adopted | basis of adopted | all other estimates | spread | adopted vs others |
 |---|---|---|---|---|---|
-| PFBA | **170** | class default | 76, 485 | 6.4-fold | 0.89 x the gmean of the others |
-| PFBS | **250** | animal | 74 | n/a, one comparator | highest of all |
+| PFBA | **170** | class default | 76 Abraham renal, 485 EPA | 6.4-fold | 0.89 x the gmean of the others |
+| PFBS | **250** | animal | 74 Abraham renal | n/a, one comparator | highest of all |
 | PFPeS | **230** | class default | none | — | — |
-| PFHxS | **290** | fitted | 51, 107, 125, 142, 179, 287 | 5.6-fold | highest of all |
-| PFHpA | **170** | class default | 35, 36, 60 | 1.7-fold | highest of all |
-| PFOA | **430** | fitted | 67, 74, 121, 170, 200, 221, 225 | 3.4-fold | highest of all |
-| PFOS | **320** | fitted | 93, 136, 152, 190, 199, 200, 230, 693 | 7.5-fold | 1.62 x the gmean of the others |
-| PFNA | **190** | fitted | 124, 200 | 1.6-fold | 1.21 x the gmean of the others |
+| PFHxS | **290** | fitted | 51 Zhang renal, 107 Gao intake, 125 Abraham, 142 Gao renal, 179 Gasiorowski, 287 ATSDR | 5.6-fold | highest of all |
+| PFHpA | **170** | class default | 35 Zhang renal, 36 Abraham renal, 60 Fujii renal | 1.7-fold | highest of all |
+| PFOA | **430** | fitted | 67 Gasiorowski, 74 Andersson, 121 Abraham, 170 US, 200 ATSDR, 221 Gao intake, 225 OEHHA | 3.4-fold | highest of all |
+| PFOS | **320** | fitted | 93 Andersson, 136 Gao intake, 152 Abraham, 190 Gasiorowski, 199 Egeghy intake, 200 ATSDR, 230 US, 693 OEHHA | 7.5-fold | 1.62 x the gmean of the others |
+| PFNA | **190** | fitted | 124 Abraham, 200 ATSDR | 1.6-fold | 1.21 x the gmean of the others |
 | PFHpS | **230** | class default | none | — | — |
 
 ### What the table says

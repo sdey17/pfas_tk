@@ -47,8 +47,12 @@ TIER = {
 NPEOPLE = {
     "Abraham 2024": "1",
     "Andersson 2025": "36-40",
-    "renal CL x t-half": "1-64",
-    "intake / C_ss": "36, or survey",
+    "Abraham 2024 (renal CL x t-half)": "1",
+    "Zhang 2013 (renal CL x t-half)": "31-64",
+    "Gao 2015 (renal CL x t-half)": "57",
+    "Fujii 2015 (renal CL x t-half)": "10",
+    "Gao 2015 (intake / C_ss)": "36",
+    "Egeghy & Lorber 2011 (intake / C_ss)": "NHANES survey",
     "Gasiorowski 2022": "285",
     "Chiu 2022": "9 community sites",
     "OEHHA 2024": "cohort-level",
@@ -72,17 +76,20 @@ TIER_NAME = {
 # This review's two derived routes, kept separate from the published
 # file. Several sources per compound where several exist.
 DERIVED = {
-    "renal CL x t-half": {
-        "PFBA": [(76, "Abraham urinary CL")],
-        "PFBS": [(74, "Abraham urinary CL")],
-        "PFHpA": [(36, "Abraham"), (35, "Zhang"), (60, "Fujii")],
-        "PFHxS": [(51, "Zhang"), (142, "Gao")],
-    },
-    "intake / C_ss": {
-        "PFHxS": [(107, "Gao workers")],
-        "PFOA": [(221, "Gao workers")],
-        "PFOS": [(199, "Egeghy & Lorber / NHANES"), (136, "Gao workers")],
-    },
+    # Vd = CL_renal * t_half / ln2, one row per paper supplying CL_renal.
+    "Abraham 2024 (renal CL x t-half)": {
+        "PFBA": 76.0, "PFBS": 74.0, "PFHpA": 36.0},
+    "Zhang 2013 (renal CL x t-half)": {
+        "PFHpA": 35.0, "PFHxS": 51.0},
+    "Gao 2015 (renal CL x t-half)": {
+        "PFHxS": 142.0},
+    "Fujii 2015 (renal CL x t-half)": {
+        "PFHpA": 60.0},
+    # Vd = (intake / C_ss) * t_half / ln2, one row per intake source.
+    "Gao 2015 (intake / C_ss)": {
+        "PFHxS": 107.0, "PFOA": 221.0, "PFOS": 136.0},
+    "Egeghy & Lorber 2011 (intake / C_ss)": {
+        "PFOS": 199.0},
 }
 
 
@@ -110,6 +117,15 @@ def main():
             pub.setdefault("Thompson 2010", {})[c] = (
                 v, "PFSA or PFCA class default")
 
+    def short(src):
+        head = src.split(" (")[0]
+        sur = head.split()[0].rstrip(",")
+        if "renal" in src:
+            return sur + " renal"
+        if "intake" in src:
+            return sur + " intake"
+        return sur
+
     L = []
     w = L.append
     w("# Every human volume of distribution, by source\n")
@@ -132,9 +148,8 @@ def main():
         cells = []
         for c in ORDER:
             if s in DERIVED:
-                vals = DERIVED[s].get(c)
-                cell = ("/".join("%.0f" % v for v, _ in vals)
-                        if vals else "—")
+                v = DERIVED[s].get(c)
+                cell = "%.0f" % v if v else "—"
             else:
                 e = pub.get(s, {}).get(c)
                 cell = "%.0f" % e[0] if e else "—"
@@ -148,7 +163,7 @@ def main():
 
     w("\n**How to read it.** Rows run from the most direct evidence to "
       "the least. The top row is the only volume measured in a dosed "
-      "human. The next four are *derived*: two human measurements "
+      "human. The next %d are *derived*: two human measurements "
       "combined through $t_{1/2} = \\ln 2\\,V_d/CL$, which is a "
       "result rather than an assumption. Chiu 2022 is fitted inside a "
       "one-compartment model of community drinking-water exposure, "
@@ -157,7 +172,7 @@ def main():
       "an assumed elimination rate, and Thompson's is then carried to "
       "other compounds as a class default. US EPA inherits a number "
       "from another agency. The bottom three are monkey or macaque "
-      "values adopted for humans.")
+      "values adopted for humans." % (len(DERIVED) + 2))
     w("\nThe humans column is the number of people behind the number. "
       "Gasiorowski randomised 285 firefighters, 95 to each arm. Chiu "
       "pooled nine community drinking-water sites, a mix of "
@@ -198,15 +213,18 @@ def main():
     w("|---|---|---|---|---|---|")
     for c in ORDER:
         adv, adst = adopted_src.get(c, (vd0(c), "?"))
-        others = []
+        others, labelled = [], []
         for s in sources:
+            v = None
             if s in DERIVED:
-                for v, lab in DERIVED[s].get(c, []):
-                    others.append(float(v))
+                v = DERIVED[s].get(c)
             else:
                 e = pub.get(s, {}).get(c)
                 if e and abs(e[0] - adv) > 0.5:
-                    others.append(e[0])
+                    v = e[0]
+            if v:
+                others.append(float(v))
+                labelled.append((float(v), short(s)))
         tier = TIER.get(adst if adst in TIER else
                         next((k for k in TIER if adst.startswith(
                             k.split()[0])), "?"), ("?", ""))[0]
@@ -216,7 +234,8 @@ def main():
             continue
         w("| %s | **%.0f** | %s | %s | %s | %s |"
           % (c, adv, tier,
-             ", ".join("%.0f" % v for v in sorted(others)),
+             ", ".join("%.0f %s" % (v, lab)
+                       for v, lab in sorted(labelled)),
              "%.1f-fold" % (max(others) / min(others))
              if len(others) > 1 else "n/a, one comparator",
              "highest of all" if adv >= max(others)
@@ -235,7 +254,9 @@ def main():
         out = []
         for s in sources:
             if s in DERIVED:
-                out += [float(v) for v, _ in DERIVED[s].get(c, [])]
+                v = DERIVED[s].get(c)
+                if v:
+                    out.append(float(v))
             else:
                 e = pub.get(s, {}).get(c)
                 if e and abs(e[0] - adopted_src.get(c, (0, ""))[0]) > 0.5:
