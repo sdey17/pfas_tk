@@ -4330,7 +4330,36 @@ Three differences matter, and they all run the same way:
 2. **OAT4 is human-only.** It is the apical carrier that takes PFAS back out of the pre-urine, and the rodent columns are empty — not low, absent. The reabsorption step that the fitted $T$ is supposed to describe has no rodent orthologue.
 3. **OAT2 runs in opposite directions.** Human OAT2 is annotated renal secretion (step 1 of 2) and rat OAT2 renal reabsorption (step 1 of 2), so the same gene name is a different sign of the same term. The rat also carries OATP1A1, which humans have no orthologue for at all, and which is the carrier most often invoked for the rat's testosterone-regulated PFOA handling.
 
-So the rat's 20–44× sex differences for PFOA, PFHxS and PFNA sit on a transporter set the human does not have, and the human's reabsorption sits on a carrier the rat does not have. That is the mechanistic reason the half-life ratio between species is 9–731× while the binding ratio is 1.02–1.62×: **binding is a property of albumin, which is conserved; clearance is a property of the kidney's carrier set, which is not.**
+So the rat's 20–44× sex differences for PFOA, PFHxS and PFNA sit on a transporter set the human does not have, and the human's reabsorption sits on a carrier the rat does not have.
+
+That is the mechanistic reason for the single most important number in this report's species argument:
+
+| quantity, human against rat | compounds | range |
+|---|---|---|
+| **serum half-life** | 7 | **20× to 878×** |
+| **albumin binding $K_d$**, same study and method | 7 | **0.97× to 2.08×** |
+
+| compound | human $t_{1/2}$, d | rat $t_{1/2}$, d (gmean) | ratio |
+|---|---|---|---|
+| PFHpA | 62.1 | 0.071 | **878×** |
+| PFOA | 986.2 | 1.310 | **753×** |
+| PFBS | 43.8 | 0.087 | **503×** |
+| PFHxS | 1968.7 | 6.071 | **324×** |
+| PFNA | 1285.7 | 13.151 | **98×** |
+| PFOS | 1241.8 | 30.628 | **41×** |
+| PFBA | 3.0 | 0.149 | **20×** |
+
+| compound | human $K_d$, &micro;M | rat $K_d$, &micro;M | ratio |
+|---|---|---|---|
+| PFOA | 833 | 400 | **2.08×** |
+| PFOS | 671 | 420 | **1.60×** |
+| PFBA | 2564 | 1900 | **1.35×** |
+| PFHxA | 1639 | 1330 | **1.23×** |
+| PFBS | 1639 | 1410 | **1.16×** |
+| 6:2 FTSA | 370 | 330 | **1.12×** |
+| HFPO-DA (GenX) | 1587 | 1640 | **0.97×** |
+
+**Binding is a property of albumin, which is conserved across the species to within about two-fold. Clearance is a property of the kidney's carrier set, which is not conserved at all.** Rat albumin binds these compounds slightly TIGHTER than human albumin does (a lower $K_d$ for six of the seven), which on its own would make the rat clear them more SLOWLY. The rat clears them 20 to 878 times faster. Binding cannot be carrying the species difference; nothing about it even points the right way.
 
 <!-- /GENERATED:species_molecular -->
 

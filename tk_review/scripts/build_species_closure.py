@@ -18,7 +18,9 @@ in each.
 Run from tk_review/ :  python3 -I scripts/build_species_closure.py
 """
 import csv
+import math
 import pathlib
+import statistics
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -53,6 +55,63 @@ def _expression():
         out[(r["transporter"].lower(), r["species"])] = (
             r["value"], r["net_process"])
     return out
+
+
+# Half-life and binding ratios in the closing sentence used to be typed
+# in by hand (9-731x and 1.02-1.62x) and did not reproduce from the
+# database. Both are computed now.
+_HUMAN_T_HALF_D = {"PFBA": 3.0, "PFBS": 43.8, "PFHxS": 1968.7,
+                   "PFHpA": 62.1, "PFOA": 986.2, "PFOS": 1241.8,
+                   "PFNA": 1285.7}
+_T_UNITS = {"h": 1/24.0, "hour": 1/24.0, "hours": 1/24.0, "hr": 1/24.0,
+            "d": 1.0, "day": 1.0, "days": 1.0,
+            "y": 365.25, "year": 365.25, "years": 365.25}
+
+
+def _gmean(xs):
+    return math.exp(statistics.fmean(math.log(x) for x in xs))
+
+
+def _halflife_species_ratio():
+    """Human / rat half-life, per compound, from measured rat serum data."""
+    rat = {}
+    for r in csv.DictReader(open(DB / "animal_halflife_measured.csv")):
+        if r["species"] != "rat":
+            continue
+        m = (r["matrix"] or "").lower()
+        if m and not any(k in m for k in ("serum", "plasma", "blood")):
+            continue
+        f = _T_UNITS.get((r["halflife_units"] or "").strip().lower())
+        if not f:
+            continue
+        try:
+            v = float(r["halflife"]) * f
+        except (TypeError, ValueError):
+            continue
+        rat.setdefault(r["chemical"], []).append(v)
+    out = {c: _HUMAN_T_HALF_D[c] / _gmean(v)
+           for c, v in rat.items() if c in _HUMAN_T_HALF_D}
+    return out
+
+
+def _binding_species_ratio():
+    """Human / rat albumin Kd, same study and method (Starnes et al.)."""
+    by = {}
+    for r in csv.DictReader(open(DB / "protein_binding.csv")):
+        if not r["study"].startswith("Starnes"):
+            continue
+        u = (r["kd_units"] or "").lower()
+        try:
+            v = float(r["kd"])
+        except (TypeError, ValueError):
+            continue
+        if "mm" in u:
+            v *= 1000.0
+        elif "um" not in u:
+            continue
+        by.setdefault(r["chemical"], {})[r["protein_species"]] = v
+    pairs = {c: d for c, d in by.items() if "human" in d and "rat" in d}
+    return {c: d["human"] / d["rat"] for c, d in pairs.items()}, pairs
 
 
 def main():
@@ -154,6 +213,8 @@ def main():
 
     # ---------------- 2. the molecular side ----------------------------
     E = _expression()
+    TR = _halflife_species_ratio()
+    BR, STARNES = _binding_species_ratio()
     M = ["# Why the rat differs: the transporters are not the same set\n",
          "The sex table says the rat's difference is carrier-mediated. "
          "Thakur's proteomics says which carriers, and the answer is "
@@ -193,12 +254,42 @@ def main():
           "",
           "So the rat's 20–44× sex differences for PFOA, PFHxS and PFNA "
           "sit on a transporter set the human does not have, and the "
-          "human's reabsorption sits on a carrier the rat does not have. "
-          "That is the mechanistic reason the half-life ratio between "
-          "species is 9–731× while the binding ratio is 1.02–1.62×: "
-          "**binding is a property of albumin, which is conserved; "
-          "clearance is a property of the kidney's carrier set, which is "
-          "not.**\n"]
+          "human's reabsorption sits on a carrier the rat does not "
+          "have.\n",
+          "That is the mechanistic reason for the single most important "
+          "number in this report's species argument:\n",
+          "| quantity, human against rat | compounds | range |",
+          "|---|---|---|",
+          "| **serum half-life** | %d | **%.0f× to %.0f×** |"
+          % (len(TR), min(TR.values()), max(TR.values())),
+          "| **albumin binding $K_d$**, same study and method | %d | "
+          "**%.2f× to %.2f×** |"
+          % (len(BR), min(BR.values()), max(BR.values())),
+          "",
+          "| compound | human $t_{1/2}$, d | rat $t_{1/2}$, d (gmean) | "
+          "ratio |",
+          "|---|---|---|---|"]
+    for c in sorted(TR, key=lambda x: -TR[x]):
+        M.append("| %s | %.1f | %.3f | **%.0f×** |"
+                 % (c, _HUMAN_T_HALF_D[c], _HUMAN_T_HALF_D[c] / TR[c], TR[c]))
+    M += ["",
+          "| compound | human $K_d$, &micro;M | rat $K_d$, &micro;M | "
+          "ratio |",
+          "|---|---|---|---|"]
+    for c in sorted(BR, key=lambda x: -BR[x]):
+        M.append("| %s | %.0f | %.0f | **%.2f×** |"
+                 % (c, STARNES[c]["human"], STARNES[c]["rat"], BR[c]))
+    M += ["",
+          "**Binding is a property of albumin, which is conserved across "
+          "the species to within about two-fold. Clearance is a property "
+          "of the kidney's carrier set, which is not conserved at all.** "
+          "Rat albumin binds these compounds slightly TIGHTER than human "
+          "albumin does (a lower $K_d$ for six of the seven), which on "
+          "its own would make the rat clear them more SLOWLY. The rat "
+          "clears them %.0f to %.0f times faster. Binding cannot be "
+          "carrying the species difference; nothing about it even points "
+          "the right way.\n"
+          % (min(TR.values()), max(TR.values()))]
     (BUILD / "SPECIES_MOLECULAR.md").write_text("\n".join(M) + "\n")
 
     for f in ("SPECIES_SEX.md", "SPECIES_MOLECULAR.md"):
