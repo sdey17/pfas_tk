@@ -4359,7 +4359,67 @@ That is the mechanistic reason for the single most important number in this repo
 | 6:2 FTSA | 370 | 330 | **1.12×** |
 | HFPO-DA (GenX) | 1587 | 1640 | **0.97×** |
 
-**Binding is a property of albumin, which is conserved across the species to within about two-fold. Clearance is a property of the kidney's carrier set, which is not conserved at all.** Rat albumin binds these compounds slightly TIGHTER than human albumin does (a lower $K_d$ for six of the seven), which on its own would make the rat clear them more SLOWLY. The rat clears them 20 to 878 times faster. Binding cannot be carrying the species difference; nothing about it even points the right way.
+**Binding is a property of albumin, which is conserved across the species to within about two-fold. Clearance is a property of the kidney, which is not conserved at all.** Rat albumin binds these compounds slightly TIGHTER than human albumin does (a lower $K_d$ for six of the seven), which on its own would make the rat clear them more SLOWLY. The rat clears them 20 to 878 times faster. **On isolated albumin, then, binding not only fails to explain the species difference but points the wrong way.** Native plasma tells a different story and the section on Qu 2026 below revises this: the rat's measured unbound fraction IS higher, which points the right way, and is still far too small to carry the gap.
+
+
+That conclusion no longer rests on one study. Starnes 2024 (doi:10.1093/toxsci/kfae028) report in their own words that "relative to human albumin, perfluoroalkyl carboxylic and sulfonic acids were bound with greater affinity by porcine and rat serum albumin". Han 2003 (doi:10.1021/tx034005w) found albumin to be the primary PFOA binding protein in both rat and human plasma. Kosa 1997 (doi:10.1023/a:1012138604016) reports site I binding in bovine, rabbit and rat albumin "reasonably similar to human albumin" for drugs generally, so this is albumin behaving normally rather than a PFAS peculiarity. Cheng and Ng 2021 (doi:10.1093/toxsci/kfab004) extend it past albumin: L-FABP affinities for nine PFAS were similar across human, rat, chicken and trout, which closes the obvious escape route that some OTHER conserved-looking protein differs.
+
+
+#### A prediction the carrier hypothesis makes and binding does not
+
+
+If the carriers drive the species difference, compounds that renal transporters actually carry should show LARGER human-to-rat ratios than compounds they do not. Argoul 2026 assigned substrate status for both species in one assay, so the prediction is testable against the half-life table above.
+
+| compound | $n_C$ | Argoul 2026 substrate | human/rat $t_{1/2}$ |
+|---|---|---|---|
+| PFHpA | 7 | not tested | **878×** |
+| PFOA | 8 | yes | **753×** |
+| PFBS | 4 | yes | **503×** |
+| PFHxS | 6 | yes | **324×** |
+| PFNA | 9 | yes | **98×** |
+| PFOS | 8 | NO | **41×** |
+| PFBA | 4 | not tested | **20×** |
+
+Substrates span 98× to 753×; the one compound Argoul state is a substrate of NOTHING in either species sits at 41×. No overlap, and the lowest substrate is 2.4 times the non-substrate.
+
+The controlled pair is the part worth keeping. **PFBS and PFBA are both C4.** PFBS is a named substrate and PFBA is not named as one, and their species ratios are 503× and 20× — **25-fold apart at identical chain length**, so chain length is not doing the work.
+
+**Hold this loosely.** It is 4 substrates against 1 confirmed non-substrate; PFBA and PFHpA are "not named in the abstract", which is not the same as tested and negative; and the full text has not been read. It is a lead, not a result.
+
+#### Two findings that cut against this section
+
+Both are recent, both are from groups this report already relies on, and neither is in the paragraph above.
+
+1. **Argoul 2026 themselves conclude the opposite of the simple reading.** Having run eight human and four rat transporters against ten PFAS, they write that "the comparable PFAS chain-length threshold for the uptake of PFASs by homologous human and rat renal transporters suggests that additional mechanisms may account for interspecies differences in PFAS renal clearance". Substrate SPECIFICITY is conserved. What this section claims is narrower and survives it: the apical reabsorptive carrier is a DIFFERENT PROTEIN in each species (human OAT4, rat Oatp1a1, which Argoul confirm), expression differs several-fold, and the rodent sex effect has no human counterpart. The section must make that distinction rather than imply specificity does the work.
+2. **Niu 2023 (doi:10.1289/EHP11885) modelled it and found the other lever larger.** "Model results indicated PFOA toxicokinetics were more influenced by changes in GFR than in transporter expression." That is a direct challenge to weighting expression heavily, and it is consistent with this report's own OAT4 covariate negative result.
+
+#### The measured $f_u$ comparison: binding is NOT fully conserved, and it still cannot carry the difference
+
+Qu et al. 2026, *Environ Sci Technol*, doi:10.1021/acs.est.6c05521, is the first direct measurement of free-form PFAS in authentic plasma of both species: ultrafiltration (10 kDa, 37 C, 10 min) of paired plasma from 83 adults in Quzhou, China, beside plasma from SD rats dosed at 5, 25 or 50 ug/kg-day for 28 days. It revises the paragraph above and must be read before it.
+
+**It contradicts the strict claim.** In their words: "Absolute %Free values were substantially higher in rat plasma than in human plasma, indicating clear quantitative differences between the two species." Mean %Free across individual PFAS was 3.4-68, 2.8-64 and 2.7-65 percent in the three rat dose groups, against under 1 percent for most PFAS in human plasma. The unbound fraction is therefore NOT conserved: the rat's is higher, and a higher $f_u$ means a larger filtered load, which is the right direction to help explain the rat's faster clearance.
+
+| | human plasma %Free | this report's binding $f_u$ |
+|---|---|---|
+| PFBA | 26 +/- 7.3% | 7.31% |
+| PFBS | 2.1 +/- 1.1% | 1.41% |
+| PFHpA | 0.68% | 0.207% |
+| PFHxS | 0.47 +/- 0.39% | 0.044% |
+| n-PFOA | 0.53% | 0.086% |
+| n-PFOS | 0.49 +/- 0.20% | 0.063% |
+| PFNA | 0.49% | 0.084% |
+
+Rat %Free is reported as a span across compounds and dose groups rather than per compound in the main text, so only PFBA can be paired directly.
+
+**The authors then do that arithmetic themselves, and it lands where this section does.** On PFBA, the one compound quantified both ways: "In rats, PFBA showed a %Free of 64-68%, approximately 2.5-fold higher than that in human plasma, whereas its reported half-life was <10 h, more than 7-fold shorter than the human half-life of 3.1 d. Thus, the rat and human data show qualitative cross-species concordance between higher %Free and more rapid elimination, but **differences in %Free alone cannot account quantitatively for the pronounced species differences in PFAS half-lives.**"
+
+This is better evidence for the section than the isolated-albumin comparison above, and it is more honest: a 2.5-fold binding difference against the 20-fold half-life difference this report computes for PFBA leaves about 8-fold unexplained. **Binding contributes, is not conserved, and still is not the mechanism.**
+
+**A tension to resolve, not to hide.** This points the opposite way to Starnes, who found rat albumin binds these compounds TIGHTER than human albumin (lower $K_d$ in six of seven), which alone would give the rat a LOWER unbound fraction. Isolated albumin and native plasma disagree about the sign. Candidates, none tested here: rat plasma albumin runs lower than human (about 30-35 against 40-45 g/L), which raises $f_u$ at any affinity; the rats were dosed to plasma concentrations up to 267 ng/mL while the humans sat at background, and the paper's Figure 4 shows %Free moving with dose; and the two matrices differ in everything except albumin.
+
+**Four reasons not to lift these numbers into a model, all raised by the authors.** (1) "The human biomonitoring and rat experiments were conducted under distinct biological and exposure conditions, which limits direct quantitative comparison between the two data sets. Accordingly, cross-species interpretation was restricted to relative structure-dependent patterns rather than absolute %Free values." (2) %Free is "operationally defined by the specified filtration conditions rather than representing an instantaneous equilibrium free fraction". (3) Protein was not fully removed: albumin in the ultrafiltrate was 0.025-0.030 percent of plasma, and residual binding components "may influence the lower end of the %Free range, particularly for PFASs with strong binding affinities" -- exactly the long-chain compounds this report fits. (4) They note PBPK free fractions for PFOA, PFOS and PFHxS in rats "are lower than many of the values measured in the present study" and the two "are not directly interchangeable".
+
+**The check that bears on this report directly.** Qu compared their measurements against predictions from the same HSA partition coefficients this report uses (Fischer et al.). The prediction matched for PFHxA (0.970 against 1.00 percent) and was **10-fold low for n-PFOA (0.051 against 0.53 percent)**. This report's binding-derived PFOA $f_u$ is 0.086 percent, in the same place as Fischer's 0.051. So either native plasma binds PFOA an order of magnitude more weakly than isolated albumin does, or ultrafiltration overstates the free fraction of a tightly bound compound. A uniform offset in $f_u$ is absorbed by the single fitted $\hat T$ and does not move the fit -- but it bears on whether $\hat T$ can be read as tubular reabsorption, and belongs wherever that reading is made.
 
 <!-- /GENERATED:species_molecular -->
 
