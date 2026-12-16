@@ -106,6 +106,18 @@ $P scripts/subst_values.py          # resolve <!--v:key--> spans in prose
 $P scripts/check_report_counts.py   # fails the build on a stale count in prose
 $P scripts/build_si_tables.py
 
+# Standalone analyses. They feed no GENERATED block, but they run inside
+# the gates so a traceback fails the build rather than leaving a stale
+# build/*.md behind.
+$P scripts/route_split_independent.py
+$P scripts/vd_from_measured_clearance.py
+$P scripts/vd_set_comparison.py
+$P scripts/vd_albumin_space.py
+$P scripts/build_vd_source_matrix.py
+$P scripts/check_vd_derivations.py
+$P scripts/proposed_tk_changes.py
+$P scripts/isomer_binding_closure.py
+
 pdf report/ALBUMIN_TK_TWO_MODELS.md report/ALBUMIN_TK_TWO_MODELS.pdf --toc
 pdf report/PAPER_ALBUMIN_DRAFT.md   report/PAPER_ALBUMIN_DRAFT.pdf
 pdf report/PAPER_ALBUMIN_SI.md      report/PAPER_ALBUMIN_SI.pdf
