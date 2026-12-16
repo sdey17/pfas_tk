@@ -117,6 +117,7 @@ $P scripts/build_vd_source_matrix.py
 $P scripts/check_vd_derivations.py
 $P scripts/proposed_tk_changes.py
 $P scripts/isomer_binding_closure.py
+$P scripts/transporter_species_synthesis.py
 
 pdf report/ALBUMIN_TK_TWO_MODELS.md report/ALBUMIN_TK_TWO_MODELS.pdf --toc
 pdf report/PAPER_ALBUMIN_DRAFT.md   report/PAPER_ALBUMIN_DRAFT.pdf
