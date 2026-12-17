@@ -109,6 +109,14 @@ SUSPECT = {
         "identical to PFDA C57BL/6 (0.00127) and 2.4x the CD-1 value, "
         "breaking the otherwise tight CD-1/C57BL6 agreement. Probable "
         "duplicated cell.",
+    ("PFOS", "cd1_plasma"):
+        "identical to PFHxS CD-1 (0.0128). This is the ONLY compound of 14 "
+        "where CD-1 and C57BL/6 plasma differ by more than 1.07x -- here "
+        "5.00x -- against Ryu's own TOST finding the two strains 2-fold "
+        "equivalent at MAFD 1.09. It would also make mouse PFOS 17x human, "
+        "where C57BL/6 (0.00256) gives 3.4x, in line with PFBA (3.3x) and "
+        "PFNA (2.3x). Probable duplicated cell; the C57BL/6 value is the "
+        "defensible one. scripts/mouse_model.py runs the fit both ways.",
 }
 
 rows = []
