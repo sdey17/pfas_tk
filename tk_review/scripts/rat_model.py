@@ -37,14 +37,23 @@ THE HEADLINE, which is not the one this file was written expecting:
   albumin chain works in the rat kidney wherever the rat kidney is doing
   what the human kidney does.
 
-  And the sex difference turns out to live entirely in the secretion arm.
-  For the three compounds reabsorbed in both sexes, T_male/T_female is
-  1.05 (PFDA) and 1.23 (PFOS). Rat reabsorption is sex-independent.
-  What differs between male and female rats is how much they SECRETE.
+  The sex difference then looks like a secretion phenomenon: for the
+  compounds reabsorbed in both sexes, T_male/T_female is 1.05 (PFDA) and
+  1.23 (PFOS), suggesting rat reabsorption is sex-independent and what
+  differs is how much the sexes SECRETE.
 
-That last point is what kills alpha-2u-globulin a second time, from a
-different direction: A2U would be a reabsorption mechanism, and
-reabsorption is the half with no sex difference in it.
+  HALF-RETRACTED, see section 6. A later search for measured route splits
+  (scripts/rodent_route_sensitivity.py) found PFDA is faecally eliminated
+  in the rat, with a strongly sex-dependent faecal leg -- 51% of dose in
+  males against 24% in females. Correcting s moves PFDA's ratio from 1.05
+  to ~0.54, so its apparent sex-identity here was an artefact of the s = 1
+  assumption this file flags in section 7. The claim now rests on PFOS
+  alone, which has no measured split, and is downgraded to a possibility.
+
+  Alpha-2u-globulin is still excluded, but by argument 1 of section 9
+  (A2U is reabsorbed at 60% against PFOA's 98%, so it can only speed male
+  clearance up) rather than by the sex-difference argument, which the
+  retraction weakens.
 
 SOURCES, one per quantity, no stitching:
   f_u      Ryu 2024, rat plasma, presaturation equilibrium dialysis
@@ -337,10 +346,22 @@ for c in BOTH:
     A(f"| {c} | {per['Male'][c]['T']:.4f} | {per['Female'][c]['T']:.4f} | "
       f"{per['Male'][c]['T']/per['Female'][c]['T']:.2f} |")
 A("")
-A("PFDA and PFOS are sex-identical to within a few percent. **Where the rat")
-A("kidney reabsorbs, it reabsorbs the same in both sexes.** The entire")
-A("male/female difference in PFAS half-life sits in whether, and how hard,")
-A("the compound is secreted.")
+A("PFDA and PFOS look sex-identical to within a few percent, which suggests")
+A("that where the rat kidney reabsorbs, it reabsorbs the same in both sexes,")
+A("and that the male/female difference sits entirely in secretion.")
+A("")
+A("**That reading is now half retracted.** A later search for measured route")
+A("splits (`build/RODENT_ROUTE_SPLIT.md`) found that PFDA is *faecally*")
+A("eliminated in the rat -- 51% of dose in faeces in males against 24% in")
+A("females over 28 days, urine below 5% in both (Vanden Heuvel 1991) -- and")
+A("that the faecal leg is strongly sex-dependent. Correcting s moves PFDA's")
+A("ratio from 1.05 to about 0.54. Its apparent sex-identity here was an")
+A("artefact of folding a sex-dependent biliary route into a term labelled")
+A("renal, exactly the failure section 7 warns about.")
+A("")
+A("So the sex-independence claim rests on **PFOS alone**, and rat PFOS has no")
+A("measured route split at all. One compound is not enough to carry it. Treat")
+A("it as a possibility consistent with the data, not a finding.")
 A("")
 A("Independent corroboration, from measurements that never saw a half-life:")
 A("")
@@ -386,11 +407,20 @@ A("Two reasons s = 1 is still the right starting point:")
 A("")
 A("1. A *uniform* error in s cancels exactly, as GFR does. Only")
 A("   compound-to-compound variation costs anything.")
-A("2. No measured rat route split covering these eight compounds exists in")
-A("   this database. Inventing one per compound would add a free parameter")
-A("   per compound to a model that currently has one in total.")
+A("2. Inventing a split per compound would add a free parameter per compound")
+A("   to a model that currently has one in total.")
 A("")
-A("**This is the highest-value missing measurement for the rodent models.**")
+A("**This has since been partly answered.** A systematic sweep")
+A("(`build/RODENT_ROUTE_SPLIT.md`) found measured splits for 4 of the 8:")
+A("PFHxA (s = 1, confirmed in both species and sexes), PFOA (s >= 0.92),")
+A("PFNA (s >= 0.29 male, >= 0.91 female) and PFDA (s <= 0.09 male,")
+A("<= 0.17 female). Applying them makes this fit **worse**, not better --")
+A("male median 2.07x -> 4.38x, female 1.21x -> 2.92x -- so s = 1 was not the")
+A("explanation for the residual scatter. It was, however, the explanation for")
+A("the PFDA result in section 6.")
+A("")
+A("**Rat and mouse PFOS is now the highest-value missing measurement**, since")
+A("PFOS alone carries what is left of the sex-independence claim.")
 A("")
 
 A("## 8. GFR sensitivity")
@@ -424,10 +454,15 @@ A("1. **On its own terms** (`build/A2U_GLOBULIN.md`): rats reabsorb ~60% of")
 A("   filtered alpha-2u-globulin and ~98% of filtered PFOA, so binding to it")
 A("   can only *speed up* male clearance. Male rats are 67-360x slower. The")
 A("   sign is wrong across the full 222x uncertainty in the binding constant.")
-A("2. **From this model**: A2U-mediated retrieval would be a *reabsorption*")
-A("   mechanism, and section 6 finds reabsorption to be the half of rat renal")
-A("   handling with **no sex difference in it** (PFDA 1.05, PFOS 1.23). The")
-A("   sex difference lives in secretion, where A2U has no role.")
+A("2. **From this model, more weakly than first written**: A2U-mediated")
+A("   retrieval would be a *reabsorption* mechanism, and section 6 finds")
+A("   little sex difference in the reabsorption arm. But that now rests on")
+A("   PFOS alone, since PFDA's apparent sex-identity turned out to be a")
+A("   faecal artefact. This is supporting evidence, not a second proof.")
+A("")
+A("Argument 1 is the one that carries the conclusion, and it is untouched by")
+A("the route-split correction: it compares two measured reabsorption")
+A("efficiencies (60% for A2U, 98% for PFOA) and never uses a sex comparison.")
 A("")
 A("No A2U term is included.")
 A("")
@@ -442,8 +477,9 @@ A("  through T > 1 rather than by fitting them badly.")
 A(f"- Rat and human reabsorption arms agree within "
   f"{max(That_sub.values())/T_HAT_HUMAN:.1f}x. The species difference in")
 A("  half-life is not a difference in how hard the tubule reabsorbs.")
-A("- The rat sex difference is a secretion phenomenon. Reabsorption is")
-A("  sex-independent, which rules out alpha-2u-globulin a second time.")
+A("- The rat sex difference is largely a secretion phenomenon, but the")
+A("  evidence that reabsorption is sex-independent is weaker than this file")
+A("  first claimed: it now rests on PFOS alone. See section 6.")
 A("- The binding result transfers cleanly, which is what the second species")
 A("  was for. What does not transfer is the assumption that renal clearance")
 A("  is the whole story -- and in the rat, for the long chains, it is not.")
