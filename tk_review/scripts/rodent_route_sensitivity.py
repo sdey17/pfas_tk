@@ -159,14 +159,25 @@ for sex in SEXES:
 BOTH = [c for c in FIT if c in reabs["Male"] and c in reabs["Female"]]
 sexrows = []
 for c in BOTH:
-    s_m, lab_m, dir_m = s_point("Male", c)
-    s_f, lab_f, dir_f = s_point("Female", c)
+    s_m, lab_m, _ = s_point("Male", c)
+    s_f, lab_f, _ = s_point("Female", c)
+    have_m, have_f = ("Male", c) in smeas, ("Female", c) in smeas
+    # A SEX RATIO MUST NOT BE CORRECTED FROM A ONE-SEX MEASUREMENT.
+    # Dividing a corrected male T by an uncorrected female T manufactures
+    # a sex difference out of which sex happened to get measured. Only
+    # both-sexes rows are corrected; one-sex rows are left at s = 1 and
+    # flagged, with the counterfactual stated separately.
+    both = have_m and have_f
     sexrows.append({
         "cmpd": c,
         "base": base["Male"][c] / base["Female"][c],
-        "corr": corr["Male"][c] / corr["Female"][c],
+        "corr": (corr["Male"][c] / corr["Female"][c]) if both
+                else base["Male"][c] / base["Female"][c],
+        "naive": corr["Male"][c] / corr["Female"][c],
         "lab_m": lab_m, "lab_f": lab_f,
-        "measured": (("Male", c) in smeas) or (("Female", c) in smeas)})
+        "status": ("corrected" if both else
+                   "ONE SEX ONLY -- not corrected" if (have_m or have_f)
+                   else "no measurement")})
 
 coverage = {sex: sum(1 for c in FIT if (sex, c) in smeas) for sex in SEXES}
 
@@ -248,12 +259,26 @@ A("")
 A("`rat_model.py` section 6 concluded that **rat reabsorption is")
 A("sex-independent**, resting on the compounds reabsorbed in both sexes:")
 A("")
-A("| PFAS | T_M/T_F at s=1 | male s | female s | T_M/T_F corrected |")
-A("|---|---:|---|---|---|")
+A("| PFAS | T_M/T_F at s=1 | male s | female s | corrected | status |")
+A("|---|---:|---|---|---:|---|")
 for r in sexrows:
-    cell = (f"**{r['corr']:.2f}**" if r["measured"]
-            else f"{r['corr']:.2f} (unchanged)")
-    A(f"| {r['cmpd']} | {r['base']:.2f} | {r['lab_m']} | {r['lab_f']} | {cell} |")
+    cell = (f"**{r['corr']:.2f}**" if r["status"] == "corrected"
+            else f"{r['corr']:.2f}")
+    A(f"| {r['cmpd']} | {r['base']:.2f} | {r['lab_m']} | {r['lab_f']} | "
+      f"{cell} | {r['status']} |")
+A("")
+A("**A sex ratio cannot be corrected from a one-sex measurement.** Dividing "
+  "a corrected male T by an uncorrected female T manufactures a sex "
+  "difference out of which sex happened to get measured, so rows with only "
+  "one sex are left at s = 1 above. For PFOS that matters: the naive "
+  f"one-sided correction would read {next(r['naive'] for r in sexrows if r['cmpd'] == 'PFOS'):.2f} "
+  "rather than "
+  f"{next(r['base'] for r in sexrows if r['cmpd'] == 'PFOS'):.2f}, and the "
+  "whole of that move is an artefact. If the female rat's PFOS route split "
+  "matches the male's -- which Kudo's finding that faecal elimination is "
+  "'slow, and similar in male and female rats' makes plausible for the "
+  "carboxylates, though Vanden Heuvel's PFDA is a counterexample -- the "
+  "ratio stays where it is.")
 A("")
 A("PFDA is the problem. It is **faecally** eliminated in the rat -- 51% of")
 A("dose in faeces in males against 24% in females over 28 days, with urine")
@@ -262,10 +287,17 @@ A("and that faecal leg is strongly sex-dependent. Its apparent agreement")
 A("between the sexes under s = 1 was an artefact of folding a sex-dependent")
 A("biliary route into a term labelled renal.")
 A("")
-A("So **the sex-independence claim now rests on PFOS alone**, and rat PFOS has")
-A("no measured route split at all. That is one compound carrying a conclusion,")
-A("which is not enough. The claim should be stated as a possibility rather")
-A("than a finding until rat PFOS is measured.")
+A("So **the sex-independence claim rests on PFOS alone.** Rat PFOS now has a")
+A("measured MALE split -- s = 0.71, from Chang 2012 via the NJ DWQI 2018")
+A("extraction, 89 days after an intravenous dose, so the faecal leg is")
+A("genuinely biliary rather than unabsorbed drug. What is still missing is the")
+A("FEMALE leg, and without it the ratio cannot be corrected at all.")
+A("")
+A("That leaves the claim unresolved rather than refuted: one compound, with")
+A("half of the measurement it needs. It should be stated as a possibility, not")
+A("a finding. If the female rat's PFOS split matches the male's, the ratio")
+A("stays at 1.23 and the claim holds; if it resembles PFDA's sex-split faecal")
+A("leg, it does not.")
 A("")
 A("What survives untouched: the *rank* result (PFHxA and PFBS most")
 A("secretion-weighted in both species), and the alpha-2u-globulin exclusion,")
@@ -293,16 +325,61 @@ A("Four compounds in the rat set and six of seven in the mouse set have no")
 A("usable split. Four studies **did** measure faeces -- they carry the Feces")
 A("MeSH term -- but report only serum kinetics in their abstracts:")
 A("")
-A("| study | compound | species | PMID |")
-A("|---|---|---|---|")
-A("| Chang 2008 | PFBA | rat, mouse | 18353799 |")
-A("| Olsen 2009 | PFBS | rat | 19059455 |")
-A("| Chang 2012 | PFOS | rat, mouse | 21889587 |")
-A("| Sundstrom 2012 | PFHxS | rat, mouse | 21856411 |")
+A("| study | compound | species | PMID | status |")
+A("|---|---|---|---|---|")
+A("| Chang 2012 | PFOS | rat | 21889587 | **male arm RECOVERED** via NJ "
+  "DWQI 2018; female still missing |")
+A("| Chang 2012 | PFOS | mouse | 21889587 | qualitative only ('similar to "
+  "rats') |")
+A("| Chang 2008 | PFBA | rat, mouse | 18353799 | not reached |")
+A("| Olsen 2009 | PFBS | rat | 19059455 | not reached |")
+A("| Sundstrom 2012 | PFHxS | rat, mouse | 21856411 | not reached |")
 A("")
-A("The numbers exist, in tables this session could not reach. **Rat and mouse")
-A("PFOS (Chang 2012) is the single most valuable one**, because PFOS is now")
-A("the sole support for the sex-independence claim in section 3.")
+A("None of these four is open access; none has a PMC record. The Chang 2012")
+A("rat numbers were recovered not from the paper but from a **regulatory")
+A("document that had already extracted them** -- the NJ DWQI 2018 PFOS")
+A("support document, sitting in `db/nj_dwqi_extraction.csv` in this")
+A("repository the whole time. That is the lesson worth keeping: the agency")
+A("extractions are a route to paywalled primary data, and they were not")
+A("searched before the literature was.")
+A("")
+A("### Leads that would widen the fitted sets")
+A("")
+A("The rodent models fit 8 (rat) and 7 (mouse) compounds, limited not by")
+A("binding -- Ryu measured 14 -- but by in vivo toxicokinetics. Two studies")
+A("found in the same sweep would add compounds, and are not yet extracted:")
+A("")
+A("- **Choi et al. 2020**, *Arch Toxicol* 94:1601, PMID 32170342, "
+  "doi:10.1007/s00204-020-02705-6. **PFPeA in rats, both sexes**, oral and "
+  "intravenous, non-linear mixed-effects, with **plasma, urine, faeces and "
+  "nine tissues**. Clearance 1.75x higher in females. Ryu has rat PFPeA "
+  "$f_u$ = 0.18, so this is a fittable compound AND a route split.")
+A("- **Ross et al. 2012**, *Environ Sci Technol* 46:3196, PMID 22339592, "
+  "doi:10.1021/es204028v. **PFOSA in male Sprague-Dawley rats**, dietary, "
+  "77 d exposure plus 27 d depuration; linear PFOSA half-life 5.9 +/- 4.6 d. "
+  "Ryu has rat PFOSA $f_u$ = 0.00197. Male only.")
+A("")
+A("Together they would take the rat set from 8 to 10. Five of Ryu's 14 "
+  "(6:2 FtS, PFDoDA, PFUnDA, and the two above before extraction) have no "
+  "rodent half-life anywhere in this database, so the binding side is not "
+  "the binding constraint.")
+A("")
+A("### One discrepancy to resolve before using it")
+A("")
+A("`db/nj_dwqi_extraction.csv` also carries **directly measured rat PFOA "
+  "renal clearances** from Kudo 2002: female 15 mL/min/kg, male 0.6 "
+  "mL/min/kg, with NJ noting the female value exceeds GFR and so implies "
+  "tubular secretion. Converted, those are 21,600 and 864 mL/kg/day.")
+A("")
+A("**They cannot be reconciled with the fitted clearances as they stand.** "
+  "Rosato 2024 and Zurlinden 2025, two independent Bayesian fits that agree "
+  "with each other on all 30 rodent pairs, give female rat PFOA total "
+  "clearance as 666 and 652 mL/kg/day -- 32x BELOW Kudo's renal clearance "
+  "alone, which is impossible, since renal clearance cannot exceed total "
+  "clearance. Either the extracted units are wrong, or the measurement is "
+  "on a different basis (unbound, or a short post-dose window at high "
+  "dose). This is flagged rather than used, and the primary should be read "
+  "before anything is built on it.")
 A("")
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -316,5 +393,7 @@ for r in rows:
           f"spread={r['spread']:>7,.1f}x median={r['median']:5.2f}x worst={r['worst']:6.2f}x")
 print("\nsex ratio T_M/T_F for compounds reabsorbed in both sexes:")
 for r in sexrows:
-    print(f"  {r['cmpd']:6s} s=1: {r['base']:.2f}  ->  corrected: {r['corr']:.2f}"
-          f"{'   <-- MEASURED' if r['measured'] else ''}")
+    print(f"  {r['cmpd']:6s} s=1: {r['base']:.2f}  ->  {r['corr']:.2f}"
+          f"   [{r['status']}]"
+          + (f"   (naive one-sided would give {r['naive']:.2f})"
+             if r["status"].startswith("ONE SEX") else ""))

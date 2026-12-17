@@ -144,6 +144,69 @@ ROWS = [
          note="same study, mouse arm; 'primary route of elimination was "
               "via the urine' for both species"),
 
+    # --- Chang SC, Noker PE, Gorman GS, Gibson SJ, Hart JA, Ehresman DJ,
+    # Butenhoff JL (2012) Reprod Toxicol 33:428-440.  PMID 21889587.
+    # NOT open access; these numbers are taken from the NJ DWQI 2018 PFOS
+    # support document's extraction of it, already in
+    # db/nj_dwqi_extraction.csv.  THIS IS THE ROW BOTH RODENT MODELS
+    # WERE WAITING ON.
+    dict(study="Chang et al. (via NJ DWQI 2018)", year=2012, pmid="21889587",
+         doi="10.1016/j.reprotox.2011.07.002", species="rat",
+         strain="Sprague-Dawley", sex="M", chemical="PFOS",
+         route_admin="iv, single radiolabelled", window_h=2136,
+         urine_pct="30.2", feces_pct="12.6",
+         note="BOTH LEGS, 89 d, INTRAVENOUS -- so the faecal leg is "
+              "biliary, not unabsorbed dose. Only ~43% of dose recovered "
+              "in 89 d, consistent with the long rat half-life. This is "
+              "the measurement rat_model.py and mouse_model.py both "
+              "ended on. Secondary extraction: the primary is paywalled "
+              "and was not reached"),
+    dict(study="Chang et al. (via NJ DWQI 2018)", year=2012, pmid="21889587",
+         doi="10.1016/j.reprotox.2011.07.002", species="rat",
+         strain="Sprague-Dawley", sex="M", chemical="PFOS",
+         route_admin="oral, single", window_h=48,
+         urine_pct="2.52", feces_pct="3.24",
+         note="DO NOT USE FOR s. Oral, 48 h: the faecal leg here includes "
+              "unabsorbed dose, which is why faeces exceeds urine "
+              "(3.24 vs 2.52) and reverses the IV pattern. Kept to show "
+              "the trap, and because the contrast with the IV row is the "
+              "evidence that the IV row is the systemic one"),
+
+    # --- Benskin JP et al. 2009, with Kudo et al. 2001, as extracted in
+    # the NJ DWQI 2017 PFOA support document.
+    dict(study="Benskin et al. (via NJ DWQI 2017)", year=2009, pmid="",
+         doi="", species="rat", strain="not stated", sex="M",
+         chemical="PFNA", route_admin="oral", window_h=0,
+         urine_pct="", feces_pct="65-68",
+         note="FAECAL LEG ONLY, window not stated in the extraction. "
+              "Resolves the ambiguous Kudo PFNA male row above: Kudo saw "
+              "feces <5% at 120 h, but over the full elimination the "
+              "male rat puts 65-68% of a PFNA dose in faeces. PFNA male "
+              "is faecally dominated, so its Kudo-derived s >= 0.29 is a "
+              "weak bound that the true value sits far below"),
+
+    # --- Kudo et al. 2001 / 2000, via NJ DWQI 2017. Direction only, but
+    # it is the direction the sex-independence claim turns on.
+    dict(study="Kudo et al. (via NJ DWQI 2017)", year=2001, pmid="11311214",
+         doi="10.1016/s0009-2797(01)00155-7", species="rat",
+         strain="Wistar", sex="M and F", chemical="PFNA",
+         route_admin="ip", window_h=0, urine_pct="", feces_pct="",
+         note="DIRECTION ONLY: faecal elimination 'slow, and similar in "
+              "male and female rats'. The PFNA sex difference is in the "
+              "URINARY leg, not the faecal one. Supports treating the "
+              "faecal route as approximately sex-independent for the "
+              "carboxylates -- though Vanden Heuvel's PFDA (51% M vs "
+              "24% F) is a direct counterexample"),
+
+    # --- Gibson SJ & Johnson JD 1983, via NJ DWQI 2017.
+    dict(study="Gibson & Johnson (via NJ DWQI 2017)", year=1983, pmid="",
+         doi="", species="rat", strain="not stated", sex="F (pregnant)",
+         chemical="PFOA", route_admin="oral, single, GD 8-9", window_h=24,
+         urine_pct="98.7", feces_pct="",
+         note="URINE LEG ONLY. Pregnant rat. Independent of Kudo and "
+              "Vanden Heuvel and agrees with both: the female rat clears "
+              "PFOA almost entirely by urine"),
+
     # --- Cui L, Liao CY, Zhou QF, Xia TM, Yun ZJ, Jiang GB (2010)
     # Arch Environ Contam Toxicol 58:205-13.  PMID 19468665.
     # 28-day consecutive gavage, male SD rat, urine AND feces.
@@ -183,8 +246,11 @@ UNREACHED = [
      "PFBS", "rat", "PFBS determined in urine AND feces for rats; "
      "abstract says only 'urine appeared to be a major route'"),
     ("Chang et al.", 2012, "21889587", "10.1016/j.reprotox.2011.07.002",
-     "PFOS", "rat, mouse", "Feces MeSH term present; abstract reports "
-     "serum half-lives only"),
+     "PFOS", "mouse", "RAT ARM NOW RECOVERED from the NJ DWQI 2018 "
+     "extraction (see rows above). The MOUSE arm is still only "
+     "qualitative there -- 'distribution of excretion between urine and "
+     "feces similar to that observed in rats in the same study' -- so "
+     "mouse PFOS has a direction but no number"),
     ("Sundstrom et al.", 2012, "21856411", "10.1016/j.reprotox.2011.07.004",
      "PFHxS", "rat, mouse", "Feces MeSH term present; abstract reports "
      "serum half-lives only"),
@@ -192,12 +258,15 @@ UNREACHED = [
 
 
 def parse(v):
-    """Return (value, bound) where bound is '<', '~' or ''."""
+    """Return (value, bound) where bound is '<', '~', '-' (range) or ''."""
     v = (v or "").strip()
     if not v:
         return None, ""
     if v[0] in "<~":
         return float(v[1:]), v[0]
+    if "-" in v[1:]:                      # a reported range, e.g. "65-68"
+        lo, hi = v.split("-", 1)
+        return (float(lo) + float(hi)) / 2.0, "-"
     return float(v), ""
 
 
@@ -215,7 +284,7 @@ for r in ROWS:
             sb = "upper bound on s"
         elif fb == "<" and ub == "":
             sb = "lower bound on s"
-        elif ub == "~" or fb == "~":
+        elif "~" in (ub, fb) or "-" in (ub, fb):
             sb = "approximate"
         else:
             sb = "point estimate"
