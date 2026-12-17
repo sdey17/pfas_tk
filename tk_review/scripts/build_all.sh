@@ -124,10 +124,12 @@ $P scripts/transporter_species_synthesis.py
 # and safe inside the build. rat_model.py reads it, so order matters.
 $P scripts/add_ryu2024_table1.py
 $P scripts/a2u_globulin_check.py
+$P scripts/add_efsa_rodent_tk.py
 $P scripts/add_rodent_route_split.py
 $P scripts/rat_model.py
 $P scripts/mouse_model.py
 $P scripts/rodent_route_sensitivity.py
+$P scripts/mouse_fujii_clean.py
 
 pdf report/ALBUMIN_TK_TWO_MODELS.md report/ALBUMIN_TK_TWO_MODELS.pdf --toc
 pdf report/PAPER_ALBUMIN_DRAFT.md   report/PAPER_ALBUMIN_DRAFT.pdf
