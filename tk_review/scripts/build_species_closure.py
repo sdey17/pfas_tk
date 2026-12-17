@@ -298,11 +298,13 @@ def main():
           "would make the rat clear them more SLOWLY. The rat clears "
           "them %.0f to %.0f times faster. **On isolated albumin, then, "
           "binding not only fails to explain the species difference but "
-          "points the wrong way.** Native plasma tells a different "
-          "story and the section on Qu 2026 below revises this: the "
-          "rat's measured unbound fraction IS higher, which points the "
-          "right way, and is still far too small to carry the "
-          "gap.\n" % (min(TR.values()), max(TR.values())),
+          "points the wrong way.** Native plasma resolves this, and the "
+          "resolution took two steps: Qu 2026 appeared to show the "
+          "rat's unbound fraction is much higher, and Ryu 2024 -- "
+          "species-matched, by the method built for strongly bound "
+          "compounds -- shows it is higher by only about 20 percent. "
+          "Both subsections below, and the correction that closes "
+          "them.\n" % (min(TR.values()), max(TR.values())),
           "\nThat conclusion no longer rests on one study. Starnes 2024 "
           "(doi:10.1093/toxsci/kfae028) report in their own words that "
           "\"relative to human albumin, perfluoroalkyl carboxylic and "
@@ -380,8 +382,15 @@ def main():
           "transporter expression.\" That is a direct challenge to "
           "weighting expression heavily, and it is consistent with this "
           "report's own OAT4 covariate negative result.\n",
-          "### The measured $f_u$ comparison: binding is NOT fully "
-          "conserved, and it still cannot carry the difference\n",
+          "### The measured $f_u$ comparison (SUPERSEDED -- read the "
+          "correction that follows it)\n",
+          "> **This subsection concluded that binding is not conserved "
+          "between rat and human. That conclusion is withdrawn.** It is "
+          "kept because its reasoning, and the reason the reasoning "
+          "failed, both matter: it used Qu's numbers for an absolute "
+          "cross-species comparison, which Qu explicitly state their "
+          "data cannot support. See *Correction: Ryu 2024 overrides Qu* "
+          "below.\n",
           "Qu et al. 2026, *Environ Sci Technol*, "
           "doi:10.1021/acs.est.6c05521, is the first direct measurement "
           "of free-form PFAS in authentic plasma of both species: "
@@ -476,6 +485,112 @@ def main():
           "it bears on whether $\\hat T$ can be read as tubular "
           "reabsorption, and belongs wherever that reading is made.\n"]
 
+    # ------------------------------------------------------------------
+    # CORRECTION (2026-12). The section above was rewritten on Qu's
+    # authority to say binding is NOT conserved. Ryu 2024 is the better
+    # instrument for that specific question and says it is. Computed,
+    # not typed, from db/ryu2024_fu_table1.csv.
+    # ------------------------------------------------------------------
+    ryu = {}
+    for r in csv.DictReader((DB / "ryu2024_fu_table1.csv").open()):
+        ryu.setdefault(r["chemical"], {})[r["matrix"]] = float(
+            r["unbound_fraction"])
+    rh = {c: v["rat_plasma"] / v["human_plasma"] for c, v in ryu.items()}
+    rh_g = math.exp(statistics.fmean(math.log(v) for v in rh.values()))
+    rh_lo, rh_hi = min(rh.values()), max(rh.values())
+    n_out = sum(1 for v in rh.values() if not 0.5 <= v <= 2.0)
+    # The albumin-concentration difference that IS real in vivo.
+    ALB_RAT, ALB_HUM = 3.0, 4.0          # g/dL, Ryu Results citing [53]
+    alb_effect = ALB_HUM / ALB_RAT
+
+    M += ["### Correction: Ryu 2024 overrides Qu on whether binding is "
+          "conserved\n",
+          "The subsection above was written on Qu's authority and its "
+          "headline claim -- that the unbound fraction is not conserved "
+          "between rat and human -- does not survive comparison with a "
+          "better-designed measurement. **It is withdrawn here rather "
+          "than quietly edited above, because the reasoning that "
+          "produced it is itself worth recording.**\n",
+          "Ryu et al. 2024, *Toxics* 12(4):253, "
+          "doi:10.3390/toxics12040253, measured $f_u$ for 14 PFAS in "
+          "human, rat (Wistar-Han) and two strains of mouse plasma, plus "
+          "purified albumin of each species, by **presaturation "
+          "equilibrium dialysis** -- one method, one laboratory, run in "
+          "parallel, in quadruplicate, validated down to $f_u$ = "
+          "0.00008.\n",
+          "| | Qu 2026 | Ryu 2024 |",
+          "|---|---|---|",
+          "| method | ultrafiltration, 10 kDa, 10 min | presaturation "
+          "equilibrium dialysis, 18 h |",
+          "| human sample | 83 adults, background exposure | pooled "
+          "plasma, 5 uM spike |",
+          "| rat sample | dosed 28 d, plasma to 267 ng/mL | pooled "
+          "plasma, 5 uM spike |",
+          "| species matched? | **no** -- different exposure, different "
+          "concentration | yes -- same spike, same run |",
+          "| validated below $f_u$ = 0.01? | no; residual albumin "
+          "0.025-0.030% of plasma in the filtrate | yes, to 0.00008 |",
+          "| equivalence tested? | no | yes, TOST with multiplicity "
+          "correction |",
+          "",
+          "**The decisive point is not that Ryu is newer or larger. It "
+          "is that Qu say their data cannot answer this question.** "
+          "Quoted in the subsection above and repeated here because it "
+          "is what settles the matter: *\"cross-species interpretation "
+          "was restricted to relative structure-dependent patterns "
+          "rather than absolute %Free values\"*, and %Free is "
+          "*\"operationally defined by the specified filtration "
+          "conditions rather than representing an instantaneous "
+          "equilibrium free fraction\"*. \"Binding is not conserved\" is "
+          "precisely an absolute cross-species comparison of free "
+          "fractions. The previous subsection used Qu's numbers in the "
+          "one way Qu rule out.\n",
+          "**What Ryu finds.** Rat plasma $f_u$ divided by human plasma "
+          "$f_u$, over all 14 compounds:\n",
+          "- geometric mean **%.2fx**, range %.2f-%.2fx, with %d of 14 "
+          "outside a 2-fold band\n" % (rh_g, rh_lo, rh_hi, n_out),
+          "- Ryu's own TOST declares human and rat plasma **2-fold "
+          "equivalent**, mean absolute fold difference 1.32\n",
+          "- at matched albumin concentration, human and rat purified "
+          "albumin are also 2-fold equivalent\n",
+          "- in their words: *\"there were no species differences when "
+          "comparing human and rat in both their plasma or albumin "
+          "$f_u$ values within this PFAS set\"*\n",
+          "**The residual difference that is real.** Rat plasma albumin "
+          "runs about %.1f g/dL against human %.1f-%.1f. At equal "
+          "affinity that raises rat $f_u$ by roughly %.1fx, which is the "
+          "size of the effect Ryu measure and is nowhere near the size "
+          "Qu report. The in vivo rat free fraction is modestly higher "
+          "than the human one, for a reason that is a protein "
+          "concentration rather than a protein difference.\n"
+          % (ALB_RAT, 3.5, 4.5, alb_effect),
+          "**So the section returns to where it started, on better "
+          "evidence than it had the first time.** The original claim "
+          "rested on Starnes's isolated-albumin $K_d$ values, which "
+          "pointed the wrong way and compared purified protein rather "
+          "than plasma. Qu displaced it with native plasma that was not "
+          "species-matched. Ryu supplies species-matched native plasma "
+          "by the method built for strongly bound compounds, and "
+          "restores the original conclusion: **binding is conserved "
+          "between rat and human to within about %.0f%%, and therefore "
+          "cannot account for a 20-878x difference in half-life.** The "
+          "tubular residual still carries it.\n"
+          % (100 * (rh_g - 1)),
+          "**This also settles the internal consistency question.** "
+          "`scripts/rat_model.py` is built on Ryu's rat plasma $f_u$, "
+          "and reproduces male rat half-lives to 2.07x median over the "
+          "reabsorption arm with one fitted parameter. Had the rat's "
+          "true free fraction been the 3.4-68%% Qu report rather than "
+          "the %.2fx-of-human Ryu report, that fit could not have "
+          "closed at the human-like $\\hat T$ it does.\n" % rh_g,
+          "**What does not change.** Qu's four caveats above stand, as "
+          "does their Fischer check (prediction 10-fold low for "
+          "n-PFOA), which is about absolute $f_u$ rather than about "
+          "species. And the PFBA arithmetic they perform -- a 2.5-fold "
+          "binding difference against a much larger half-life "
+          "difference -- reaches the same destination as this "
+          "correction by a different route: binding, conserved or not, "
+          "is not the mechanism.\n"]
 
     (BUILD / "SPECIES_MOLECULAR.md").write_text("\n".join(M) + "\n")
 
