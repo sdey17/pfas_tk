@@ -16,7 +16,7 @@ into two questions that have different answers:
 
 Reads db/plasma_unbound_fraction.csv (Ryu 2024, Argoul 2025, Fischer
 2024), db/protein_binding.csv (Fan 2025 rat serum albumin) and
-deliverable/Data/albumin_logk_loading.csv (Fischer human log K).
+Data/albumin_logk_loading.csv (Fischer human log K).
 """
 
 import collections
@@ -70,8 +70,19 @@ B6 = FU[("Ryu", "mouse (C57BL/6)")]
 ARG_H = FU[("Argoul", "human")]
 ARG_M = FU[("Argoul", "mouse")]
 
+
+def _data_dir():
+    """The authoritative Data/ directory: Data/ at the repo root, which is
+    what the notebook's datafile() resolves to. tk_review/deliverable/Data/
+    is a stale export that has drifted on route_split_adopted.csv."""
+    root = ROOT.parent / "Data"
+    if (root / "albumin_logk_loading.csv").is_file():
+        return root
+    return ROOT / "deliverable" / "Data"
+
+
 LOGK_H = {r["chemical"]: float(r["logK"]) for r in csv.DictReader(
-    (ROOT / "deliverable" / "Data" / "albumin_logk_loading.csv").open())
+    (_data_dir() / "albumin_logk_loading.csv").open())
     if r.get("study") == "Fischer 2024" and r.get("species") == "human"
     and r.get("logK")}
 

@@ -51,7 +51,27 @@ import statistics
 
 HERE = pathlib.Path(__file__).resolve().parent
 DB = HERE.parent / "db"
-DATA = HERE.parent / "deliverable" / "Data"
+
+def _data_dir():
+    """The authoritative Data/ directory.
+
+    There are two copies of these CSVs in the checkout: Data/ at the repo
+    root, and tk_review/deliverable/Data/. They are identical except for
+    route_split_adopted.csv and human_vd_sources.csv, where the
+    deliverable/ copy has DRIFTED -- it still carries Abraham's PFNA
+    residual s = 0.4211, which the model explicitly declined to adopt (the
+    root copy records PFNA/PFDA/PFDoDA as 1.0000 with the reasoning). The
+    notebook's datafile() resolves to the root copy, so that is the one the
+    fitted model actually uses, and the one this script must use. Nothing
+    in the build writes deliverable/Data/, so it is a stale export.
+    """
+    root = pathlib.Path(__file__).resolve().parent.parent.parent / "Data"
+    if (root / "route_split_adopted.csv").is_file():
+        return root
+    return pathlib.Path(__file__).resolve().parent.parent / "deliverable" / "Data"
+
+
+DATA = _data_dir()
 OUT = HERE.parent / "build" / "THREE_SPECIES.md"
 
 LN2 = math.log(2.0)

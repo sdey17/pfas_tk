@@ -136,8 +136,10 @@ $P scripts/fabp_in_the_chain.py
 $P scripts/pfos_route_conflict.py
 $P scripts/rodent_models_expanded.py
 $P scripts/mouse_route_applied.py
+$P scripts/human_route_applied.py
 $P scripts/human_fu_measured_check.py
 $P scripts/three_species_synthesis.py
+$P scripts/cross_species_summary.py
 
 pdf report/ALBUMIN_TK_TWO_MODELS.md report/ALBUMIN_TK_TWO_MODELS.pdf --toc
 pdf report/PAPER_ALBUMIN_DRAFT.md   report/PAPER_ALBUMIN_DRAFT.pdf
