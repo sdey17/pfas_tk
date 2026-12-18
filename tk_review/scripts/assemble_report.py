@@ -102,7 +102,8 @@ BLOCKS = [("model_defs", "build_model_defs.py", "MODEL_DEFS.md"),
           ("headtohead", "build_source_headtohead.py",
            "SOURCE_HEADTOHEAD.md"),
           ("pooling", "build_pooling_and_database.py",
-           "POOLING_AND_DATABASE.md")]
+           "POOLING_AND_DATABASE.md"),
+          ("route_tested", "build_route_block.py", "ROUTE_TESTED.md")]
 
 
 def demote(md):

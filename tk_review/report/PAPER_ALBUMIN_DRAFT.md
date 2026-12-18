@@ -636,6 +636,65 @@ the data (Table S17). A bile-acid-sequestrant trial supplies a direct test of
 adding a clearance route, and the observed shortening is what the chain
 predicts for the route it adds (Table S18).
 
+### The route split
+
+<!-- GENERATED:route_tested -->
+
+The chain carries $s$, the urinary share of total clearance, and the
+analysis adopts measured values for PFOA and PFOS (Andersson et al.,
+2025). Measured urinary shares now exist for the rat and the mouse as
+well, so the adoption can be tested rather than assumed: the same fit,
+with $s$ as the only input changed.
+
+Applying a measured split degrades the fit in every species and in
+both rodent sexes (Table S16). Scored alike, the median leave-one-out
+error rises from 1.36x to 1.69x in the human set, from 2.07x to
+4.11x and 1.21x to 2.92x in male and female rats, and from 4.67x to
+7.94x and 3.30x to 8.44x in male and female mice. No arm improves.
+
+The human figure requires care to obtain, and the reason is worth
+stating because it bears on how the headline accuracy should be read.
+The model computes $T$ with the split, through
+$CL_{renal} = CL_{total} \cdot s$,
+and predicts the half-life without it. Its fold is therefore
+$(T_i/s_i)/\hat T_{-i}$, and because $T_i$ is itself proportional to
+$s_i$ the split cancels out of each compound's own prediction, surviving
+only inside the shared constant $\hat T$ where it acts as close to a
+common factor. Scored that way the split appears to help, 1.36x to 1.29x;
+scored consistently it does not, 1.36x to 1.69x. The two conventions
+agree exactly when $s = 1$, as they must. The rodent models score on
+clearance, where the fold is $T_i/\hat T_{-i}$ and nothing cancels, so
+the consistent convention is the one that makes the three species
+comparable.
+
+PFOS shows the cancellation plainly. Applying $s = 0.20$ drives its
+$T_i$ to 0.0286 against an $\hat T$ of 0.1220, which on the consistent
+convention is a 5.3-fold miss; removing $s$ from the prediction multiplies
+the predicted half-life back up by $1/0.20$ and returns 1.05x.
+
+The cause is a slope mismatch rather than noise. Across the mouse
+carboxylate series, per perfluorinated carbon, the free fraction falls
+0.461 log units, total clearance 0.526 and renal clearance 0.694. A
+constant $T$ requires clearance to fall at the same rate as the free
+fraction; total clearance nearly does and renal clearance overshoots, so
+removing the faecal leg gives $T$ a chain-length trend it did not
+previously have. Two readings are consistent with this and the present
+data do not separate them: either the free fraction governs total
+clearance, because albumin limits delivery to any clearing organ and the
+kidney is not privileged, in which case $s$ should not be applied at all;
+or faecal recovery overstates elimination because enterohepatic
+recycling returns a fraction to plasma, in which case $s$ is the right
+quantity measured by the wrong assay.
+
+The adopted split is retained. The human test is the weakest of the
+five, with 3 of 8 fitted compounds carrying a split and only 2 of those
+measured, and it changes little under the model's own scoring. But the
+justification should be stated accurately: a measured input that
+degrades the fit in three species is retained for consistency with the
+measurement, not because it improves prediction.
+
+<!-- /GENERATED:route_tested -->
+
 ### Forward predictions
 
 Ten PFAS have a binding constant and a defensible class volume but no usable

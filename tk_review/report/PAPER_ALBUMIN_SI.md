@@ -540,21 +540,124 @@ That leaves **two genuinely independent lines**: Batzella's Veneto cohort, which
 
 So the honest summary is two weak independent lines plus one well-measured population studied twice. That is enough to say the renal-only chain's $\phi = 1$ is unlikely; it is not enough to replace $\hat T$'s tubular reading, which is why this section prices the alternative rather than adopting it.
 
-## Table S16. The adopted urinary route split
+## Table S16. The adopted urinary route split, and whether applying it helps
 
-$T_i$ is linear in $s_i$, so a measured share moves the compound's own $T_i$ and, through $\hat T$, every other compound's prediction. The swap is not a free improvement.
+Section 1 is the adopted human split. Sections 2 to 5 test it.
 
-| urinary share used | median | worst | $\hat T$ | $\sigma$ |
-|---|---|---|---|---|
-| as used: Abraham residual (upper bound) | 1.29× | 4.55× | 0.1220 | 0.2818 |
-| + Andersson PFOS 0.200 | 1.29× | 4.55× | 0.1220 | 0.2818 |
-| + Andersson PFOA 0.634 | 1.29× | 4.55× | 0.1220 | 0.2818 |
-| + Andersson both | 1.29× | 4.55× | 0.1220 | 0.2818 |
-| all-urinary $s_i = 1$ (the naive default) | 1.36× | 3.39× | 0.1579 | 0.2783 |
+### 1. The adopted human values
 
-**The measured split is a trade, not a win.** It improves the typical compound from 1.29× to 1.29× and worsens the hardest from 4.55× to 4.55×, leaving $\sigma$, and so the prediction interval, essentially where it was (0.2818 against 0.2818). The naive $s_i = 1$ has the best tail of the three and the worst median.
+| PFAS | in the fitted set? | adopted $s$ | basis |
+|---|---|---:|---|
+| PFBA | yes | 1 (assumed) | no route datum; defaults to 1 |
+| PFBS | yes | 1 (assumed) | no route datum; defaults to 1 |
+| PFDA | no | 1.0000 | assumed 1; see note |
+| PFDoDA | no | 1.0000 | assumed 1; see note |
+| PFHpA | yes | 1 (assumed) | no route datum; defaults to 1 |
+| PFHxS | yes | 1 (assumed) | no route datum; defaults to 1 |
+| PFNA | yes | 1.0000 | assumed 1; see note |
+| PFOA | yes | 0.6341 | measured, both legs |
+| PFOS | yes | 0.2000 | measured, both legs |
+| PFPeS | yes | 1 (assumed) | no route datum; defaults to 1 |
 
-There is also a provenance objection to the middle rows: mixing Andersson's two measured shares with Abraham's residuals puts two cohorts and two methods in one vector, which is the kind of silent blend this project exists to catch. The honest options are all-Abraham, or Andersson for the two it covers with the bound retained elsewhere and the mixture declared.
+PFNA, PFDA and PFDoDA are recorded as 1.0000 rather than taking
+Abraham's residuals. Abraham quantified PFNA's faecal leg in one
+subject but could not quantify its urine, so the residual rests on
+$n = 1$, and every adopted share was kept to a single
+multi-participant source. Note the cost: this asserts no faecal
+elimination for a compound in which faecal elimination was measured, so
+it is the single-source choice rather than the conservative one.
+
+### 2. The scenario ladder, recomputed
+
+An earlier version of this table reported four route-split scenarios
+that all carried the adopted row's figures, which is why its text
+compared 1.29x with 1.29x. The scenarios do differ; the values below are
+recomputed, on the model's own scoring convention.
+
+| urinary share used | $\hat T$ | median | worst |
+|---|---:|---:|---:|
+| Abraham residuals only | 0.1417 | 1.27x | 3.83x |
+| Abraham + Andersson PFOS 0.200 | 0.1159 | 1.42x | 4.82x |
+| Abraham + Andersson PFOA 0.634 | 0.1339 | 1.23x | 4.09x |
+| Abraham + Andersson both | 0.1095 | 1.46x | 5.15x |
+| **as adopted: Andersson only, PFNA = 1** | 0.1220 | 1.29x | 4.55x |
+| all-urinary $s_i = 1$ (the naive default) | 0.1579 | 1.36x | 3.39x |
+
+$T_i$ is linear in $s_i$, so a measured share moves that compound's own
+$T_i$ and, through $\hat T$, every other compound's prediction. Read
+against the naive default, the adopted split improves the median from
+1.36x to 1.29x and worsens the tail from 3.39x to 4.55x. It is a trade,
+not a free improvement -- and section 3 shows that even the median gain
+is an artefact of the scoring convention.
+
+The provenance objection to the middle rows stands: mixing Andersson's
+two measured shares with Abraham's residuals puts two cohorts and two
+methods in one vector. That is why the adopted row takes Andersson for
+the two compounds it covers and leaves the rest at 1.
+
+### 3. Both scoring conventions
+
+| convention | $s = 1$ | $s$ as adopted |
+|---|---:|---:|
+| as the model computes it (prediction omits $s$) | 1.36x | 1.29x |
+| consistent ($s$ in $T$ and in the prediction) | 1.36x | 1.69x |
+
+$\hat T$ is 0.1579 on $s = 1$ and 0.1220 on the adopted split under
+either convention, since $\hat T$ does not depend on how the prediction
+is written. The value quoted throughout the manuscript is the top-right
+cell.
+
+Per compound, on the adopted split:
+
+| PFAS | $s$ | $T_i$ | fold, model convention | fold, consistent |
+|---|---:|---:|---:|---:|
+| PFBA | 1.0000 | 0.2692 | 2.47x | 2.47x |
+| PFBS | 1.0000 | 0.1401 | 1.17x | 1.17x |
+| PFHpA | 1.0000 | 0.4592 | 4.55x | 4.55x |
+| PFHxS | 1.0000 | 0.1154 | 1.07x | 1.07x |
+| PFNA | 1.0000 | 0.0608 | 2.22x | 2.22x |
+| PFOA | 0.6341 | 0.1111 | 1.42x | 1.11x |
+| PFOS | 0.2000 | 0.0286 | 1.05x | 5.25x |
+| PFPeS | 1.0000 | 0.1273 | 1.05x | 1.05x |
+
+### 4. The five arms, scored alike
+
+| species | compounds carrying a measured $s$ | median, $s = 1$ | median, measured $s$ | $\hat T$, measured $s$ |
+|---|---:|---:|---:|---:|
+| human | 3 of 8 | 1.36x | 1.69x | 0.1220 |
+| rat, male | -- | 2.07x | 4.11x | 0.1257 |
+| rat, female | -- | 1.21x | 2.92x | 0.1697 |
+| mouse, male | -- | 4.67x | 7.94x | 0.0576 |
+| mouse, female | -- | 3.30x | 8.44x | 0.0584 |
+
+Rat values are from the sensitivity in build/RODENT_ROUTE_SPLIT.md and
+mouse values from build/MOUSE_ROUTE_APPLIED.md; both are parsed into
+this table rather than retyped.
+
+### 5. Why the correction overshoots
+
+Slopes against chain length over the mouse carboxylate series, where
+Argoul et al. (2026) measured the renal share. A constant $T$ requires
+clearance to fall at the same rate as the free fraction.
+
+| quantity | log slope per perfluorinated carbon | gap from $f_u$ |
+|---|---:|---:|
+| free fraction | -0.461 | -- |
+| total clearance | -0.526 | 0.066 |
+| renal clearance | -0.694 | 0.233 |
+
+Dropping PFHxA, which has $T > 1$ and is secreted, the gaps become
+0.020 and 0.137 on four compounds. Total clearance tracks the free
+fraction; renal clearance falls faster than it does. The route
+correction therefore does not under-correct, it overshoots, and $T$
+acquires a chain-length slope of -0.233 per carbon where the
+assumption gave -0.066.
+
+Measured renal shares in female mice, for reference: PFBA 1.000,
+PFHxA 0.993, PFOA 0.791, PFNA 0.286, PFDA 0.073. The collapse between
+C7 and C9 coincides with the loss of accuracy above C9 reported
+elsewhere, and is the second of four independent observations placing a
+boundary there.
 
 ## Table S17. An independent computation of $T$, and why it differs
 
