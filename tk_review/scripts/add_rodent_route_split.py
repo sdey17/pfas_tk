@@ -252,6 +252,43 @@ ROWS = [
 
 # Compounds in the two fitted sets, for the coverage report.
 RAT_FIT = ["PFBA", "PFBS", "PFHxA", "PFHxS", "PFOA", "PFNA", "PFOS", "PFDA"]
+# --- Argoul CML, Toutain P-L, Picard-Hagen N, Mselli-Lakhal L, Dauwe Y,
+# Roques BB, Lacroix MZ, Gayrard V (2026) Environ Res 303:124802.
+# PMID 42162713.  Female Swiss mice, IV AND oral PFAS mixture, plasma,
+# urine and faeces to 119 days, nonlinear mixed-effects model.
+#
+# These rows are of a DIFFERENT KIND from everything above, and better.
+# The studies above report cumulative per cent of DOSE recovered, which is
+# why this file has to argue that the ratio transfers even when recovery is
+# incomplete.  Argoul reports a CLEARANCE PARTITION: renal clearance as a
+# share of total clearance, estimated inside a compartmental model fitted
+# to 119 days of data.  That is the quantity s is defined as, measured
+# directly, with no recovery assumption needed.  The check is internal:
+# cl_renal / cl_total reproduces the reported urinary share to the printed
+# precision for every compound (PFOA 3.59/4.5 = 0.798 against 0.791).
+#
+# It supersedes two of the UNREACHED entries below: mouse PFOS, which
+# Chang 2012 left qualitative, and mouse PFHxS, which Sundstrom 2012 left
+# unreported.
+_ARG = pathlib.Path(__file__).resolve().parent.parent / "db" / "primary_2026" \
+    / "argoul2026_mouse_tk.csv"
+for _r in csv.DictReader(_ARG.open()):
+    _u, _f = _r["cl_urinary_pct"].strip(), _r["cl_fecal_pct"].strip()
+    if not _u or not _f:
+        continue                     # PFBS: nonlinear, no partition reported
+    ROWS.append(dict(
+        study="Argoul et al.", year=2026, pmid="42162713",
+        doi="10.1016/j.envres.2026.124802", species="mouse",
+        strain="Swiss (female)", sex="F", chemical=_r["chemical"],
+        route_admin="i.v. and oral, PFAS mixture", window_h=2856,
+        urine_pct=_u, feces_pct=_f,
+        basis="clearance partition (NLME renal CL / total CL)",
+        note="percentages are of TOTAL CLEARANCE, not of dose: renal "
+             f"clearance {_r['cl_renal_measured_mL_kg_day'] or 'n/r'} of "
+             f"{_r['cl_mL_kg_day'] or 'n/r'} mL/kg/d. Female mice only. "
+             "119-day collection inside a fitted compartmental model, so "
+             "no incomplete-recovery correction is needed"))
+
 MOUSE_FIT = ["PFBA", "PFBS", "PFHxA", "PFHxS", "PFOA", "PFNA", "PFOS"]
 
 # Studies that measured faeces (they carry the Feces MeSH term) but whose
@@ -265,14 +302,17 @@ UNREACHED = [
      "PFBS", "rat", "PFBS determined in urine AND feces for rats; "
      "abstract says only 'urine appeared to be a major route'"),
     ("Chang et al.", 2012, "21889587", "10.1016/j.reprotox.2011.07.002",
-     "PFOS", "mouse", "RAT ARM NOW RECOVERED from the NJ DWQI 2018 "
-     "extraction (see rows above). The MOUSE arm is still only "
-     "qualitative there -- 'distribution of excretion between urine and "
-     "feces similar to that observed in rats in the same study' -- so "
-     "mouse PFOS has a direction but no number"),
+     "PFOS", "mouse", "RAT ARM RECOVERED from the NJ DWQI 2018 extraction "
+     "(see rows above). The MOUSE arm is only qualitative there -- "
+     "'distribution of excretion between urine and feces similar to that "
+     "observed in rats in the same study'. SUPERSEDED for the mouse by "
+     "Argoul 2026, s = 0.463 from a clearance partition, which is a "
+     "number rather than a direction"),
     ("Sundstrom et al.", 2012, "21856411", "10.1016/j.reprotox.2011.07.004",
      "PFHxS", "rat, mouse", "Feces MeSH term present; abstract reports "
-     "serum half-lives only"),
+     "serum half-lives only. SUPERSEDED for the mouse by Argoul 2026, "
+     "s = 0.440. The RAT arm is still unreached, and rat PFHxS remains "
+     "one of the three gaps in the rat set"),
 ]
 
 
@@ -314,7 +354,9 @@ for r in ROWS:
         "sex": r["sex"], "chemical": r["chemical"],
         "route_admin": r["route_admin"], "window_h": r["window_h"],
         "urine_pct_dose": r["urine_pct"], "feces_pct_dose": r["feces_pct"],
-        "s_urinary_share": s, "s_interpretation": sb, "note": r["note"],
+        "s_urinary_share": s, "s_interpretation": sb,
+        "basis": r.get("basis", "dose recovery (cumulative urine and faeces)"),
+        "note": r["note"],
     })
 
 OUT.parent.mkdir(parents=True, exist_ok=True)

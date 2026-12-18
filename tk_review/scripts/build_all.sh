@@ -135,6 +135,7 @@ $P scripts/add_knockout_studies.py
 $P scripts/fabp_in_the_chain.py
 $P scripts/pfos_route_conflict.py
 $P scripts/rodent_models_expanded.py
+$P scripts/mouse_route_applied.py
 $P scripts/human_fu_measured_check.py
 $P scripts/three_species_synthesis.py
 

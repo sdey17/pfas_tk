@@ -49,6 +49,11 @@ LINES = [
      "PMID 40828089, open access",
      "Reported as 'PFOS levels in feces were 4-5 times higher than in "
      "urine'. See the caveat in section 3."),
+    ("Argoul 2026", "mouse", "i.v. + oral", "119 d", 53.7, 46.3,
+     "PMID 42162713, Tables 1/2/4 via db/primary_2026/argoul2026_mouse_tk.csv",
+     "A CLEARANCE PARTITION from a fitted compartmental model, not a dose "
+     "recovery, so it needs no recovery correction. Disagrees with "
+     "Modaresi's mouse value by 2.5x in s, within the same species."),
     ("cited by Modaresi", "rat", "--", "--", 5.0, 1.0,
      "literature value quoted in Modaresi 2025",
      "A RAT value disagreeing with Chang's rat value."),
@@ -135,7 +140,7 @@ for r in csv.DictReader((DB / "animal_halflife_measured.csv").open()):
 
 SCEN = [("s = 1 (rat model as published)", 1.0),
         ("s = 0.706 (Chang i.v.)", 0.7056),
-        ("s = 0.167 (the other four lines)", 1.0 / 6.0)]
+        ("s = 0.167 (the lowest line)", 1.0 / 6.0)]
 impact = {}
 for sex in ("Male", "Female"):
     vd, t12 = tk[(sex, "PFOS")]
@@ -207,6 +212,43 @@ A("ratio by much, and the authors themselves compare their value directly to")
 A("literature *elimination* ratios. But the quantity is not strictly the one")
 A("Chang reports, and `db/rodent_route_split.csv` now records that.")
 A("")
+A("### Argoul 2026 splits the mouse line in two")
+A("")
+A("Argoul 2026 measured mouse PFOS by a clearance partition over 119 days")
+A("and puts s at 0.463, against Modaresi's 0.182. Both are mice. The")
+A("disagreement is 2.5-fold in s and it is now INSIDE one species, so it")
+A("cannot be explained by the rat/mouse difference that was doing some of")
+A("the work above.")
+A("")
+A("Argoul's is the better-founded number on method: a partition estimated")
+A("inside a model fitted to plasma, urine and faeces over 119 days, rather")
+A("than a ratio of concentrations at one time. Modaresi's is a ratio read")
+A("off the statement that faecal levels were 4-5 times urinary. But Argoul")
+A("is female Swiss and Modaresi male C57BL/6J, and PFOS is the compound")
+A("where the rat sex ratio is most contested, so sex is not excluded as")
+A("the cause.")
+A("")
+A("What this changes: the picture of \"everyone except Chang\" no longer")
+A("holds. Sort the seven lines by s and they are bimodal, not one cluster")
+A("plus an outlier:")
+A("")
+A("| group | lines | s |")
+A("|---|---|---|")
+A("| low | cited-by-Modaresi rat, Modaresi mouse, Andersson human, "
+  "cited-by-Modaresi human | 0.167 - 0.215 |")
+A("| high | Chang rat ORAL, Argoul mouse, Chang rat i.v. | 0.438 - 0.706 |")
+A("")
+A("**The grouping does not track species.** Mice appear in both groups")
+A("(Modaresi 0.182, Argoul 0.463) and rats appear in both (cited 0.167,")
+A("Chang 0.438 and 0.706). Nor does it track route: Chang's oral arm sits")
+A("in the high group with his i.v. arm.")
+A("")
+A("And Chang's oral arm (0.438) and Argoul's mouse (0.463) agree to within")
+A("6%. **Chang's i.v. arm is 1.5x from Argoul, not 4x from everyone.** The")
+A("outlier framing was an artefact of which lines were available; what")
+A("remains is a genuine 3-fold disagreement with two modes and no clean")
+A("explanatory variable.")
+A("")
 
 A("## 4. Candidate explanations, and what each predicts")
 A("")
@@ -223,7 +265,7 @@ A("|---|---:|---:|")
 for i, (lab, _) in enumerate(SCEN):
     A(f"| {lab} | {impact['Male'][i][1]:.4f} | {impact['Female'][i][1]:.4f} |")
 A("")
-A(f"Chang against the other four lines moves PFOS's tubular term by")
+A(f"Chang against the lowest line moves PFOS's tubular term by")
 A(f"**{swing:.1f}-fold**. That is large enough to change where PFOS sits")
 A("relative to the other compounds in the fit.")
 A("")
@@ -270,7 +312,7 @@ OUT.write_text("\n".join(L) + "\n")
 
 print(f"wrote {OUT}")
 print()
-print("FIVE LINES:")
+print(f"{len(LINES)} LINES:")
 for r in rows:
     flag = "  <-- OUTLIER" if "IV arm" in r["lab"] else ""
     print(f"  {r['lab']:22s} {r['sp']:6s} {r['route']:12s} "
@@ -279,5 +321,5 @@ print()
 print("RAT MODEL IMPACT (PFOS T):")
 for i, (lab, _) in enumerate(SCEN):
     print(f"  {lab:34s} M {impact['Male'][i][1]:.4f}   F {impact['Female'][i][1]:.4f}")
-print(f"\n  swing Chang vs the other four: {swing:.1f}x")
+print(f"\n  swing Chang vs the lowest line: {swing:.1f}x")
 print(f"  sex ratio T_M/T_F: {sexratio:.2f} in ALL scenarios -- claim is robust")
