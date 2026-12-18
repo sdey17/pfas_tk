@@ -135,6 +135,7 @@ $P scripts/add_knockout_studies.py
 $P scripts/fabp_in_the_chain.py
 $P scripts/pfos_route_conflict.py
 $P scripts/rodent_models_expanded.py
+$P scripts/three_species_synthesis.py
 
 pdf report/ALBUMIN_TK_TWO_MODELS.md report/ALBUMIN_TK_TWO_MODELS.pdf --toc
 pdf report/PAPER_ALBUMIN_DRAFT.md   report/PAPER_ALBUMIN_DRAFT.pdf
