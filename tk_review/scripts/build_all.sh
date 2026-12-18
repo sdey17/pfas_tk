@@ -130,6 +130,7 @@ $P scripts/rat_model.py
 $P scripts/mouse_model.py
 $P scripts/rodent_route_sensitivity.py
 $P scripts/mouse_fujii_clean.py
+$P scripts/rodent_lit_sweep_2026.py
 
 pdf report/ALBUMIN_TK_TWO_MODELS.md report/ALBUMIN_TK_TWO_MODELS.pdf --toc
 pdf report/PAPER_ALBUMIN_DRAFT.md   report/PAPER_ALBUMIN_DRAFT.pdf
