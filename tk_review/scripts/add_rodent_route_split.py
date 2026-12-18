@@ -207,6 +207,25 @@ ROWS = [
               "Vanden Heuvel and agrees with both: the female rat clears "
               "PFOA almost entirely by urine"),
 
+    # --- Modaresi SMS et al. (2025) Chem Res Toxicol 38:1576.
+    # PMID 40828089, open access.  Single oral PFOS, urine AND faeces
+    # collected to 65 d.  FILLS THE LARGEST MOUSE GAP -- and disagrees
+    # with the rat.
+    dict(study="Modaresi et al.", year=2025, pmid="40828089",
+         doi="10.1021/acs.chemrestox.5c00199", species="mouse",
+         strain="C57BL/6J", sex="M", chemical="PFOS",
+         route_admin="oral, single 0.5-5 mg/kg", window_h=1560,
+         urine_pct="1", feces_pct="4.5",
+         note="RATIO ONLY, normalised to urine = 1: 'PFOS levels in feces "
+              "were 4-5 times higher than in urine, suggesting biliary "
+              "excretion as the primary elimination route'. Oral, but "
+              "Juhasz 2025 puts rat PFOS oral bioavailability at 102.9 "
+              "+/- 15.6%, so the faecal leg should be biliary rather than "
+              "unabsorbed. CONFLICTS WITH CHANG 2012 rat IV (s = 0.71) by "
+              "about 12x in the ratio; the authors cite ~5 for rat and "
+              "3.65 for human, both against Chang. Unresolved -- see "
+              "build/RODENT_ROUTE_SPLIT.md section 3a"),
+
     # --- Cui L, Liao CY, Zhou QF, Xia TM, Yun ZJ, Jiang GB (2010)
     # Arch Environ Contam Toxicol 58:205-13.  PMID 19468665.
     # 28-day consecutive gavage, male SD rat, urine AND feces.
