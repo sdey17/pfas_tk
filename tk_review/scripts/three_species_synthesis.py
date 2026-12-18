@@ -327,8 +327,30 @@ for sp in ("rat", "mouse"):
           f"Substituting Ryu's measured human plasma f_u gives "
           f"{gmean(bm):.2f}x instead of {gmean(b):.2f}x -- the difference is "
           f"the {gmean(b)/gmean(bm):.1f}x offset between modelled and "
-          f"measured human binding, not a species effect. The species part "
-          f"of the binding factor is the smaller number.")
+          f"measured human binding, not a species effect. **The species "
+          f"part of the binding factor is the smaller number**, and it is "
+          f"the one to quote.")
+        A("")
+        if sp == "mouse":
+            A("`build/HUMAN_FU_MEASURED.md` checks that measured ratio "
+              "against a second laboratory. Argoul 2025 measured human and "
+              "C57BL/6N mouse plasma under its own protocol and puts the "
+              "mouse/human binding factor at 5.78x against the 5.83x used "
+              "here -- two independent laboratories, agreeing closely on "
+              "the geometric mean though only to a few fold per compound. "
+              "**The mouse binding factor is the one term in this table "
+              "with independent confirmation.**")
+        else:
+            A("`build/HUMAN_FU_MEASURED.md` looked for a second laboratory "
+              "to check this against and found none. No study other than "
+              "Ryu 2024 has measured rat and human plasma side by side, "
+              "and the purified-albumin route cannot substitute: Fan "
+              "2025's rat serum albumin constants give rat/human ratios "
+              "spanning three orders of magnitude within one method, and "
+              "Fan's own two methods disagree by more than an order of "
+              "magnitude, against a species effect of about 1.2x. **The "
+              "rat binding factor rests on a single laboratory** and "
+              "should not be read as equally supported.")
         A("")
 
 A("**Read the binding and tubular columns against each other.** On the "
@@ -357,12 +379,34 @@ A("filtration and the route split between them account for essentially the")
 A("whole 42-fold human/mouse difference, with nothing left over. **In the rat")
 A("a 6.8-fold residual remains.**")
 A("")
-A("That asymmetry is consistent with everything else here. The rat has the")
-A("secretion machinery -- three compounds with T > 1, a 57-fold spread in the")
-A("sex ratio, a male-predominant apical carrier in Oatp1a1. The mouse has")
-A("almost none of it: a 3.5-fold sex spread and one marginal secreted")
-A("compound. **The rat's tubular residual is its secretion; the mouse has")
-A("little to leave over.**")
+A("That asymmetry lines up with the rat's tubular transport, but the")
+A("mechanism has to be stated carefully, because two different things are")
+A("involved and they act in opposite directions.")
+A("")
+A("- **Secretion.** Three rat compounds (C4-C6) have T > 1, and basolateral")
+A("  Oat1/Oat3 carry exactly those short- and medium-chain PFAS. No human")
+A("  compound in the fitted set has T > 1 at all.")
+A("- **Reabsorption.** The rat's apical reabsorptive carrier is Oatp1a1,")
+A("  which the human kidney does not express; the human uses OAT4, which the")
+A("  rat does not express. Oatp1a1 is 114x more abundant in male rat kidney,")
+A("  and that is what the 57-fold sex spread tracks -- a REABSORPTIVE")
+A("  asymmetry, not a secretory one.")
+A("")
+A("So the residual is not simply \"the rat's secretion\". The rat differs from")
+A("the human in both directions of tubular transport, and on the")
+A("reabsorptive side it uses a non-homologous carrier. The mouse shows")
+A("little of either: a 3.5-fold sex spread and one marginal secreted")
+A("compound.")
+A("")
+A("**A caution that cuts against the whole paragraph.** Argoul 2026 measured")
+A("ten PFAS against eight human and four rat renal transporters and found")
+A("the chain-length thresholds for uptake comparable between the two")
+A("species, concluding that additional mechanisms must account for the")
+A("interspecies difference in renal clearance. Substrate specificity alone")
+A("therefore does not explain the residual. What differs between rat and")
+A("human is not which compounds the carriers accept but **which carrier sits")
+A("on which membrane, and at what abundance** -- and abundance is not")
+A("something this chain represents.")
 A("")
 A("### An identifiability caveat on the binding/tubular split")
 A("")
@@ -412,7 +456,7 @@ A("| reabsorption efficiency | similar, within ~2.5x | similar | T-hat on "
 A("| secretion of C4-C6 | **rodent-specific** | rodent-specific | no human "
   "compound has T > 1 |")
 A("| sex difference | **rat 57x spread** | mouse 3.5x | rat-specific "
-  "carriers (Oatp1a1, male-predominant) |")
+  "apical reabsorptive carrier (Oatp1a1, 114x male-predominant) |")
 A("| GFR per kg | 6.1x | 8.4x | allometric, measured |")
 A("")
 A("The mouse is the informative case for binding. It was chosen because its")
